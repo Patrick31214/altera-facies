@@ -1,3 +1,6 @@
+import { closeSync, openSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect, test as base, type Page } from '@playwright/test';
 import { Secret, TOTP } from 'otpauth';
 
@@ -14,17 +17,21 @@ export const DEV = {
   support: 'suporte@altera.local',
 };
 
-let lastStep = 0;
-
-/** A TOTP code for a step never used before in this run (codes are single-use per step). */
-export async function freshTotp(secret: string = DEV.totpSecret): Promise<string> {
-  let step = Math.floor(Date.now() / 30_000);
-  if (step <= lastStep) {
-    await new Promise((r) => setTimeout(r, (lastStep + 1) * 30_000 - Date.now() + 100));
-    step = Math.floor(Date.now() / 30_000);
+/**
+ * A TOTP code for a time step not used before by anyone signing in as `account` (codes are
+ * single-use per step on the server). An exclusive lock file per account and step makes this
+ * safe across parallel Playwright processes.
+ */
+export async function freshTotp(secret: string = DEV.totpSecret, account = 'default'): Promise<string> {
+  for (;;) {
+    const step = Math.floor(Date.now() / 30_000);
+    try {
+      closeSync(openSync(join(tmpdir(), `af-totp-${account.replace(/[^a-z0-9]/gi, '_')}-${step}`), 'wx'));
+      return new TOTP({ secret: Secret.fromBase32(secret) }).generate({ timestamp: step * 30_000 + 1_000 });
+    } catch {
+      await new Promise((r) => setTimeout(r, (step + 1) * 30_000 - Date.now() + 200));
+    }
   }
-  lastStep = step;
-  return new TOTP({ secret: Secret.fromBase32(secret) }).generate();
 }
 
 export function totpNow(secret: string): string {
@@ -38,7 +45,7 @@ export async function signIn(page: Page, email: string, password = DEV.password,
   await page.getByLabel('Senha', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   await page.waitForURL(/\/entrar\/verificacao/);
-  await page.getByLabel('Código').fill(await freshTotp(secret));
+  await page.getByLabel('Código').fill(await freshTotp(secret, email));
   await page.getByRole('button', { name: 'Verificar' }).click();
   await page.waitForURL(/\/inicio/);
 }
