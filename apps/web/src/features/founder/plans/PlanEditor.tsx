@@ -3,13 +3,47 @@
 import { Button, Card, Icon, Title, useToast } from '@af/ui';
 import { Archive, ArrowCounterClockwise, Copy, FloppyDisk, Trash } from '@phosphor-icons/react';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
 import { ActionError, PlanStatusPill, ReasonModal, useFmt } from '../shared';
 import type { Plan, UsageMeter } from '../types';
 import { IdentityFields, LimitsFields, ModulesGrid, PricingFields, PromoFields, WhatsappChoice } from './PlanFields';
 import { bodyFromDraft, draftFromPlan, previewMarginBp, type PlanDraft } from './planDraft';
+
+/**
+ * After a change the plans screen moves to another URL (another view or plan) and must show fresh
+ * server data. The refresh runs once that navigation has committed (see usePendingRefresh), never in
+ * the same tick as the navigation. From an intercepted overlay, the overlay is closed first
+ * (history back, so the @modal slot returns to its default) and the navigation follows.
+ */
+let refreshAfterNavigation = false;
+let hrefAfterBack: string | null = null;
+
+export function navigateAfterChange(router: ReturnType<typeof useRouter>, href: string): void {
+  refreshAfterNavigation = true;
+  router.replace(href, { scroll: false });
+}
+
+export function navigateAfterClosing(router: ReturnType<typeof useRouter>, href: string): void {
+  hrefAfterBack = href;
+  router.back();
+}
+
+/** Mounted by the plans screen: runs the pending navigation or refresh after the URL changed. */
+export function usePendingRefresh(urlKey: string): void {
+  const router = useRouter();
+  useEffect(() => {
+    if (hrefAfterBack) {
+      const href = hrefAfterBack;
+      hrefAfterBack = null;
+      navigateAfterChange(router, href);
+    } else if (refreshAfterNavigation) {
+      refreshAfterNavigation = false;
+      router.refresh();
+    }
+  }, [urlKey, router]);
+}
 
 export type PlansViewKey = 'atuais' | 'arquivados' | 'lixeira';
 
@@ -34,6 +68,7 @@ export function PlanEditor({ plan, plans, meters, view }: { plan: Plan; plans: r
   const [busy, setBusy] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const manage = can('platform.plan.manage', { kind: 'platform' });
+  const go = (href: string) => navigateAfterChange(router, href);
   const ro = !manage || plan.deleted;
   const dirty = JSON.stringify(d) !== JSON.stringify(initial);
   const margin = dirty ? previewMarginBp(d, meters) : plan.estimatedMarginBp;
@@ -62,21 +97,21 @@ export function PlanEditor({ plan, plans, meters, view }: { plan: Plan; plans: r
     run('duplicate', async () => {
       const copy = await call((api) => api.POST('/founder/plans/{planId}/duplicate', { params: { path: { planId: plan.id } }, body: {} }));
       toast.success(t('founder.plan.duplicated', { name: copy.name }));
-      router.replace(plansHref('atuais', copy.id), { scroll: false });
+      go(plansHref('atuais', copy.id));
     });
 
   const archive = () =>
     run('archive', async () => {
       await call((api) => api.POST('/founder/plans/{planId}/archive', { params: { path: { planId: plan.id } }, body: {} }));
       toast.success(t('founder.plan.archived'));
-      router.replace(plansHref('arquivados', plan.id), { scroll: false });
+      go(plansHref('arquivados', plan.id));
     });
 
   const unarchive = () =>
     run('unarchive', async () => {
       await call((api) => api.POST('/founder/plans/{planId}/unarchive', { params: { path: { planId: plan.id } }, body: {} }));
       toast.success(t('founder.plan.unarchived'));
-      router.replace(plansHref('atuais', plan.id), { scroll: false });
+      go(plansHref('atuais', plan.id));
     });
 
   const restore = (id: string) =>
@@ -92,13 +127,13 @@ export function PlanEditor({ plan, plans, meters, view }: { plan: Plan; plans: r
           void restore(plan.id)
             .then(() => {
               toast.success(t('founder.plan.restored'));
-              router.replace(plansHref('atuais', plan.id), { scroll: false });
+              go(plansHref('atuais', plan.id));
             })
             .catch((e: unknown) => setError(e));
         },
       },
     });
-    router.replace(plansHref(view), { scroll: false });
+    go(plansHref(view));
   };
 
   return (
@@ -126,7 +161,7 @@ export function PlanEditor({ plan, plans, meters, view }: { plan: Plan; plans: r
                     void run('restore', async () => {
                       await restore(plan.id);
                       toast.success(t('founder.plan.restored'));
-                      router.replace(plansHref('atuais', plan.id), { scroll: false });
+                      go(plansHref('atuais', plan.id));
                     })
                   }
                 >

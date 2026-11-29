@@ -93,7 +93,7 @@ export const overview = defineAction({
       pausedReason: z.string().nullable(),
     }),
     whatsapp: z.object({ monthCostCents: z.number().int(), monthChargedCents: z.number().int(), monthMessages: z.number().int() }),
-    recentActivity: z.array(z.object({ id: zId(), occurredAt: zIso(), action: z.string(), actorName: z.string().nullable(), organizationName: z.string().nullable(), outcome: z.string() })),
+    recentActivity: z.array(z.object({ id: zId(), occurredAt: zIso(), action: z.string(), actorName: z.string().nullable(), organizationName: z.string().nullable(), organizationId: zId().nullable(), targetType: z.string().nullable(), targetId: z.string().nullable(), outcome: z.string() })),
   }),
   handler: async (ctx) => {
     const { tx } = ctx;
@@ -157,13 +157,14 @@ export const overview = defineAction({
       select period, limit_cents from spend_limits where scope_type = 'platform' and meter_key = '*' and measure = 'cost' and deleted_at is null`);
     const kill = await tx.execute<{ reason: string }>(sql`
       select reason from spend_kill_switches where scope_type = 'platform' and released_at is null and deleted_at is null limit 1`);
-    const activity = await tx.execute<{ id: string; occurred_at: Date; action: string; actor_name: string | null; org_name: string | null; outcome: string }>(sql`
-      select a.id, a.occurred_at, a.action, u.display_name as actor_name, o.name as org_name, a.outcome
+    const activity = await tx.execute<{ id: string; occurred_at: Date; action: string; actor_name: string | null; org_name: string | null; organization_id: string | null; target_type: string | null; target_id: string | null; outcome: string }>(sql`
+      select a.id, a.occurred_at, a.action, u.display_name as actor_name, o.name as org_name, a.organization_id, a.target_type, a.target_id, a.outcome
       from audit_events a
       left join users u on u.id = a.actor_user_id
       left join organizations o on o.id = a.organization_id
       where a.occurred_at > now() - interval '30 days'
         and (a.action like 'platform.%' or a.action like 'team.invitation.accept')
+        and a.action not like '%.list' and a.action not like '%.get'
       order by a.occurred_at desc, a.id desc limit 8`);
     const s = spend.rows[0];
     return {
@@ -189,7 +190,7 @@ export const overview = defineAction({
         pausedReason: kill.rows[0]?.reason ?? null,
       },
       whatsapp: { monthCostCents: Number(s?.wa_cost ?? 0), monthChargedCents: Number(s?.wa_amount ?? 0), monthMessages: Number(s?.wa_qty ?? 0) },
-      recentActivity: activity.rows.map((a) => ({ id: a.id, occurredAt: iso(new Date(a.occurred_at)), action: a.action, actorName: a.actor_name, organizationName: a.org_name, outcome: a.outcome })),
+      recentActivity: activity.rows.map((a) => ({ id: a.id, occurredAt: iso(new Date(a.occurred_at)), action: a.action, actorName: a.actor_name, organizationName: a.org_name, organizationId: a.organization_id, targetType: a.target_type, targetId: a.target_id, outcome: a.outcome })),
     };
   },
 });
@@ -271,6 +272,51 @@ async function uniqueOrgSlug(tx: Tx, name: string): Promise<string> {
     slug = `${base}-${i}`;
   }
 }
+
+export const getOrganizationDetail = defineAction({
+  ...platform,
+  id: 'platform.organization.get',
+  method: 'GET',
+  path: '/founder/organizations/{organizationId}',
+  summary: S('Ver uma clínica assinante', 'View a subscribing clinic', 'Ver una clínica suscriptora'),
+  tags: ['founder'],
+  permission: 'platform.organization.read',
+  audit: 'none',
+  ai: 'read',
+  input: z.object({ organizationId: zId() }),
+  output: z.object({
+    id: zId(),
+    name: z.string(),
+    legalName: z.string().nullable(),
+    slug: z.string(),
+    status: z.enum(['active', 'suspended']),
+    timeZone: z.string(),
+    createdAt: zIso(),
+    membersCount: z.number().int(),
+    clinics: z.array(z.object({ id: zId(), name: z.string(), city: z.string().nullable(), state: z.string().nullable(), status: z.string() })),
+    subscriptionId: zId().nullable(),
+  }),
+  handler: async (ctx, input) => {
+    const [o] = await ctx.tx.select().from(organizations).where(and(eq(organizations.id, input.organizationId), isNull(organizations.deletedAt)));
+    if (!o) throw new AppError('not_found');
+    const units = await ctx.tx.select().from(clinics).where(and(eq(clinics.organizationId, o.id), isNull(clinics.deletedAt))).orderBy(clinics.name);
+    const counts = await ctx.tx.execute<{ members: number; subscription_id: string | null }>(sql`
+      select (select count(*)::int from memberships where organization_id = ${o.id} and deleted_at is null) as members,
+             (select id from subscriptions where organization_id = ${o.id} and deleted_at is null order by created_at desc limit 1) as subscription_id`);
+    return {
+      id: o.id,
+      name: o.name,
+      legalName: o.legalName,
+      slug: o.slug,
+      status: o.status,
+      timeZone: o.timeZone,
+      createdAt: iso(o.createdAt),
+      membersCount: Number(counts.rows[0]?.members ?? 0),
+      clinics: units.map((c) => ({ id: c.id, name: c.name, city: c.city, state: c.state, status: c.status })),
+      subscriptionId: counts.rows[0]?.subscription_id ?? null,
+    };
+  },
+});
 
 export const createOrganization = defineAction({
   ...platform,
@@ -582,4 +628,4 @@ export const platformAudit = defineAction({
   handler: async (ctx, input) => auditPage(ctx.tx, input),
 });
 
-export const founderOrgActions = [overview, listOrganizations, createOrganization, setOrganizationStatus, listUsers, manageUser, resetUserMfa, platformAudit];
+export const founderOrgActions = [overview, listOrganizations, getOrganizationDetail, createOrganization, setOrganizationStatus, listUsers, manageUser, resetUserMfa, platformAudit];

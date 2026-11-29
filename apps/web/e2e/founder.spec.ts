@@ -10,6 +10,10 @@ test.describe.configure({ mode: 'serial' });
 
 let page: Page;
 
+/** A field by its visible label (required fields add a hidden "(obrigatório)" to the name). */
+const field = (scope: Pick<Page, 'getByLabel'>, label: string) =>
+  scope.getByLabel(new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( \\(obrigatório\\))?$`));
+
 test.beforeAll(async ({ browser }: { browser: Browser }) => {
   const context = await browser.newContext({ locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', viewport: { width: 1440, height: 900 } });
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: 'http://localhost:3000' }).catch(() => undefined);
@@ -27,11 +31,11 @@ async function createPlan(name: string, opts: { modules?: string[]; limits?: Rec
   await page.getByRole('link', { name: 'Novo plano' }).first().click();
   await expect(page).toHaveURL(/\/founder\/planos\/novo$/);
   const sheet = page.getByRole('dialog').filter({ has: page.getByRole('heading', { name: 'Novo plano' }) });
-  await sheet.getByLabel('Nome', { exact: true }).fill(name);
-  await sheet.getByLabel('Mensal').fill('19900');
-  await sheet.getByLabel('Anual').fill('199000');
+  await field(sheet, 'Nome').fill(name);
+  await field(sheet, 'Mensal').fill('19900');
+  await field(sheet, 'Anual').fill('199000');
   for (const m of opts.modules ?? []) await sheet.getByRole('switch', { name: m, exact: true }).click();
-  for (const [label, value] of Object.entries(opts.limits ?? {})) await sheet.getByLabel(label, { exact: true }).fill(value);
+  for (const [label, value] of Object.entries(opts.limits ?? {})) await field(sheet, label).fill(value);
   await sheet.getByRole('button', { name: 'Criar plano' }).click();
   await expect(page).toHaveURL(/\/founder\/planos\?plano=[0-9a-f-]{36}$/);
   return new URL(page.url()).searchParams.get('plano') ?? '';
@@ -51,12 +55,12 @@ test('a plan created in the "Novo plano" overlay appears in the list and opens i
   await expect(editor.getByRole('switch', { name: 'Face AI', exact: true })).toBeChecked();
   await expect(editor.getByRole('switch', { name: 'Copilot', exact: true })).toBeChecked();
   await expect(editor.getByRole('switch', { name: 'API', exact: true })).not.toBeChecked();
-  await expect(editor.getByLabel('Profissionais', { exact: true })).toHaveValue('4');
-  await expect(editor.getByLabel('Créditos de IA', { exact: true })).toHaveValue('1.500');
-  await expect(editor.getByLabel('Pacientes ativos', { exact: true })).toHaveValue('0');
+  await expect(field(editor, 'Profissionais')).toHaveValue('4');
+  await expect(field(editor, 'Créditos de IA')).toHaveValue('1.500');
+  await expect(field(editor, 'Pacientes ativos')).toHaveValue('0');
 
   // Saving in place keeps the page and confirms it.
-  await editor.getByLabel('Profissionais', { exact: true }).fill('6');
+  await field(editor, 'Profissionais').fill('6');
   await editor.getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByText('Alterações salvas').first()).toBeVisible();
   await page.reload();
@@ -69,10 +73,10 @@ test('a promo code (percent, 3 cycles, max uses, eligible plan) appears in the c
   await page.getByRole('link', { name: 'Novo código' }).click();
   await expect(page).toHaveURL(/\/founder\/promocoes\/codigos\/novo$/);
   const sheet = page.getByRole('dialog').filter({ has: page.getByRole('heading', { name: 'Novo código' }) });
-  await sheet.getByLabel('Código', { exact: true }).fill(code);
-  await sheet.getByLabel('Percentual de desconto').fill('25');
-  await sheet.getByLabel('Ciclos de cobrança').fill('3');
-  await sheet.getByLabel('Máximo de usos').fill('100');
+  await field(sheet, 'Código').fill(code);
+  await field(sheet, 'Percentual de desconto').fill('25');
+  await field(sheet, 'Ciclos de cobrança').fill('3');
+  await field(sheet, 'Máximo de usos').fill('100');
   await sheet.getByRole('checkbox', { name: 'Pro 3D', exact: true }).check();
   await sheet.getByRole('button', { name: 'Criar código' }).click();
 
@@ -86,7 +90,7 @@ test('a promo code (percent, 3 cycles, max uses, eligible plan) appears in the c
   // The plans page creates (or copies) the code's link with the "link" button.
   await page.goto('/founder/planos');
   await page.getByRole('button', { name: `Link do código ${code}` }).click();
-  const linkField = page.getByLabel(`Link de ${code}`);
+  const linkField = field(page, `Link de ${code}`);
   await expect(linkField).toHaveValue(new RegExp(`/p/${code.toLowerCase()}`));
 });
 
@@ -98,7 +102,7 @@ test('deleting a plan moves it to the trash (with a reason) and restoring brings
   await editor.getByRole('button', { name: 'Excluir', exact: true }).click();
   const confirm = page.getByRole('alertdialog');
   await expect(confirm.getByRole('button', { name: 'Excluir' })).toBeDisabled();
-  await confirm.getByLabel('Motivo').fill('Plano de teste automatizado');
+  await field(confirm, 'Motivo').fill('Plano de teste automatizado');
   await confirm.getByRole('button', { name: 'Excluir' }).click();
   await expect(page.getByText('Plano movido para a lixeira')).toBeVisible();
   await expect(page.locator(`[data-plan-card="${name}"]`)).toHaveCount(0);
@@ -131,7 +135,7 @@ test('the overview shows real numbers and the kill switch pauses and resumes spe
   const confirmWithReason = async (button: string, reason: string) => {
     const dialog = page.getByRole('alertdialog').or(page.getByRole('dialog')).filter({ has: page.getByLabel('Motivo') });
     await expect(dialog.getByRole('button', { name: button })).toBeDisabled();
-    await dialog.getByLabel('Motivo').fill(reason);
+    await field(dialog, 'Motivo').fill(reason);
     await dialog.getByRole('button', { name: button }).click();
     // Sensitive action: re-authentication may be asked if the step-up window has closed.
     const stepUp = page.getByRole('dialog').filter({ has: page.getByRole('heading', { name: 'Confirme que é você' }) });

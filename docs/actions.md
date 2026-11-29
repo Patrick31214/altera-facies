@@ -84,6 +84,7 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `platform.kill_switch.activate` | `POST /v1/founder/spend/kill-switch/activate` | `platform.kill_switch.manage` | session | none | yes | never | mutation |  | Pausar todos os gastos (kill switch) |
 | `platform.kill_switch.release` | `POST /v1/founder/spend/kill-switch/release` | `platform.kill_switch.manage` | session | none | yes | never | mutation |  | Retomar os gastos |
 | `platform.organization.create` | `POST /v1/founder/organizations` | `platform.organization.manage` | session | none |  | propose | mutation |  | Cadastrar uma organização com suas unidades e convidar o proprietário |
+| `platform.organization.get` | `GET /v1/founder/organizations/{organizationId}` | `platform.organization.read` | session | none |  | read | none |  | Ver uma clínica assinante |
 | `platform.organization.list` | `GET /v1/founder/organizations` | `platform.organization.read` | session | none |  | read | none |  | Listar clínicas assinantes |
 | `platform.organization.set_status` | `POST /v1/founder/organizations/{organizationId}/status` | `platform.organization.manage` | session | none |  | propose | mutation |  | Suspender ou reativar uma organização |
 | `platform.overview.get` | `GET /v1/founder/overview` | `platform.overview.read` | session | none |  | read | none |  | Visão geral da plataforma |
@@ -98,6 +99,7 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `platform.plan.update` | `PATCH /v1/founder/plans/{planId}` | `platform.plan.manage` | session | none |  | propose | mutation |  | Editar um plano |
 | `platform.promo_code.create` | `POST /v1/founder/promo-codes` | `platform.promo.manage` | session | none |  | propose | mutation |  | Criar um código promocional |
 | `platform.promo_code.delete` | `POST /v1/founder/promo-codes/{promoCodeId}/delete` | `platform.promo.manage` | session | none |  | propose | mutation |  | Excluir um código (recuperável) |
+| `platform.promo_code.get` | `GET /v1/founder/promo-codes/{promoCodeId}` | `platform.promo.read` | session | none |  | read | none |  | Ver um código promocional |
 | `platform.promo_code.list` | `GET /v1/founder/promo-codes` | `platform.promo.read` | session | none |  | read | none |  | Listar códigos promocionais |
 | `platform.promo_code.restore` | `POST /v1/founder/promo-codes/{promoCodeId}/restore` | `platform.promo.manage` | session | none |  | propose | mutation |  | Restaurar um código |
 | `platform.promo_code.update` | `PATCH /v1/founder/promo-codes/{promoCodeId}` | `platform.promo.manage` | session | none |  | propose | mutation |  | Editar um código promocional |
@@ -112,6 +114,7 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `platform.spend.summary` | `GET /v1/founder/spend/summary` | `platform.spend.read` | session | none |  | read | none |  | Resumo de gastos e limites |
 | `platform.subscription.change_plan` | `POST /v1/founder/subscriptions/{subscriptionId}/change-plan` | `platform.subscription.manage` | session | none | yes | propose | mutation |  | Trocar o plano de uma clínica |
 | `platform.subscription.create` | `POST /v1/founder/subscriptions` | `platform.subscription.manage` | session | none | yes | propose | mutation |  | Assinar um plano para uma clínica |
+| `platform.subscription.get_overrides` | `GET /v1/founder/subscriptions/{subscriptionId}/overrides` | `platform.subscription.read` | session | none |  | read | none |  | Ajustes de recursos de uma assinatura |
 | `platform.subscription.list` | `GET /v1/founder/subscriptions` | `platform.subscription.read` | session | none |  | read | none |  | Listar assinaturas das clínicas |
 | `platform.subscription.set_overrides` | `PUT /v1/founder/subscriptions/{subscriptionId}/overrides` | `platform.subscription.manage` | session | none | yes | propose | mutation |  | Ajustar recursos de uma assinatura |
 | `platform.subscription.set_status` | `POST /v1/founder/subscriptions/{subscriptionId}/status` | `platform.subscription.manage` | session | none | yes | propose | mutation |  | Pausar, retomar ou cancelar uma assinatura |

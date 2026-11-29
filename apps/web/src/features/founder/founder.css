@@ -23,7 +23,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 520px) {
+@media (max-width: 340px) {
   .founder-kpis {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -572,5 +572,19 @@
 @media (max-width: 720px) {
   .founder-perm__flag {
     justify-content: flex-start;
+  }
+}
+
+/* Phones and small tablets: the plan list becomes a horizontal strip above the editor. */
+@media (max-width: 899px) {
+  .founder-plan-list {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(210px, 72%);
+    overflow-x: auto;
+    padding: 2px 2px 8px;
+    scroll-snap-type: x proximity;
+  }
+  .founder-plan-list > li {
+    scroll-snap-align: start;
   }
 }

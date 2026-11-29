@@ -3,12 +3,12 @@
 import { Button, Emph, EmptyState, Icon, PillTabs, TopBar } from '@af/ui';
 import { Gift, Plus, Ticket, Trash } from '@phosphor-icons/react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { FounderTopActions } from '@/components/shell/FounderShell';
 import { useApp } from '@/lib/app-context';
 import { PlanStatusPill, useFmt } from '../shared';
 import type { Plan, PromoCode, PromoLink, UsageMeter } from '../types';
-import { PlanEditor, plansHref, type PlansViewKey } from './PlanEditor';
+import { PlanEditor, plansHref, usePendingRefresh, type PlansViewKey } from './PlanEditor';
 import { CodesCard, PromoPlansCard, ReferralCard } from './PlansSide';
 import '../founder.css';
 
@@ -29,6 +29,7 @@ export function PlansView({ view, plans, deleted, selected, codes, links, meters
   const { t, can } = useApp();
   const router = useRouter();
   const fmt = useFmt();
+  usePendingRefresh(`${usePathname()}?${useSearchParams().toString()}`);
   const current = plans.filter((p) => p.status !== 'archived');
   const archived = plans.filter((p) => p.status === 'archived');
   const list = view === 'lixeira' ? (deleted ?? []) : view === 'arquivados' ? archived : current;

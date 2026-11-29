@@ -141,6 +141,20 @@ export const listPromoCodes = defineAction({
   },
 });
 
+export const getPromoCode = defineAction({
+  ...platform,
+  id: 'platform.promo_code.get',
+  method: 'GET',
+  path: '/founder/promo-codes/{promoCodeId}',
+  summary: S('Ver um código promocional', 'View a promo code', 'Ver un código promocional'),
+  permission: 'platform.promo.read',
+  audit: 'none',
+  ai: 'read',
+  input: z.object({ promoCodeId: zId() }),
+  output: zPromoCode,
+  handler: async (ctx, input) => onePromo(ctx.tx, input.promoCodeId),
+});
+
 export const createPromoCode = defineAction({
   ...platform,
   id: 'platform.promo_code.create',
@@ -563,6 +577,7 @@ export const listRedemptions = defineAction({
 
 export const promoActions = [
   listPromoCodes,
+  getPromoCode,
   createPromoCode,
   updatePromoCode,
   deletePromoCode,

@@ -278,7 +278,7 @@ export const spendSummary = defineAction({
       order by k.activated_at desc limit 100`);
     return {
       counters: await counters(ctx.tx, 'platform'),
-      limits: await limitsWithUsage(ctx.tx, { all: true }),
+      limits: await limitsWithUsage(ctx.tx, { all: true }, true),
       killSwitch: await killSwitchState(ctx.tx, null),
       pausedOrganizations: paused.rows.map((p) => ({ organizationId: p.organization_id, organizationName: p.name, reason: p.reason, activatedAt: iso(new Date(p.activated_at)) })),
       topOrganizations: top.rows.map((r) => ({ organizationId: r.organization_id, organizationName: r.name, amountCents: Number(r.amount_cents), costCents: Number(r.cost_cents) })),

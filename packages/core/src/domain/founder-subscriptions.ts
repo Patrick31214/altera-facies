@@ -386,6 +386,29 @@ export const setSubscriptionOverrides = defineAction({
   },
 });
 
+export const getSubscriptionOverrides = defineAction({
+  ...platform,
+  id: 'platform.subscription.get_overrides',
+  method: 'GET',
+  path: '/founder/subscriptions/{subscriptionId}/overrides',
+  summary: S('Ajustes de recursos de uma assinatura', 'A subscription’s feature adjustments', 'Ajustes de recursos de una suscripción'),
+  permission: 'platform.subscription.read',
+  audit: 'none',
+  ai: 'read',
+  input: z.object({ subscriptionId: zId() }),
+  output: z.object({
+    overrides: z.array(z.object({ key: z.string(), enabled: z.boolean(), limitValue: z.number().int().nullable(), reason: z.string().nullable(), expiresAt: zIso().nullable() })),
+  }),
+  handler: async (ctx, input) => {
+    const rows = await ctx.tx
+      .select()
+      .from(subscriptionEntitlementOverrides)
+      .where(and(eq(subscriptionEntitlementOverrides.subscriptionId, input.subscriptionId), isNull(subscriptionEntitlementOverrides.deletedAt)))
+      .orderBy(subscriptionEntitlementOverrides.entitlementKey);
+    return { overrides: rows.map((o) => ({ key: o.entitlementKey, enabled: o.enabled, limitValue: o.limitValue, reason: o.reason, expiresAt: isoOrNull(o.expiresAt) })) };
+  },
+});
+
 export const providerStatus = defineAction({
   ...platform,
   id: 'platform.billing.provider_status',
@@ -460,6 +483,7 @@ export const subscriptionActions = [
   changeSubscriptionPlan,
   setSubscriptionStatus,
   setSubscriptionOverrides,
+  getSubscriptionOverrides,
   providerStatus,
   getEntitlements,
   getOrgSubscription,

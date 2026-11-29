@@ -74,7 +74,7 @@ export async function resolveEntitlements(db: DbOrTx, organizationId: string): P
             status: first.status,
             planId: first.plan_id,
             planName: first.plan_name,
-            trialEndsAt: first.trial_ends_at,
+            trialEndsAt: first.trial_ends_at ? new Date(first.trial_ends_at) : null,
           }
         : null,
     enabled,

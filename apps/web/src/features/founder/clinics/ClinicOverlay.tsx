@@ -134,9 +134,11 @@ export function ClinicOverlay({ mode, data }: { mode: 'intercepted' | 'page'; da
                     </p>
                   ) : (
                     <div className="stack">
-                      <Pill tone="warn" size="sm">
-                        {t('founder.clinics.providerNotConnected')}
-                      </Pill>
+                      <div className="row">
+                        <Pill tone="warn" size="sm">
+                          {t('founder.clinics.providerNotConnected')}
+                        </Pill>
+                      </div>
                       <p className="muted small">{t('founder.clinics.providerNotConnectedBody')}</p>
                     </div>
                   )}

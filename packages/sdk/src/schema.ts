@@ -1124,6 +1124,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/founder/organizations/{organizationId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Ver uma clínica assinante
+     * @description View a subscribing clinic
+     */
+    get: operations['platformOrganizationGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/founder/organizations/{organizationId}/status': {
     parameters: {
       query?: never;
@@ -1356,6 +1376,30 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/founder/promo-codes/{promoCodeId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Ver um código promocional
+     * @description View a promo code
+     */
+    get: operations['platformPromoCodeGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Editar um código promocional
+     * @description Edit a promo code
+     */
+    patch: operations['platformPromoCodeUpdate'];
+    trace?: never;
+  };
   '/founder/promo-codes/{promoCodeId}/restore': {
     parameters: {
       query?: never;
@@ -1374,26 +1418,6 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
-    trace?: never;
-  };
-  '/founder/promo-codes/{promoCodeId}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /**
-     * Editar um código promocional
-     * @description Edit a promo code
-     */
-    patch: operations['platformPromoCodeUpdate'];
     trace?: never;
   };
   '/founder/promo-links': {
@@ -1611,7 +1635,11 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /**
+     * Ajustes de recursos de uma assinatura
+     * @description A subscription’s feature adjustments
+     */
+    get: operations['platformSubscriptionGetOverrides'];
     /**
      * Ajustar recursos de uma assinatura
      * @description Adjust a subscription’s features
@@ -4755,6 +4783,50 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  platformOrganizationGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        organizationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            legalName: string | null;
+            slug: string;
+            /** @enum {string} */
+            status: 'active' | 'suspended';
+            timeZone: string;
+            /** Format: date-time */
+            createdAt: string;
+            membersCount: number;
+            clinics: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              city: string | null;
+              state: string | null;
+              status: string;
+            }[];
+            subscriptionId: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   platformOrganizationSetStatus: {
     parameters: {
       query?: never;
@@ -4850,6 +4922,9 @@ export interface operations {
               action: string;
               actorName: string | null;
               organizationName: string | null;
+              organizationId: string | null;
+              targetType: string | null;
+              targetId: string | null;
               outcome: string;
             }[];
           };
@@ -5606,22 +5681,16 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
-  platformPromoCodeRestore: {
+  platformPromoCodeGet: {
     parameters: {
       query?: never;
-      header?: {
-        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
-      };
+      header?: never;
       path: {
         promoCodeId: string;
       };
       cookie?: never;
     };
-    requestBody: {
-      content: {
-        'application/json': Record<string, never>;
-      };
-    };
+    requestBody?: never;
     responses: {
       /** @description OK */
       200: {
@@ -5687,6 +5756,58 @@ export interface operations {
           /** @enum {string} */
           status?: 'active' | 'paused' | 'archived';
         };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            description: string | null;
+            /** @enum {string} */
+            discountKind: 'percent' | 'fixed';
+            percentBp: number | null;
+            amountOffCents: number | null;
+            durationCycles: number | null;
+            maxRedemptions: number | null;
+            perCustomerLimit: number;
+            validFrom: string | null;
+            validUntil: string | null;
+            firstPurchaseOnly: boolean;
+            planIds: string[];
+            /** @enum {string} */
+            status: 'active' | 'paused' | 'archived';
+            redemptionsCount: number;
+            linksCount: number;
+            deleted: boolean;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPromoCodeRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        promoCodeId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
       };
     };
     responses: {
@@ -6343,6 +6464,37 @@ export interface operations {
             currentPeriodEnd: string;
             canceledAt: string | null;
             provider: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformSubscriptionGetOverrides: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        subscriptionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            overrides: {
+              key: string;
+              enabled: boolean;
+              limitValue: number | null;
+              reason: string | null;
+              expiresAt: string | null;
+            }[];
           };
         };
       };

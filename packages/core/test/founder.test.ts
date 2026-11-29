@@ -245,3 +245,25 @@ describe('overview, organizations, audit and flags', () => {
     expect(AppError).toBeDefined();
   });
 });
+
+describe('console read endpoints', () => {
+  it('reads one organization, one promo code, a subscription’s overrides, and trial entitlements', async () => {
+    const orgs = await call<{ items: { id: string; name: string }[] }>(h, 'platform.organization.list', { q: 'Sorriso' }, { session: founder });
+    const sv = orgs.items[0]!;
+    const detail = await call<{ name: string; clinics: unknown[]; membersCount: number; subscriptionId: string | null }>(h, 'platform.organization.get', { organizationId: sv.id }, { session: founder });
+    expect(detail).toMatchObject({ name: 'Sorriso Vivo', membersCount: 0 });
+    expect(detail.clinics).toHaveLength(1);
+    expect(detail.subscriptionId).not.toBeNull();
+    // A trialing subscription resolves entitlements (trial end read from raw SQL).
+    const ent = await call<{ subscription: { status: string; trialEndsAt: string } }>(h, 'billing.entitlement.get', {}, { session: founder, tenant: { orgId: sv.id } });
+    expect(ent.subscription).toMatchObject({ status: 'trialing' });
+    expect(new Date(ent.subscription.trialEndsAt).getTime()).toBeGreaterThan(Date.now());
+    const codes = await call<{ items: { id: string; code: string }[] }>(h, 'platform.promo_code.list', {}, { session: founder });
+    const one = await call<{ code: string }>(h, 'platform.promo_code.get', { promoCodeId: codes.items[0]!.id }, { session: founder });
+    expect(one.code).toBe(codes.items[0]!.code);
+    const subs = await call<{ items: { id: string; organizationId: string }[] }>(h, 'platform.subscription.list', {}, { session: founder });
+    const aurora = subs.items.find((s) => s.organizationId === orgId)!;
+    const ov = await call<{ overrides: { key: string; limitValue: number | null }[] }>(h, 'platform.subscription.get_overrides', { subscriptionId: aurora.id }, { session: founder });
+    expect(ov.overrides.map((o) => o.key)).toEqual(['limit.seats', 'module.marketing_ai']);
+  });
+});

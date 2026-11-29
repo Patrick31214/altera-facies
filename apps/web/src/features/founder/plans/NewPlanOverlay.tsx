@@ -10,7 +10,7 @@ import { draftFromEntitlements } from '../entitlements';
 import { ActionError, useFmt } from '../shared';
 import type { Plan, UsageMeter } from '../types';
 import { IdentityFields, LimitsFields, ModulesGrid, PricingFields, PromoFields, WhatsappChoice } from './PlanFields';
-import { plansHref } from './PlanEditor';
+import { navigateAfterChange, navigateAfterClosing, plansHref } from './PlanEditor';
 import { bodyFromDraft, newPlanDraft, previewMarginBp, promoDraftFrom, type PlanDraft } from './planDraft';
 
 /**
@@ -39,6 +39,8 @@ export function NewPlanOverlay({
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const margin = previewMarginBp(d, meters);
+  // Intercepted: close the overlay first, then open the new plan; opened directly: go straight there.
+  const go = (href: string) => (mode === 'intercepted' ? navigateAfterClosing(router, href) : navigateAfterChange(router, href));
   const formId = promotion ? 'founder-new-promo' : 'founder-new-plan';
 
   const submit = async () => {
@@ -47,7 +49,7 @@ export function NewPlanOverlay({
     try {
       const plan = await call((api) => api.POST('/founder/plans', { body: bodyFromDraft(d) }));
       toast.success(promotion ? t('founder.plan.promoCreated', { name: plan.name }) : t('founder.plan.created', { name: plan.name }));
-      router.replace(plansHref(plan.status === 'archived' ? 'arquivados' : 'atuais', plan.id), { scroll: false });
+      go(plansHref(plan.status === 'archived' ? 'arquivados' : 'atuais', plan.id));
     } catch (e) {
       setError(e);
     } finally {

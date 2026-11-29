@@ -46,7 +46,9 @@ export async function ClinicOverlayLoader({ mode, organizationId }: { mode: 'int
     load(api.GET('/founder/plans', { params: { query: { view: 'all' } } })),
     load(api.GET('/founder/billing/provider')),
     load(api.GET('/founder/spend/summary')),
-    load(api.GET('/org/entitlements', { params: { header } })),
+    // Secondary information: the resolved features. If the API cannot resolve them, the overlay still
+    // opens (values show as "—") instead of failing as a whole.
+    load(api.GET('/org/entitlements', { params: { header } })).catch(() => null),
   ]);
   // The list row carries the member count and the deleted flag (found by name, matched by id).
   let row = null;
