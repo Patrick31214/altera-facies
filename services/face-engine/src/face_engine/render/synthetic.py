@@ -22,6 +22,10 @@ from face_engine.render.raster import RasterResult, rasterize
 from face_engine.types import F32, F64, I32, U8, Arr
 
 
+HAIRLINE_ABOVE_FOREHEAD_M = 0.014
+"""Synthetic hairline height above MediaPipe landmark 10 on the midline (ground truth for the trichion)."""
+
+
 def _inside(points_xy: F64, polygon_xy: F64) -> Arr:
     return points_in_polygon(points_xy, polygon_xy)
 
@@ -93,6 +97,12 @@ def paint_synthetic_texture(
         nostril = d < 0.0035
         colour[nostril] = colour[nostril] * 0.4
 
+    # Hair: everything above a hairline curve that sits HAIRLINE_ABOVE_FOREHEAD_M above the top forehead landmark
+    # on the midline and recedes at the temples, plus the back and top of the head.
+    top = lm[10]
+    hair_y = top[1] + HAIRLINE_ABOVE_FOREHEAD_M + 0.25 * (P[:, 0] / 0.06) ** 2 * 0.02
+    hair = (P[:, 1] > hair_y) | ((P[:, 2] < top[2] - 0.11) & (P[:, 1] > lm[234, 1]))
+    colour[hair] = np.array([0.16, 0.11, 0.08]) * (1.0 + 0.08 * noise[rows[hair], cols[hair], None])
     tex = np.zeros((size, size, 3), dtype=np.float64)
     tex[rows, cols] = colour
     # Pad the layout so bilinear sampling near seams never reads black.

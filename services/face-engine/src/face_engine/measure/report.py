@@ -4,7 +4,9 @@ All values are reported in millimetres or degrees. Landmarks are the MediaPipe p
 surface (see `landmarks.canonical.NAMED`); profile measurements use the mesh's midsagittal section.
 
 Definitions
-- Facial thirds: vertical distances trichion(est.)-glabella, glabella-subnasale, subnasale-menton.
+- Facial thirds: vertical distances trichion-glabella, glabella-subnasale, subnasale-menton. The trichion is
+  the hairline detected in the frontal image (`measure.hairline`); when it is not visible, the top forehead
+  landmark is used and `upperBoundary` says "forehead_landmark".
 - Bizygomatic width: zygion right-left; bigonial width: gonion right-left (3D distances).
 - Eyebrow height: brow apex above the mid-point of the same eye's canthi; difference = left - right.
 - Upper:lower lip ratio: vermilion heights labrale superius-stomion and stomion-labrale inferius.
@@ -21,6 +23,7 @@ import math
 import numpy as np
 
 from face_engine.landmarks.canonical import NAMED, REGIONS
+from face_engine.measure.hairline import SurfacePoint
 from face_engine.morphable.assets import ModelAssets
 from face_engine.types import F64, Arr
 
@@ -31,9 +34,22 @@ def _r(x: float, nd: int = 2) -> float:
     return round(float(x), nd)
 
 
-def named_landmarks(assets: ModelAssets, vertices: F64) -> dict[str, list[float]]:
+def trichion_point(assets: ModelAssets, vertices: F64, trichion: SurfacePoint | None) -> F64 | None:
+    if trichion is None:
+        return None
+    tri = assets.model.faces[trichion.face_index]
+    return np.asarray((vertices[tri] * trichion.bary[:, None]).sum(axis=0), dtype=np.float64)
+
+
+def named_landmarks(
+    assets: ModelAssets, vertices: F64, *, trichion: SurfacePoint | None = None
+) -> dict[str, list[float]]:
     lm = assets.landmarks(vertices)
-    return {name: [_r(c, 6) for c in lm[idx]] for name, idx in sorted(NAMED.items())}
+    out = {name: [_r(c, 6) for c in lm[idx]] for name, idx in sorted(NAMED.items())}
+    tp = trichion_point(assets, vertices, trichion)
+    if tp is not None:
+        out["trichion"] = [_r(c, 6) for c in tp]
+    return out
 
 
 def midsagittal_profile(vertices: F64, faces: Arr, plane_n: F64, plane_d: float) -> F64:
@@ -101,14 +117,18 @@ def nasolabial_angle(assets: ModelAssets, vertices: F64, n: F64, d: float) -> fl
     return _angle_deg(direction(prof[col]), direction(prof[lip]))
 
 
-def measure(assets: ModelAssets, vertices: F64, *, profile_visible: bool) -> dict[str, object]:
+def measure(
+    assets: ModelAssets, vertices: F64, *, profile_visible: bool, trichion: SurfacePoint | None = None
+) -> dict[str, object]:
     lm = assets.landmarks(vertices)
+    tp = trichion_point(assets, vertices, trichion)
 
     def p(name: str) -> F64:
         return np.asarray(lm[NAMED[name]])
 
     y = np.array([0.0, 1.0, 0.0])
-    upper = float((p("trichion_estimated") - p("glabella")) @ y) * MM
+    top = tp if tp is not None else p("trichion_estimated")
+    upper = float((top - p("glabella")) @ y) * MM
     middle = float((p("glabella") - p("subnasale")) @ y) * MM
     lower = float((p("subnasale") - p("menton")) @ y) * MM
     total = upper + middle + lower
@@ -152,7 +172,7 @@ def measure(assets: ModelAssets, vertices: F64, *, profile_visible: bool) -> dic
             "upperPercent": _r(100.0 * upper / total, 1),
             "middlePercent": _r(100.0 * middle / total, 1),
             "lowerPercent": _r(100.0 * lower / total, 1),
-            "upperBoundary": "estimated_hairline",
+            "upperBoundary": "hairline_detected" if tp is not None else "forehead_landmark",
         },
         "bizygomaticWidthMm": _r(float(np.linalg.norm(p("zygion_right") - p("zygion_left"))) * MM),
         "bigonialWidthMm": _r(float(np.linalg.norm(p("gonion_right") - p("gonion_left"))) * MM),

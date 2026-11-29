@@ -47,11 +47,16 @@ MIN_LUMA = 60.0
 MAX_LUMA = 215.0
 MAX_CLIPPED_HIGH = 0.08
 MAX_CLIPPED_LOW = 0.15
-MAX_SIDE_RATIO = 1.8
+MAX_SIDE_RATIO = 1.45
 MAX_MOUTH_OPEN = 0.06
 MIN_EYE_OPEN = 0.13
 MAX_MOUTH_WIDTH = 0.72
-MAX_BROW_HEIGHT = 0.175
+# Brow-to-eye height varies a lot between people (measured 0.11-0.13 on real neutral faces, up to 0.18 on
+# naturally high brows); raising the brows adds roughly 40 % and also opens the eyes wider. A brow is "raised"
+# when it is above the natural range, or high *and* the eyes are wide open, so naturally high brows pass.
+MAX_BROW_HEIGHT = 0.19
+RAISED_BROW_HEIGHT = 0.16
+WIDE_EYE_OPEN = 0.29
 MIN_INNER_BROW_GAP = 0.56
 SECOND_FACE_MIN_AREA = 0.15
 
@@ -120,7 +125,9 @@ def expression_issues(m: dict[str, float]) -> list[str]:
         issues.append("smile")
     if m["eyeOpen"] < MIN_EYE_OPEN:
         issues.append("eyes_closed")
-    if m["browHeight"] > MAX_BROW_HEIGHT:
+    if m["browHeight"] > MAX_BROW_HEIGHT or (
+        m["browHeight"] > RAISED_BROW_HEIGHT and m["eyeOpen"] > WIDE_EYE_OPEN
+    ):
         issues.append("brows_raised")
     if m["innerBrowGap"] < MIN_INNER_BROW_GAP:
         issues.append("brows_furrowed")

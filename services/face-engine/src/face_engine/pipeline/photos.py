@@ -12,14 +12,17 @@ import numpy as np
 from face_engine.fitting.photo_fit import ViewObservation, fit_photos
 from face_engine.imaging import DecodedImage, ImageDecodeError, decode_image
 from face_engine.landmarks import canonical as mp
-from face_engine.landmarks.detector import detector
+from face_engine.landmarks.detector import DetectedFace, detector
+from face_engine.measure.hairline import SurfacePoint, cast_to_mesh, detect_hairline_pixel
 from face_engine.morphable.assets import ModelAssets
 from face_engine.morphable.model import JOINT_JAW, N_JOINTS
 from face_engine.pipeline.outputs import HeadResult, ViewRecord
 from face_engine.quality.gate import QualityResult, ViewLabel, evaluate_photo, iris_diameter_px
 from face_engine.texture.bake import BakeView, bake_texture
+from face_engine.types import U8
 
 Progress = Callable[[str, float], None]
+Detect = Callable[[U8], list[DetectedFace]]
 VIEW_ORDER = (ViewLabel.FRONT, ViewLabel.LEFT, ViewLabel.RIGHT)
 
 
@@ -36,8 +39,9 @@ class PhotoInput:
 
 
 def run_quality_gate(
-    photos: list[PhotoInput], locale: str
+    photos: list[PhotoInput], locale: str, detect: Detect | None = None
 ) -> tuple[list[QualityResult], dict[ViewLabel, DecodedImage]]:
+    find = detect or detector().detect
     results: list[QualityResult] = []
     images: dict[ViewLabel, DecodedImage] = {}
     for photo in sorted(photos, key=lambda p: VIEW_ORDER.index(p.label)):
@@ -45,7 +49,7 @@ def run_quality_gate(
             img: DecodedImage | None = decode_image(photo.data)
         except ImageDecodeError:
             img = None
-        faces = detector().detect(img.rgb) if img is not None else []
+        faces = find(img.rgb) if img is not None else []
         q = evaluate_photo(photo.label, img, faces, locale)
         results.append(q)
         if img is not None:
@@ -60,10 +64,12 @@ def reconstruct_photos(
     locale: str,
     texture_size: int,
     progress: Progress,
+    detect: Detect | None = None,
 ) -> HeadResult:
+    """`detect` replaces the MediaPipe detector (ground-truth tests); production always uses MediaPipe."""
     model = assets.model
     progress("quality_gate", 0.05)
-    gate, images = run_quality_gate(photos, locale)
+    gate, images = run_quality_gate(photos, locale, detect)
     gate_report = [q.to_report() for q in gate]
     accepted = [q for q in gate if q.accepted]
     front_ok = any(q.label is ViewLabel.FRONT for q in accepted)
@@ -109,6 +115,15 @@ def reconstruct_photos(
         )
     baked = bake_texture(assets, bake_views, texture_size)
 
+    trichion = None
+    for q, vf in zip(accepted, fit.views, strict=True):
+        if q.label is ViewLabel.FRONT and q.face is not None:
+            pixel = detect_hairline_pixel(images[q.label].rgb, q.face.points[: mp.N_MESH, :2])
+            if pixel is not None:
+                hit = cast_to_mesh(pixel, vf.K, vf.pose, posed, model.faces[assets.skin_face_ids])
+                if hit is not None:
+                    trichion = SurfacePoint(int(assets.skin_face_ids[hit.face_index]), hit.bary)
+
     quality = {
         "status": "accepted" if len(accepted) == len(gate) else "partial",
         "photos": gate_report,
@@ -149,4 +164,5 @@ def reconstruct_photos(
         fitted_expression=fit.psi_fitted,
         fitted_jaw=fit.jaw_fitted,
         views=[ViewRecord(v.label, v.pose, v.K) for v in fit.views],
+        trichion=trichion,
     )

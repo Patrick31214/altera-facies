@@ -15,6 +15,7 @@ from face_engine.anatomy.warp import warp_pack
 from face_engine.export.gltf import build_glb, head_lods
 from face_engine.geometry.camera import Intrinsics, Pose
 from face_engine.landmarks.canonical import N_MESH
+from face_engine.measure.hairline import SurfacePoint
 from face_engine.measure.report import measure, named_landmarks
 from face_engine.morphable.assets import ModelAssets
 from face_engine.pipeline.dumps import dumps
@@ -89,6 +90,8 @@ class HeadResult:
     """(uint16 image, offset_m, scale_m) with value_m = offset + scale * pixel."""
     accuracy_mm: float | None = None
     views: list[ViewRecord] = field(default_factory=list)
+    trichion: SurfacePoint | None = None
+    """Hairline point detected in the frontal image (None when not visible)."""
 
 
 def _png16(img: Arr) -> bytes:
@@ -108,7 +111,7 @@ def finalize(
     files: dict[str, bytes] = {}
     if progress:
         progress("measurements", 0.85)
-    meas = measure(assets, head.vertices, profile_visible=head.profile_visible)
+    meas = measure(assets, head.vertices, profile_visible=head.profile_visible, trichion=head.trichion)
     per_vertex = np.asarray(meas.pop("_perVertexAsymmetryMm"), dtype=np.float32)
     files[FILE_ASYMMETRY] = per_vertex.astype("<f4").tobytes()
 
@@ -161,7 +164,7 @@ def finalize(
     lm = assets.landmarks(head.vertices)
     files[FILE_LANDMARKS] = dumps(
         {
-            "named": named_landmarks(assets, head.vertices),
+            "named": named_landmarks(assets, head.vertices, trichion=head.trichion),
             "mediapipe": [_r(p) for p in lm[:N_MESH]],
             "coordinateSystem": COORDINATES,
         }

@@ -18,9 +18,10 @@ from face_engine.geometry.mesh import MeshQuery
 from face_engine.i18n import t
 from face_engine.landmarks import canonical as mp
 from face_engine.landmarks.detector import detector
+from face_engine.measure.hairline import SurfacePoint, cast_to_mesh, detect_hairline_pixel
 from face_engine.morphable.assets import ModelAssets
 from face_engine.pipeline.outputs import HeadResult, ViewRecord
-from face_engine.pipeline.photos import PhotoInput, QualityRejectedError, reconstruct_photos
+from face_engine.pipeline.photos import Detect, PhotoInput, QualityRejectedError, reconstruct_photos
 from face_engine.quality.gate import FRONT_MAX_YAW, ViewLabel, head_pose
 from face_engine.scan.package import ScanFrame, ScanPackageError, read_scan_package
 from face_engine.scan.register import (
@@ -58,7 +59,7 @@ def _expression_level(frame: ScanFrame) -> float:
     return max(vals) if vals else 0.0
 
 
-def _photos_from_package(frames: list[ScanFrame], locale: str) -> list[PhotoInput]:
+def _photos_from_package(frames: list[ScanFrame], find: Detect) -> list[PhotoInput]:
     """Assign front/left/right from the measured head pose (independent of the app's yaw sign convention)."""
     import io  # noqa: PLC0415
 
@@ -66,7 +67,7 @@ def _photos_from_package(frames: list[ScanFrame], locale: str) -> list[PhotoInpu
 
     scored: list[tuple[float, ScanFrame]] = []
     for f in frames:
-        faces = detector().detect(f.color.rgb)
+        faces = find(f.color.rgb)
         yaw = head_pose(faces[0], f.K_color)[0] if faces else 0.0
         scored.append((yaw, f))
     scored.sort(key=lambda x: abs(x[0]))
@@ -84,7 +85,6 @@ def _photos_from_package(frames: list[ScanFrame], locale: str) -> list[PhotoInpu
         buf = io.BytesIO()
         Image.fromarray(f.color.rgb).save(buf, format="PNG")
         out.append(PhotoInput(label, buf.getvalue()))
-    del locale
     return out
 
 
@@ -108,17 +108,21 @@ def reconstruct_scan(
     texture_size: int,
     device: Device,
     progress: Progress,
+    detect: Detect | None = None,
 ) -> HeadResult:
+    """`detect` replaces the MediaPipe detector (ground-truth tests); production always uses MediaPipe."""
     model = assets.model
+    find = detect or detector().detect
     progress("reading_package", 0.03)
     pkg = read_scan_package(package_path)
     if pkg.mode == "photos":
         return reconstruct_photos(
             assets,
-            _photos_from_package(pkg.frames, locale),
+            _photos_from_package(pkg.frames, find),
             locale=locale,
             texture_size=texture_size,
             progress=progress,
+            detect=detect,
         )
 
     frames = [f for f in pkg.frames if _expression_level(f) <= MAX_EXPRESSION]
@@ -169,7 +173,7 @@ def reconstruct_scan(
     G0 = rigid_init(assets, target)
     front = min(frames, key=lambda f: abs(_frame_yaw(f)))
     lm2d = None
-    faces = detector().detect(front.color.rgb)
+    faces = find(front.color.rgb)
     assert front.face_transform is not None
     to_cv = OPENCV_4 @ np.linalg.inv(front.camera_transform) @ front.face_transform
     if faces:
@@ -221,6 +225,17 @@ def reconstruct_scan(
         views.append(BakeView(f.color.rgb, f.K_color, pose, final, None, reference=f is front))
         records.append(ViewRecord(f"frame_{f.index:04d}", pose, f.K_color))
     baked = bake_texture(assets, views, texture_size, texel_weight=tw)
+
+    trichion = None
+    if faces:
+        pixel = detect_hairline_pixel(front.color.rgb, faces[0].points[: mp.N_MESH, :2])
+        if pixel is not None:
+            Mf = OPENCV_4 @ np.linalg.inv(front.camera_transform) @ front.face_transform @ G
+            hit = cast_to_mesh(
+                pixel, front.K_color, Pose(Mf[:3, :3], Mf[:3, 3]), final, model.faces[assets.skin_face_ids]
+            )
+            if hit is not None:
+                trichion = SurfacePoint(int(assets.skin_face_ids[hit.face_index]), hit.bary)
 
     yaws = [_frame_yaw(f) for f in frames]
     quality: dict[str, Any] = {
@@ -279,6 +294,7 @@ def reconstruct_scan(
         displacement=encode_displacement(disp),
         accuracy_mm=round(accuracy_mm, 2),
         views=records,
+        trichion=trichion,
     )
 
 

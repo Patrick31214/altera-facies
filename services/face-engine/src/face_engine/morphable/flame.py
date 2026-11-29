@@ -10,6 +10,7 @@ legacy `chumpy` arrays used by FLAME pickles. No code from the file can run.
 
 from __future__ import annotations
 
+import codecs
 import hashlib
 import io
 import logging
@@ -132,6 +133,9 @@ class _RestrictedUnpickler(pickle.Unpickler):
             return _reconstructor
         if (module, name) in {("__builtin__", "object"), ("builtins", "object")}:
             return object
+        if (module, name) == ("_codecs", "encode"):
+            # Protocol-2 pickles written by Python 3 encode raw array bytes with codecs.encode (pure function).
+            return codecs.encode
         if module.startswith("scipy.sparse") and name in {"csc_matrix", "csr_matrix", "coo_matrix"}:
             return _SparseStandIn
         if module == "chumpy" or module.startswith("chumpy."):
