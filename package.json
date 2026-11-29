@@ -8,7 +8,7 @@
     "node": ">=22.12.0 <23"
   },
   "scripts": {
-    "dev": "turbo run dev --parallel --filter=@af/api --filter=@af/web --filter=@af/worker",
+    "dev": "turbo run dev --parallel --filter=@af/api --filter=@af/worker --filter=@af/web",
     "build": "turbo run build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
@@ -22,7 +22,8 @@
     "scale": "pnpm --filter @af/api scale",
     "dev:services": "tsx scripts/dev-services.ts",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "third-party": "tsx scripts/third-party.ts"
   },
   "devDependencies": {
     "prettier": "3.10.1",
