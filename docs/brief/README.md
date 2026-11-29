@@ -112,7 +112,8 @@ A premium SaaS for facial-aesthetics (HOF) clinics in Brazil. The entry price is
   - Build 5A: iPhone and iPad app core.
 - **Wave 2 (in parallel, after wave 1 is merged):**
   - Build 2: Clinic and patients (including the PWA layer with push notifications, WhatsApp, the Secretary AI inbox, Care AI, Beauty Plan, the portal and the Passport).
-  - Build 3B: 3D Studio and Face AI on the web.
+  - Build 3B: 3D Studio and Face AI on the web. It also moves the face engine to the newest MediaPipe, which
+    removes the temporary PYSEC-2026-1805 audit exception Patrick approved on 30 Nov 2026.
   - Build 4: Growth and network (pre-marketing, partners, affiliates, agents, workers, support).
 - **Wave 3:**
   - Build 5B: the iPhone and iPad app connected to the real API.
