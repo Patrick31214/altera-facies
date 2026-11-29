@@ -5,7 +5,7 @@
 name: ProfessionalApp
 
 options:
-  bundleIdPrefix: com.example.clinic
+  # Bundle identifiers come from Config/Signing.xcconfig (BUNDLE_ID_PREFIX).
   deploymentTarget:
     iOS: "17.0"
   developmentLanguage: pt-BR

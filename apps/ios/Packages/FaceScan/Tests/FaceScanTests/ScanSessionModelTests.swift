@@ -121,6 +121,19 @@ final class ScanSessionModelTests: XCTestCase {
         try await waitFor { model.phase == .uploaded }
     }
 
+    func testModeIsLockedWhileScanning() async throws {
+        let (model, _) = try await makeModel(source: ScriptedCaptureSource(script: sweep()))
+        model.mode = .photos
+        XCTAssertEqual(model.mode, .photos)
+        model.mode = .truedepth
+        await model.start()
+        model.mode = .photos
+        XCTAssertEqual(model.mode, .truedepth, "the mode cannot change mid-scan")
+        model.cancel()
+        model.mode = .photos
+        XCTAssertEqual(model.mode, .photos)
+    }
+
     func testWithoutPermissionNothingStarts() async throws {
         let (model, _) = try await makeModel(permissions: PermissionSet([.agendaRead]), source: ScriptedCaptureSource(script: sweep()))
         await model.start()
