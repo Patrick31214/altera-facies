@@ -140,6 +140,7 @@ jobs:
       ENCRYPTION_ACTIVE_KEK: ci-kek
       SEED_FOUNDER_EMAIL: founder@altera.local
       RATE_LIMIT_PER_MINUTE: '100000'
+      RATE_LIMIT_ROUTE_MULTIPLIER: '50'
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

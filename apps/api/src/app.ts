@@ -40,6 +40,7 @@ export interface AppOptions {
   readonly allowedOrigins: readonly string[];
   readonly corsOrigins: readonly string[];
   readonly rateLimitPerMinute: number;
+  readonly routeRateLimitMultiplier?: number;
   readonly version: string;
   readonly metricsToken?: string | undefined;
 }
@@ -220,7 +221,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
       config: action.rateLimit
         ? {
             rateLimit: {
-              max: action.rateLimit.max,
+              max: action.rateLimit.max * (opts.routeRateLimitMultiplier ?? 1),
               timeWindow: action.rateLimit.windowSeconds * 1000,
               keyGenerator: (req: FastifyRequest) =>
                 `${action.id}:${action.rateLimit?.by === 'user' && req.actor ? req.actor.userId : req.ip}`,

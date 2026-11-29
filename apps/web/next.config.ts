@@ -20,11 +20,11 @@ const config: NextConfig = {
   outputFileTracingRoot: path.join(import.meta.dirname, '../../'),
   transpilePackages: ['@af/ui', '@af/sdk', '@af/config'],
   // The API is served on the same origin under /v1 (Caddy in production, this rewrite in development).
-  async rewrites() {
-    return [{ source: '/v1/:path*', destination: `${API}/v1/:path*` }];
+  rewrites() {
+    return Promise.resolve([{ source: '/v1/:path*', destination: `${API}/v1/:path*` }]);
   },
-  async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+  headers() {
+    return Promise.resolve([{ source: '/:path*', headers: securityHeaders }]);
   },
 };
 

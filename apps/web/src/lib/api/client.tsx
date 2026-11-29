@@ -3,7 +3,7 @@
 import { ApiError, createApiClient, idempotencyKey, unwrap, type ApiClient } from '@af/sdk';
 import { Button, Modal, TextInput, Field } from '@af/ui';
 import { startAuthentication } from '@simplewebauthn/browser';
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { useApp } from '../app-context';
 import { TENANT_COOKIES } from '../session';
 
@@ -41,19 +41,18 @@ const ApiContext = createContext<ApiContextValue | null>(null);
 
 export function ApiProvider({ children }: { children: ReactNode }) {
   const { selection, locale, t } = useApp();
-  const selRef = useRef(selection);
-  selRef.current = selection;
+  const { orgId, clinicId } = selection;
   const api = useMemo(
     () =>
       createApiClient({
         baseUrl: '/v1',
         csrfToken: () => readCookie('__Host-af_csrf') ?? readCookie('af_csrf'),
         // The Founder console works in the platform space: no tenant headers there.
-        orgId: () => (inPlatformSpace() ? null : selRef.current.orgId),
-        clinicId: () => (inPlatformSpace() ? null : selRef.current.clinicId),
+        orgId: () => (inPlatformSpace() ? null : orgId),
+        clinicId: () => (inPlatformSpace() ? null : clinicId),
         locale: () => locale,
       }),
-    [locale],
+    [locale, orgId, clinicId],
   );
   const [stepUp, setStepUp] = useState<{ resolve: (ok: boolean) => void } | null>(null);
   const askStepUp = useCallback(() => new Promise<boolean>((resolve) => setStepUp({ resolve })), []);
@@ -163,7 +162,6 @@ function StepUpDialog({ api, t, onDone }: { api: ApiClient; t: ReturnType<typeof
             onChange={(e) => setCode(e.target.value)}
             inputMode={mode === 'totp' ? 'numeric' : 'text'}
             autoComplete="one-time-code"
-            autoFocus
           />
         </Field>
       </form>

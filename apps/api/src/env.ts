@@ -47,6 +47,8 @@ export const apiEnvSchema = z.object({
   OTEL_EXPORTER_OTLP_ENDPOINT: z.string().optional(),
   CORS_ORIGINS: list,
   RATE_LIMIT_PER_MINUTE: envInt(600),
+  /** Test stacks only: multiplies per-route limits (end-to-end suites sign in many times from one IP). */
+  RATE_LIMIT_ROUTE_MULTIPLIER: envInt(1),
 });
 
 export type ApiEnv = z.infer<typeof apiEnvSchema>;
@@ -54,5 +56,6 @@ export type ApiEnv = z.infer<typeof apiEnvSchema>;
 export function loadApiEnv(source: NodeJS.ProcessEnv = process.env): ApiEnv {
   const env = parseEnv(apiEnvSchema, source);
   if (env.NODE_ENV === 'production' && !env.COOKIE_SECURE) throw new Error('COOKIE_SECURE must be true in production');
+  if (env.NODE_ENV === 'production' && env.RATE_LIMIT_ROUTE_MULTIPLIER !== 1) throw new Error('RATE_LIMIT_ROUTE_MULTIPLIER must be 1 in production');
   return env;
 }

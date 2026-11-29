@@ -22,6 +22,7 @@ const app = await buildApp({
   allowedOrigins: [env.PUBLIC_APP_URL, ...env.WEBAUTHN_ORIGINS],
   corsOrigins: env.CORS_ORIGINS,
   rateLimitPerMinute: env.RATE_LIMIT_PER_MINUTE,
+  routeRateLimitMultiplier: env.RATE_LIMIT_ROUTE_MULTIPLIER,
   version,
   metricsToken: env.METRICS_TOKEN,
 });

@@ -4,7 +4,7 @@ import HomePage from '../inicio/page';
 export const metadata = { title: 'Copilot' };
 
 /** Opened directly: the home page with the Copilot over it. */
-export default async function CopilotPage() {
+export default function CopilotPage() {
   return (
     <>
       <HomePage />
