@@ -1,0 +1,35 @@
+{
+  "name": "@af/worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --clear-screen=false --env-file-if-exists=.env src/main.ts",
+    "build": "node ../../packages/config/scripts/build-node-app.mjs src/main.ts",
+    "start": "node dist/main.js",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@af/config": "workspace:*",
+    "@af/core": "workspace:*",
+    "@af/db": "workspace:*",
+    "@af/jobs": "workspace:*",
+    "bullmq": "6.7.10",
+    "close-with-grace": "2.5.0",
+    "drizzle-orm": "0.45.4",
+    "ioredis": "6.1.0",
+    "nodemailer": "10.6.1",
+    "pino": "10.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@af/testing": "workspace:*",
+    "@types/node": "22.20.7",
+    "@types/nodemailer": "8.0.2",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

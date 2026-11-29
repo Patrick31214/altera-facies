@@ -64,7 +64,7 @@ const shared = [
 ];
 const files: [string, string[]][] = [
   ['apps/api/.env', [...shared, 'API_PORT=4000', 'WEBAUTHN_RP_ID=localhost', 'WEBAUTHN_ORIGINS=http://localhost:3000', 'COOKIE_SECURE=false', `METRICS_TOKEN=${keys.metrics}`]],
-  ['apps/worker/.env', [...shared, 'MAIL_TRANSPORT=log', 'MAIL_FROM=no-reply@localhost']],
+  ['apps/worker/.env', [...shared, 'MAIL_TRANSPORT=file', `MAIL_OUTBOX_DIR=${resolve(tmp, 'mail')}`, 'MAIL_FROM=no-reply@localhost', 'WORKER_HEALTH_PORT=4100']],
   ['apps/web/.env.local', ['API_INTERNAL_URL=http://127.0.0.1:4000', 'NEXT_PUBLIC_APP_URL=http://localhost:3000']],
 ];
 for (const [file, lines] of files) {
