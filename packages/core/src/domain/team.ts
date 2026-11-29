@@ -315,6 +315,7 @@ export const updateMember = defineAction({
   auth: 'session',
   tenant: 'organization',
   permission: 'team.member.update',
+  scope: teamScope,
   audit: 'mutation',
   ai: 'propose',
   input: z.object({
@@ -336,6 +337,22 @@ export const updateMember = defineAction({
       .from(membershipClinics)
       .where(and(eq(membershipClinics.membershipId, m.id), isNull(membershipClinics.deletedAt)));
     before.clinicIds = currentClinics.map((c) => c.clinicId).sort();
+    // A unit-level manager acts only on members of their unit, and every unit added to or
+    // removed from a member must be within the actor's own scope (law 6).
+    if (ctx.tenant.clinicId && !before.clinicIds.includes(ctx.tenant.clinicId)) {
+      throw new AppError('permission_denied', { details: { reason: 'member_not_in_unit' } });
+    }
+    if (input.clinicIds) {
+      const changed = [
+        ...input.clinicIds.filter((c) => !before.clinicIds.includes(c)),
+        ...before.clinicIds.filter((c) => !input.clinicIds!.includes(c)),
+      ];
+      for (const clinicId of changed) {
+        if (!ctx.perms!.can('team.member.update', { kind: 'clinic', orgId: space.orgId, clinicId })) {
+          throw new AppError('permission_denied', { details: { reason: 'unit_outside_scope', clinicId } });
+        }
+      }
+    }
     const patch: Partial<typeof memberships.$inferInsert> = {};
     if (input.title !== undefined) patch.title = input.title;
     if (input.status !== undefined) patch.status = input.status;

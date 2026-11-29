@@ -113,6 +113,22 @@ describe('invitations and grants (law 6)', () => {
     expect(await auditCount(h, { action: 'team.grant.create', outcome: 'denied' })).toBeGreaterThanOrEqual(3);
   });
 
+  it('a unit manager only changes units within their own scope', async () => {
+    // rafael-like member: the professional invited into unit A, then given unit B by the owner.
+    await call(h, 'team.member.update', { userId: proId, clinicIds: [unitA, unitB] }, { session: ownerSession, tenant: { orgId } });
+    const e = await expectCode(
+      call(h, 'team.member.update', { userId: proId, clinicIds: [unitA] }, { session: managerSession, tenant: { orgId, clinicId: unitA } }),
+      'permission_denied',
+    );
+    expect(e.details).toMatchObject({ reason: 'unit_outside_scope', clinicId: unitB });
+    await call(h, 'team.member.update', { userId: proId, title: 'Biomédica' }, { session: managerSession, tenant: { orgId, clinicId: unitA } });
+    await expectCode(
+      call(h, 'team.member.update', { userId: proId, title: 'x' }, { session: managerSession, tenant: { orgId, clinicId: unitB } }),
+      'permission_denied',
+    );
+    await call(h, 'team.member.update', { userId: proId, clinicIds: [unitA] }, { session: ownerSession, tenant: { orgId } });
+  });
+
   it('nobody can change their own permissions', async () => {
     await expectCode(
       call(h, 'team.grant.create', { userId: managerId, permissionKey: 'org.clinic.read', scopeType: 'clinic', clinicId: unitA }, { session: managerSession, tenant: { orgId, clinicId: unitA } }),

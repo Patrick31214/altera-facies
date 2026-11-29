@@ -358,7 +358,7 @@ export function MemberOverlay({ mode, scope, member, catalog, roles }: Props) {
             </p>
           )}
           {catalog ? (
-            protectedMember ? null : (
+            protectedMember || removed ? null : (
               <GrantEditor
                 scope={scope}
                 catalog={catalog}

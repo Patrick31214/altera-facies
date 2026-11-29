@@ -332,8 +332,14 @@ function InvitationsPanel({
   const [resent, setResent] = useState<{ email: string; link: string; expiresAt: string } | null>(null);
   const [resending, setResending] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
-  const roleName = (id: string | null) =>
-    id ? (roles?.find((r) => r.id === id)?.name ?? t('team.invRoleHidden')) : t('team.invNoRole');
+  const roleName = (id: string) => roles?.find((r) => r.id === id)?.name ?? t('team.invRoleHidden');
+  const grantsSummary = (i: Invitation) => {
+    if (i.roleId)
+      return i.grantsCount
+        ? t('team.invRolePlus', { role: roleName(i.roleId), count: i.grantsCount })
+        : roleName(i.roleId);
+    return i.grantsCount ? t('team.invIndividual', { count: i.grantsCount }) : t('team.invNoGrants');
+  };
 
   const resend = async (inv: Invitation) => {
     setResending(inv.id);
@@ -368,10 +374,7 @@ function InvitationsPanel({
     {
       key: 'role',
       header: t('team.invColRole'),
-      cell: (i) =>
-        i.grantsCount
-          ? t('team.invRolePlus', { role: roleName(i.roleId), count: i.grantsCount })
-          : roleName(i.roleId),
+      cell: grantsSummary,
       hideOnMobile: true,
     },
     ...(scope.space === 'organization'
