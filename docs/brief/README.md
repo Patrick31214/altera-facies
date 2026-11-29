@@ -1,0 +1,121 @@
+# Altera Facies — product and engineering brief
+
+## 1. Product
+A premium SaaS for facial-aesthetics (HOF) clinics in Brazil. The entry price is R$ 299/month, but every plan, promotion and usage price is configured by the Founder in the Founder console; nothing commercial is hard-coded.
+
+### Users
+- **Founder** (Patrick): above everything, by code.
+- **Platform team**: support, sales agents and workers, with granular permissions.
+- **Partners and affiliates**: referral links, commissions and payouts.
+- **Clinic organizations**: one or more units (clinics). Their members are owners, professionals (dentists, doctors, biomedical scientists and others), reception and secretaries, and finance. A professional can work in several clinics.
+- **Patients**: they use the patient portal.
+
+### Modules (all in scope)
+- **Clinic**
+  - Daily Briefing (the home page)
+  - Agenda
+  - Patients and anamnesis
+  - Sessions and records (prontuário), with the Clinical Checklist
+  - Consents and e-signature (ICP-Brasil) and documents
+  - Standardized photos
+  - Smart Stock & Purchase: lots, expiry, hyaluronidase always tracked
+  - Finance AI and Smart Pricing
+  - Business AI and Marketing AI
+  - Copilot (natural-language access to the whole system)
+- **3D and AI**
+  - Patient 3D from 1–3 photos ("estimated") or an iPhone/iPad TrueDepth scan ("precise").
+  - 3D Face Studio with the layered anatomy atlas: skin, fat, SMAS and ligaments, muscles, arteries, veins, nerves, bone, risk zones and planned points. It is always labelled as an educational, estimated projection.
+  - Smart Face Map: planned points with product, units or ml, depth, technique and lot.
+  - Face AI: proportions, asymmetries and the dynamic-wrinkle scale, with illustrative simulations.
+  - Photo AI.
+  - Beauty Evolution: 3D volume comparison between sessions.
+  - Built-in 3D models, one woman and one man, so professionals can explain treatments without any patient photo.
+  - AR Live Muscle Mirror (iPad and iPhone).
+- **Patient**
+  - Beauty Plan: a clinic-branded plan with goals, steps, dates and investment, plus payment and e-signature.
+  - Patient portal.
+  - Beauty Passport: the patient's shareable history, with lots.
+  - Care AI follow-up from day 0 to day 5, with escalation to a named human.
+- **Messages**
+  - WhatsApp, two ways:
+    - the platform provides the number, billed per message at prices the Founder sets;
+    - the clinic connects its own number and pays Meta directly.
+  - Secretary AI inbox. The first contact is always human, from AI suggestions a person approves. Nobody is left unanswered.
+- **Professional mobile app (iPhone and iPad)**
+  - 3D scan
+  - AR Live Muscle Mirror
+  - Voice Clinic: dictation becomes a structured record after confirmation
+  - Emergency Assist: protocols, elapsed time, hyaluronidase stock, referral contact
+  - Copilot
+- **Founder and network**
+  - Founder console:
+    - plans: create, edit, archive and restore, duplicate
+    - promo codes and promo links, promotional plans
+    - usage prices for WhatsApp and AI
+    - spend limits and the kill switch
+    - overview
+  - Partners, affiliates, sales agents and workers.
+  - Support center.
+  - Pre-marketing page with a waitlist.
+
+## 2. Architecture (decided)
+- **Monorepo:** pnpm workspaces and Turborepo, Node.js 22 LTS, strict TypeScript.
+- **`apps/web`:** Next.js (App Router, React 19, server components). It holds the clinic app, the Founder console and the network areas. Later builds add `apps/portal` (patients) and `apps/site` (public site, pre-marketing).
+- **`apps/api`:** Fastify 5 serving REST under `/v1`, generated from the action registry. OpenAPI 3.1 is at `/v1/openapi.json`, plus WebSockets for realtime.
+- **`apps/worker`:** BullMQ on Valkey, with idempotent jobs, retries, a dead-letter queue and audit.
+- **`packages/db`:** PostgreSQL 17 with Drizzle ORM and SQL migrations.
+  - UUIDv7 ids, `timestamptz`, soft delete everywhere.
+  - Row-level security isolates each organization.
+  - A monthly-partitioned, append-only audit log.
+  - Keyset pagination only.
+- **`packages/core`:**
+  - the permission engine and the action registry (every capability defined once: schemas, permissions, audit, cost flag, AI confirmation policy)
+  - field-level encryption with blind indexes
+  - money as integer cents
+  - Brazilian validators
+  - pt-BR message catalogs
+- **`packages/ui`:** the Nacre design system. **`packages/sdk`:** a typed API client generated from OpenAPI. **`packages/config`:** shared configs.
+- **`services/face-engine`:** Python 3.12, FastAPI, CPU-first.
+  - Uses the FLAME 2023 Open head model (CC-BY-4.0, the only FLAME version allowed for commercial use) and MediaPipe landmarks (Apache-2.0).
+  - Outputs glTF 2.0 (`.glb`) with meshopt compression.
+- **`apps/ios`:** native Swift 6 / SwiftUI for iOS 17+ on iPhone and iPad.
+  - ARKit (TrueDepth face tracking and depth), RealityKit and Metal.
+  - The project is generated with XcodeGen, then built and tested on GitHub's macOS runners.
+- **Storage:** S3-compatible object storage (MinIO on the test server, managed in production) with private buckets, encryption and short-lived signed URLs.
+- **AI:** Claude through the Anthropic API, calling the action registry as tools. The AI proposes and a permitted human confirms. Every call is metered in the spend ledger.
+- **Locale:** pt-BR by default (en and es ready), BRL, a time zone per clinic (default America/Sao_Paulo).
+- **Hosting:** a single test server first (Docker Compose with Caddy and automatic HTTPS). Production goes on servers in Brazil, decided before launch.
+
+## 3. Repository ownership (prevents conflicts between parallel builds)
+
+| Area | Owner build |
+|---|---|
+| Root config, `apps/web`, `apps/api`, `apps/worker`, `packages/*`, `infra/`, `.github/workflows/ci.yml`, `docs/` (except `brief` and `design`) | Build 1, then the clinic, network and 3D-web builds |
+| `services/face-engine/**`, `.github/workflows/face-engine.yml` | Build 3A (3D face engine) |
+| `apps/ios/**`, `.github/workflows/ios.yml` | Build 5A (iPhone and iPad core) |
+| `CLAUDE.md`, `docs/brief/**`, `docs/design/**` | Patrick's review chat only |
+
+## 4. Build plan
+- **Wave 1 (in parallel):**
+  - Build 1: Foundation and Founder console.
+  - Build 3A: 3D face engine.
+  - Build 5A: iPhone and iPad app core.
+- **Wave 2 (in parallel, after wave 1 is merged):**
+  - Build 2: Clinic and patients (including WhatsApp, the Secretary AI inbox, Care AI, Beauty Plan, the portal and the Passport).
+  - Build 3B: 3D Studio and Face AI on the web.
+  - Build 4: Growth and network (pre-marketing, partners, affiliates, agents, workers, support).
+- **Wave 3:**
+  - Build 5B: the iPhone and iPad app connected to the real API.
+  - Build 6: Launch (security review, load tests, backups and restore drills, monitoring, production deploy, App Store).
+
+## 5. Quality bar
+- **Performance:** API p95 under 150 ms for typical reads with 10M patients and 100M audit events. No N+1 queries, every filter column indexed. App shell LCP under 1.5 s on 4G. The 3D Studio at 60 fps on an iPad Pro and a mid-range laptop.
+- **Tests:**
+  - unit tests;
+  - integration tests against a real PostgreSQL 17;
+  - end-to-end tests for every critical flow;
+  - at least 95% branch coverage for auth and permissions.
+- **Security:** OWASP ASVS level 2 as the baseline. Also rate limiting, CSP and secure headers, a dependency audit in CI, secrets only in the environment, and step-up re-authentication for sensitive actions.
+- **Accessibility:** WCAG 2.2 AA on the web; Dynamic Type and VoiceOver on iOS.
+- **Observability:** structured logs, OpenTelemetry traces, health and readiness endpoints, and metrics.
+- **Regulatory context:** Patrick's partner handles the legal side (LGPD, ANVISA software classification, professional councils, ICP-Brasil). Builds keep consent, audit, data export and the labelling of estimated content correct from day one.
