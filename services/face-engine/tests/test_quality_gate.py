@@ -59,7 +59,7 @@ def test_bright_photo_is_overexposed(face: np.ndarray) -> None:
 
 
 def test_side_light_is_uneven(face: np.ndarray) -> None:
-    h, w = face.shape[:2]
+    _, w = face.shape[:2]
     # Half of the face in shadow (a lamp on one side), with a soft transition along the midline.
     x = np.arange(w, dtype=np.float32)
     ramp = (0.4 + 0.6 / (1.0 + np.exp(-(x - w / 2) / 25.0)))[None, :, None]

@@ -47,7 +47,7 @@ def _write_chumpy_style_pickle(path: Path) -> None:
     """Pickle like the official files: legacy chumpy arrays for some entries (via a stand-in module)."""
     mod = types.ModuleType("chumpy.ch")
 
-    class Ch:  # noqa: D401 - mimics chumpy.ch.Ch for pickling only
+    class Ch:
         def __init__(self, x: np.ndarray) -> None:
             self.x = x
 

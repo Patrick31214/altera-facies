@@ -12,7 +12,9 @@ def test_catalogs_have_identical_keys_and_placeholders() -> None:
     import string
 
     cats = {
-        loc: json.loads(resources.files("face_engine.i18n").joinpath("catalogs", f"{loc}.json").read_text("utf-8"))
+        loc: json.loads(
+            resources.files("face_engine.i18n").joinpath("catalogs", f"{loc}.json").read_text("utf-8")
+        )
         for loc in SUPPORTED_LOCALES
     }
     base = cats["pt-BR"]
@@ -27,7 +29,14 @@ def test_catalogs_have_identical_keys_and_placeholders() -> None:
 
 @pytest.mark.parametrize(
     ("header", "expected"),
-    [(None, "pt-BR"), ("en-US,en;q=0.9", "en"), ("es", "es"), ("fr, de", "pt-BR"), ("pt", "pt-BR"), ("de;q=1, es;q=0.5", "es")],
+    [
+        (None, "pt-BR"),
+        ("en-US,en;q=0.9", "en"),
+        ("es", "es"),
+        ("fr, de", "pt-BR"),
+        ("pt", "pt-BR"),
+        ("de;q=1, es;q=0.5", "es"),
+    ],
 )
 def test_negotiate_locale(header: str | None, expected: str) -> None:
     assert negotiate_locale(header) == expected

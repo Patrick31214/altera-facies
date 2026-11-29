@@ -1,0 +1,112 @@
+{
+  "lods": [
+    {
+      "indices": 43392,
+      "vertices": 7310
+    },
+    {
+      "indices": 17352,
+      "vertices": 2940
+    },
+    {
+      "indices": 5202,
+      "vertices": 896
+    }
+  ],
+  "measurements": {
+    "asymmetryMap": {
+      "dtype": "float32",
+      "file": "asymmetry.f32",
+      "perModelVertex": true,
+      "unit": "mm"
+    },
+    "bigonialWidthMm": 118.36,
+    "bizygomaticWidthMm": 156.81,
+    "eyebrowHeight": {
+      "differenceMm": 1.49,
+      "higherSide": "left",
+      "leftMm": 26.14,
+      "rightMm": 24.65
+    },
+    "facialThirds": {
+      "lowerMm": 68.77,
+      "lowerPercent": 37.3,
+      "middleMm": 66.88,
+      "middlePercent": 36.3,
+      "upperBoundary": "hairline_detected",
+      "upperMm": 48.47,
+      "upperPercent": 26.3
+    },
+    "fidelity": "estimated",
+    "lipRatio": {
+      "lowerMm": 8.07,
+      "lowerPerUpper": 1.14,
+      "reference": "1:1.6",
+      "upperMm": 7.09
+    },
+    "nasolabialAngleAvailable": true,
+    "nasolabialAngleDeg": 146.0,
+    "source": "patient_photos",
+    "symmetry": {
+      "index": 71.8,
+      "meanAsymmetryMm": 12.4,
+      "regions": {
+        "brows": {
+          "maxAsymmetryMm": 24.83,
+          "meanAsymmetryMm": 17.16,
+          "symmetryIndex": 61.0
+        },
+        "cheeks": {
+          "maxAsymmetryMm": 22.54,
+          "meanAsymmetryMm": 11.01,
+          "symmetryIndex": 75.0
+        },
+        "chin": {
+          "maxAsymmetryMm": 12.25,
+          "meanAsymmetryMm": 6.0,
+          "symmetryIndex": 86.4
+        },
+        "eyes": {
+          "maxAsymmetryMm": 14.64,
+          "meanAsymmetryMm": 10.33,
+          "symmetryIndex": 76.5
+        },
+        "forehead": {
+          "maxAsymmetryMm": 25.92,
+          "meanAsymmetryMm": 16.61,
+          "symmetryIndex": 62.3
+        },
+        "jaw": {
+          "maxAsymmetryMm": 21.75,
+          "meanAsymmetryMm": 17.5,
+          "symmetryIndex": 60.3
+        },
+        "lips": {
+          "maxAsymmetryMm": 11.73,
+          "meanAsymmetryMm": 5.32,
+          "symmetryIndex": 87.9
+        },
+        "nose": {
+          "maxAsymmetryMm": 8.86,
+          "meanAsymmetryMm": 4.06,
+          "symmetryIndex": 90.8
+        }
+      }
+    },
+    "unit": "mm"
+  },
+  "shape": [
+    -0.174924,
+    0.203925,
+    1.000346,
+    -1.190383,
+    0.494212,
+    -0.111132,
+    -0.539888,
+    0.143645,
+    -1.388384,
+    -0.16258,
+    -0.71321,
+    1.364056
+  ]
+}

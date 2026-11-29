@@ -22,7 +22,12 @@ from .helpers import gt_detector_for, model_and_assets, photo_inputs, render_pho
 def _run(photos, detect=None, size: int = 1024):
     _, assets = model_and_assets()
     return reconstruct_photos(
-        assets, photo_inputs(photos), locale="pt-BR", texture_size=size, progress=lambda s, f: None, detect=detect
+        assets,
+        photo_inputs(photos),
+        locale="pt-BR",
+        texture_size=size,
+        progress=lambda s, f: None,
+        detect=detect,
     )
 
 
@@ -89,7 +94,9 @@ def test_outputs_and_measurements(gt_case, output_dir: Path) -> None:
     _, _, head = gt_case
     _, assets = model_and_assets()
     files, summary = finalize(assets, head, anatomy=None)
-    assert {FILE_GLB, FILE_PARAMS, FILE_LANDMARKS, FILE_MEASUREMENTS, "quality.json", "asymmetry.f32"} <= set(files)
+    assert {FILE_GLB, FILE_PARAMS, FILE_LANDMARKS, FILE_MEASUREMENTS, "quality.json", "asymmetry.f32"} <= set(
+        files
+    )
     (output_dir / "photos_head.glb").write_bytes(files[FILE_GLB])
     gltf, binary = read_glb(files[FILE_GLB])
     assert gltf["scenes"][0]["extras"]["fidelity"] == "estimated"
@@ -98,7 +105,9 @@ def test_outputs_and_measurements(gt_case, output_dir: Path) -> None:
     meas = json.loads(files[FILE_MEASUREMENTS])
     thirds = meas["facialThirds"]
     assert thirds["upperBoundary"] == "hairline_detected"
-    assert thirds["upperPercent"] + thirds["middlePercent"] + thirds["lowerPercent"] == pytest.approx(100, abs=0.2)
+    assert thirds["upperPercent"] + thirds["middlePercent"] + thirds["lowerPercent"] == pytest.approx(
+        100, abs=0.2
+    )
     assert 100 < meas["bizygomaticWidthMm"] < 200
     assert meas["nasolabialAngleAvailable"] is True
     assert 60 < meas["nasolabialAngleDeg"] < 160
@@ -122,7 +131,10 @@ def test_front_only_photo_has_no_profile_measurement() -> None:
 def test_rejected_front_photo_stops_the_job_with_reasons() -> None:
     subj = subject(23, 0.8)
     photos = render_photos(subj, views=((ViewLabel.FRONT, 0.0), (ViewLabel.LEFT, -40.0)))
-    bad = [photos[0].__class__(photos[0].label, b"not an image", photos[0].K, photos[0].pose, photos[0].points), photos[1]]
+    bad = [
+        photos[0].__class__(photos[0].label, b"not an image", photos[0].K, photos[0].pose, photos[0].points),
+        photos[1],
+    ]
     with pytest.raises(QualityRejectedError) as exc:
         _run(bad, gt_detector_for(photos))
     report = exc.value.report

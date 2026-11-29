@@ -234,3 +234,62 @@ def points_in_polygon(points: F64, polygon: F64) -> Arr:
         x_cross = px + (y - py) * (qx - px) / (qy - py)
     crossings = straddles & (x < x_cross)
     return np.asarray(crossings.sum(axis=1) % 2 == 1)
+
+
+class SignedDistance:
+    """Signed distance to a triangle mesh with angle-weighted pseudo-normals (Bærentzen and Aanæs, 2005).
+
+    The sign is decided by the pseudo-normal of the closest feature (face, edge or vertex), which is correct for
+    closed manifold meshes even at creases, where an interpolated vertex normal can point the wrong way.
+    Negative values are inside (behind the outward-oriented surface).
+    """
+
+    def __init__(self, vertices: F64, faces: I32) -> None:
+        self.vertices = np.asarray(vertices, dtype=np.float64)
+        self.faces = np.asarray(faces, dtype=np.int64)
+        self.query = MeshQuery(self.vertices, self.faces.astype(np.int32))
+        tri = self.vertices[self.faces]
+        fn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+        self.face_n = fn / np.maximum(np.linalg.norm(fn, axis=1, keepdims=True), 1e-20)
+        vn = np.zeros_like(self.vertices)
+        for k in range(3):
+            a = tri[:, (k + 1) % 3] - tri[:, k]
+            b = tri[:, (k + 2) % 3] - tri[:, k]
+            cosang = (a * b).sum(1) / np.maximum(np.linalg.norm(a, axis=1) * np.linalg.norm(b, axis=1), 1e-20)
+            ang = np.arccos(np.clip(cosang, -1.0, 1.0))
+            for c in range(3):
+                vn[:, c] += np.bincount(self.faces[:, k], weights=ang * self.face_n[:, c], minlength=len(vn))
+        self.vertex_n = vn
+        e = np.concatenate([self.faces[:, [0, 1]], self.faces[:, [1, 2]], self.faces[:, [2, 0]]])
+        e.sort(axis=1)
+        keys = e[:, 0] * len(self.vertices) + e[:, 1]
+        uniq, inv = np.unique(keys, return_inverse=True)
+        en = np.zeros((len(uniq), 3))
+        fn3 = np.concatenate([self.face_n, self.face_n, self.face_n])
+        for c in range(3):
+            en[:, c] = np.bincount(inv, weights=fn3[:, c], minlength=len(uniq))
+        self._edge_keys = uniq
+        self._edge_n = en
+
+    def __call__(self, points: F64, eps: float = 1e-6) -> tuple[F64, ClosestPoints]:
+        p = np.asarray(points, dtype=np.float64).reshape(-1, 3)
+        cp = self.query.closest(p)
+        f = self.faces[cp.face_index]
+        b = cp.bary
+        normal = self.face_n[cp.face_index].copy()
+        near_zero = b < eps
+        n_zero = near_zero.sum(axis=1)
+        vertex_case = n_zero >= 2
+        if vertex_case.any():
+            k = np.argmax(b[vertex_case], axis=1)
+            normal[vertex_case] = self.vertex_n[f[vertex_case, k]]
+        edge_case = n_zero == 1
+        if edge_case.any():
+            zero_k = np.argmax(near_zero[edge_case], axis=1)
+            fe = f[edge_case]
+            a = fe[np.arange(len(fe)), (zero_k + 1) % 3]
+            c = fe[np.arange(len(fe)), (zero_k + 2) % 3]
+            keys = np.minimum(a, c) * len(self.vertices) + np.maximum(a, c)
+            normal[edge_case] = self._edge_n[np.searchsorted(self._edge_keys, keys)]
+        sign = np.where(((p - cp.points) * normal).sum(axis=1) < 0.0, -1.0, 1.0)
+        return np.asarray(sign * cp.distance, dtype=np.float64), cp

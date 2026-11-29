@@ -21,7 +21,6 @@ from face_engine.morphable.model import MorphableModel
 from face_engine.render.raster import RasterResult, rasterize
 from face_engine.types import F32, F64, I32, U8, Arr
 
-
 HAIRLINE_ABOVE_FOREHEAD_M = 0.014
 """Synthetic hairline height above MediaPipe landmark 10 on the midline (ground truth for the trichion)."""
 

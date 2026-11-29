@@ -45,6 +45,8 @@ class SynthScanSpec:
     seed: int = 11
     model_to_anchor: tuple[float, float, float, float] = (0.0, -0.015, 0.02, 2.0)
     """Translation (x, y, z) in metres and a pitch in degrees between model space and ARKit face-anchor space."""
+    expression_level: float = 0.0
+    """Value written to every ARKit blend shape (tests of the neutral-expression check)."""
 
 
 def _col_major(m: F64) -> list[float]:
@@ -107,7 +109,7 @@ def make_scan_package(
                 "cameraTransform": _col_major(T_cam),
                 "faceTransform": _col_major(T_face),
                 "faceVertices": [[round(float(c), 6) for c in p] for p in arkit_vertices],
-                "blendShapes": dict.fromkeys(ARKIT_BLEND_SHAPES, 0.0),
+                "blendShapes": dict.fromkeys(ARKIT_BLEND_SHAPES, spec.expression_level),
                 "depthWidth": dw,
                 "depthHeight": dh,
                 "depthIntrinsics": [Kd.fx, 0.0, Kd.cx, 0.0, Kd.fy, Kd.cy, 0.0, 0.0, 1.0],
@@ -133,7 +135,10 @@ def make_scan_package(
             "device": {"model": "iPhone16,1", "os": "18.1"},
             "mode": "truedepth",
             "subjectRef": "synthetic",
-            "expressionCheck": {"neutral": True, "maxBlendShape": 0.0},
+            "expressionCheck": {
+                "neutral": spec.expression_level < 0.4,
+                "maxBlendShape": spec.expression_level,
+            },
             "frames": frames,
         }
         zf.writestr("manifest.json", json.dumps(manifest), compress_type=zipfile.ZIP_DEFLATED)
@@ -142,3 +147,55 @@ def make_scan_package(
 
 ARKIT_TO_OPENCV_4 = np.eye(4)
 ARKIT_TO_OPENCV_4[:3, :3] = ARKIT_TO_OPENCV
+
+
+def frame_poses(spec: SynthScanSpec | None = None) -> list[Pose]:
+    """Model-space -> OpenCV colour-camera pose of every frame (ground truth for tests)."""
+    spec = spec or SynthScanSpec()
+    G = anchor_from_model(spec)
+    T_cam = np.eye(4)
+    T_cam[:3, 3] = [0.0, 0.0, spec.camera_distance_m]
+    out = []
+    for yaw in spec.yaws_deg:
+        T_face = np.eye(4)
+        T_face[:3, :3] = rotation_from_euler_yxz_degrees(yaw, spec.pitch_deg, 0.0)
+        M = ARKIT_TO_OPENCV_4 @ np.linalg.inv(T_cam) @ T_face @ G
+        out.append(Pose(M[:3, :3], M[:3, 3]))
+    return out
+
+
+def make_photos_package(images: list[tuple[bytes, Intrinsics]]) -> bytes:
+    """A `.afscan` in "photos" mode (1-3 JPEG frames, no depth)."""
+    buf = io.BytesIO()
+    frames = []
+    with zipfile.ZipFile(buf, "w") as zf:
+        for i, (jpg, K) in enumerate(images):
+            prefix = f"frames/{i:04d}_"
+            zf.writestr(zipfile.ZipInfo(prefix + "color.jpg"), jpg, compress_type=zipfile.ZIP_STORED)
+            face = {
+                "imageWidth": K.width,
+                "imageHeight": K.height,
+                "cameraIntrinsics": [K.fx, 0.0, K.cx, 0.0, K.fy, K.cy, 0.0, 0.0, 1.0],
+            }
+            zf.writestr(prefix + "face.json", json.dumps(face), compress_type=zipfile.ZIP_DEFLATED)
+            frames.append(
+                {
+                    "index": i,
+                    "timestamp": float(i),
+                    "color": prefix + "color.jpg",
+                    "depth": None,
+                    "face": prefix + "face.json",
+                }
+            )
+        manifest = {
+            "format": "afscan",
+            "version": 1,
+            "createdAt": "2026-11-29T18:02:11Z",
+            "app": {"version": "1.0.0 (1)"},
+            "device": {"model": "iPhone16,1", "os": "18.1"},
+            "mode": "photos",
+            "subjectRef": "synthetic",
+            "frames": frames,
+        }
+        zf.writestr("manifest.json", json.dumps(manifest), compress_type=zipfile.ZIP_DEFLATED)
+    return buf.getvalue()

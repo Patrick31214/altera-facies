@@ -95,13 +95,12 @@ def nasolabial_angle(assets: ModelAssets, vertices: F64, n: F64, d: float) -> fl
     if len(prof) < 10:
         return None
     up = np.array([0.0, 1.0, 0.0])
-    fwd = np.array([0.0, 0.0, 1.0])
     rel = prof - sn
     h = rel @ up
-    f = rel @ fwd
     dist = np.linalg.norm(rel, axis=1)
     # Columella: profile points just above subnasale towards the nose tip, in front of subnasale.
-    col = (dist > 0.0025) & (dist < 0.009) & (h > 0) & (h < (prn - sn) @ up) & (f > 0)
+    toward_tip = rel @ (prn - sn) > 0
+    col = (dist > 0.0025) & (dist < 0.009) & (h > 0) & (h < max(float((prn - sn) @ up), 0.004)) & toward_tip
     lip = (dist > 0.002) & (dist < 0.012) & (h < 0) & (h > (ls - sn) @ up - 0.002)
     if col.sum() < 2 or lip.sum() < 2:
         return None

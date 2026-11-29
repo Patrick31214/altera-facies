@@ -13,7 +13,9 @@ from face_engine.morphable.model import JOINT_EYE_LEFT, JOINT_EYE_RIGHT
 from .helpers import model_and_assets, subject
 
 
-def _observations(seed: int, yaws: tuple[float, ...], noise_px: float, outlier_rate: float, focal_known: bool = True):
+def _observations(
+    seed: int, yaws: tuple[float, ...], noise_px: float, outlier_rate: float, focal_known: bool = True
+):
     model, assets = model_and_assets()
     subj = subject(seed, 0.9)
     rng = np.random.default_rng(seed + 100)

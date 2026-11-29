@@ -28,7 +28,7 @@ N_ARKIT_VERTICES = 1220
 _ENTRY = re.compile(r"^(manifest\.json|frames/\d{4}_(color\.(jpg|jpeg|heic)|depth\.bin|face\.json))$")
 
 
-class ScanPackageError(ValueError):
+class ScanPackageError(Exception):
     def __init__(self, key: str, **params: object) -> None:
         super().__init__(key)
         self.key = key

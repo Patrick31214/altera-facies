@@ -4,14 +4,16 @@ Each layer point x gets two candidate positions:
 
 * surface-anchored embedding: x is expressed relative to its closest template skin point s (triangle and
   barycentrics), with a signed normal offset h and a small tangential residual. On the patient, s moves with the
-  same triangle; the offset follows the patient's normal and is scaled by the local surface stretch
-  sqrt(area_patient / area_template), so depths scale with the head;
+  same triangle; the offset follows the patient's normal and is scaled by the head's overall size
+  sqrt(skin area patient / skin area template), so depths scale with the head while a face that is only taller
+  or wider in one place keeps its tissue thickness;
 * smooth deformation: a thin-plate-spline displacement field fitted to the skin vertices' displacements
   (farthest-point control points; the affine part is reproduced exactly).
 
-They are blended with w = exp(-(h / H0)^2): structures close to the skin follow the skin exactly, deep structures
-(bone) follow the smooth volumetric field and never fold. Points that would cross the patient's skin are pushed
-back below it. Anchors are warped the same way and also report their surface point and depth.
+They are blended with a smoothstep of the depth: structures within 6 mm of the skin follow the skin exactly, deep
+structures (beyond 16 mm) follow the smooth volumetric field and never fold, with a smooth transition between.
+Points that would cross the patient's skin are pushed back below it (inside/outside from angle-weighted
+pseudo-normals, correct at creases). Anchors are warped the same way and also report their surface point and depth.
 """
 
 from __future__ import annotations
@@ -26,6 +28,7 @@ from face_engine.anatomy.pack import AnatomyPack
 from face_engine.export.gltf import NamedMesh, build_layer_glb
 from face_engine.geometry.mesh import (
     MeshQuery,
+    SignedDistance,
     barycentric_interpolate,
     face_areas,
     farthest_point_sampling,
@@ -35,7 +38,8 @@ from face_engine.morphable.assets import ModelAssets
 from face_engine.pipeline.dumps import dumps
 from face_engine.types import F64, I64
 
-H0_M = 0.006
+SURFACE_DEPTH_M = 0.006
+DEEP_DEPTH_M = 0.016
 N_CONTROL = 700
 MIN_INSIDE_DEPTH_M = 0.0003
 
@@ -115,17 +119,14 @@ class LayerWarp:
         self.assets = assets
         self.patient = np.asarray(patient_vertices, dtype=np.float64)
         self.normals = vertex_normals(self.patient, model.faces)
-        # Local stretch per vertex from incident triangle areas.
+        # Overall head scale from the skin area (uniform scaling is reproduced exactly).
         skin_faces = model.faces[assets.skin_face_ids]
-        ratio = np.sqrt(
-            face_areas(self.patient, skin_faces) / np.maximum(face_areas(model.v_template, skin_faces), 1e-18)
+        scale = float(
+            np.sqrt(
+                face_areas(self.patient, skin_faces).sum() / face_areas(model.v_template, skin_faces).sum()
+            )
         )
-        acc = np.zeros(model.n_vertices)
-        cnt = np.zeros(model.n_vertices)
-        for k in range(3):
-            np.add.at(acc, skin_faces[:, k], ratio)
-            np.add.at(cnt, skin_faces[:, k], 1.0)
-        self.stretch = np.where(cnt > 0, acc / np.maximum(cnt, 1), 1.0)
+        self.stretch = np.full(model.n_vertices, scale)
         skin_ids = np.nonzero(~model.eyeball_mask)[0]
         ctrl = skin_ids[farthest_point_sampling(model.v_template[skin_ids], min(N_CONTROL, len(skin_ids)))]
         self.rbf = RBFInterpolator(
@@ -136,6 +137,7 @@ class LayerWarp:
             smoothing=1e-9,
         )
         self.patient_query = MeshQuery(self.patient, model.faces[assets.skin_face_ids])
+        self.patient_sdf = SignedDistance(self.patient, model.faces[assets.skin_face_ids])
 
     def apply(self, points: F64, emb: Embedding | None = None) -> F64:
         model = self.assets.model
@@ -147,22 +149,30 @@ class LayerWarp:
         k = barycentric_interpolate(self.stretch[:, None], model.faces, e.face_index, e.bary)[:, 0]
         surf = s + (k * e.offset)[:, None] * n + k[:, None] * e.residual
         smooth = pts + self.rbf(pts)
-        w = np.exp(-((e.offset / H0_M) ** 2))[:, None]
+        # Smoothstep blend: exact surface anchoring up to SURFACE_DEPTH_M, volumetric field beyond DEEP_DEPTH_M.
+        x = np.clip((np.abs(e.offset) - SURFACE_DEPTH_M) / (DEEP_DEPTH_M - SURFACE_DEPTH_M), 0.0, 1.0)
+        w = (1.0 - x * x * (3.0 - 2.0 * x))[:, None]
         out = w * surf + (1.0 - w) * smooth
-        # Keep structures that were below the template skin below the patient's skin.
+        # Keep structures that were below the template skin below the patient's skin (a few passes, because
+        # moving a point back under one part of a concave surface can bring it near another part).
+        for _ in range(3):
+            out = self._keep_inside(out, e, k)
+        return np.asarray(out, dtype=np.float64)
+
+    def _keep_inside(self, out: F64, e: Embedding, k: F64) -> F64:
+        model = self.assets.model
         inside = e.offset < -MIN_INSIDE_DEPTH_M
         if inside.any():
-            cp = self.patient_query.closest(out[inside])
-            f = self.assets.skin_face_ids[cp.face_index]
-            nn = barycentric_interpolate(self.normals, model.faces, f, cp.bary)
-            nn /= np.maximum(np.linalg.norm(nn, axis=1, keepdims=True), 1e-12)
-            signed = ((out[inside] - cp.points) * nn).sum(axis=1)
+            signed, cp = self.patient_sdf(out[inside])
             crossed = signed > -MIN_INSIDE_DEPTH_M
             if crossed.any():
                 idx = np.nonzero(inside)[0][crossed]
+                f = self.assets.skin_face_ids[cp.face_index[crossed]]
+                nn = barycentric_interpolate(self.normals, model.faces, f, cp.bary[crossed])
+                nn /= np.maximum(np.linalg.norm(nn, axis=1, keepdims=True), 1e-12)
                 depth = np.maximum(np.abs(e.offset[idx]) * k[idx], MIN_INSIDE_DEPTH_M)
-                out[idx] = cp.points[crossed] - nn[crossed] * depth[:, None]
-        return np.asarray(out, dtype=np.float64)
+                out[idx] = cp.points[crossed] - nn * depth[:, None]
+        return out
 
 
 def warp_pack(assets: ModelAssets, pack: AnatomyPack, patient_vertices: F64) -> dict[str, bytes]:

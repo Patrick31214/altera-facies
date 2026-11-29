@@ -58,7 +58,7 @@ def _engine_env(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]:
     }
     old = {k: os.environ.get(k) for k in env}
     os.environ.update(env)
-    from face_engine.config import get_settings  # noqa: PLC0415
+    from face_engine.config import get_settings
 
     get_settings.cache_clear()
     yield

@@ -31,16 +31,32 @@ MOCKUP_CLINIC = REPO_ROOT / "docs" / "design" / "AlteraFacies_1_clinic_desktop.j
 VIEWS = ((ViewLabel.FRONT, 0.0), (ViewLabel.LEFT, -40.0), (ViewLabel.RIGHT, 40.0))
 
 
-@lru_cache(maxsize=1)
+_OVERRIDE: list[MorphableModel] = []
+
+
+def use_model(model: MorphableModel | None) -> None:
+    """Run the ground-truth helpers on another model (the FLAME tests); None restores the synthetic model."""
+    _OVERRIDE.clear()
+    if model is not None:
+        _OVERRIDE.append(model)
+    _texture.cache_clear()
+
+
 def model_and_assets() -> tuple[MorphableModel, ModelAssets]:
-    model = build_synthetic_model()
+    model = _OVERRIDE[0] if _OVERRIDE else build_synthetic_model()
     return model, assets_for(model)
 
 
-@lru_cache(maxsize=2)
-def texture(size: int = 1024) -> np.ndarray:
+@lru_cache(maxsize=4)
+def _texture(sha: str, size: int) -> np.ndarray:
     model, assets = model_and_assets()
+    assert model.sha256 == sha
     return paint_synthetic_texture(model, assets, size)
+
+
+def texture(size: int = 1024) -> np.ndarray:
+    model, _ = model_and_assets()
+    return _texture(model.sha256, size)
 
 
 @dataclass(frozen=True)
@@ -68,7 +84,7 @@ def jpeg(image: np.ndarray, *, focal_35mm: float | None = 26.0, quality: int = 9
 
 
 def decode_digest(data: bytes) -> str:
-    from face_engine.imaging import decode_image  # noqa: PLC0415
+    from face_engine.imaging import decode_image
 
     return hashlib.sha256(decode_image(data).rgb.tobytes()).hexdigest()
 
@@ -87,7 +103,15 @@ def ground_truth_points(vertices: np.ndarray, K: Intrinsics, pose: Pose) -> np.n
     for start, joint in ((468, JOINT_EYE_RIGHT), (473, JOINT_EYE_LEFT)):
         centre = joints[joint] + np.array([0.0, 0.0, EYE_CENTRE_TO_IRIS_M])
         r = IRIS_DIAMETER_M / 2.0
-        ring = np.array([centre, centre + [r, 0, 0], centre + [0, r, 0], centre - [r, 0, 0], centre - [0, r, 0]])
+        ring = np.array(
+            [
+                centre,
+                centre + np.array([r, 0, 0]),
+                centre + np.array([0, r, 0]),
+                centre - np.array([r, 0, 0]),
+                centre - np.array([0, r, 0]),
+            ]
+        )
         rc = pose.apply(ring)
         ruv = project(rc, K)
         pts[start : start + 5, :2] = ruv[:, :2]
@@ -159,14 +183,18 @@ def gt_detector_for(photos: list[RenderedPhoto]) -> GroundTruthDetector:
     return det
 
 
-def real_face_rgb(variant: str = "man", height: int = 760, canvas: tuple[int, int] = (1440, 1920)) -> np.ndarray:
+def real_face_rgb(
+    variant: str = "man", height: int = 760, canvas: tuple[int, int] = (1440, 1920)
+) -> np.ndarray:
     """A real-photo-style face from the approved mockups (screen 3), placed on a phone-sized canvas."""
     boxes = {"man": (735, 975, 175, 370), "woman": (1225, 1555, 1625, 1890)}
     y0, y1, x0, x1 = boxes[variant]
     s = 1.7  # the mockup was reviewed at 1/1.7 scale
     img = cv2.cvtColor(cv2.imread(str(MOCKUP_CLINIC)), cv2.COLOR_BGR2RGB)
     crop = img[int(y0 * s) : int(y1 * s), int(x0 * s) : int(x1 * s)]
-    crop = cv2.resize(crop, None, fx=height / crop.shape[0], fy=height / crop.shape[0], interpolation=cv2.INTER_CUBIC)
+    crop = cv2.resize(
+        crop, None, fx=height / crop.shape[0], fy=height / crop.shape[0], interpolation=cv2.INTER_CUBIC
+    )
     w, h = canvas
     out = np.full((h, w, 3), 200, dtype=np.uint8)
     ch, cw = crop.shape[:2]

@@ -15,7 +15,7 @@ def test_synthetic_model_has_flame_structure() -> None:
     assert len(model.parents) == N_JOINTS
     assert model.posedirs.shape == (36, model.n_vertices * 3)
     assert model.uv.faces.shape == model.faces.shape
-    assert 0.0 <= model.uv.coords.min()
+    assert model.uv.coords.min() >= 0.0
     assert model.uv.coords.max() <= 1.0
     assert model.eyeball_mask.sum() > 0
 
@@ -83,6 +83,6 @@ def test_uv_raster_maps_texels_to_the_surface() -> None:
     model, assets = model_and_assets()
     r = assets.uv_raster(256)
     assert 0.6 < r.mask.mean() < 0.98
-    (rows, cols), pts = r.surface_points(model.v_template, model.faces)
+    (rows, _cols), pts = r.surface_points(model.v_template, model.faces)
     assert len(rows) == r.mask.sum()
     assert np.isfinite(pts).all()

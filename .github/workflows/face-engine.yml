@@ -1,0 +1,161 @@
+name: face-engine
+
+on:
+  push:
+    paths:
+      - "services/face-engine/**"
+      - ".github/workflows/face-engine.yml"
+  pull_request:
+    paths:
+      - "services/face-engine/**"
+      - ".github/workflows/face-engine.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: face-engine-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: services/face-engine
+
+env:
+  UV_VERSION: "0.11.32"
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  checks:
+    name: lint, types, tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      FACE_ENGINE_TEST_OUTPUT: ${{ github.workspace }}/services/face-engine/test-output
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: services/face-engine/uv.lock
+      - name: Install (locked)
+        run: uv sync --frozen
+      - name: Ruff lint
+        run: uv run ruff check src tests scripts
+      - name: Ruff format
+        run: uv run ruff format --check src tests scripts
+      - name: Type check (mypy --strict)
+        run: uv run mypy --strict
+      - name: OpenAPI is up to date
+        run: |
+          uv run face-engine openapi --output /tmp/openapi.json
+          diff -u openapi.json /tmp/openapi.json
+      - name: Tests
+        run: uv run pytest -q --durations=15
+      - name: Dependency audit
+        run: |
+          uv export --frozen --no-dev --no-emit-project --format requirements-txt > /tmp/requirements.txt
+          uvx pip-audit==2.9.0 --disable-pip -r /tmp/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Khronos glTF validator on the produced GLBs
+        run: |
+          mkdir -p /tmp/gltf-validator && cd /tmp/gltf-validator
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund gltf-validator@2.0.0-dev.3.10 >/dev/null
+          node -e '
+            const v = require("gltf-validator"); const fs = require("fs"); const path = require("path");
+            const dir = process.env.FACE_ENGINE_TEST_OUTPUT;
+            const files = fs.readdirSync(dir).filter(f => f.endsWith(".glb"));
+            if (files.length === 0) { console.error("no GLB produced by the tests"); process.exit(1); }
+            Promise.all(files.map(f => v.validateBytes(new Uint8Array(fs.readFileSync(path.join(dir, f))))
+              .then(r => { console.log(f, "errors:", r.issues.numErrors, "warnings:", r.issues.numWarnings);
+                           return r.issues.numErrors; })))
+              .then(e => process.exit(e.some(n => n > 0) ? 1 : 0));'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: face-engine-test-output
+          path: services/face-engine/test-output
+          if-no-files-found: ignore
+
+  flame-tests:
+    # Runs the FLAME 2023 Open tests as soon as the licensed file is provided to CI (see README, "FLAME in CI").
+    name: tests on FLAME 2023 Open
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      FLAME_URL: ${{ secrets.FACE_ENGINE_FLAME_MODEL_URL }}
+      FACE_ENGINE_FLAME_MODEL_SHA256: ${{ secrets.FACE_ENGINE_FLAME_MODEL_SHA256 }}
+    steps:
+      - name: FLAME file configured?
+        id: cfg
+        working-directory: .
+        run: |
+          if [ -n "$FLAME_URL" ] && [ -n "$FACE_ENGINE_FLAME_MODEL_SHA256" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT";
+          else echo "enabled=false" >> "$GITHUB_OUTPUT"; echo "::notice::FLAME secrets not set; FLAME tests not run."; fi
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.enabled == 'true'
+      - uses: actions/cache@v4
+        if: steps.cfg.outputs.enabled == 'true'
+        with:
+          path: ~/flame
+          key: flame-${{ secrets.FACE_ENGINE_FLAME_MODEL_SHA256 }}
+      - name: Fetch and verify FLAME 2023 Open
+        if: steps.cfg.outputs.enabled == 'true'
+        run: |
+          mkdir -p ~/flame
+          if [ ! -f ~/flame/flame2023_Open.pkl ]; then curl -fsSL "$FLAME_URL" -o ~/flame/flame2023_Open.pkl; fi
+          echo "$FACE_ENGINE_FLAME_MODEL_SHA256  $HOME/flame/flame2023_Open.pkl" | sha256sum -c -
+      - uses: astral-sh/setup-uv@v5
+        if: steps.cfg.outputs.enabled == 'true'
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: services/face-engine/uv.lock
+      - name: FLAME tests
+        if: steps.cfg.outputs.enabled == 'true'
+        run: |
+          uv sync --frozen
+          FACE_ENGINE_FLAME_MODEL_PATH=$HOME/flame/flame2023_Open.pkl uv run pytest -q -m flame
+
+  image:
+    name: container image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    needs: checks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: services/face-engine
+          push: false
+          load: true
+          tags: face-engine:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Image runs as non-root and the CLI works
+        working-directory: .
+        run: |
+          test "$(docker run --rm --entrypoint id face-engine:ci -u)" = "10001"
+          docker run --rm face-engine:ci openapi > /dev/null
+      - name: Refuses to start without the FLAME file (clear error)
+        working-directory: .
+        run: |
+          set +e
+          out=$(docker run --rm -e FACE_ENGINE_ENV=development \
+                -e FACE_ENGINE_HMAC_KEY=ci-only-key-0123456789abcdef0123456789abcdef \
+                -e FACE_ENGINE_RESULT_KEY=$(python3 -c "import os,base64;print(base64.b64encode(os.urandom(32)).decode())") \
+                face-engine:ci 2>&1)
+          code=$?
+          set -e
+          echo "$out" | tail -5
+          test $code -ne 0
+          echo "$out" | grep -q "flame2023_Open.pkl"

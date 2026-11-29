@@ -68,7 +68,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S", "PLR", "ARG"]
+"tests/**" = ["S", "PLR", "ARG", "PLC0415"]  # local imports keep heavy optional paths explicit
 "scripts/**" = ["S"]
 "src/face_engine/api/schemas.py" = ["N815"]  # JSON field names follow the platform API (camelCase)
 "src/face_engine/api/app.py" = ["N803"]

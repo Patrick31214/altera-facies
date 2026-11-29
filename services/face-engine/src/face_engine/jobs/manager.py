@@ -460,20 +460,22 @@ class JobManager:
             w.kill()
             w.start()
 
+    def expire_results(self, now: float) -> int:
+        """Delete encrypted results past their retention; the job record stays (marked resultExpired)."""
+        with self._lock:
+            expired = [
+                j
+                for j in self._jobs.values()
+                if j.status == SUCCEEDED and not j.result_expired and (j.result_expires_at or now + 1) <= now
+            ]
+            for j in expired:
+                shutil.rmtree(self.results_dir / j.id, ignore_errors=True)
+                j.result_expired = True
+                self._persist(j)
+            return len(expired)
+
     def _janitor(self) -> None:
         while not self._stopping:
-            now = time.time()
-            with self._lock:
-                expired = [
-                    j
-                    for j in self._jobs.values()
-                    if j.status == SUCCEEDED
-                    and not j.result_expired
-                    and (j.result_expires_at or now + 1) <= now
-                ]
-                for j in expired:
-                    shutil.rmtree(self.results_dir / j.id, ignore_errors=True)
-                    j.result_expired = True
-                    self._persist(j)
+            self.expire_results(time.time())
             with self._cond:
                 self._cond.wait(timeout=30.0)
