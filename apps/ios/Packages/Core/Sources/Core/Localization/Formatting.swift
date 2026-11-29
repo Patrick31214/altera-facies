@@ -37,7 +37,19 @@ public enum Formatting {
     /// Money in the compact style of the mockups: "R$ 86,4 mil", "R$ 890".
     public static func moneyCompact(_ money: Money, locale: Locale) -> String {
         let value = Double(money.amountCents) / 100
-        return value.formatted(.currency(code: money.currency).notation(.compactName).precision(.fractionLength(0...1)).locale(locale))
+        if #available(iOS 18, macOS 15, *) {
+            return value.formatted(.currency(code: money.currency).notation(.compactName).precision(.fractionLength(0...1)).locale(locale))
+        }
+        return compactMoneyFallback(value, currencyCode: money.currency, locale: locale)
+    }
+
+    /// iOS 17 has no compact notation for the currency style, so the compact number goes where the
+    /// locale's currency format puts its digits: "R$ 86,4 mil", "$86.4K", "86,4 mil €".
+    static func compactMoneyFallback(_ value: Double, currencyCode: String, locale: Locale) -> String {
+        let template = Double(1).formatted(.currency(code: currencyCode).precision(.fractionLength(0)).locale(locale))
+        let number = abs(value).formatted(.number.notation(.compactName).precision(.fractionLength(0...1)).locale(locale))
+        let formatted = template.replacingOccurrences(of: "1", with: number)
+        return value < 0 ? "-" + formatted : formatted
     }
 
     /// Full money: "R$ 890,00".
