@@ -39,7 +39,7 @@ public struct FacialRegion: Hashable, Codable, Sendable, Identifiable {
     }
 
     public let id: String
-    public let side: Side
+    public var side: Side
 
     public init(id: String, side: Side) {
         self.id = id

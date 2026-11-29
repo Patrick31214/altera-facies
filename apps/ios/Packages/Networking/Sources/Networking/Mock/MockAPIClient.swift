@@ -158,7 +158,7 @@ public actor MockServer {
     func downloadable(_ url: URL) -> Data? { downloads[url] }
 
     public func recordedIncidentEvents(_ id: IncidentID) -> [IncidentEvent] {
-        (incidentEvents[id.rawValue] ?? [:]).values.sorted { $0.occurredAt < $1.occurredAt }
+        (incidentEvents[id.rawValue] ?? [:]).values.sorted { ($0.occurredAt, $0.id) < ($1.occurredAt, $1.id) }
     }
     public func incident(_ id: IncidentID) -> IncidentHeader? { incidents[id.rawValue] }
     public func createdRecords() -> [ClinicalRecordDraft] { Array(records.values) }
