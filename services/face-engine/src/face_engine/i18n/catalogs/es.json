@@ -65,6 +65,7 @@
   "quality.expression.eyes_closed": "ojos cerrados o entrecerrados",
   "quality.expression.brows_raised": "cejas levantadas",
   "quality.expression.brows_furrowed": "ceño fruncido",
+  "quality.expression.scan": "expresión facial durante el escaneo",
   "quality.front_required": "La foto frontal es obligatoria y debe aprobarse para generar el 3D.",
   "quality.label.front": "frontal",
   "quality.label.left": "del lado izquierdo",

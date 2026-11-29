@@ -33,9 +33,8 @@ from face_engine.scan.register import (
     normal_map_from_displacement,
     rigid_init,
 )
-from face_engine.scan.tsdf import DepthObservation, _backproject, clean_depth, fuse
+from face_engine.scan.tsdf import DepthObservation, backproject_depth, clean_depth, fuse
 from face_engine.texture.bake import BakeView, bake_texture
-from face_engine.types import F64
 
 Progress = Callable[[str, float], None]
 HEAD_BOX_MIN = np.array([-0.14, -0.18, -0.15])
@@ -128,7 +127,7 @@ def reconstruct_scan(
     frames = [f for f in pkg.frames if _expression_level(f) <= MAX_EXPRESSION]
     rejected_expression = len(pkg.frames) - len(frames)
     if len(frames) < max(3, len(pkg.frames) // 2):
-        detail = t("quality.expression.smile", locale)
+        detail = t("quality.expression.scan", locale)
         raise QualityRejectedError(
             {
                 "status": "rejected",
@@ -199,7 +198,7 @@ def reconstruct_scan(
     final_space = final @ G[:3, :3].T + G[:3, 3]
     q = MeshQuery(final_space, model.faces[assets.skin_face_ids])
     face_tri = assets.face_mask[model.faces[assets.skin_face_ids]].all(axis=1)
-    raw = np.concatenate([_backproject(o)[::7] for o in obs])
+    raw = np.concatenate([backproject_depth(o)[::7] for o in obs])
     inside = np.all((raw >= HEAD_BOX_MIN) & (raw <= HEAD_BOX_MAX), axis=1)
     raw = raw[inside]
     cp = q.closest(raw)
@@ -296,6 +295,3 @@ def reconstruct_scan(
         views=records,
         trichion=trichion,
     )
-
-
-__all__ = ["F64", "reconstruct_scan"]

@@ -72,7 +72,8 @@ class TSDFVolume:
         return np.asarray(verts + self.origin, dtype=np.float64), np.asarray(faces, dtype=np.int32)
 
 
-def _backproject(obs: DepthObservation) -> F64:
+def backproject_depth(obs: DepthObservation) -> F64:
+    """Depth samples of one frame as points in the fusion space."""
     d = obs.depth
     v, u = np.nonzero(np.isfinite(d) & (d > 0))
     z = d[v, u].astype(np.float64)
@@ -103,7 +104,7 @@ def fuse(
     trunc: float = 0.004,
     device: Device = CPU,
 ) -> TSDFVolume:
-    pts_all = [p for p in (_backproject(o) for o in observations) if len(p)]
+    pts_all = [p for p in (backproject_depth(o) for o in observations) if len(p)]
     if not pts_all:
         raise ValueError("no depth samples")
     pts = np.concatenate(pts_all)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import sys
 import time
 from pathlib import Path
@@ -15,9 +16,16 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     from face_engine.api.app import create_app  # noqa: PLC0415
     from face_engine.config import get_settings  # noqa: PLC0415
     from face_engine.logging_setup import configure_logging  # noqa: PLC0415
+    from face_engine.morphable.flame import ModelIntegrityError, ModelNotInstalledError  # noqa: PLC0415
+    from face_engine.runtime import load_model  # noqa: PLC0415
 
     settings = get_settings()
     configure_logging(settings.log_level)
+    try:
+        load_model(settings)  # fail fast with one clear line naming the missing or wrong file
+    except (ModelNotInstalledError, ModelIntegrityError) as exc:
+        logging.getLogger("face_engine").error(str(exc))
+        return 2
     uvicorn.run(
         create_app(settings),
         host=args.host,

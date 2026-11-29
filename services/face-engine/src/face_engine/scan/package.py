@@ -16,7 +16,7 @@ from typing import Any
 
 import numpy as np
 
-from face_engine.geometry.camera import Intrinsics
+from face_engine.geometry.camera import DEFAULT_FOCAL_35MM, Intrinsics
 from face_engine.imaging import DecodedImage, ImageDecodeError, decode_image
 from face_engine.types import F32, F64
 
@@ -215,8 +215,6 @@ def _read_frame(fd: dict[str, Any], idx: int, mode: str, read: Any) -> ScanFrame
     if "cameraIntrinsics" in face:
         K_color = intrinsics_from_list(face["cameraIntrinsics"], w, h, idx, "cameraIntrinsics")
     elif mode == "photos":
-        from face_engine.geometry.camera import DEFAULT_FOCAL_35MM  # noqa: PLC0415
-
         K_color = Intrinsics.from_focal_35mm(color.focal_35mm or DEFAULT_FOCAL_35MM, w, h)
     else:
         raise ScanPackageError("scan.bad_face_json", index=idx, detail="cameraIntrinsics missing")

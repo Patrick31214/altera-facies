@@ -65,6 +65,7 @@
   "quality.expression.eyes_closed": "eyes closed or half closed",
   "quality.expression.brows_raised": "eyebrows raised",
   "quality.expression.brows_furrowed": "frowning",
+  "quality.expression.scan": "facial expression during the scan",
   "quality.front_required": "The front photo is required and must pass to build the 3D.",
   "quality.label.front": "front",
   "quality.label.left": "left side",
