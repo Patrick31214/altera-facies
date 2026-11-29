@@ -19,7 +19,9 @@ export const serverApi = cache(async () => {
     .getAll()
     .map((c) => `${c.name}=${c.value}`)
     .join('; ');
-  const sel = await tenantSelection();
+  // Pages under /founder act on the platform space: no tenant headers (see client.tsx).
+  const platformSpace = (h.get('x-af-pathname') ?? '').startsWith('/founder');
+  const sel = platformSpace ? { orgId: null, clinicId: null } : await tenantSelection();
   return createApiClient({
     baseUrl: `${API}/v1`,
     orgId: () => sel.orgId,

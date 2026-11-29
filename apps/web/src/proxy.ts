@@ -9,13 +9,16 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
   const hasSession = request.cookies.has('__Host-af_session') || request.cookies.has('af_session');
+  // Lets server components know the current path (the server API client uses it to pick the space).
+  const forward = new Headers(request.headers);
+  forward.set('x-af-pathname', pathname);
   if (!hasSession) {
     const url = request.nextUrl.clone();
     url.pathname = '/entrar';
     url.search = pathname === '/' ? '' : `?next=${encodeURIComponent(pathname + request.nextUrl.search)}`;
     return NextResponse.redirect(url);
   }
-  return NextResponse.next();
+  return NextResponse.next({ request: { headers: forward } });
 }
 
 export const config = {

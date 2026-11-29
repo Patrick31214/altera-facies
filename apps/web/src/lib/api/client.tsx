@@ -16,6 +16,11 @@ function readCookie(name: string): string | null {
   return null;
 }
 
+/** Pages under /founder act on the platform (team, plans…), never inside an organization. */
+export function inPlatformSpace(): boolean {
+  return typeof window !== 'undefined' && window.location.pathname.startsWith('/founder');
+}
+
 export function setTenantCookies(orgId: string | null, clinicId: string | null): void {
   const opts = '; path=/; samesite=strict; max-age=31536000';
   document.cookie = `${TENANT_COOKIES.org}=${orgId ?? ''}${opts}`;
@@ -43,8 +48,9 @@ export function ApiProvider({ children }: { children: ReactNode }) {
       createApiClient({
         baseUrl: '/v1',
         csrfToken: () => readCookie('__Host-af_csrf') ?? readCookie('af_csrf'),
-        orgId: () => selRef.current.orgId,
-        clinicId: () => selRef.current.clinicId,
+        // The Founder console works in the platform space: no tenant headers there.
+        orgId: () => (inPlatformSpace() ? null : selRef.current.orgId),
+        clinicId: () => (inPlatformSpace() ? null : selRef.current.clinicId),
         locale: () => locale,
       }),
     [locale],
