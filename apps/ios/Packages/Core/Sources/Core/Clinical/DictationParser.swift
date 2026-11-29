@@ -308,7 +308,7 @@ public struct DictationParser: Sendable {
         return (code, j - i)
     }
 
-    static func normalizedLot(_ code: String) -> String {
+    public static func normalizedLot(_ code: String) -> String {
         String(code.uppercased().filter { $0.isLetter || $0.isNumber })
     }
 
