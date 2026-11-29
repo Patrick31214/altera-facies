@@ -77,6 +77,9 @@ importers:
       ioredis:
         specifier: 6.1.0
         version: 6.1.0
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
       pino:
         specifier: 10.4.0
         version: 10.4.0
@@ -93,6 +96,9 @@ importers:
       '@types/node':
         specifier: 22.20.7
         version: 22.20.7
+      '@types/pg':
+        specifier: 8.23.1
+        version: 8.23.1
       pino-pretty:
         specifier: 13.2.0
         version: 13.2.0
@@ -164,14 +170,76 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@22.20.7)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
 
+  apps/worker:
+    dependencies:
+      '@af/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@af/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@af/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@af/jobs':
+        specifier: workspace:*
+        version: link:../../packages/jobs
+      bullmq:
+        specifier: 6.7.10
+        version: 6.7.10(ioredis@6.1.0)(pg@8.23.1)
+      close-with-grace:
+        specifier: 2.5.0
+        version: 2.5.0
+      drizzle-orm:
+        specifier: 0.45.4
+        version: 0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(pg@8.23.1)
+      ioredis:
+        specifier: 6.1.0
+        version: 6.1.0
+      nodemailer:
+        specifier: 10.6.1
+        version: 10.6.1
+      pino:
+        specifier: 10.4.0
+        version: 10.4.0
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@af/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
+      '@types/node':
+        specifier: 22.20.7
+        version: 22.20.7
+      '@types/nodemailer':
+        specifier: 8.0.2
+        version: 8.0.2
+      tsx:
+        specifier: 4.23.15
+        version: 4.23.15
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@22.20.7)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+
   packages/config:
     dependencies:
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
       '@eslint/js':
         specifier: 9.39.5
         version: 9.39.5
       '@next/eslint-plugin-next':
         specifier: 16.4.6
         version: 16.4.6(eslint@9.39.5)
+      '@types/node':
+        specifier: 22.20.7
+        version: 22.20.7
       esbuild:
         specifier: 0.28.2
         version: 0.28.2
@@ -187,19 +255,12 @@ importers:
       globals:
         specifier: 17.14.0
         version: 17.14.0
-      typescript-eslint:
-        specifier: 8.74.0
-        version: 8.74.0(eslint@9.39.5)(typescript@6.0.3)
-      zod:
-        specifier: 4.6.7
-        version: 4.6.7
-    devDependencies:
-      '@types/node':
-        specifier: 22.20.7
-        version: 22.20.7
       typescript:
         specifier: 6.0.3
         version: 6.0.3
+      typescript-eslint:
+        specifier: 8.74.0
+        version: 8.74.0(eslint@9.39.5)(typescript@6.0.3)
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@22.20.7)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
@@ -2487,6 +2548,9 @@ packages:
   '@types/node@22.20.7':
     resolution: {integrity: sha512-F/Mcc4pD3YwXQCG50hb8BjB5RmrOere6hge7n2XHf0V8tpkZOVEjwYv9Ql7n0MpMn8Bv7+q12P9w6UHsBm0Sfw==}
 
+  '@types/nodemailer@8.0.2':
+    resolution: {integrity: sha512-c7M5ox8p0nEOfbJ2E9Qcmt8/QCu/VzsiAhzBiZbvky2PhKZDHpKB3sQHBM5MEZNkCfBOaS6S9//AGPRTNB7IaA==}
+
   '@types/pg-pool@2.0.7':
     resolution: {integrity: sha512-U4CwmGVQcbEuqpyju8/ptOKg6gEC+Tqsvj2xS9o1g71bUh8twxnC6ZL5rZKCsGN0iyH0CwgUyc9VR5owNQF9Ng==}
 
@@ -3898,6 +3962,10 @@ packages:
   node-releases@2.0.66:
     resolution: {integrity: sha512-uSMWN9/XtWzxaE0d9ZNHe00Hda6028AXH3WRjTsK71neiPCSeL5nGSD9MXTQX/6Qx0k7Op1AyyinmIUw9fBzrg==}
     engines: {node: '>=18'}
+
+  nodemailer@10.6.1:
+    resolution: {integrity: sha512-d7kfFfS/tR4Aca+SBvRaQ+MXKNv7d2JiRe5TxaRcFT/kYMh4GGPnW9aKksTIEvyEbA7d/7HYWE4YPDEHxzJj/g==}
+    engines: {node: '>=20.0.0'}
 
   object-inspect@1.14.0:
     resolution: {integrity: sha512-IVgHNlp/jwQX271+Xzoq9LZNTWXxZK+cEOrGBOBxXNbn7fapnZ+Ts6TVMgNOuAezwG2wdtnMX97tTPK6VEnuOQ==}
@@ -6924,6 +6992,10 @@ snapshots:
     dependencies:
       undici-types: 6.21.0
 
+  '@types/nodemailer@8.0.2':
+    dependencies:
+      '@types/node': 22.20.7
+
   '@types/pg-pool@2.0.7':
     dependencies:
       '@types/pg': 8.23.1
@@ -8374,6 +8446,8 @@ snapshots:
     optional: true
 
   node-releases@2.0.66: {}
+
+  nodemailer@10.6.1: {}
 
   object-inspect@1.14.0: {}
 

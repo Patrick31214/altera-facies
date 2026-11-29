@@ -1,0 +1,171 @@
+# One test server: PostgreSQL 17, Valkey, MinIO, the API, the worker, the web app and Caddy
+# (automatic HTTPS). Configuration and secrets come from infra/.env (see .env.example).
+name: altera
+
+x-app-env: &app-env
+  NODE_ENV: production
+  DATABASE_URL: postgres://${DB_APP_USER}:${DB_APP_PASSWORD}@postgres:5432/${DB_NAME}
+  REDIS_URL: redis://:${VALKEY_PASSWORD}@valkey:6379
+  PUBLIC_APP_URL: https://${DOMAIN}
+  ENCRYPTION_KEKS: ${ENCRYPTION_KEKS}
+  ENCRYPTION_ACTIVE_KEK: ${ENCRYPTION_ACTIVE_KEK}
+  BLIND_INDEX_KEY: ${BLIND_INDEX_KEY}
+  SECRET_KEY: ${SECRET_KEY}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+  S3_ENDPOINT: http://minio:9000
+  S3_BUCKET: ${S3_BUCKET:-altera-private}
+  S3_ACCESS_KEY: ${MINIO_ROOT_USER}
+  S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+
+services:
+  postgres:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_OWNER_USER}
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_INITDB_ARGS: --data-checksums
+    command: >
+      postgres -c shared_buffers=${PG_SHARED_BUFFERS:-1GB} -c effective_cache_size=${PG_EFFECTIVE_CACHE:-3GB}
+      -c work_mem=16MB -c maintenance_work_mem=256MB -c max_connections=200
+      -c log_min_duration_statement=500 -c password_encryption=scram-sha-256
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${DB_OWNER_USER} -d ${DB_NAME}']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [internal]
+
+  valkey:
+    image: valkey/valkey:8.1-alpine
+    restart: unless-stopped
+    command: valkey-server --requirepass ${VALKEY_PASSWORD} --appendonly yes --maxmemory-policy noeviction
+    volumes:
+      - valkeydata:/data
+    healthcheck:
+      test: ['CMD-SHELL', 'valkey-cli -a "$${VALKEY_PASSWORD}" ping | grep PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    environment:
+      VALKEY_PASSWORD: ${VALKEY_PASSWORD}
+    networks: [internal]
+
+  # MinIO community images are no longer published upstream (October 2025); Chainguard
+  # maintains free, rebuilt images of the unmodified MinIO server. The API only speaks S3,
+  # so this service can be swapped for any S3-compatible store (managed in production).
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    restart: unless-stopped
+    command: ['server', '/data', '--console-address', ':9001']
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes:
+      - miniodata:/data
+    networks: [internal]
+
+  minio-init:
+    image: cgr.dev/chainguard/minio-client:latest-dev
+    depends_on:
+      minio: { condition: service_started }
+    entrypoint: ['/bin/sh', '-c']
+    command:
+      - >
+        until mc alias set local http://minio:9000 "$${MINIO_ROOT_USER}" "$${MINIO_ROOT_PASSWORD}" >/dev/null 2>&1; do sleep 2; done &&
+        mc mb --ignore-existing "local/$${S3_BUCKET}" && mc anonymous set none "local/$${S3_BUCKET}" &&
+        (mc encrypt set sse-s3 "local/$${S3_BUCKET}" || true)
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      S3_BUCKET: ${S3_BUCKET:-altera-private}
+    networks: [internal]
+
+  migrate:
+    build: { context: .., dockerfile: infra/docker/node-app.Dockerfile, args: { APP: api } }
+    image: altera/api:${APP_VERSION:-latest}
+    command: ['node', 'dist/migrate.js']
+    environment:
+      DATABASE_ADMIN_URL: postgres://${DB_OWNER_USER}:${DB_OWNER_PASSWORD}@postgres:5432/${DB_NAME}
+      DATABASE_APP_USER: ${DB_APP_USER}
+      DATABASE_APP_PASSWORD: ${DB_APP_PASSWORD}
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: 'no'
+    networks: [internal]
+
+  api:
+    image: altera/api:${APP_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      API_PORT: 4000
+      HEALTH_PORT: 4000
+      WEBAUTHN_RP_ID: ${DOMAIN}
+      WEBAUTHN_ORIGINS: https://${DOMAIN}
+      COOKIE_SECURE: 'true'
+      TRUST_PROXY: 'true'
+      METRICS_TOKEN: ${METRICS_TOKEN}
+      APP_VERSION: ${APP_VERSION:-latest}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      valkey: { condition: service_healthy }
+    networks: [internal]
+
+  worker:
+    build: { context: .., dockerfile: infra/docker/node-app.Dockerfile, args: { APP: worker } }
+    image: altera/worker:${APP_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      HEALTH_PORT: 4100
+      WORKER_HEALTH_PORT: 4100
+      MAIL_TRANSPORT: smtp
+      SMTP_URL: ${SMTP_URL}
+      MAIL_FROM: ${MAIL_FROM}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      valkey: { condition: service_healthy }
+    networks: [internal]
+
+  web:
+    build: { context: .., dockerfile: infra/docker/web.Dockerfile }
+    image: altera/web:${APP_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:4000
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [internal]
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    depends_on:
+      web: { condition: service_healthy }
+    networks: [internal]
+
+volumes:
+  pgdata:
+  valkeydata:
+  miniodata:
+  caddydata:
+  caddyconfig:
+
+networks:
+  internal:

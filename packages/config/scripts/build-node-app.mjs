@@ -30,6 +30,7 @@ export async function buildNodeApp({ cwd = process.cwd(), entryPoints, outdir = 
     format: 'esm',
     sourcemap: true,
     splitting: false,
+    entryNames: '[name]',
     external: [...external, 'pg-native'],
     banner: {
       js: "import { createRequire as __afCreateRequire } from 'node:module'; const require = __afCreateRequire(import.meta.url);",

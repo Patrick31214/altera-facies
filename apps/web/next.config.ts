@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { NextConfig } from 'next';
 
 const API = process.env.API_INTERNAL_URL ?? 'http://127.0.0.1:4000';
@@ -15,6 +16,8 @@ const config: NextConfig = {
   agentRules: false,
   poweredByHeader: false,
   output: 'standalone',
+  // Monorepo: trace dependencies from the repository root into the standalone output.
+  outputFileTracingRoot: path.join(import.meta.dirname, '../../'),
   transpilePackages: ['@af/ui', '@af/sdk', '@af/config'],
   // The API is served on the same origin under /v1 (Caddy in production, this rewrite in development).
   async rewrites() {
