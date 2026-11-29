@@ -1,0 +1,69 @@
+import {
+  FieldEncryption,
+  NotConnectedPaymentProvider,
+  PermissionEngine,
+  SpendGuard,
+  defaultCoreConfig,
+  syncPermissionCatalog,
+  type Services,
+} from '@af/core';
+import { createDatabase, listen, type Database, type Listener } from '@af/db';
+import { JobQueues, redisConnection } from '@af/jobs';
+import { Redis } from 'ioredis';
+import { QueueMailer, RedisChallengeStore } from './adapters';
+import type { ApiEnv } from './env';
+
+export interface Runtime {
+  readonly services: Services;
+  readonly database: Database;
+  readonly redis: Redis;
+  readonly queues: JobQueues;
+  close(): Promise<void>;
+}
+
+/** Composition root: builds every service from the environment. */
+export async function createRuntime(env: ApiEnv, log: (msg: string, err?: unknown) => void): Promise<Runtime> {
+  const database = createDatabase({ url: env.DATABASE_URL, max: env.DATABASE_POOL_MAX, applicationName: 'af-api' });
+  const redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: 2, enableOfflineQueue: false, lazyConnect: false });
+  const queues = new JobQueues(redisConnection(env.REDIS_URL));
+  const crypto = new FieldEncryption(database.db, { keks: env.ENCRYPTION_KEKS, activeKekId: env.ENCRYPTION_ACTIVE_KEK, blindIndexKey: env.BLIND_INDEX_KEY });
+  await crypto.init();
+  await syncPermissionCatalog(database.db);
+  const permissions = new PermissionEngine(database.db);
+  // Instant permission invalidation across every API and worker process.
+  const listener: Listener = listen(
+    env.DATABASE_URL,
+    'af_perm_invalidate',
+    (payload) => permissions.invalidate(payload),
+    () => permissions.invalidate('*'),
+    (err) => log('permission listener error', err),
+  );
+  const services: Services = {
+    db: database.db,
+    permissions,
+    crypto,
+    mailer: new QueueMailer(queues),
+    config: defaultCoreConfig({
+      environment: env.NODE_ENV,
+      appUrl: env.PUBLIC_APP_URL,
+      secretKey: env.SECRET_KEY,
+      webauthn: { rpId: env.WEBAUTHN_RP_ID, rpName: (await import('@af/config/brand')).BRAND_NAME, origins: env.WEBAUTHN_ORIGINS.length ? env.WEBAUTHN_ORIGINS : [env.PUBLIC_APP_URL] },
+    }),
+    spend: new SpendGuard(database.db),
+    challenges: new RedisChallengeStore(redis),
+    payments: new NotConnectedPaymentProvider(),
+    now: () => new Date(),
+  };
+  return {
+    services,
+    database,
+    redis,
+    queues,
+    close: async () => {
+      await listener.close();
+      await queues.close();
+      redis.disconnect();
+      await database.close();
+    },
+  };
+}

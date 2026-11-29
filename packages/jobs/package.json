@@ -1,0 +1,27 @@
+{
+  "name": "@af/jobs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Background job definitions and the conventions every build uses (BullMQ on Valkey).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@af/config": "workspace:*",
+    "bullmq": "6.7.10",
+    "ioredis": "6.1.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@af/testing": "workspace:*",
+    "@types/node": "22.20.7",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

@@ -280,6 +280,7 @@ export interface ResolvedSession {
   readonly state: 'active' | 'pending_mfa' | 'pending_mfa_setup';
   readonly stepUpAt: Date | null;
   readonly deviceId: string | null;
+  readonly deviceUuid: string | null;
   readonly locale: 'pt-BR' | 'en' | 'es';
   readonly userStatus: 'active' | 'disabled';
 }
@@ -293,9 +294,10 @@ export async function resolveSessionToken(services: Services, token: string, kin
   const now = services.now();
   return withContext(services.db, { scope: 'system' }, async (tx) => {
     const [row] = await tx
-      .select({ s: sessions, locale: users.locale, userStatus: users.status, userDeleted: users.deletedAt })
+      .select({ s: sessions, locale: users.locale, userStatus: users.status, userDeleted: users.deletedAt, deviceUuid: devices.deviceUuid })
       .from(sessions)
       .innerJoin(users, eq(users.id, sessions.userId))
+      .leftJoin(devices, eq(devices.id, sessions.deviceId))
       .where(and(eq(sessions.tokenHash, hashToken(token)), eq(sessions.kind, kind)));
     if (!row) return null;
     const s = row.s;
@@ -326,6 +328,7 @@ export async function resolveSessionToken(services: Services, token: string, kin
       state: s.state,
       stepUpAt: s.stepUpAt,
       deviceId: s.deviceId,
+      deviceUuid: row.deviceUuid,
       locale: row.locale,
       userStatus: row.userStatus,
     };

@@ -14,5 +14,6 @@ export async function actorFromToken(services: Services, token: string, kind: Se
     stepUpAt: s.stepUpAt,
     locale: s.locale,
     deviceId: s.deviceId,
+    deviceUuid: s.deviceUuid,
   };
 }

@@ -34,6 +34,8 @@ export interface MigrateOptions {
   /** Optional login role for the API and worker, created as a member of af_app. */
   readonly appUser?: { name: string; password: string };
   readonly log?: (line: string) => void;
+  /** Directory with the SQL files (defaults to packages/db/migrations; containers set MIGRATIONS_DIR). */
+  readonly migrationsDir?: string;
 }
 
 export interface MigrateResult {
@@ -75,7 +77,7 @@ export async function migrate(options: MigrateOptions): Promise<MigrateResult> {
       'select version, checksum from schema_migrations',
     );
     const done = new Map(rows.map((r) => [r.version, r.checksum]));
-    for (const m of loadMigrations()) {
+    for (const m of loadMigrations(options.migrationsDir ?? process.env.MIGRATIONS_DIR ?? MIGRATIONS_DIR)) {
       const previous = done.get(m.version);
       if (previous) {
         if (previous !== m.checksum) {

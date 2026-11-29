@@ -23,6 +23,7 @@ export interface Actor {
   readonly stepUpAt: Date | null;
   readonly locale: Locale;
   readonly deviceId: string | null;
+  readonly deviceUuid?: string | null;
 }
 
 export interface RequestMeta {

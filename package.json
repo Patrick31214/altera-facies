@@ -2,6 +2,7 @@
   "name": "altera-facies",
   "private": true,
   "description": "Facial-aesthetics clinic platform (working name; see packages/config/src/brand.ts)",
+  "type": "module",
   "packageManager": "pnpm@10.28.0",
   "engines": {
     "node": ">=22.12.0 <23"
@@ -19,13 +20,17 @@
     "docs:generate": "pnpm --filter @af/api docs:generate",
     "sdk:generate": "pnpm --filter @af/api openapi:emit && pnpm --filter @af/sdk generate",
     "scale": "pnpm --filter @af/api scale",
-    "dev:services": "node scripts/dev-services.mjs",
+    "dev:services": "tsx scripts/dev-services.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
   "devDependencies": {
     "prettier": "3.10.1",
     "turbo": "2.11.13",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "tsx": "4.23.15",
+    "pg": "8.23.1",
+    "@types/node": "22.20.7",
+    "@types/pg": "8.23.1"
   }
 }
