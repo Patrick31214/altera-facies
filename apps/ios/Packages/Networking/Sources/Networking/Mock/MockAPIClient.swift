@@ -91,6 +91,19 @@ public final class MockAPIClient: APIClient, @unchecked Sendable {
                                                        declaredSHA256: part.sha256, context: context)
         return try HTTPRequestBuilder.decode(UploadPartReceipt.self, data: response, status: status)
     }
+
+    public func download(_ request: DownloadRequest) async throws -> URL {
+        _ = try await preflight("downloads.get")
+        guard let data = await server.downloadable(request.url) else {
+            throw APIError(code: .notFound, message: L10n.tr("error.not_found"), httpStatus: 404)
+        }
+        if let expected = request.expectedSHA256, SHA256Hasher.hex(data) != expected.lowercased() {
+            throw APIError(code: .checksumMismatch, message: L10n.tr("upload.error.checksum"))
+        }
+        try FileManager.default.createDirectory(at: request.destination.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try data.write(to: request.destination, options: .atomic)
+        return request.destination
+    }
 }
 
 /// The in-memory server behind `MockAPIClient`.
@@ -128,6 +141,7 @@ public actor MockServer {
     private var incidentEvents: [String: [String: IncidentEvent]] = [:]
     private var records: [String: ClinicalRecordDraft] = [:]
     private var sentMedia: [(PatientID, String)] = []
+    private var downloads: [URL: Data] = [:]
     private let ids: UUIDv7Generator
 
     public init(clock: any AppClock) {
@@ -138,6 +152,10 @@ public actor MockServer {
     }
 
     // MARK: Inspection (tests)
+
+    /// Makes a file downloadable (tests of the layer-pack installer).
+    public func registerDownload(_ url: URL, data: Data) { downloads[url] = data }
+    func downloadable(_ url: URL) -> Data? { downloads[url] }
 
     public func recordedIncidentEvents(_ id: IncidentID) -> [IncidentEvent] {
         (incidentEvents[id.rawValue] ?? [:]).values.sorted { $0.occurredAt < $1.occurredAt }

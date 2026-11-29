@@ -107,6 +107,20 @@ public struct UploadPartReceipt: Codable, Sendable, Equatable {
     }
 }
 
+/// A file to fetch from a short-lived signed URL (e.g. an anatomy layer pack).
+public struct DownloadRequest: Sendable, Equatable {
+    public var url: URL
+    /// Lower-case hex SHA-256 the file must match.
+    public var expectedSHA256: String?
+    public var destination: URL
+
+    public init(url: URL, expectedSHA256: String?, destination: URL) {
+        self.url = url
+        self.expectedSHA256 = expectedSHA256
+        self.destination = destination
+    }
+}
+
 /// The app's only door to the server. The mock implements it today; the real
 /// URLSession client (build 5B) implements it against `/v1`.
 public protocol APIClient: Sendable {
@@ -115,6 +129,9 @@ public protocol APIClient: Sendable {
 
     /// Uploads one part of a multi-part upload. Throws `APIError`.
     func uploadPart(_ part: UploadPartRequest) async throws -> UploadPartReceipt
+
+    /// Downloads a file to `destination`, verifying its checksum. Throws `APIError`.
+    func download(_ request: DownloadRequest) async throws -> URL
 }
 
 public extension APIClient {

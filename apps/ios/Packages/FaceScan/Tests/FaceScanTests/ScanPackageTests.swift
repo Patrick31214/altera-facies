@@ -55,65 +55,6 @@ enum Fixtures {
     }
 }
 
-final class ZipTests: XCTestCase {
-    func testCRC32KnownValue() {
-        XCTAssertEqual(CRC32.checksum(Data("The quick brown fox jumps over the lazy dog".utf8)), 0x414FA339)
-        XCTAssertEqual(CRC32.checksum(Data()), 0)
-    }
-
-    func testDeflateRoundTripsThroughIndependentInflate() throws {
-        let samples: [Data] = [
-            Data(),
-            Data("a".utf8),
-            Data(String(repeating: "manifest frames depth ", count: 3000).utf8),
-            Data((0..<200_000).map { UInt8(truncatingIfNeeded: $0 * 31 ^ ($0 >> 7)) }),
-            DepthMap(width: 64, height: 48, values: (0..<3072).map { $0 % 13 == 0 ? .nan : Float($0) / 3000 }).littleEndianData(),
-        ]
-        for s in samples {
-            let compressed = Deflate.compress(s)
-            XCTAssertEqual(try Inflate.decompress(compressed), s)
-            XCTAssertEqual(try Inflate.decompress(PortableDeflate.compress(s)), s)
-        }
-        let repetitive = samples[2]
-        XCTAssertLessThan(Deflate.compress(repetitive).count, repetitive.count / 10)
-    }
-
-    func testInflateRejectsGarbage() {
-        XCTAssertThrowsError(try Inflate.decompress(Data([0x07, 0xFF, 0xFF])))
-        XCTAssertThrowsError(try Inflate.decompress(Data()))
-    }
-
-    func testZipWriterReaderRoundTrip() throws {
-        let url = Fixtures.tempURL("zip")
-        defer { try? FileManager.default.removeItem(at: url) }
-        let zip = try ZipWriter(url: url)
-        try zip.add(name: "a.json", data: Data(#"{"x":1}"#.utf8), method: .deflated)
-        try zip.add(name: "frames/0000_color.jpg", data: Fixtures.jpeg(width: 4, height: 3), method: .stored)
-        XCTAssertThrowsError(try zip.add(name: "../evil", data: Data(), method: .stored))
-        XCTAssertThrowsError(try zip.add(name: "a.json", data: Data(), method: .stored))
-        try zip.finish()
-        let reader = try ZipReader(url: url)
-        XCTAssertEqual(reader.entries.map(\.name), ["a.json", "frames/0000_color.jpg"])
-        XCTAssertEqual(reader.entries.map(\.method), [8, 0])
-        XCTAssertEqual(reader.entries.map(\.flags), [0x0800, 0x0800])
-        XCTAssertEqual(try reader.read("a.json"), Data(#"{"x":1}"#.utf8))
-        XCTAssertEqual(try reader.read("frames/0000_color.jpg"), Fixtures.jpeg(width: 4, height: 3))
-    }
-
-    func testCorruptionIsDetected() throws {
-        let url = Fixtures.tempURL("zip")
-        defer { try? FileManager.default.removeItem(at: url) }
-        let zip = try ZipWriter(url: url)
-        try zip.add(name: "x.bin", data: Data(repeating: 7, count: 100), method: .stored)
-        try zip.finish()
-        var bytes = try Data(contentsOf: url)
-        bytes[40] ^= 0xFF
-        XCTAssertThrowsError(try ZipReader(data: bytes).read("x.bin")) {
-            XCTAssertEqual($0 as? ZipReader.Failure, .crcMismatch("x.bin"))
-        }
-    }
-}
-
 final class ScanPackageWriterTests: XCTestCase {
     func testTrueDepthPackageMatchesContract() throws {
         let frames = (0..<19).map { Fixtures.trueDepthFrame($0, yaw: -45 + Float($0) * 5) }

@@ -44,8 +44,11 @@ public final class ScanSessionModel {
     }
 
     public private(set) var phase: Phase = .idle
-    public var mode: ScanMode = .truedepth {
-        didSet { if !canChangeMode { mode = oldValue } }
+    public private(set) var selectedMode: ScanMode = .truedepth
+    /// Changes only before a scan starts.
+    public var mode: ScanMode {
+        get { selectedMode }
+        set { if canChangeMode { selectedMode = newValue } }
     }
 
     /// The mode can change before a scan starts (also after "no TrueDepth").
