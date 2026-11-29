@@ -24,7 +24,12 @@ enum Fixtures {
     static func trueDepthFrame(_ i: Int, yaw: Float, blend: Float = 0.05) -> CapturedFrame {
         let (w, h, dw, dh) = (1440, 1920, 480, 640)
         let depth = DepthMap(width: dw, height: dh, values: (0..<(dw * dh)).map { $0 % 97 == 0 ? .nan : 0.3 + Float($0 % 640) / 64_000 })
-        let vertices = (0..<1220).map { v in [Float(v % 40) / 400 - 0.05, Float(v / 40) / 300 - 0.05, 0.02 + Float(v % 7) / 1000] }
+        let vertices: [[Float]] = (0..<1220).map { (v: Int) -> [Float] in
+            let x: Float = Float(v % 40) / 400 - 0.05
+            let y: Float = Float(v / 40) / 300 - 0.05
+            let z: Float = 0.02 + Float(v % 7) / 1000
+            return [x, y, z]
+        }
         let face = FaceFrameMetadata(imageWidth: w, imageHeight: h, cameraIntrinsics: colorK.rowMajor,
                                      cameraTransform: Matrix4.identity.m, faceTransform: Matrix4.identity.m,
                                      faceVertices: vertices, blendShapes: blendShapes(blend), depthWidth: dw, depthHeight: dh,
