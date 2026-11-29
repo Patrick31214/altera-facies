@@ -9,6 +9,7 @@ import { ErrorText } from '@/components/ErrorText';
 import { useApi } from '@/lib/api/client';
 import { useT } from '@/lib/app-context';
 import { nextStepFor } from './AuthCard';
+import { passkeyFailure } from './passkey';
 
 export function SignInForm() {
   const t = useT();
@@ -43,7 +44,7 @@ export function SignInForm() {
       router.replace(nextStepFor(r.state, next));
       router.refresh();
     } catch (e) {
-      setError(e instanceof Error && e.name === 'NotAllowedError' ? new Error(t('auth.passkeyError')) : e);
+      setError(passkeyFailure(e, t));
       setBusy(null);
     }
   };
@@ -57,12 +58,12 @@ export function SignInForm() {
       }}
     >
       <Field label={t('auth.signIn.email')}>
-        <TextInput type="email" autoComplete="username webauthn" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
+        <TextInput type="email" autoComplete="username webauthn" value={email} onChange={(e) => setEmail(e.target.value)} required />
       </Field>
       <Field
         label={t('auth.signIn.password')}
         labelAside={
-          <Link href="/redefinir-senha" className="small">
+          <Link href={email.includes('@') ? `/redefinir-senha?email=${encodeURIComponent(email.trim())}` : '/redefinir-senha'} className="small">
             {t('auth.signIn.forgot')}
           </Link>
         }

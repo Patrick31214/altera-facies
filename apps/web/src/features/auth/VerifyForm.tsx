@@ -8,6 +8,7 @@ import { ErrorText } from '@/components/ErrorText';
 import { useApi } from '@/lib/api/client';
 import { useT } from '@/lib/app-context';
 import { safeNext } from './AuthCard';
+import { passkeyFailure } from './passkey';
 
 /** Second step of sign-in: TOTP code, passkey or a single-use recovery code. */
 export function VerifyForm({ methods }: { methods: readonly ('totp' | 'webauthn' | 'recovery_code')[] }) {
@@ -46,7 +47,7 @@ export function VerifyForm({ methods }: { methods: readonly ('totp' | 'webauthn'
       await call((api) => api.POST('/auth/mfa/passkey/verify', { body: { challengeId, response: response as never } }));
       done();
     } catch (e) {
-      setError(e instanceof Error && e.name === 'NotAllowedError' ? new Error(t('auth.passkeyError')) : e);
+      setError(passkeyFailure(e, t));
       setBusy(false);
     }
   };
@@ -67,7 +68,7 @@ export function VerifyForm({ methods }: { methods: readonly ('totp' | 'webauthn'
             inputMode={mode === 'totp' ? 'numeric' : 'text'}
             autoComplete="one-time-code"
             maxLength={mode === 'totp' ? 6 : 14}
-            autoFocus
+           
             required
           />
         </Field>
