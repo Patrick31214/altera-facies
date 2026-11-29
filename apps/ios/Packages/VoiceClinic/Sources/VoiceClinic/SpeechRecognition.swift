@@ -39,6 +39,8 @@ import Core
 @MainActor
 public final class OnDeviceSpeechRecognizer: SpeechRecognizing {
     private let engine = AVAudioEngine()
+    private var recognizer: SFSpeechRecognizer?
+    private var tapInstalled = false
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
     private var continuation: AsyncStream<SpeechEvent>.Continuation?
@@ -61,10 +63,12 @@ public final class OnDeviceSpeechRecognizer: SpeechRecognizing {
               recognizer.supportsOnDeviceRecognition, recognizer.isAvailable else {
             throw SpeechFailure.onDeviceUnavailable
         }
+        // Kept alive for the whole recognition.
+        self.recognizer = recognizer
 
         let session = AVAudioSession.sharedInstance()
         do {
-            try session.setCategory(.playAndRecord, mode: .measurement, options: [.duckOthers, .defaultToSpeaker, .allowBluetooth])
+            try session.setCategory(.playAndRecord, mode: .measurement, options: [.duckOthers, .defaultToSpeaker])
             try session.setActive(true, options: .notifyOthersOnDeactivation)
         } catch {
             throw SpeechFailure.audioUnavailable
@@ -84,11 +88,13 @@ public final class OnDeviceSpeechRecognizer: SpeechRecognizing {
         let format = input.outputFormat(forBus: 0)
         guard format.sampleRate > 0 else { throw SpeechFailure.audioUnavailable }
         input.installTap(onBus: 0, bufferSize: 1024, format: format, block: Self.tapBlock(request: request, continuation: continuation))
+        tapInstalled = true
         engine.prepare()
         do {
             try engine.start()
         } catch {
             input.removeTap(onBus: 0)
+            tapInstalled = false
             throw SpeechFailure.audioUnavailable
         }
         task = recognizer.recognitionTask(with: request, resultHandler: Self.resultHandler(continuation: continuation))
@@ -96,16 +102,28 @@ public final class OnDeviceSpeechRecognizer: SpeechRecognizing {
     }
 
     public func stop() {
-        if engine.isRunning {
-            engine.stop()
+        // iOS may already have stopped the engine (interruption, route change);
+        // the tap must still be removed or the next start raises an exception.
+        engine.stop()
+        if tapInstalled {
             engine.inputNode.removeTap(onBus: 0)
+            tapInstalled = false
         }
         request?.endAudio()
-        task?.finish()
+        // Let the recogniser deliver the final (punctuated) result, then close.
+        let finishingTask = task
+        let finishingContinuation = continuation
         task = nil
         request = nil
-        continuation?.finish()
         continuation = nil
+        recognizer = nil
+        if finishingTask != nil || finishingContinuation != nil {
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 1_500_000_000)
+                finishingTask?.cancel()
+                finishingContinuation?.finish()
+            }
+        }
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 

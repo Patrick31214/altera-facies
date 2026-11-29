@@ -51,7 +51,9 @@ jobs:
           command -v xcbeautify >/dev/null || brew install xcbeautify
       - name: Pick simulator
         id: sim
-        run: echo "udid=$(./scripts/select-simulator.py iphone)" >> "$GITHUB_OUTPUT"
+        run: |
+          udid=$(./scripts/select-simulator.py iphone)
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
       - name: Build and test every package
         run: ./scripts/test-packages.sh "${{ steps.sim.outputs.udid }}" "$PWD/build/results"
       - name: Upload results
@@ -86,7 +88,9 @@ jobs:
         run: xcodegen generate --spec project.yml
       - name: Pick simulator
         id: sim
-        run: echo "udid=$(./scripts/select-simulator.py ${{ matrix.family }})" >> "$GITHUB_OUTPUT"
+        run: |
+          udid=$(./scripts/select-simulator.py ${{ matrix.family }})
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
       - name: Build for testing (no code signing)
         run: |
           set -o pipefail

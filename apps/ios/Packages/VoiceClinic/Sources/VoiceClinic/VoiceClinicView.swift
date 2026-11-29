@@ -361,11 +361,18 @@ struct Waveform: View {
             ForEach(Array(levels.enumerated()), id: \.offset) { i, level in
                 Capsule()
                     .fill(Color(NacreTokens.Light.ink))
-                    .frame(width: 4, height: max(6, CGFloat(level) * 56 * (active ? 1 : 0.2) * (0.6 + 0.4 * CGFloat(abs(sin(Double(i)))))))
+                    .frame(width: 4, height: barHeight(level, index: i))
             }
         }
         .animation(.easeOut(duration: 0.08), value: levels)
         .accessibilityHidden(true)
+    }
+
+    private func barHeight(_ level: Float, index: Int) -> CGFloat {
+        let base: CGFloat = CGFloat(level) * 56
+        let activity: CGFloat = active ? 1 : 0.2
+        let shape: CGFloat = 0.6 + 0.4 * CGFloat(abs(sin(Double(index))))
+        return max(6, base * activity * shape)
     }
 }
 

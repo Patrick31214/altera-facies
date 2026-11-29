@@ -30,9 +30,15 @@ for runtime, devices in data.get("devices", {}).items():
             continue
         if family == "ipad" and not name.startswith("iPad"):
             continue
+        # iPhone: generation number ("iPhone 16 Pro" -> 16). iPad: prefer the
+        # Pro line, then the newest chip/generation in the name.
         numbers = [int(n) for n in re.findall(r"\d+", name)] or [0]
         pro = 1 if "Pro" in name else 0
-        candidates.append((version, numbers[0], pro, name, d["udid"]))
+        if family == "ipad":
+            line = 2 if name.startswith("iPad Pro") else (1 if name.startswith("iPad Air") else 0)
+            candidates.append((version, line, numbers[-1], name, d["udid"]))
+        else:
+            candidates.append((version, numbers[0], pro, name, d["udid"]))
 
 if not candidates:
     sys.exit(f"No available {family} simulator")
