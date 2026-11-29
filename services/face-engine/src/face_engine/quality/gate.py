@@ -21,7 +21,7 @@ from face_engine.i18n import t
 from face_engine.imaging import DecodedImage
 from face_engine.landmarks import canonical as mp
 from face_engine.landmarks.detector import DetectedFace
-from face_engine.types import F64, U8
+from face_engine.types import F64, U8, Arr
 
 
 class ViewLabel(StrEnum):
@@ -83,7 +83,11 @@ class QualityResult:
             "reasons": [{"code": r.code, "message": r.message} for r in self.rejections],
             "pose": None
             if self.yaw is None
-            else {"yawDeg": round(self.yaw, 1), "pitchDeg": round(self.pitch or 0.0, 1), "rollDeg": round(self.roll or 0.0, 1)},
+            else {
+                "yawDeg": round(self.yaw, 1),
+                "pitchDeg": round(self.pitch or 0.0, 1),
+                "rollDeg": round(self.roll or 0.0, 1),
+            },
             "metrics": {k: round(v, 4) for k, v in sorted(self.metrics.items())},
             "focalSource": "exif" if self.focal_known else "assumed",
         }
@@ -132,10 +136,10 @@ def head_pose(face: DetectedFace, K: Intrinsics) -> tuple[float, float, float, F
     return yaw, pitch, roll, pose.t
 
 
-def _polygon_mask(shape: tuple[int, int], polygon: F64) -> np.ndarray:
+def _polygon_mask(shape: tuple[int, int], polygon: F64) -> Arr:
     mask = np.zeros(shape, dtype=np.uint8)
-    cv2.fillPoly(mask, [np.round(polygon).astype(np.int32)], 1)
-    return mask.astype(bool)
+    cv2.fillPoly(mask, [np.round(polygon).astype(np.int32)], (1,))
+    return np.asarray(mask.astype(bool))
 
 
 def _luma(rgb: U8) -> F64:
@@ -147,17 +151,17 @@ def sharpness(rgb: U8, face: DetectedFace) -> float:
     x0, y0, x1, y1 = face.bbox()
     h, w = rgb.shape[:2]
     x0i, y0i = max(int(x0), 0), max(int(y0), 0)
-    x1i, y1i = min(int(math.ceil(x1)), w), min(int(math.ceil(y1)), h)
+    x1i, y1i = min(math.ceil(x1), w), min(math.ceil(y1), h)
     crop = rgb[y0i:y1i, x0i:x1i]
     if crop.size == 0:
         return 0.0
     scale = 256.0 / max(crop.shape[1], 1)
-    crop = cv2.resize(crop, (256, max(round(crop.shape[0] * scale), 1)), interpolation=cv2.INTER_AREA)
-    gray = cv2.cvtColor(crop, cv2.COLOR_RGB2GRAY).astype(np.float64)
+    resized = cv2.resize(crop, (256, max(round(crop.shape[0] * scale), 1)), interpolation=cv2.INTER_AREA)
+    gray = np.asarray(cv2.cvtColor(resized, cv2.COLOR_RGB2GRAY), dtype=np.float64)
     inner = face.points[: mp.N_MESH, :2].copy()
     inner[:, 0] = (inner[:, 0] - x0i) * scale
     inner[:, 1] = (inner[:, 1] - y0i) * scale
-    mask = _polygon_mask(gray.shape, inner[list(mp.FACE_OVAL)])
+    mask = _polygon_mask((int(gray.shape[0]), int(gray.shape[1])), inner[list(mp.FACE_OVAL)])
     lap = cv2.Laplacian(gray, cv2.CV_64F, ksize=3)
     vals = lap[mask]
     return float(vals.var()) if vals.size else 0.0
@@ -197,7 +201,12 @@ def evaluate_photo(
     pts = face.points
     oval = pts[list(mp.FACE_OVAL), :2]
     margin = 2.0
-    outside = (oval[:, 0] < margin) | (oval[:, 0] > w - 1 - margin) | (oval[:, 1] < margin) | (oval[:, 1] > h - 1 - margin)
+    outside = (
+        (oval[:, 0] < margin)
+        | (oval[:, 0] > w - 1 - margin)
+        | (oval[:, 1] < margin)
+        | (oval[:, 1] > h - 1 - margin)
+    )
     metrics["ovalOutsideFraction"] = float(outside.mean())
     if outside.mean() > 0.0:
         reject("face_cut_off")

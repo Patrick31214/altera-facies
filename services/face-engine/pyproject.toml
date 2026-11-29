@@ -63,11 +63,15 @@ ignore = [
   "N803", "N806",  # math notation (R, J, A) in numeric code
   "S101",  # asserts are used for internal invariants and in tests
   "RUF001", "RUF002", "RUF003",  # pt-BR text and math symbols
+  "PLR0917",  # numeric kernels take many positional arrays
+  "UP040",  # TypeAlias keeps aliases usable at runtime with numpy.typing
 ]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S", "PLR", "ARG"]
 "scripts/**" = ["S"]
+"src/face_engine/api/schemas.py" = ["N815"]  # JSON field names follow the platform API (camelCase)
+"src/face_engine/api/app.py" = ["N803"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -89,3 +93,6 @@ markers = [
   "slow: long-running end-to-end test",
 ]
 filterwarnings = ["ignore::DeprecationWarning:google.*", "ignore::DeprecationWarning:mediapipe.*"]
+
+[tool.ruff.lint.pycodestyle]
+max-line-length = 120

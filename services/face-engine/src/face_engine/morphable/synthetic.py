@@ -167,14 +167,34 @@ def _expression_fields(head: F64) -> list[F64]:
     specs: list[list[tuple[int, tuple[float, float, float], float]]] = [
         left_smile + right_smile,  # smile
         [(0, (0.0, -1.5, -1.0), 0.008), (17, (0.0, 1.5, -1.0), 0.008)],  # lip press
-        [(0, (0.0, 0.0, 3.5), 0.010), (17, (0.0, 0.0, 3.0), 0.010), (61, (2.0, 0.0, 1.0), 0.008),
-         (291, (-2.0, 0.0, 1.0), 0.008)],  # pucker
+        [
+            (0, (0.0, 0.0, 3.5), 0.010),
+            (17, (0.0, 0.0, 3.0), 0.010),
+            (61, (2.0, 0.0, 1.0), 0.008),
+            (291, (-2.0, 0.0, 1.0), 0.008),
+        ],  # pucker
         [(i, (0.0, 5.0, 0.5), 0.010) for i in brow_ids],  # brow raise
-        [(107, (2.0, -3.0, 0.5), 0.009), (336, (-2.0, -3.0, 0.5), 0.009), (9, (0.0, -1.5, 0.5), 0.008)],  # frown
-        [(386, (0.0, -4.0, 0.0), 0.006), (385, (0.0, -3.5, 0.0), 0.006), (387, (0.0, -3.5, 0.0), 0.006)],  # blink L
-        [(159, (0.0, -4.0, 0.0), 0.006), (158, (0.0, -3.5, 0.0), 0.006), (160, (0.0, -3.5, 0.0), 0.006)],  # blink R
+        [
+            (107, (2.0, -3.0, 0.5), 0.009),
+            (336, (-2.0, -3.0, 0.5), 0.009),
+            (9, (0.0, -1.5, 0.5), 0.008),
+        ],  # frown
+        [
+            (386, (0.0, -4.0, 0.0), 0.006),
+            (385, (0.0, -3.5, 0.0), 0.006),
+            (387, (0.0, -3.5, 0.0), 0.006),
+        ],  # blink L
+        [
+            (159, (0.0, -4.0, 0.0), 0.006),
+            (158, (0.0, -3.5, 0.0), 0.006),
+            (160, (0.0, -3.5, 0.0), 0.006),
+        ],  # blink R
         [(14, (0.0, -4.0, 0.0), 0.007), (17, (0.0, -4.0, 0.5), 0.010)],  # lower lip down
-        [(98, (0.0, 2.0, 0.0), 0.007), (327, (0.0, 2.0, 0.0), 0.007), (6, (0.0, -1.0, 0.0), 0.008)],  # nose wrinkle
+        [
+            (98, (0.0, 2.0, 0.0), 0.007),
+            (327, (0.0, 2.0, 0.0), 0.007),
+            (6, (0.0, -1.0, 0.0), 0.008),
+        ],  # nose wrinkle
         [(205, (-3.0, 0.0, 2.0), 0.014), (425, (3.0, 0.0, 2.0), 0.014)],  # cheek puff
         left_smile,
         right_smile,
@@ -272,7 +292,9 @@ def build_synthetic_model() -> MorphableModel:
     posedirs[jaw_block + 7] = cheek.reshape(-1)  # element (2, 1) of (R_jaw - I) ~ sin(angle)
 
     uv = build_spherical_layout(V, F, eye_mask, HEAD_CENTRE)
-    sha = array_digest(V, F, shapedirs, exprdirs, posedirs, j_regressor, parents, weights, uv.coords, uv.faces)
+    sha = array_digest(
+        V, F, shapedirs, exprdirs, posedirs, j_regressor, parents, weights, uv.coords, uv.faces
+    )
     model = MorphableModel(
         name="synthetic",
         sha256=sha,

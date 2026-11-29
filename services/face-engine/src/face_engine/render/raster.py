@@ -15,21 +15,21 @@ from dataclasses import dataclass
 import numba
 import numpy as np
 
-from face_engine.types import F32, F64, I32
+from face_engine.types import F32, F64, I32, Arr
 
 
-@numba.njit(cache=True, nogil=True)  # type: ignore[misc]
+@numba.njit(cache=True, nogil=True)
 def _raster_kernel(
-    sx: np.ndarray,
-    sy: np.ndarray,
-    sz: np.ndarray,
-    faces: np.ndarray,
+    sx: Arr,
+    sy: Arr,
+    sz: Arr,
+    faces: Arr,
     height: int,
     width: int,
     perspective: bool,
-    tri_out: np.ndarray,
-    bary_out: np.ndarray,
-    depth_out: np.ndarray,
+    tri_out: Arr,
+    bary_out: Arr,
+    depth_out: Arr,
 ) -> None:
     for f in range(faces.shape[0]):
         i0 = faces[f, 0]
@@ -95,7 +95,7 @@ class RasterResult:
     """(H, W) camera depth, +inf where empty."""
 
     @property
-    def mask(self) -> np.ndarray:
+    def mask(self) -> Arr:
         return np.asarray(self.tri >= 0)
 
 

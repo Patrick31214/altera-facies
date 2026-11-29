@@ -30,7 +30,7 @@ class Intrinsics:
     height: int
 
     @property
-    def K(self) -> F64:
+    def K(self) -> F64:  # noqa: N802 - standard notation for the intrinsic matrix
         return np.array([[self.fx, 0.0, self.cx], [0.0, self.fy, self.cy], [0.0, 0.0, 1.0]])
 
     def scaled(self, factor: float) -> Intrinsics:

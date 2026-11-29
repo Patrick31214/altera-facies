@@ -6,6 +6,7 @@ Used by the test-suite (render heads with known parameters, reconstruct, measure
 
 from __future__ import annotations
 
+import itertools
 from dataclasses import dataclass
 
 import cv2
@@ -18,16 +19,16 @@ from face_engine.landmarks import canonical as mp
 from face_engine.morphable.assets import ModelAssets
 from face_engine.morphable.model import MorphableModel
 from face_engine.render.raster import RasterResult, rasterize
-from face_engine.types import F32, F64, I32, U8
+from face_engine.types import F32, F64, I32, U8, Arr
 
 
-def _inside(points_xy: F64, polygon_xy: F64) -> np.ndarray:
+def _inside(points_xy: F64, polygon_xy: F64) -> Arr:
     return points_in_polygon(points_xy, polygon_xy)
 
 
 def _segment_distance(points: F64, polyline: F64) -> F64:
     best = np.full(len(points), np.inf)
-    for a, b in zip(polyline[:-1], polyline[1:], strict=True):
+    for a, b in itertools.pairwise(polyline):
         ab = b - a
         t = np.clip(((points - a) @ ab) / max(float(ab @ ab), 1e-18), 0.0, 1.0)
         d = np.linalg.norm(points - (a + t[:, None] * ab), axis=1)
@@ -83,7 +84,7 @@ def paint_synthetic_texture(
         colour[iris] = np.array([0.33, 0.22, 0.14])
         pupil = inside & (r < width * 0.09)
         colour[pupil] = np.array([0.04, 0.04, 0.05])
-        lash = front & ~inside & (_segment_distance(P, lm[list(eye[8:]) + [eye[0]]]) < 0.0012)
+        lash = front & ~inside & (_segment_distance(P, lm[[*eye[8:], eye[0]]]) < 0.0012)
         colour[lash] = np.array([0.10, 0.07, 0.06])
 
     for idx in (98, 327):

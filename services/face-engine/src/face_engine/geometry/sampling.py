@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import numpy as np
 
-from face_engine.types import F64
+from face_engine.types import F64, Arr
 
 
-def bilinear(image: np.ndarray, x: F64, y: F64) -> F64:
+def bilinear(image: Arr, x: F64, y: F64) -> F64:
     """Sample `image` (H, W[, C]) at pixel coordinates (x = column, y = row); edges are clamped.
 
     NaN values in float images propagate to the samples that touch them.

@@ -71,7 +71,7 @@ class AnatomyPackError(RuntimeError):
     pass
 
 
-class AnatomyPackIncompatible(AnatomyPackError):
+class AnatomyPackIncompatibleError(AnatomyPackError):
     """The pack was authored on a different head-model template than the one in use."""
 
 
@@ -159,7 +159,7 @@ def load_pack(root: Path, *, model_name: str, model_sha256: str) -> AnatomyPack 
         raise AnatomyPackError("the anatomy pack licence must allow commercial use")
     template = manifest.get("template") or {}
     if template.get("model") != model_name or str(template.get("sha256", "")).lower() != model_sha256:
-        raise AnatomyPackIncompatible(
+        raise AnatomyPackIncompatibleError(
             f"pack authored on {template.get('model')} ({template.get('sha256')}), engine runs {model_name} "
             f"({model_sha256})"
         )
@@ -239,7 +239,9 @@ def load_pack(root: Path, *, model_name: str, model_sha256: str) -> AnatomyPack 
     return pack
 
 
-def layer_statuses(pack: AnatomyPack | None, *, incompatible: bool = False, locale: str = "pt-BR") -> list[dict[str, Any]]:
+def layer_statuses(
+    pack: AnatomyPack | None, *, incompatible: bool = False, locale: str = "pt-BR"
+) -> list[dict[str, Any]]:
     out = []
     for layer_id in LAYER_IDS:
         if layer_id in ("skin", "planned_points"):

@@ -9,7 +9,7 @@ import scipy.sparse as sp
 from scipy.sparse import csgraph
 from scipy.spatial import cKDTree
 
-from face_engine.types import F64, I32, I64
+from face_engine.types import F64, I32, I64, Arr
 
 
 def face_normals(vertices: F64, faces: I32, *, normalize: bool = True) -> F64:
@@ -29,9 +29,7 @@ def vertex_normals(vertices: F64, faces: I32) -> F64:
     fn = face_normals(vertices, faces, normalize=False)
     idx = faces.reshape(-1)
     nv = len(vertices)
-    n = np.stack(
-        [np.bincount(idx, weights=np.repeat(fn[:, c], 3), minlength=nv) for c in range(3)], axis=1
-    )
+    n = np.stack([np.bincount(idx, weights=np.repeat(fn[:, c], 3), minlength=nv) for c in range(3)], axis=1)
     return np.asarray(n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-20))
 
 
@@ -110,7 +108,7 @@ def closest_point_on_triangles(p: F64, a: F64, b: F64, c: F64) -> tuple[F64, F64
     bary = np.zeros((n, 3))
     done = np.zeros(n, dtype=bool)
 
-    def assign(mask: np.ndarray, w: F64) -> None:
+    def assign(mask: Arr, w: F64) -> None:
         m = mask & ~done
         bary[m] = w[m]
         done[m] = True
@@ -131,8 +129,8 @@ def closest_point_on_triangles(p: F64, a: F64, b: F64, c: F64) -> tuple[F64, F64
     v = vb * denom
     w = vc * denom
     assign(np.ones(n, dtype=bool), np.stack([1 - v - w, v, w], 1))
-    bary = np.nan_to_num(bary, nan=1.0 / 3.0)
-    pts = a * bary[:, 0:1] + b * bary[:, 1:2] + c * bary[:, 2:3]
+    bary = np.asarray(np.nan_to_num(bary, nan=1.0 / 3.0), dtype=np.float64)
+    pts = np.asarray(a * bary[:, 0:1] + b * bary[:, 1:2] + c * bary[:, 2:3], dtype=np.float64)
     return pts, bary
 
 
@@ -223,7 +221,7 @@ def connected_components(n_vertices: int, faces: I32) -> I64:
     return np.asarray(labels, dtype=np.int64)
 
 
-def points_in_polygon(points: F64, polygon: F64) -> np.ndarray:
+def points_in_polygon(points: F64, polygon: F64) -> Arr:
     """Even-odd rule point-in-polygon test for (N, 2) points against a closed (M, 2) polygon."""
     x = points[:, 0][:, None]
     y = points[:, 1][:, None]

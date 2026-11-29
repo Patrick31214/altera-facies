@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -17,7 +18,7 @@ from face_engine.landmarks.canonical import N_MESH
 from face_engine.measure.report import measure, named_landmarks
 from face_engine.morphable.assets import ModelAssets
 from face_engine.pipeline.dumps import dumps
-from face_engine.types import F64, U8
+from face_engine.types import F64, U8, Arr
 
 COORDINATES = {
     "units": "m",
@@ -38,9 +39,7 @@ FILE_OFFSETS = "vertex_offsets.f32"
 FILE_ANATOMY_PREFIX = "anatomy/"
 
 
-class ProgressFn:
-    def __call__(self, stage: str, fraction: float) -> None:  # pragma: no cover - protocol
-        raise NotImplementedError
+ProgressFn = Callable[[str, float], None]
 
 
 def _r(values: F64, nd: int = 6) -> list[float]:
@@ -86,13 +85,13 @@ class HeadResult:
     fitted_jaw: F64 | None = None
     vertex_offsets: F64 | None = None
     normal_map: U8 | None = None
-    displacement: tuple[np.ndarray, float, float] | None = None
+    displacement: tuple[Arr, float, float] | None = None
     """(uint16 image, offset_m, scale_m) with value_m = offset + scale * pixel."""
     accuracy_mm: float | None = None
     views: list[ViewRecord] = field(default_factory=list)
 
 
-def _png16(img: np.ndarray) -> bytes:
+def _png16(img: Arr) -> bytes:
     buf = io.BytesIO()
     Image.fromarray(np.ascontiguousarray(img.astype(np.uint16))).save(buf, format="PNG", optimize=False)
     return buf.getvalue()
@@ -127,7 +126,11 @@ def finalize(
     copyright_text = f"Head topology: {model.attribution}"
     lods = head_lods(head.vertices, model.faces, model.uv, with_tangents=head.normal_map is not None)
     files[FILE_GLB] = build_glb(
-        lods, base_color_rgb=head.texture, normal_map_rgb=head.normal_map, extras=extras, copyright_text=copyright_text
+        lods,
+        base_color_rgb=head.texture,
+        normal_map_rgb=head.normal_map,
+        extras=extras,
+        copyright_text=copyright_text,
     )
 
     params: dict[str, Any] = {

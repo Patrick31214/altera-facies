@@ -35,7 +35,9 @@ class PhotoInput:
     data: bytes
 
 
-def run_quality_gate(photos: list[PhotoInput], locale: str) -> tuple[list[QualityResult], dict[ViewLabel, DecodedImage]]:
+def run_quality_gate(
+    photos: list[PhotoInput], locale: str
+) -> tuple[list[QualityResult], dict[ViewLabel, DecodedImage]]:
     results: list[QualityResult] = []
     images: dict[ViewLabel, DecodedImage] = {}
     for photo in sorted(photos, key=lambda p: VIEW_ORDER.index(p.label)):
@@ -71,7 +73,8 @@ def reconstruct_photos(
     progress("fitting", 0.2)
     observations = []
     for q in accepted:
-        assert q.face is not None and q.intrinsics is not None
+        assert q.face is not None
+        assert q.intrinsics is not None
         observations.append(
             ViewObservation(
                 label=q.label.value,
@@ -93,7 +96,7 @@ def reconstruct_photos(
         assert q.face is not None
         oval = np.round(q.face.points[list(mp.FACE_OVAL), :2]).astype(np.int32)
         mask = np.zeros((img.height, img.width), dtype=np.uint8)
-        cv2.fillPoly(mask, [oval], 1)
+        cv2.fillPoly(mask, [oval], (1,))
         bake_views.append(
             BakeView(
                 image=img.rgb,
@@ -129,7 +132,10 @@ def reconstruct_photos(
             "mirroredFraction": round(baked.mirrored_fraction, 4),
             "colourGains": baked.colour_gains,
         },
-        "scale": {"irisPrior": all(o.iris_diameter_px for o in observations), "focalFromExif": all(o.focal_known for o in observations)},
+        "scale": {
+            "irisPrior": all(o.iris_diameter_px for o in observations),
+            "focalFromExif": all(o.focal_known for o in observations),
+        },
     }
     profile_visible = any(q.label is not ViewLabel.FRONT for q in accepted)
     return HeadResult(

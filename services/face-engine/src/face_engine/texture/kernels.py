@@ -5,28 +5,30 @@ from __future__ import annotations
 import numba
 import numpy as np
 
+from face_engine.types import Arr
 
-@numba.njit(cache=True, parallel=True, nogil=True)  # type: ignore[misc]
+
+@numba.njit(cache=True, parallel=True, nogil=True)
 def project_texels(
-    rows: np.ndarray,
-    cols: np.ndarray,
-    tri_v: np.ndarray,
-    bary: np.ndarray,
-    cam: np.ndarray,
-    normals: np.ndarray,
+    rows: Arr,
+    cols: Arr,
+    tri_v: Arr,
+    bary: Arr,
+    cam: Arr,
+    normals: Arr,
     fx: float,
     fy: float,
     cx: float,
     cy: float,
     width: int,
     height: int,
-    zmin: np.ndarray,
+    zmin: Arr,
     zscale: float,
     depth_tol: float,
     min_cos: float,
-    map_x: np.ndarray,
-    map_y: np.ndarray,
-    weight: np.ndarray,
+    map_x: Arr,
+    map_y: Arr,
+    weight: Arr,
 ) -> None:
     """For each covered texel: its pixel position in the view and a visibility/obliquity weight."""
     zh = zmin.shape[0]
@@ -71,10 +73,8 @@ def project_texels(
         t = (cos - min_cos) / (1.0 - min_cos)
         if t <= 0.0:
             continue
-        if t > 1.0:
-            t = 1.0
-        border = min(min(u, v), min(width - 1 - u, height - 1 - v))
+        t = min(t, 1.0)
+        border = min(u, v, width - 1 - u, height - 1 - v)
         fb = border / 8.0
-        if fb > 1.0:
-            fb = 1.0
+        fb = min(fb, 1.0)
         weight[r, c] = t * t * fb

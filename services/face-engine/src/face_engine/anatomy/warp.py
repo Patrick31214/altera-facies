@@ -55,6 +55,7 @@ LAYER_COLOURS: dict[str, str] = {
 def _rgba(hex_colour: str, alpha: float) -> tuple[float, float, float, float]:
     h = hex_colour.lstrip("#")
     r, g, b = (int(h[i : i + 2], 16) / 255.0 for i in (0, 2, 4))
+
     # glTF base colour factors are linear.
     def lin(c: float) -> float:
         return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
@@ -161,35 +162,42 @@ class LayerWarp:
                 idx = np.nonzero(inside)[0][crossed]
                 depth = np.maximum(np.abs(e.offset[idx]) * k[idx], MIN_INSIDE_DEPTH_M)
                 out[idx] = cp.points[crossed] - nn[crossed] * depth[:, None]
-        return out
+        return np.asarray(out, dtype=np.float64)
 
 
 def warp_pack(assets: ModelAssets, pack: AnatomyPack, patient_vertices: F64) -> dict[str, bytes]:
     """Warped layer files: `<layer>.glb` for every installed layer and `anchors.json`."""
     warp = LayerWarp(assets, patient_vertices)
     cache_key = "embeddings"
-    embeddings = pack._cache.get(cache_key)
-    if not isinstance(embeddings, dict) or embeddings.get("model") != assets.model.sha256:
-        embeddings = {"model": assets.model.sha256}
+    cached = pack._cache.get(cache_key)
+    if isinstance(cached, tuple) and cached[0] == assets.model.sha256:
+        embeddings: dict[str, Embedding] = cached[1]
+    else:
+        embeddings = {}
         for layer_id, structures in pack.layers.items():
             for s in structures:
                 embeddings[f"{layer_id}/{s.id}"] = embed(assets, s.vertices)
         if pack.anchors:
             embeddings["__anchors__"] = embed(assets, np.stack([a.position for a in pack.anchors]))
-        pack._cache[cache_key] = embeddings
+        pack._cache[cache_key] = (assets.model.sha256, embeddings)
     out: dict[str, bytes] = {}
-    copyright_text = f"Anatomy pack {pack.pack_id} {pack.pack_version} by {pack.vendor}: {pack.licence.get('attribution', '')}"
+    attribution = pack.licence.get("attribution", "")
+    copyright_text = f"Anatomy pack {pack.pack_id} {pack.pack_version} by {pack.vendor}: {attribution}"
     for layer_id in sorted(pack.layers):
         meshes = []
         for s in pack.layers[layer_id]:
             e = embeddings[f"{layer_id}/{s.id}"]
-            assert isinstance(e, Embedding)
             meshes.append(
                 NamedMesh(
                     name=s.id,
                     positions=warp.apply(s.vertices, e),
                     faces=s.faces,
-                    extras={"label": s.labels, "estimated": True, "labelKey": "label.anatomy_estimated", **s.extras},
+                    extras={
+                        "label": s.labels,
+                        "estimated": True,
+                        "labelKey": "label.anatomy_estimated",
+                        **s.extras,
+                    },
                 )
             )
         alpha = 0.55 if layer_id in ("risk_zones", "fat", "smas_ligaments") else 1.0
@@ -202,7 +210,6 @@ def warp_pack(assets: ModelAssets, pack: AnatomyPack, patient_vertices: F64) -> 
         )
     if pack.anchors:
         e = embeddings["__anchors__"]
-        assert isinstance(e, Embedding)
         warped = warp.apply(np.stack([a.position for a in pack.anchors]), e)
         cp = warp.patient_query.closest(warped)
         anchors: list[dict[str, Any]] = []
@@ -220,5 +227,7 @@ def warp_pack(assets: ModelAssets, pack: AnatomyPack, patient_vertices: F64) -> 
                     "depthMm": round(float(dist) * 1000.0, 2),
                 }
             )
-        out["anchors.json"] = dumps({"estimated": True, "labelKey": "label.anatomy_estimated", "anchors": anchors})
+        out["anchors.json"] = dumps(
+            {"estimated": True, "labelKey": "label.anatomy_estimated", "anchors": anchors}
+        )
     return out

@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 
 from face_engine.morphable.model import UVLayout
-from face_engine.types import F64, I32
+from face_engine.types import F64, I32, Arr
 
 LAYOUT_NAME = "af-spherical-v1"
 _HEAD_V_RANGE = (0.14, 0.995)
@@ -28,7 +28,7 @@ def _sphere_uv(points: F64, centre: F64) -> tuple[F64, F64]:
     return phi, theta
 
 
-def build_spherical_layout(vertices: F64, faces: I32, eyeball_mask: np.ndarray, centre: F64) -> UVLayout:
+def build_spherical_layout(vertices: F64, faces: I32, eyeball_mask: Arr, centre: F64) -> UVLayout:
     """Deterministic layout for a head mesh in model space (y up, z out of the face)."""
     n = len(vertices)
     head = ~eyeball_mask
@@ -80,7 +80,7 @@ def build_spherical_layout(vertices: F64, faces: I32, eyeball_mask: np.ndarray, 
     return UVLayout(all_uv.astype(np.float64), uv_faces.astype(np.int32), LAYOUT_NAME)
 
 
-def _eye_components(vertices: F64, eyeball_mask: np.ndarray) -> list[np.ndarray]:
+def _eye_components(vertices: F64, eyeball_mask: Arr) -> list[Arr]:
     ids = np.nonzero(eyeball_mask)[0]
     if len(ids) == 0:
         return []

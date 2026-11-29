@@ -22,6 +22,7 @@ import scipy.sparse as sp
 
 from face_engine.morphable.model import N_JOINTS, MorphableModel, UVLayout
 from face_engine.morphable.uv import build_spherical_layout, load_obj_uv
+from face_engine.types import Arr
 
 log = logging.getLogger(__name__)
 
@@ -64,13 +65,13 @@ def sha256_file(path: Path) -> str:
 class _ChumpyStandIn:
     """Inert replacement for chumpy objects: keeps the pickled state, executes nothing."""
 
-    def __init__(self, *args: object, **kwargs: object) -> None:
+    def __init__(self) -> None:
         self.state: object = None
 
     def __setstate__(self, state: object) -> None:
         self.state = state
 
-    def value(self) -> np.ndarray:
+    def value(self) -> Arr:
         st = self.state
         if isinstance(st, dict):
             for key in ("x", "a", "r"):
@@ -87,13 +88,13 @@ class _ChumpyStandIn:
 class _SparseStandIn:
     """Captures a pickled SciPy sparse matrix's attributes; rebuilt with the current SciPy API."""
 
-    def __init__(self, *args: object, **kwargs: object) -> None:
+    def __init__(self) -> None:
         self.state: dict[str, Any] = {}
 
     def __setstate__(self, state: dict[str, Any]) -> None:
         self.state = dict(state)
 
-    def value(self) -> np.ndarray:
+    def value(self) -> Arr:
         st = self.state
         shape = st.get("_shape", st.get("shape"))
         fmt = st.get("format", "csc")
@@ -106,21 +107,23 @@ class _SparseStandIn:
         return np.asarray(m.toarray(), dtype=np.float64)
 
 
-def _reconstructor(cls: type, base: type, state: object) -> object:
-    if base is not object:
+def _reconstructor(cls: type[object], base: type, state: object) -> object:
+    if base is not object or state is not None:
         raise pickle.UnpicklingError("only plain object reconstruction is allowed")
-    return cls.__new__(cls)
+    return object.__new__(cls)
 
 
 class _RestrictedUnpickler(pickle.Unpickler):
-    _NUMPY = {
-        ("numpy.core.multiarray", "_reconstruct"),
-        ("numpy._core.multiarray", "_reconstruct"),
-        ("numpy.core.multiarray", "scalar"),
-        ("numpy._core.multiarray", "scalar"),
-        ("numpy", "ndarray"),
-        ("numpy", "dtype"),
-    }
+    _NUMPY: frozenset[tuple[str, str]] = frozenset(
+        {
+            ("numpy.core.multiarray", "_reconstruct"),
+            ("numpy._core.multiarray", "_reconstruct"),
+            ("numpy.core.multiarray", "scalar"),
+            ("numpy._core.multiarray", "scalar"),
+            ("numpy", "ndarray"),
+            ("numpy", "dtype"),
+        }
+    )
 
     def find_class(self, module: str, name: str) -> Any:
         if (module, name) in self._NUMPY:
@@ -136,15 +139,15 @@ class _RestrictedUnpickler(pickle.Unpickler):
         raise pickle.UnpicklingError(f"forbidden global in model file: {module}.{name}")
 
 
-def _as_array(value: object) -> np.ndarray:
+def _as_array(value: object) -> Arr:
     if isinstance(value, (_ChumpyStandIn, _SparseStandIn)):
         return value.value()
-    if sp.issparse(value):
-        return np.asarray(value.toarray())  # type: ignore[union-attr]
+    if isinstance(value, sp.spmatrix | sp.sparray):
+        return np.asarray(value.toarray())
     return np.asarray(value)
 
 
-def _read_raw(path: Path) -> dict[str, np.ndarray]:
+def _read_raw(path: Path) -> dict[str, Arr]:
     data = path.read_bytes()
     if path.suffix == ".npz":
         with np.load(io.BytesIO(data), allow_pickle=False) as npz:
@@ -155,7 +158,7 @@ def _read_raw(path: Path) -> dict[str, np.ndarray]:
         raise ModelIntegrityError(f"cannot read FLAME model file {path}: {exc}") from exc
     if not isinstance(raw, dict):
         raise ModelIntegrityError("FLAME model file must contain a dictionary")
-    out: dict[str, np.ndarray] = {}
+    out: dict[str, Arr] = {}
     for key in ("v_template", "f", "shapedirs", "posedirs", "J_regressor", "kintree_table", "weights"):
         if key not in raw:
             raise ModelIntegrityError(f"FLAME model file is missing '{key}'")
@@ -164,7 +167,7 @@ def _read_raw(path: Path) -> dict[str, np.ndarray]:
 
 
 def model_from_arrays(
-    raw: dict[str, np.ndarray],
+    raw: dict[str, Arr],
     *,
     sha256: str,
     uv: UVLayout | None,
@@ -243,7 +246,9 @@ def load_flame(
             raise ModelNotInstalledError(f"FLAME UV template not found: {uv_path}")
         uv_digest = sha256_file(uv_path)
         if uv_sha256 and uv_digest != uv_sha256:
-            raise ModelIntegrityError(f"FLAME UV template {uv_path} does not match FACE_ENGINE_FLAME_UV_SHA256")
+            raise ModelIntegrityError(
+                f"FLAME UV template {uv_path} does not match FACE_ENGINE_FLAME_UV_SHA256"
+            )
         uv = load_obj_uv(uv_path, np.asarray(raw["f"], dtype=np.int32), len(raw["v_template"]))
     return model_from_arrays(raw, sha256=digest, uv=uv)
 

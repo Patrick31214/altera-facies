@@ -21,7 +21,7 @@ from PIL import Image
 from face_engine import __version__
 from face_engine.geometry.mesh import vertex_normals
 from face_engine.morphable.model import UVLayout
-from face_engine.types import F32, F64, I32, U8
+from face_engine.types import F32, F64, I32, U8, Arr
 
 GLB_MAGIC = 0x46546C67
 CHUNK_JSON = 0x4E4F534A
@@ -42,8 +42,8 @@ class RenderMesh:
     normals: F32
     uvs: F32
     """glTF convention (v down)."""
-    indices: np.ndarray
-    model_vertex: np.ndarray
+    indices: Arr
+    model_vertex: Arr
     """(n,) uint32 source vertex index."""
     tangents: F32 | None = None
     extras: dict[str, Any] = field(default_factory=dict)
@@ -95,7 +95,7 @@ def compute_tangents(mesh: RenderMesh) -> F32:
     tan = np.where(norm > 1e-12, tan / np.maximum(norm, 1e-12), fallback)
     tan /= np.maximum(np.linalg.norm(tan, axis=1, keepdims=True), 1e-12)
     w = np.where((np.cross(n, tan) * bit).sum(axis=1) < 0.0, -1.0, 1.0)
-    return np.concatenate([tan, w[:, None]], axis=1).astype(np.float32)
+    return np.asarray(np.concatenate([tan, w[:, None]], axis=1), dtype=np.float32)
 
 
 def simplify(mesh: RenderMesh, ratio: float) -> RenderMesh:
@@ -173,12 +173,14 @@ class _Builder:
         self.fallback_size += (size + 3) // 4 * 4
         return off
 
-    def vertex_stream(self, data: np.ndarray) -> int:
+    def vertex_stream(self, data: Arr) -> int:
         data = np.ascontiguousarray(data)
         count = data.shape[0]
         stride = data.itemsize * (data.shape[1] if data.ndim == 2 else 1)
         mo.encode_vertex_version(0)
-        encoded = mo.encode_vertex_buffer(data.reshape(count, -1).view(np.uint8).reshape(count, stride), count, stride)
+        encoded = mo.encode_vertex_buffer(
+            data.reshape(count, -1).view(np.uint8).reshape(count, stride), count, stride
+        )
         self._align()
         off = len(self.compressed)
         self.compressed += encoded
@@ -204,7 +206,7 @@ class _Builder:
         )
         return len(self.buffer_views) - 1
 
-    def index_stream(self, indices: np.ndarray, vertex_count: int) -> tuple[int, int]:
+    def index_stream(self, indices: Arr, vertex_count: int) -> tuple[int, int]:
         idx = indices.astype(np.uint32)
         mo.encode_index_version(1)
         encoded = mo.encode_index_buffer(idx, len(idx), vertex_count)
@@ -248,7 +250,7 @@ class _Builder:
         return len(self.accessors) - 1
 
 
-def _round_list(a: np.ndarray) -> list[float]:
+def _round_list(a: Arr) -> list[float]:
     return [float(np.float32(x)) for x in a]
 
 
@@ -268,7 +270,12 @@ def build_glb(
         attrs: dict[str, int] = {}
         pv = b.vertex_stream(mesh.positions.astype(np.float32))
         attrs["POSITION"] = b.accessor(
-            pv, FLOAT, n, "VEC3", min=_round_list(mesh.positions.min(axis=0)), max=_round_list(mesh.positions.max(axis=0))
+            pv,
+            FLOAT,
+            n,
+            "VEC3",
+            min=_round_list(mesh.positions.min(axis=0)),
+            max=_round_list(mesh.positions.max(axis=0)),
         )
         attrs["NORMAL"] = b.accessor(b.vertex_stream(mesh.normals.astype(np.float32)), FLOAT, n, "VEC3")
         attrs["TEXCOORD_0"] = b.accessor(b.vertex_stream(mesh.uvs.astype(np.float32)), FLOAT, n, "VEC2")
@@ -288,16 +295,26 @@ def build_glb(
             }
         )
 
-    images = [{"bufferView": b.raw(encode_webp(base_color_rgb)), "mimeType": "image/webp", "name": "base_color"}]
+    images = [
+        {"bufferView": b.raw(encode_webp(base_color_rgb)), "mimeType": "image/webp", "name": "base_color"}
+    ]
     textures: list[dict[str, Any]] = [{"sampler": 0, "extensions": {"EXT_texture_webp": {"source": 0}}}]
     material: dict[str, Any] = {
         "name": "skin",
-        "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicFactor": 0.0, "roughnessFactor": 0.55},
+        "pbrMetallicRoughness": {
+            "baseColorTexture": {"index": 0},
+            "metallicFactor": 0.0,
+            "roughnessFactor": 0.55,
+        },
         "doubleSided": False,
     }
     if normal_map_rgb is not None:
         images.append(
-            {"bufferView": b.raw(encode_webp(normal_map_rgb, lossless=True)), "mimeType": "image/webp", "name": "normal"}
+            {
+                "bufferView": b.raw(encode_webp(normal_map_rgb, lossless=True)),
+                "mimeType": "image/webp",
+                "name": "normal",
+            }
         )
         textures.append({"sampler": 0, "extensions": {"EXT_texture_webp": {"source": 1}}})
         material["normalTexture"] = {"index": 1}
@@ -372,7 +389,7 @@ def read_glb(data: bytes) -> tuple[dict[str, Any], bytes]:
     return gltf, data[off + 8 : off + 8 + blen]
 
 
-def decode_accessor(gltf: dict[str, Any], binary: bytes, accessor_index: int) -> np.ndarray:
+def decode_accessor(gltf: dict[str, Any], binary: bytes, accessor_index: int) -> Arr:
     acc = gltf["accessors"][accessor_index]
     view = gltf["bufferViews"][acc["bufferView"]]
     ext = view["extensions"]["EXT_meshopt_compression"]
@@ -415,13 +432,20 @@ def build_layer_glb(
         n = len(pos)
         attrs = {
             "POSITION": b.accessor(
-                b.vertex_stream(pos), FLOAT, n, "VEC3", min=_round_list(pos.min(axis=0)), max=_round_list(pos.max(axis=0))
+                b.vertex_stream(pos),
+                FLOAT,
+                n,
+                "VEC3",
+                min=_round_list(pos.min(axis=0)),
+                max=_round_list(pos.max(axis=0)),
             ),
             "NORMAL": b.accessor(b.vertex_stream(nrm), FLOAT, n, "VEC3"),
         }
         iv, itype = b.index_stream(m.faces.reshape(-1).astype(np.uint32), n)
         ia = b.accessor(iv, itype, int(m.faces.size), "SCALAR")
-        gl_meshes.append({"name": m.name, "primitives": [{"attributes": attrs, "indices": ia, "material": 0, "mode": 4}]})
+        gl_meshes.append(
+            {"name": m.name, "primitives": [{"attributes": attrs, "indices": ia, "material": 0, "mode": 4}]}
+        )
         nodes.append({"name": m.name, "mesh": k, "extras": m.extras})
     b._align()
     gltf: dict[str, Any] = {
@@ -435,7 +459,11 @@ def build_layer_glb(
         "materials": [
             {
                 "name": layer_name,
-                "pbrMetallicRoughness": {"baseColorFactor": list(color_rgba), "metallicFactor": 0.0, "roughnessFactor": 0.6},
+                "pbrMetallicRoughness": {
+                    "baseColorFactor": list(color_rgba),
+                    "metallicFactor": 0.0,
+                    "roughnessFactor": 0.6,
+                },
                 "alphaMode": "BLEND" if color_rgba[3] < 1.0 else "OPAQUE",
                 "doubleSided": True,
             }

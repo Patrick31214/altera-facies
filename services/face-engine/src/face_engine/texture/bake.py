@@ -24,7 +24,7 @@ from face_engine.morphable.assets import ModelAssets, UVRaster
 from face_engine.render.raster import rasterize
 from face_engine.texture.fill import multiband_blend, push_pull
 from face_engine.texture.kernels import project_texels
-from face_engine.types import F32, F64, U8
+from face_engine.types import F32, F64, U8, Arr
 
 MIN_COS = 0.12
 DEPTH_TOLERANCE_M = 0.004
@@ -41,7 +41,7 @@ class BakeView:
     """Model space to camera space (OpenCV)."""
     vertices: F64
     """Posed vertices for this view (model space), model topology."""
-    region_mask: np.ndarray | None = None
+    region_mask: Arr | None = None
     """Optional (H, W) bool mask of trustworthy pixels (e.g. the detected face oval)."""
     reference: bool = False
 
@@ -49,7 +49,7 @@ class BakeView:
 @dataclass(frozen=True)
 class BakedTexture:
     rgb: U8
-    observed: np.ndarray
+    observed: Arr
     """(N, N) texels covered by at least one view."""
     face_coverage: float
     """Fraction of face-region texels observed directly (not mirrored or filled)."""
@@ -57,17 +57,18 @@ class BakedTexture:
     colour_gains: list[list[float]]
 
 
-def _feather(mask: np.ndarray, width_px: float) -> F32:
+def _feather(mask: Arr, width_px: float) -> F32:
     if not mask.any():
         return np.zeros(mask.shape, dtype=np.float32)
     dist = cv2.distanceTransform(mask.astype(np.uint8), cv2.DIST_L2, 5)
     return np.asarray(np.clip(dist / max(width_px, 1.0), 0.0, 1.0), dtype=np.float32)
 
 
-def _remap(image: np.ndarray, mx: F32, my: F32) -> np.ndarray:
-    return np.asarray(
-        cv2.remap(image, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+def _remap(image: Arr, mx: F32, my: F32) -> Arr:
+    out = cv2.remap(
+        np.asarray(image), mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0,)
     )
+    return np.asarray(out)
 
 
 def _view_maps(raster: UVRaster, assets: ModelAssets, view: BakeView) -> tuple[F32, F32]:
@@ -113,7 +114,7 @@ def _view_maps(raster: UVRaster, assets: ModelAssets, view: BakeView) -> tuple[F
     return colour, weight
 
 
-def _gain_bias(src: F64, ref: F64, w: F64) -> tuple[F64, F64]:
+def _gain_bias(src: Arr, ref: Arr, w: Arr) -> tuple[F64, F64]:
     """Robust per-channel affine colour transfer src -> ref (Huber IRLS)."""
     gains = np.ones(3)
     biases = np.zeros(3)
@@ -131,10 +132,17 @@ def _gain_bias(src: F64, ref: F64, w: F64) -> tuple[F64, F64]:
     return gains, biases
 
 
-def bake_texture(assets: ModelAssets, views: list[BakeView], size: int) -> BakedTexture:
+def bake_texture(
+    assets: ModelAssets, views: list[BakeView], size: int, *, texel_weight: F32 | None = None
+) -> BakedTexture:
+    """`texel_weight` (N, N) optionally down-weights texels everywhere (e.g. where the geometry was not scanned)."""
     raster = assets.uv_raster(size)
     maps = [_view_maps(raster, assets, v) for v in views]
-    ref_index = next((i for i, v in enumerate(views) if v.reference), int(np.argmax([m[1].sum() for m in maps])))
+    if texel_weight is not None:
+        maps = [(c, w * texel_weight) for c, w in maps]
+    ref_index = next(
+        (i for i, v in enumerate(views) if v.reference), int(np.argmax([m[1].sum() for m in maps]))
+    )
     ref_c, ref_w = maps[ref_index]
     gains_report: list[list[float]] = []
     colour_maps: list[F32] = []
@@ -144,11 +152,15 @@ def bake_texture(assets: ModelAssets, views: list[BakeView], size: int) -> Baked
         if i != ref_index:
             shared = (w > 0.2) & (ref_w > 0.2)
             if int(shared.sum()) >= 200:
-                step = max(int(shared.sum()) // 50_000, 1)  # a deterministic subsample is plenty for 6 numbers
+                step = max(
+                    int(shared.sum()) // 50_000, 1
+                )  # a deterministic subsample is plenty for 6 numbers
                 gains, biases = _gain_bias(
-                    c[shared][::step], ref_c[shared][::step], np.minimum(w, ref_w)[shared][::step].astype(np.float64)
+                    c[shared][::step],
+                    ref_c[shared][::step],
+                    np.minimum(w, ref_w)[shared][::step].astype(np.float64),
                 )
-                c = np.clip(c * gains.astype(np.float32) + biases.astype(np.float32), 0.0, 1.0)
+                c = np.clip(c * gains.astype(np.float32) + biases.astype(np.float32), 0.0, 1.0)  # noqa: PLW2901
                 gains_report.append([round(float(g), 4) for g in gains])
             else:
                 gains_report.append([1.0, 1.0, 1.0])
@@ -193,7 +205,7 @@ def bake_texture(assets: ModelAssets, views: list[BakeView], size: int) -> Baked
     )
 
 
-def _face_texel_mask(assets: ModelAssets, tri: np.ndarray) -> np.ndarray:
+def _face_texel_mask(assets: ModelAssets, tri: Arr) -> Arr:
     face_tri = assets.face_mask[assets.model.faces].all(axis=1)
     out = np.zeros(tri.shape, dtype=bool)
     covered = tri >= 0

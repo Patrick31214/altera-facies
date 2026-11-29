@@ -74,7 +74,9 @@ def rotation_from_euler_yxz_degrees(yaw: float, pitch: float, roll: float) -> F6
     return np.asarray(Ry @ Rx @ Rz, dtype=np.float64)
 
 
-def kabsch(source: F64, target: F64, weights: F64 | None = None, *, scale: bool = False) -> tuple[F64, F64, float]:
+def kabsch(
+    source: F64, target: F64, weights: F64 | None = None, *, scale: bool = False
+) -> tuple[F64, F64, float]:
     """Best similarity (R, t, s) with target ≈ s * R @ source + t (weighted Umeyama)."""
     src = np.asarray(source, dtype=np.float64)
     dst = np.asarray(target, dtype=np.float64)

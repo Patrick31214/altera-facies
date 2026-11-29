@@ -53,15 +53,18 @@ def decode_image(data: bytes) -> DecodedImage:
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
             Image.MAX_IMAGE_PIXELS = MAX_PIXELS
-            img = Image.open(io.BytesIO(data))
-            if img.format not in {"JPEG", "PNG", "HEIF", "MPO"}:
-                raise ImageDecodeError(f"unsupported image format {img.format}")
-            exif = img.getexif()
-            focal = _focal_35mm(exif)
-            img = ImageOps.exif_transpose(img)
-            img = img.convert("RGB")
-            arr = np.asarray(img, dtype=np.uint8)
-    except (UnidentifiedImageError, OSError, Image.DecompressionBombError, Image.DecompressionBombWarning) as exc:
+            opened = Image.open(io.BytesIO(data))
+            if opened.format not in {"JPEG", "PNG", "HEIF", "MPO"}:
+                raise ImageDecodeError(f"unsupported image format {opened.format}")
+            focal = _focal_35mm(opened.getexif())
+            upright = ImageOps.exif_transpose(opened)
+            arr = np.asarray(upright.convert("RGB"), dtype=np.uint8)
+    except (
+        UnidentifiedImageError,
+        OSError,
+        Image.DecompressionBombError,
+        Image.DecompressionBombWarning,
+    ) as exc:
         raise ImageDecodeError(str(exc)) from exc
     return DecodedImage(np.ascontiguousarray(arr), focal)
 

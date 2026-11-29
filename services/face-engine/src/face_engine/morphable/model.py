@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from face_engine.geometry.rotation import rodrigues
-from face_engine.types import F64, I32
+from face_engine.types import F64, I32, Arr
 
 # FLAME joint order.
 JOINT_ROOT = 0
@@ -73,7 +73,7 @@ class MorphableModel:
         return int(self.exprdirs.shape[2])
 
     @property
-    def eyeball_mask(self) -> np.ndarray:
+    def eyeball_mask(self) -> Arr:
         """Vertices driven by the eye joints (the eyeballs)."""
         w = self.lbs_weights
         return np.asarray((w[:, JOINT_EYE_LEFT] + w[:, JOINT_EYE_RIGHT]) > 0.5)
@@ -149,7 +149,7 @@ class MorphableModel:
         return np.asarray(v, dtype=np.float64)
 
 
-def array_digest(*arrays: np.ndarray) -> str:
+def array_digest(*arrays: Arr) -> str:
     h = hashlib.sha256()
     for a in arrays:
         c = np.ascontiguousarray(a)

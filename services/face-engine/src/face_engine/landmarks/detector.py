@@ -13,7 +13,7 @@ import cv2
 import numpy as np
 
 from face_engine.landmarks.canonical import N_WITH_IRIS
-from face_engine.types import F64, U8
+from face_engine.types import F64, U8, Arr
 
 DETECTION_MAX_SIDE = 1920
 
@@ -55,9 +55,11 @@ class LandmarkDetector:
     def detect(self, image_rgb: U8) -> list[DetectedFace]:
         h, w = image_rgb.shape[:2]
         scale = min(1.0, DETECTION_MAX_SIDE / max(h, w))
-        img = image_rgb
+        img: Arr = image_rgb
         if scale < 1.0:
-            img = cv2.resize(image_rgb, (round(w * scale), round(h * scale)), interpolation=cv2.INTER_AREA)
+            img = np.asarray(
+                cv2.resize(image_rgb, (round(w * scale), round(h * scale)), interpolation=cv2.INTER_AREA)
+            )
         with self._lock:
             result = self._graph().process(np.ascontiguousarray(img))
         faces: list[DetectedFace] = []

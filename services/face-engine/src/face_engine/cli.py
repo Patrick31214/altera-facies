@@ -1,0 +1,163 @@
+"""Command line: serve the API, export OpenAPI, verify/convert the FLAME file, sign requests, make demo inputs."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+
+def _cmd_serve(args: argparse.Namespace) -> int:
+    import uvicorn  # noqa: PLC0415
+
+    from face_engine.api.app import create_app  # noqa: PLC0415
+    from face_engine.config import get_settings  # noqa: PLC0415
+    from face_engine.logging_setup import configure_logging  # noqa: PLC0415
+
+    settings = get_settings()
+    configure_logging(settings.log_level)
+    uvicorn.run(
+        create_app(settings),
+        host=args.host,
+        port=args.port,
+        log_config=None,
+        access_log=False,
+        proxy_headers=False,
+        server_header=False,
+        timeout_graceful_shutdown=30,
+    )
+    return 0
+
+
+def openapi_document() -> dict[str, object]:
+    from face_engine.api.app import create_app  # noqa: PLC0415
+
+    return create_app(None).openapi()
+
+
+def _cmd_openapi(args: argparse.Namespace) -> int:
+    text = json.dumps(openapi_document(), indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+    if args.output:
+        Path(args.output).write_text(text, encoding="utf-8")
+    else:
+        sys.stdout.write(text)
+    return 0
+
+
+def _cmd_flame_verify(args: argparse.Namespace) -> int:
+    from face_engine.morphable.flame import load_flame, sha256_file  # noqa: PLC0415
+
+    path = Path(args.path)
+    digest = sha256_file(path)
+    model = load_flame(path, digest)
+    print(
+        json.dumps(
+            {
+                "sha256": digest,
+                "vertices": model.n_vertices,
+                "faces": len(model.faces),
+                "shapeComponents": model.n_shape,
+                "expressionComponents": model.n_expr,
+                "set": f"FACE_ENGINE_FLAME_MODEL_SHA256={digest}",
+            },
+            indent=2,
+        )
+    )
+    return 0
+
+
+def _cmd_flame_convert(args: argparse.Namespace) -> int:
+    from face_engine.morphable.flame import convert_to_npz  # noqa: PLC0415
+
+    print(convert_to_npz(Path(args.source), Path(args.target)))
+    return 0
+
+
+def _cmd_sign(args: argparse.Namespace) -> int:
+    import os  # noqa: PLC0415
+
+    from face_engine.api.auth import signature  # noqa: PLC0415
+
+    key = os.environ.get("FACE_ENGINE_HMAC_KEY", "").encode()
+    if not key:
+        print("FACE_ENGINE_HMAC_KEY is not set", file=sys.stderr)
+        return 2
+    body = Path(args.body).read_bytes() if args.body else b""
+    ts = str(int(time.time()))
+    print(f"X-AF-Timestamp: {ts}")
+    print(f"X-AF-Signature: {signature(key, ts, args.method, args.path, body)}")
+    return 0
+
+
+def _cmd_synth(args: argparse.Namespace) -> int:
+    """Write demonstration inputs rendered from the synthetic development model (never patient data)."""
+    import io  # noqa: PLC0415
+
+    import numpy as np  # noqa: PLC0415
+    from PIL import Image  # noqa: PLC0415
+
+    from face_engine.geometry.camera import FRONT_VIEW_ROTATION, Intrinsics, Pose  # noqa: PLC0415
+    from face_engine.geometry.rotation import rotation_from_euler_yxz_degrees  # noqa: PLC0415
+    from face_engine.morphable.assets import assets_for  # noqa: PLC0415
+    from face_engine.morphable.synthetic import build_synthetic_model  # noqa: PLC0415
+    from face_engine.render.afscan_synth import make_scan_package  # noqa: PLC0415
+    from face_engine.render.synthetic import paint_synthetic_texture, render_view  # noqa: PLC0415
+
+    out = Path(args.output)
+    out.mkdir(parents=True, exist_ok=True)
+    model = build_synthetic_model()
+    assets = assets_for(model)
+    tex = paint_synthetic_texture(model, assets, 1024)
+    betas = np.random.default_rng(args.seed).normal(0.0, 0.8, model.n_shape)
+    verts = model.shaped(betas)
+    K = Intrinsics.from_focal_35mm(26.0, 1440, 1920)
+    for label, yaw in (("front", 0.0), ("left", -40.0), ("right", 40.0)):
+        R = FRONT_VIEW_ROTATION @ rotation_from_euler_yxz_degrees(yaw, 2.0, 0.0)
+        view = render_view(
+            verts, model.faces, model.uv.coords, model.uv.faces, tex, K, Pose(R, np.array([0, 0, 0.45]))
+        )
+        exif = Image.Exif()
+        exif.get_ifd(0x8769)[0xA405] = 26
+        buf = io.BytesIO()
+        Image.fromarray(view.image).save(buf, format="JPEG", quality=95, exif=exif.tobytes())
+        (out / f"{label}.jpg").write_bytes(buf.getvalue())
+    (out / "scan.afscan").write_bytes(make_scan_package(assets, verts, tex))
+    print(str(out))
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="face-engine")
+    sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("serve", help="run the HTTP API")
+    p.add_argument("--host", default="0.0.0.0")  # noqa: S104 - container network
+    p.add_argument("--port", type=int, default=8080)
+    p.set_defaults(func=_cmd_serve)
+    p = sub.add_parser("openapi", help="print the OpenAPI document")
+    p.add_argument("--output")
+    p.set_defaults(func=_cmd_openapi)
+    p = sub.add_parser("flame-verify", help="check a FLAME 2023 Open file and print its SHA-256")
+    p.add_argument("path")
+    p.set_defaults(func=_cmd_flame_verify)
+    p = sub.add_parser("flame-convert", help="convert the FLAME pickle to a pickle-free .npz")
+    p.add_argument("source")
+    p.add_argument("target")
+    p.set_defaults(func=_cmd_flame_convert)
+    p = sub.add_parser("sign", help="print service signature headers for a request")
+    p.add_argument("method")
+    p.add_argument("path")
+    p.add_argument("--body")
+    p.set_defaults(func=_cmd_sign)
+    p = sub.add_parser("synth", help="write synthetic demo inputs (photos and a .afscan)")
+    p.add_argument("output")
+    p.add_argument("--seed", type=int, default=3)
+    p.set_defaults(func=_cmd_synth)
+    args = parser.parse_args(argv)
+    result: int = args.func(args)
+    return result
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

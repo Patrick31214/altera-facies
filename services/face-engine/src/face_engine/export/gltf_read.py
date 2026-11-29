@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 
 from face_engine.export.gltf import decode_accessor, read_glb
-from face_engine.types import F64, I32
+from face_engine.types import F64, I32, Arr
 
 _COMPONENTS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
 _DTYPES = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
@@ -23,7 +23,7 @@ class NodeMesh:
     has_transform: bool
 
 
-def _accessor(gltf: dict[str, Any], binary: bytes, index: int) -> np.ndarray:
+def _accessor(gltf: dict[str, Any], binary: bytes, index: int) -> Arr:
     acc = gltf["accessors"][index]
     view = gltf["bufferViews"][acc["bufferView"]]
     if "EXT_meshopt_compression" in view.get("extensions", {}):

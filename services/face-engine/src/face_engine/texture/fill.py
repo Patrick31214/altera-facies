@@ -5,10 +5,10 @@ from __future__ import annotations
 import cv2
 import numpy as np
 
-from face_engine.types import F32
+from face_engine.types import F32, Arr
 
 
-def push_pull(image: np.ndarray, mask: np.ndarray, *, coarse: int = 4) -> F32:
+def push_pull(image: Arr, mask: Arr, *, coarse: int = 4) -> F32:
     """Fill pixels where `mask` is False by pyramid push-pull interpolation of the known pixels.
 
     Known pixels are kept exactly. Works for (H, W) and (H, W, C) float images; deterministic. The pyramid
@@ -29,18 +29,20 @@ def push_pull(image: np.ndarray, mask: np.ndarray, *, coarse: int = 4) -> F32:
         up = cv2.resize(low, (w0, h0), interpolation=cv2.INTER_LINEAR).reshape(h0, w0, -1)
         return np.asarray(np.where(m[..., None] > 0.5, img, up), dtype=np.float32)
     levels: list[tuple[F32, F32]] = []
-    cur_c = img * m[..., None]
-    cur_w = m.copy()
+    cur_c: F32 = np.asarray(img * m[..., None], dtype=np.float32)
+    cur_w: F32 = m.copy()
     while min(cur_w.shape) > 1:
         levels.append((cur_c, cur_w))
-        h, w = cur_w.shape
-        nh, nw = max(h // 2, 1), max(w // 2, 1)
-        cur_c = cv2.resize(cur_c, (nw, nh), interpolation=cv2.INTER_AREA).reshape(nh, nw, -1)
-        cur_w = cv2.resize(cur_w, (nw, nh), interpolation=cv2.INTER_AREA)
+        ch, cw = cur_w.shape
+        nh, nw = max(ch // 2, 1), max(cw // 2, 1)
+        cur_c = np.asarray(cv2.resize(cur_c, (nw, nh), interpolation=cv2.INTER_AREA), dtype=np.float32)
+        cur_c = cur_c.reshape(nh, nw, -1)
+        cur_w = np.asarray(cv2.resize(cur_w, (nw, nh), interpolation=cv2.INTER_AREA), dtype=np.float32)
     # Coarsest: normalise.
     filled = cur_c / np.maximum(cur_w[..., None], 1e-12)
-    for c, w in reversed(levels):
-        h, wd = w.shape
+    for c, wl in reversed(levels):
+        h, wd = wl.shape
+        w = wl
         up = cv2.resize(filled, (wd, h), interpolation=cv2.INTER_LINEAR).reshape(h, wd, -1)
         known = c / np.maximum(w[..., None], 1e-12)
         alpha = np.clip(w, 0.0, 1.0)[..., None]
@@ -52,7 +54,7 @@ def push_pull(image: np.ndarray, mask: np.ndarray, *, coarse: int = 4) -> F32:
 def _gaussian_pyramid(img: F32, levels: int) -> list[F32]:
     pyr = [img]
     for _ in range(levels - 1):
-        pyr.append(cv2.pyrDown(pyr[-1]))
+        pyr.append(np.asarray(cv2.pyrDown(pyr[-1]), dtype=np.float32))
     return pyr
 
 
@@ -75,8 +77,8 @@ def multiband_blend(colours: list[F32], weights: list[F32], levels: int = 6) -> 
     norm = [w / np.maximum(total, 1e-12) for w in weights]
     zero = total <= 1e-12
     out_pyr: list[F32] | None = None
-    for c, w in zip(colours, norm, strict=True):
-        w = np.where(zero, 1.0 / len(weights), w)
+    for c, w_norm in zip(colours, norm, strict=True):
+        w = np.where(zero, 1.0 / len(weights), w_norm)
         lap = _laplacian_pyramid(c.astype(np.float32), levels)
         gw = _gaussian_pyramid(w.astype(np.float32), levels)
         contrib = [lap_i * gw_i[..., None] for lap_i, gw_i in zip(lap, gw, strict=True)]

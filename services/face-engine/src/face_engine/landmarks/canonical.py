@@ -22,8 +22,50 @@ FACE_OVAL: Final = (
     10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377,
     152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109,
 )  # fmt: skip
-LIPS_OUTER: Final = (61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291, 409, 270, 269, 267, 0, 37, 39, 40, 185)
-LIPS_INNER: Final = (78, 95, 88, 178, 87, 14, 317, 402, 318, 324, 308, 415, 310, 311, 312, 13, 82, 81, 80, 191)
+LIPS_OUTER: Final = (
+    61,
+    146,
+    91,
+    181,
+    84,
+    17,
+    314,
+    405,
+    321,
+    375,
+    291,
+    409,
+    270,
+    269,
+    267,
+    0,
+    37,
+    39,
+    40,
+    185,
+)
+LIPS_INNER: Final = (
+    78,
+    95,
+    88,
+    178,
+    87,
+    14,
+    317,
+    402,
+    318,
+    324,
+    308,
+    415,
+    310,
+    311,
+    312,
+    13,
+    82,
+    81,
+    80,
+    191,
+)
 EYE_RIGHT: Final = (33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246)
 EYE_LEFT: Final = (263, 249, 390, 373, 374, 380, 381, 382, 362, 398, 384, 385, 386, 387, 388, 466)
 BROW_RIGHT: Final = (46, 53, 52, 65, 55, 70, 63, 105, 66, 107)
@@ -121,7 +163,9 @@ def _region_rules(v_cm: F64) -> I32:
 
 @lru_cache(maxsize=1)
 def canonical_face() -> CanonicalFace:
-    text = resources.files("face_engine.data").joinpath("mediapipe_canonical_face_model.obj").read_text("utf-8")
+    text = (
+        resources.files("face_engine.data").joinpath("mediapipe_canonical_face_model.obj").read_text("utf-8")
+    )
     v_cm, faces = _parse_obj(text)
     if v_cm.shape != (N_MESH, 3):
         raise RuntimeError("unexpected MediaPipe canonical face model")

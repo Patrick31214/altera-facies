@@ -22,7 +22,7 @@ import numpy as np
 
 from face_engine.landmarks.canonical import NAMED, REGIONS
 from face_engine.morphable.assets import ModelAssets
-from face_engine.types import F64
+from face_engine.types import F64, Arr
 
 MM = 1000.0
 
@@ -36,7 +36,7 @@ def named_landmarks(assets: ModelAssets, vertices: F64) -> dict[str, list[float]
     return {name: [_r(c, 6) for c in lm[idx]] for name, idx in sorted(NAMED.items())}
 
 
-def midsagittal_profile(vertices: F64, faces: np.ndarray, plane_n: F64, plane_d: float) -> F64:
+def midsagittal_profile(vertices: F64, faces: Arr, plane_n: F64, plane_d: float) -> F64:
     """Points where mesh edges cross the plane n.x = d (the profile curve), unordered."""
     s = vertices @ plane_n - plane_d
     pts: list[F64] = []
@@ -154,8 +154,8 @@ def measure(assets: ModelAssets, vertices: F64, *, profile_visible: bool) -> dic
             "lowerPercent": _r(100.0 * lower / total, 1),
             "upperBoundary": "estimated_hairline",
         },
-        "bizygomaticWidthMm": _r(np.linalg.norm(p("zygion_right") - p("zygion_left")) * MM),
-        "bigonialWidthMm": _r(np.linalg.norm(p("gonion_right") - p("gonion_left")) * MM),
+        "bizygomaticWidthMm": _r(float(np.linalg.norm(p("zygion_right") - p("zygion_left"))) * MM),
+        "bigonialWidthMm": _r(float(np.linalg.norm(p("gonion_right") - p("gonion_left"))) * MM),
         "eyebrowHeight": {
             "rightMm": _r(h_right),
             "leftMm": _r(h_left),

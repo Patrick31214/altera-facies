@@ -25,7 +25,7 @@ from face_engine.geometry.rotation import rodrigues, skew
 from face_engine.landmarks import canonical as mp
 from face_engine.morphable.assets import ModelAssets
 from face_engine.morphable.model import JOINT_EYE_LEFT, JOINT_EYE_RIGHT, JOINT_JAW, N_JOINTS
-from face_engine.types import F64, I64
+from face_engine.types import F64, I64, Arr
 
 IRIS_DIAMETER_M = 0.0117
 """Mean horizontal visible iris diameter of adults (about 11.7 mm, SD about 0.5 mm)."""
@@ -84,7 +84,7 @@ class PhotoFit:
     history: list[float] = field(default_factory=list)
 
 
-def _contour_set() -> np.ndarray:
+def _contour_set() -> Arr:
     m = np.zeros(mp.N_MESH, dtype=bool)
     m[list(mp.FACE_OVAL)] = True
     return m
@@ -100,13 +100,20 @@ def initial_pose(model_points: F64, image_points: F64, K: Intrinsics) -> Pose:
         model_points,
         image_points,
         K.K,
-        None,
+        np.zeros(5),
         flags=cv2.SOLVEPNP_EPNP,
     )
     if not ok:
         raise RuntimeError("pose initialisation failed")
     ok, rvec, tvec = cv2.solvePnP(
-        model_points, image_points, K.K, None, rvec, tvec, useExtrinsicGuess=True, flags=cv2.SOLVEPNP_ITERATIVE
+        model_points,
+        image_points,
+        K.K,
+        np.zeros(5),
+        np.asarray(rvec),
+        np.asarray(tvec),
+        useExtrinsicGuess=True,
+        flags=cv2.SOLVEPNP_ITERATIVE,
     )
     R = rodrigues(np.asarray(rvec, dtype=np.float64).reshape(3))
     t = np.asarray(tvec, dtype=np.float64).reshape(3)
@@ -173,7 +180,7 @@ class _Problem:
         return np.asarray(out / np.maximum(np.linalg.norm(out, axis=1, keepdims=True), 1e-12))
 
 
-def _visibility(problem: _Problem, state: FitState, view_index: int, X: F64) -> np.ndarray:
+def _visibility(problem: _Problem, state: FitState, view_index: int, X: F64) -> Arr:
     R = state.rotations[view_index]
     t = state.translations[view_index]
     normals = problem.landmark_normals(state)
@@ -260,7 +267,9 @@ def _residuals_and_jacobian(
         if use_expr and ne:
             J[:, :, nb : nb + ne] = np.einsum("lij,ljn->lin", dproj, np.einsum("ab,lbn->lan", R, dX_de))
         if use_jaw:
-            J[:, :, off_jaw : off_jaw + 3] = np.einsum("lij,ljn->lin", dproj, np.einsum("ab,lbn->lan", R, dX_dj))
+            J[:, :, off_jaw : off_jaw + 3] = np.einsum(
+                "lij,ljn->lin", dproj, np.einsum("ab,lbn->lan", R, dX_dj)
+            )
         RX = X @ R.T
         J[:, :, off_views + 6 * vi : off_views + 6 * vi + 3] = np.einsum("lij,ljk->lik", dproj, -skew(RX))
         J[:, :, off_views + 6 * vi + 3 : off_views + 6 * vi + 6] = dproj
@@ -404,7 +413,12 @@ def fit_photos(assets: ModelAssets, views: list[ViewObservation]) -> PhotoFit:
                 delta[idx] = step
                 cand = _apply_step(problem, state, delta)
                 r2, J2, stats2 = _residuals_and_jacobian(
-                    problem, cand, use_shape=use_shape, use_expr=use_expr, use_jaw=use_jaw, robust_scale=robust
+                    problem,
+                    cand,
+                    use_shape=use_shape,
+                    use_expr=use_expr,
+                    use_jaw=use_jaw,
+                    robust_scale=robust,
                 )
                 c2 = _cost(r2)
                 if c2 < cost:

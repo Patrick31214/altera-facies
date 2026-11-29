@@ -14,7 +14,7 @@ from face_engine.landmarks.canonical import canonical_face
 from face_engine.landmarks.embedding import LandmarkEmbedding, build_landmark_embedding, skin_faces
 from face_engine.morphable.model import MorphableModel
 from face_engine.render.raster import rasterize
-from face_engine.types import F32, F64, I32, I64
+from face_engine.types import F32, F64, I32, I64, Arr
 
 FACE_REGION_MAX_DISTANCE_M = 0.004
 
@@ -29,21 +29,21 @@ class UVRaster:
     mirror_xy: F32
     """(N, N, 2) texel coordinates (x, y) of the mirror-image point, NaN where undefined."""
 
-    rows: np.ndarray
+    rows: Arr
     """Row index of every covered texel."""
-    cols: np.ndarray
+    cols: Arr
     interp: sp.csr_matrix
     """(n_covered, V) barycentric interpolation matrix: texel values = interp @ vertex values."""
-    tri_vertices: np.ndarray
+    tri_vertices: Arr
     """(n_covered, 3) int64 vertex indices of each covered texel's triangle."""
     bary_covered: F64
     """(n_covered, 3) barycentrics of each covered texel."""
 
     @property
-    def mask(self) -> np.ndarray:
+    def mask(self) -> Arr:
         return np.asarray(self.tri >= 0)
 
-    def surface_points(self, vertices: F64, faces: I32) -> tuple[np.ndarray, F64]:
+    def surface_points(self, vertices: F64, faces: I32) -> tuple[Arr, F64]:
         """(rows, cols) of covered texels and their 3D positions on a mesh with the model topology."""
         rows, cols = np.nonzero(self.tri >= 0)
         f = self.tri[rows, cols].astype(np.int64)
@@ -55,7 +55,7 @@ class UVRaster:
 class ModelAssets:
     model: MorphableModel
     embedding: LandmarkEmbedding
-    face_mask: np.ndarray
+    face_mask: Arr
     """(V,) skin vertices inside the MediaPipe face area."""
     vertex_region: I32
     """(V,) index into REGIONS, -1 outside the face."""
@@ -108,7 +108,15 @@ def _build_uv_raster(model: MorphableModel, size: int) -> UVRaster:
         (b.reshape(-1), (np.repeat(np.arange(n), 3), tri_v.reshape(-1))), shape=(n, model.n_vertices)
     )
     return UVRaster(
-        size, r.tri, r.bary, out, rows.astype(np.int64), cols.astype(np.int64), W, np.ascontiguousarray(tri_v), np.ascontiguousarray(b)
+        size,
+        r.tri,
+        r.bary,
+        out,
+        rows.astype(np.int64),
+        cols.astype(np.int64),
+        W,
+        np.ascontiguousarray(tri_v),
+        np.ascontiguousarray(b),
     )
 
 
