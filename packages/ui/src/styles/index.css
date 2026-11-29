@@ -1,0 +1,13 @@
+/* @af/ui — Nacre styles. Import once in the root layout: import '@af/ui/styles.css'. */
+
+/* Self-hosted fonts (Fontsource, OFL-1.1) */
+@import '@fontsource/cardo/400.css';
+@import '@fontsource/cardo/400-italic.css';
+@import '@fontsource/cardo/700.css';
+@import '@fontsource-variable/inter/opsz.css';
+@import '@fontsource-variable/inter/opsz-italic.css';
+
+@import './tokens.css';
+@import './base.css';
+@import './components.css';
+@import './shell.css';
