@@ -89,7 +89,12 @@ enum ImageConversion {
                 let x = x0 + sx * rw / sampleWidth
                 if isBGRA {
                     let p = bytes + y * rowBytes + x * 4
-                    out[sy * sampleWidth + sx] = UInt8((Int(p[2]) * 77 + Int(p[1]) * 150 + Int(p[0]) * 29) >> 8)
+                    // BT.601 luma in fixed point; split up so the type checker stays fast.
+                    let red: Int = Int(p[2]) * 77
+                    let green: Int = Int(p[1]) * 150
+                    let blue: Int = Int(p[0]) * 29
+                    let luma: Int = (red + green + blue) >> 8
+                    out[sy * sampleWidth + sx] = UInt8(luma)
                 } else {
                     out[sy * sampleWidth + sx] = bytes[y * rowBytes + x]
                 }
