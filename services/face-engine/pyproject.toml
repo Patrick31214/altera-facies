@@ -1,0 +1,98 @@
+[project]
+name = "face-engine"
+version = "1.0.0"
+description = "3D face engine: photos or TrueDepth scans to a FLAME-topology head with texture, measurements and anatomy layers."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "Proprietary" }
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn>=0.32,<1",
+  "python-multipart>=0.0.18",
+  "pydantic>=2.9,<3",
+  "pydantic-settings>=2.6,<3",
+  # MediaPipe 0.10.21 is the last release that ships the face-mesh TFLite models inside the wheel.
+  "mediapipe==0.10.21",
+  "numpy>=1.26,<2",
+  "scipy>=1.13,<2",
+  "numba>=0.60,<1",
+  "scikit-image>=0.24,<1",
+  "opencv-contrib-python>=4.10,<4.12",
+  "pillow>=11,<14",
+  "pi-heif>=0.21,<2",
+  "meshoptimizer==0.2.30a0",
+  "cryptography>=43",
+  "prometheus-client>=0.21,<1",
+]
+
+[project.optional-dependencies]
+gpu = ["cupy-cuda12x>=13,<14"]
+
+[project.scripts]
+face-engine = "face_engine.cli:main"
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "pytest-cov>=6",
+  "httpx>=0.27",
+  "mypy>=1.13",
+  "ruff>=0.8",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/face_engine"]
+
+[tool.uv]
+# meshoptimizer's Python bindings are published as pre-releases only.
+prerelease = "if-necessary-or-explicit"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "S", "C4", "SIM", "RUF", "PL", "PT", "RET", "ARG", "PTH", "NPY"]
+ignore = [
+  "PLR0913", "PLR0915", "PLR0912", "PLR2004", "PLR0911",  # numeric geometry code has many params/branches/constants
+  "N803", "N806",  # math notation (R, J, A) in numeric code
+  "S101",  # asserts are used for internal invariants and in tests
+  "RUF001", "RUF002", "RUF003",  # pt-BR text and math symbols
+  "PLR0917",  # numeric kernels take many positional arrays
+  "UP040",  # TypeAlias keeps aliases usable at runtime with numpy.typing
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "PLR", "ARG", "PLC0415"]  # local imports keep heavy optional paths explicit
+"scripts/**" = ["S"]
+"src/face_engine/api/schemas.py" = ["N815"]  # JSON field names follow the platform API (camelCase)
+"src/face_engine/api/app.py" = ["N803"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+packages = ["face_engine"]
+plugins = ["pydantic.mypy", "numpy.typing.mypy_plugin"]
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["scipy.*", "numba.*", "mediapipe.*", "skimage.*", "meshoptimizer.*", "pi_heif.*", "cupy.*", "prometheus_client.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+  "flame: requires the licensed FLAME 2023 Open model file (FACE_ENGINE_FLAME_MODEL_PATH)",
+  "slow: long-running end-to-end test",
+]
+filterwarnings = ["ignore::DeprecationWarning:google.*", "ignore::DeprecationWarning:mediapipe.*"]
+
+[tool.ruff.lint.pycodestyle]
+max-line-length = 120
