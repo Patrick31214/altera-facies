@@ -22,14 +22,17 @@ export const ptBR = {
   'auth.verify.recoveryHint': 'Cada código funciona uma única vez.',
   'auth.verify.cancel': 'Entrar com outra conta',
   'auth.passkeyError': 'A passkey não foi usada. Tente novamente ou use outro método.',
-  'auth.passkey.failed': 'Não foi possível usar a passkey neste dispositivo. Tente novamente ou use outro método.',
+  'auth.passkey.failed':
+    'Não foi possível usar a passkey neste dispositivo. Tente novamente ou use outro método.',
   'auth.passkey.alreadyRegistered': 'Este dispositivo já tem uma passkey desta conta.',
-  'auth.passkey.unsupported': 'Este navegador não oferece passkeys. Use o aplicativo autenticador ou outro navegador.',
+  'auth.passkey.unsupported':
+    'Este navegador não oferece passkeys. Use o aplicativo autenticador ou outro navegador.',
   'auth.passkey.nameLabel': 'Nome da passkey',
   'auth.passkey.nameHint': 'Para reconhecê-la depois, por exemplo “iPhone da Bianca”.',
   'auth.passkey.create': 'Criar passkey',
   'auth.copyFailed': 'Não foi possível copiar. Selecione o texto e copie manualmente.',
-  'auth.codes.hint': 'Guarde estes códigos em um lugar seguro, fora deste dispositivo. Cada um funciona uma única vez, se você perder o acesso ao seu segundo fator. Eles não serão mostrados de novo.',
+  'auth.codes.hint':
+    'Guarde estes códigos em um lugar seguro, fora deste dispositivo. Cada um funciona uma única vez, se você perder o acesso ao seu segundo fator. Eles não serão mostrados de novo.',
   'auth.codes.listLabel': 'Códigos de recuperação',
   'auth.codes.copy': 'Copiar códigos',
   'auth.codes.download': 'Baixar .txt',
@@ -39,7 +42,8 @@ export const ptBR = {
   'auth.codes.fileGenerated': 'Gerados em {date}',
   'auth.codes.fileNote': 'Cada código funciona uma única vez. Gerar novos códigos invalida todos estes.',
   'auth.codes.saved': 'Guardei meus códigos em um lugar seguro',
-  'auth.totp.step1': 'Abra seu aplicativo autenticador (Google Authenticator, Microsoft Authenticator, 1Password…).',
+  'auth.totp.step1':
+    'Abra seu aplicativo autenticador (Google Authenticator, Microsoft Authenticator, 1Password…).',
   'auth.totp.step2': 'Leia o QR code ou digite a chave abaixo.',
   'auth.totp.step3': 'Digite o código de 6 dígitos que aparecer no aplicativo.',
   'auth.totp.qrLabel': 'QR code para adicionar esta conta ao aplicativo autenticador',
@@ -59,17 +63,22 @@ export const ptBR = {
   'auth.policy.notMet': 'ainda não atendida',
   'auth.setup.title': 'Proteja sua conta',
   'auth.setup.description': '{name}, falta um passo: escolha seu segundo fator de verificação.',
-  'auth.setup.why': 'A verificação em duas etapas é obrigatória para toda a equipe: aqui ficam dados de saúde de pacientes, protegidos pela LGPD. Mesmo que alguém descubra sua senha, não entra sem o seu segundo fator.',
+  'auth.setup.why':
+    'A verificação em duas etapas é obrigatória para toda a equipe: aqui ficam dados de saúde de pacientes, protegidos pela LGPD. Mesmo que alguém descubra sua senha, não entra sem o seu segundo fator.',
   'auth.setup.chooseLabel': 'Segundo fator',
   'auth.setup.totpTitle': 'Aplicativo autenticador',
-  'auth.setup.totpBody': 'Google Authenticator, Microsoft Authenticator, 1Password… Um código de 6 dígitos que muda a cada 30 segundos.',
+  'auth.setup.totpBody':
+    'Google Authenticator, Microsoft Authenticator, 1Password… Um código de 6 dígitos que muda a cada 30 segundos.',
   'auth.setup.recommended': 'Recomendado',
   'auth.setup.passkeyTitle': 'Passkey',
-  'auth.setup.passkeyBody': 'Face ID, Touch ID, Windows Hello ou uma chave de segurança. Sem códigos para digitar.',
-  'auth.setup.passkeyIntro': 'Seu dispositivo vai pedir sua digital, seu rosto ou o PIN para criar a passkey.',
+  'auth.setup.passkeyBody':
+    'Face ID, Touch ID, Windows Hello ou uma chave de segurança. Sem códigos para digitar.',
+  'auth.setup.passkeyIntro':
+    'Seu dispositivo vai pedir sua digital, seu rosto ou o PIN para criar a passkey.',
   'auth.setup.otherMethod': 'Escolher outro método',
   'auth.setup.codesTitle': 'Verificação em duas etapas ativada',
-  'auth.setup.codesBody': 'Estes são seus códigos de recuperação. Use um deles se perder o celular ou a passkey.',
+  'auth.setup.codesBody':
+    'Estes são seus códigos de recuperação. Use um deles se perder o celular ou a passkey.',
   'auth.setup.enter': 'Continuar para o sistema',
   'auth.reset.title': 'Redefinir senha',
   'auth.reset.description': 'Informe o e-mail da sua conta. Enviaremos um link para criar uma nova senha.',
@@ -77,7 +86,8 @@ export const ptBR = {
   'auth.reset.remembered': 'Lembrou a senha?',
   'auth.reset.backToSignIn': 'Voltar para entrar',
   'auth.reset.sentTitle': 'Verifique seu e-mail',
-  'auth.reset.sentBody': 'Se houver uma conta com {email}, enviamos um link para redefinir a senha. O link vale por pouco tempo e funciona uma única vez.',
+  'auth.reset.sentBody':
+    'Se houver uma conta com {email}, enviamos um link para redefinir a senha. O link vale por pouco tempo e funciona uma única vez.',
   'auth.reset.sentNoMail': 'Não chegou? Confira a caixa de spam ou',
   'auth.reset.tryAgain': 'tente de novo',
   'auth.reset.newTitle': 'Criar nova senha',
@@ -95,9 +105,11 @@ export const ptBR = {
   'auth.reset.doneBody': 'Por segurança, encerramos todas as sessões abertas. Entre com a nova senha.',
   'auth.reset.signIn': 'Entrar',
   'auth.reset.invalidTitle': 'Este link não funciona mais',
-  'auth.reset.invalidBody': 'Ele expirou, já foi usado ou foi substituído por um pedido mais recente. Peça um novo link.',
+  'auth.reset.invalidBody':
+    'Ele expirou, já foi usado ou foi substituído por um pedido mais recente. Peça um novo link.',
   'auth.reset.requestNew': 'Pedir novo link',
-  'auth.reset.noFactor': 'Esta conta ainda não concluiu a verificação em duas etapas, então a senha não pode ser redefinida por aqui. Peça ao administrador da sua clínica para reenviar o convite.',
+  'auth.reset.noFactor':
+    'Esta conta ainda não concluiu a verificação em duas etapas, então a senha não pode ser redefinida por aqui. Peça ao administrador da sua clínica para reenviar o convite.',
   'auth.invite.title': 'Convite',
   'auth.invite.heading': 'Convite para {space}',
   'auth.invite.description': '{inviter} convidou você para fazer parte de {space}.',
@@ -112,15 +124,18 @@ export const ptBR = {
   'auth.invite.password': 'Crie uma senha',
   'auth.invite.create': 'Criar conta',
   'auth.invite.nextStep': 'Em seguida, você vai configurar a verificação em duas etapas.',
-  'auth.invite.newWhileSignedIn': 'Você está conectado como {email}. Ao criar a nova conta, você sai desta sessão neste navegador.',
-  'auth.invite.existingSignedIn': '{name}, aceite para começar a trabalhar neste espaço com a sua conta atual.',
+  'auth.invite.newWhileSignedIn':
+    'Você está conectado como {email}. Ao criar a nova conta, você sai desta sessão neste navegador.',
+  'auth.invite.existingSignedIn':
+    '{name}, aceite para começar a trabalhar neste espaço com a sua conta atual.',
   'auth.invite.accept': 'Aceitar convite',
   'auth.invite.existingSignIn': 'Já existe uma conta para {email}. Entre com ela para aceitar o convite.',
   'auth.invite.signInToAccept': 'Entrar para aceitar',
   'auth.invite.otherAccount': 'Você está conectado como {email}, mas o convite é para {invited}.',
   'auth.invite.switchAccount': 'Entrar com a conta convidada',
   'auth.invite.invalidTitle': 'Este convite não é mais válido',
-  'auth.invite.invalidBody': 'Ele expirou, foi cancelado ou já foi aceito. Peça a quem convidou você um novo convite.',
+  'auth.invite.invalidBody':
+    'Ele expirou, foi cancelado ou já foi aceito. Peça a quem convidou você um novo convite.',
   'auth.invite.goSignIn': 'Ir para entrar',
 } as const;
 
@@ -146,12 +161,14 @@ export const en: Translations<typeof ptBR> = {
   'auth.passkeyError': 'The passkey was not used. Try again or use another method.',
   'auth.passkey.failed': 'The passkey could not be used on this device. Try again or use another method.',
   'auth.passkey.alreadyRegistered': 'This device already has a passkey for this account.',
-  'auth.passkey.unsupported': 'This browser does not offer passkeys. Use the authenticator app or another browser.',
+  'auth.passkey.unsupported':
+    'This browser does not offer passkeys. Use the authenticator app or another browser.',
   'auth.passkey.nameLabel': 'Passkey name',
   'auth.passkey.nameHint': 'So you can recognise it later, for example “Bianca’s iPhone”.',
   'auth.passkey.create': 'Create passkey',
   'auth.copyFailed': 'Could not copy. Select the text and copy it manually.',
-  'auth.codes.hint': 'Keep these codes somewhere safe, away from this device. Each one works only once, if you lose access to your second factor. They will not be shown again.',
+  'auth.codes.hint':
+    'Keep these codes somewhere safe, away from this device. Each one works only once, if you lose access to your second factor. They will not be shown again.',
   'auth.codes.listLabel': 'Recovery codes',
   'auth.codes.copy': 'Copy codes',
   'auth.codes.download': 'Download .txt',
@@ -161,7 +178,8 @@ export const en: Translations<typeof ptBR> = {
   'auth.codes.fileGenerated': 'Generated on {date}',
   'auth.codes.fileNote': 'Each code works only once. Generating new codes invalidates all of these.',
   'auth.codes.saved': 'I saved my codes somewhere safe',
-  'auth.totp.step1': 'Open your authenticator app (Google Authenticator, Microsoft Authenticator, 1Password…).',
+  'auth.totp.step1':
+    'Open your authenticator app (Google Authenticator, Microsoft Authenticator, 1Password…).',
   'auth.totp.step2': 'Scan the QR code or type the key below.',
   'auth.totp.step3': 'Enter the 6-digit code the app shows.',
   'auth.totp.qrLabel': 'QR code to add this account to the authenticator app',
@@ -181,10 +199,12 @@ export const en: Translations<typeof ptBR> = {
   'auth.policy.notMet': 'not met yet',
   'auth.setup.title': 'Protect your account',
   'auth.setup.description': '{name}, one step left: choose your second verification factor.',
-  'auth.setup.why': 'Two-step verification is mandatory for the whole team: patients’ health data lives here, protected by law (LGPD). Even if someone finds out your password, they cannot get in without your second factor.',
+  'auth.setup.why':
+    'Two-step verification is mandatory for the whole team: patients’ health data lives here, protected by law (LGPD). Even if someone finds out your password, they cannot get in without your second factor.',
   'auth.setup.chooseLabel': 'Second factor',
   'auth.setup.totpTitle': 'Authenticator app',
-  'auth.setup.totpBody': 'Google Authenticator, Microsoft Authenticator, 1Password… A 6-digit code that changes every 30 seconds.',
+  'auth.setup.totpBody':
+    'Google Authenticator, Microsoft Authenticator, 1Password… A 6-digit code that changes every 30 seconds.',
   'auth.setup.recommended': 'Recommended',
   'auth.setup.passkeyTitle': 'Passkey',
   'auth.setup.passkeyBody': 'Face ID, Touch ID, Windows Hello or a security key. No codes to type.',
@@ -199,7 +219,8 @@ export const en: Translations<typeof ptBR> = {
   'auth.reset.remembered': 'Remembered your password?',
   'auth.reset.backToSignIn': 'Back to sign in',
   'auth.reset.sentTitle': 'Check your e-mail',
-  'auth.reset.sentBody': 'If there is an account for {email}, we sent a link to reset the password. The link is valid for a short time and works only once.',
+  'auth.reset.sentBody':
+    'If there is an account for {email}, we sent a link to reset the password. The link is valid for a short time and works only once.',
   'auth.reset.sentNoMail': 'Nothing arrived? Check your spam folder or',
   'auth.reset.tryAgain': 'try again',
   'auth.reset.newTitle': 'Create a new password',
@@ -217,9 +238,11 @@ export const en: Translations<typeof ptBR> = {
   'auth.reset.doneBody': 'For your security, we ended every open session. Sign in with the new password.',
   'auth.reset.signIn': 'Sign in',
   'auth.reset.invalidTitle': 'This link no longer works',
-  'auth.reset.invalidBody': 'It expired, was already used, or was replaced by a newer request. Ask for a new link.',
+  'auth.reset.invalidBody':
+    'It expired, was already used, or was replaced by a newer request. Ask for a new link.',
   'auth.reset.requestNew': 'Ask for a new link',
-  'auth.reset.noFactor': 'This account has not finished two-step verification yet, so the password cannot be reset here. Ask your clinic administrator to resend the invitation.',
+  'auth.reset.noFactor':
+    'This account has not finished two-step verification yet, so the password cannot be reset here. Ask your clinic administrator to resend the invitation.',
   'auth.invite.title': 'Invitation',
   'auth.invite.heading': 'Invitation to {space}',
   'auth.invite.description': '{inviter} invited you to join {space}.',
@@ -234,15 +257,18 @@ export const en: Translations<typeof ptBR> = {
   'auth.invite.password': 'Create a password',
   'auth.invite.create': 'Create account',
   'auth.invite.nextStep': 'Next, you will set up two-step verification.',
-  'auth.invite.newWhileSignedIn': 'You are signed in as {email}. Creating the new account signs you out of that session in this browser.',
+  'auth.invite.newWhileSignedIn':
+    'You are signed in as {email}. Creating the new account signs you out of that session in this browser.',
   'auth.invite.existingSignedIn': '{name}, accept to start working in this space with your current account.',
   'auth.invite.accept': 'Accept invitation',
-  'auth.invite.existingSignIn': 'There is already an account for {email}. Sign in with it to accept the invitation.',
+  'auth.invite.existingSignIn':
+    'There is already an account for {email}. Sign in with it to accept the invitation.',
   'auth.invite.signInToAccept': 'Sign in to accept',
   'auth.invite.otherAccount': 'You are signed in as {email}, but the invitation is for {invited}.',
   'auth.invite.switchAccount': 'Sign in with the invited account',
   'auth.invite.invalidTitle': 'This invitation is no longer valid',
-  'auth.invite.invalidBody': 'It expired, was cancelled or was already accepted. Ask the person who invited you for a new invitation.',
+  'auth.invite.invalidBody':
+    'It expired, was cancelled or was already accepted. Ask the person who invited you for a new invitation.',
   'auth.invite.goSignIn': 'Go to sign in',
 };
 
@@ -266,14 +292,17 @@ export const es: Translations<typeof ptBR> = {
   'auth.verify.recoveryHint': 'Cada código funciona una sola vez.',
   'auth.verify.cancel': 'Iniciar sesión con otra cuenta',
   'auth.passkeyError': 'No se usó la passkey. Inténtelo de nuevo o use otro método.',
-  'auth.passkey.failed': 'No se pudo usar la passkey en este dispositivo. Inténtelo de nuevo o use otro método.',
+  'auth.passkey.failed':
+    'No se pudo usar la passkey en este dispositivo. Inténtelo de nuevo o use otro método.',
   'auth.passkey.alreadyRegistered': 'Este dispositivo ya tiene una passkey de esta cuenta.',
-  'auth.passkey.unsupported': 'Este navegador no ofrece passkeys. Use la aplicación de autenticación u otro navegador.',
+  'auth.passkey.unsupported':
+    'Este navegador no ofrece passkeys. Use la aplicación de autenticación u otro navegador.',
   'auth.passkey.nameLabel': 'Nombre de la passkey',
   'auth.passkey.nameHint': 'Para reconocerla después, por ejemplo “iPhone de Bianca”.',
   'auth.passkey.create': 'Crear passkey',
   'auth.copyFailed': 'No se pudo copiar. Seleccione el texto y cópielo manualmente.',
-  'auth.codes.hint': 'Guarde estos códigos en un lugar seguro, fuera de este dispositivo. Cada uno funciona una sola vez, si pierde el acceso a su segundo factor. No se volverán a mostrar.',
+  'auth.codes.hint':
+    'Guarde estos códigos en un lugar seguro, fuera de este dispositivo. Cada uno funciona una sola vez, si pierde el acceso a su segundo factor. No se volverán a mostrar.',
   'auth.codes.listLabel': 'Códigos de recuperación',
   'auth.codes.copy': 'Copiar códigos',
   'auth.codes.download': 'Descargar .txt',
@@ -283,7 +312,8 @@ export const es: Translations<typeof ptBR> = {
   'auth.codes.fileGenerated': 'Generados el {date}',
   'auth.codes.fileNote': 'Cada código funciona una sola vez. Generar nuevos códigos invalida todos estos.',
   'auth.codes.saved': 'Guardé mis códigos en un lugar seguro',
-  'auth.totp.step1': 'Abra su aplicación de autenticación (Google Authenticator, Microsoft Authenticator, 1Password…).',
+  'auth.totp.step1':
+    'Abra su aplicación de autenticación (Google Authenticator, Microsoft Authenticator, 1Password…).',
   'auth.totp.step2': 'Escanee el código QR o escriba la clave de abajo.',
   'auth.totp.step3': 'Ingrese el código de 6 dígitos que muestre la aplicación.',
   'auth.totp.qrLabel': 'Código QR para agregar esta cuenta a la aplicación de autenticación',
@@ -303,25 +333,31 @@ export const es: Translations<typeof ptBR> = {
   'auth.policy.notMet': 'aún no cumplida',
   'auth.setup.title': 'Proteja su cuenta',
   'auth.setup.description': '{name}, falta un paso: elija su segundo factor de verificación.',
-  'auth.setup.why': 'La verificación en dos pasos es obligatoria para todo el equipo: aquí hay datos de salud de pacientes, protegidos por la ley (LGPD). Aunque alguien descubra su contraseña, no entra sin su segundo factor.',
+  'auth.setup.why':
+    'La verificación en dos pasos es obligatoria para todo el equipo: aquí hay datos de salud de pacientes, protegidos por la ley (LGPD). Aunque alguien descubra su contraseña, no entra sin su segundo factor.',
   'auth.setup.chooseLabel': 'Segundo factor',
   'auth.setup.totpTitle': 'Aplicación de autenticación',
-  'auth.setup.totpBody': 'Google Authenticator, Microsoft Authenticator, 1Password… Un código de 6 dígitos que cambia cada 30 segundos.',
+  'auth.setup.totpBody':
+    'Google Authenticator, Microsoft Authenticator, 1Password… Un código de 6 dígitos que cambia cada 30 segundos.',
   'auth.setup.recommended': 'Recomendado',
   'auth.setup.passkeyTitle': 'Passkey',
-  'auth.setup.passkeyBody': 'Face ID, Touch ID, Windows Hello o una llave de seguridad. Sin códigos que escribir.',
+  'auth.setup.passkeyBody':
+    'Face ID, Touch ID, Windows Hello o una llave de seguridad. Sin códigos que escribir.',
   'auth.setup.passkeyIntro': 'Su dispositivo le pedirá su huella, su rostro o el PIN para crear la passkey.',
   'auth.setup.otherMethod': 'Elegir otro método',
   'auth.setup.codesTitle': 'Verificación en dos pasos activada',
-  'auth.setup.codesBody': 'Estos son sus códigos de recuperación. Use uno si pierde el teléfono o la passkey.',
+  'auth.setup.codesBody':
+    'Estos son sus códigos de recuperación. Use uno si pierde el teléfono o la passkey.',
   'auth.setup.enter': 'Continuar al sistema',
   'auth.reset.title': 'Restablecer la contraseña',
-  'auth.reset.description': 'Ingrese el correo de su cuenta. Le enviaremos un enlace para crear una nueva contraseña.',
+  'auth.reset.description':
+    'Ingrese el correo de su cuenta. Le enviaremos un enlace para crear una nueva contraseña.',
   'auth.reset.send': 'Enviar enlace',
   'auth.reset.remembered': '¿Recordó su contraseña?',
   'auth.reset.backToSignIn': 'Volver a iniciar sesión',
   'auth.reset.sentTitle': 'Revise su correo',
-  'auth.reset.sentBody': 'Si existe una cuenta con {email}, enviamos un enlace para restablecer la contraseña. El enlace es válido por poco tiempo y funciona una sola vez.',
+  'auth.reset.sentBody':
+    'Si existe una cuenta con {email}, enviamos un enlace para restablecer la contraseña. El enlace es válido por poco tiempo y funciona una sola vez.',
   'auth.reset.sentNoMail': '¿No llegó? Revise la carpeta de spam o',
   'auth.reset.tryAgain': 'inténtelo de nuevo',
   'auth.reset.newTitle': 'Crear una nueva contraseña',
@@ -336,12 +372,15 @@ export const es: Translations<typeof ptBR> = {
   'auth.reset.submit': 'Guardar la nueva contraseña',
   'auth.reset.submitPasskey': 'Usar passkey y guardar',
   'auth.reset.doneTitle': 'Contraseña restablecida',
-  'auth.reset.doneBody': 'Por seguridad, cerramos todas las sesiones abiertas. Inicie sesión con la nueva contraseña.',
+  'auth.reset.doneBody':
+    'Por seguridad, cerramos todas las sesiones abiertas. Inicie sesión con la nueva contraseña.',
   'auth.reset.signIn': 'Iniciar sesión',
   'auth.reset.invalidTitle': 'Este enlace ya no funciona',
-  'auth.reset.invalidBody': 'Expiró, ya se usó o fue reemplazado por una solicitud más reciente. Solicite un nuevo enlace.',
+  'auth.reset.invalidBody':
+    'Expiró, ya se usó o fue reemplazado por una solicitud más reciente. Solicite un nuevo enlace.',
   'auth.reset.requestNew': 'Solicitar un nuevo enlace',
-  'auth.reset.noFactor': 'Esta cuenta aún no completó la verificación en dos pasos, así que la contraseña no se puede restablecer aquí. Pida al administrador de su clínica que reenvíe la invitación.',
+  'auth.reset.noFactor':
+    'Esta cuenta aún no completó la verificación en dos pasos, así que la contraseña no se puede restablecer aquí. Pida al administrador de su clínica que reenvíe la invitación.',
   'auth.invite.title': 'Invitación',
   'auth.invite.heading': 'Invitación a {space}',
   'auth.invite.description': '{inviter} lo invitó a formar parte de {space}.',
@@ -356,14 +395,18 @@ export const es: Translations<typeof ptBR> = {
   'auth.invite.password': 'Cree una contraseña',
   'auth.invite.create': 'Crear cuenta',
   'auth.invite.nextStep': 'A continuación, configurará la verificación en dos pasos.',
-  'auth.invite.newWhileSignedIn': 'Ha iniciado sesión como {email}. Al crear la nueva cuenta, saldrá de esa sesión en este navegador.',
-  'auth.invite.existingSignedIn': '{name}, acepte para empezar a trabajar en este espacio con su cuenta actual.',
+  'auth.invite.newWhileSignedIn':
+    'Ha iniciado sesión como {email}. Al crear la nueva cuenta, saldrá de esa sesión en este navegador.',
+  'auth.invite.existingSignedIn':
+    '{name}, acepte para empezar a trabajar en este espacio con su cuenta actual.',
   'auth.invite.accept': 'Aceptar invitación',
-  'auth.invite.existingSignIn': 'Ya existe una cuenta para {email}. Inicie sesión con ella para aceptar la invitación.',
+  'auth.invite.existingSignIn':
+    'Ya existe una cuenta para {email}. Inicie sesión con ella para aceptar la invitación.',
   'auth.invite.signInToAccept': 'Iniciar sesión para aceptar',
   'auth.invite.otherAccount': 'Ha iniciado sesión como {email}, pero la invitación es para {invited}.',
   'auth.invite.switchAccount': 'Iniciar sesión con la cuenta invitada',
   'auth.invite.invalidTitle': 'Esta invitación ya no es válida',
-  'auth.invite.invalidBody': 'Expiró, fue cancelada o ya fue aceptada. Pida a quien lo invitó una nueva invitación.',
+  'auth.invite.invalidBody':
+    'Expiró, fue cancelada o ya fue aceptada. Pida a quien lo invitó una nueva invitación.',
   'auth.invite.goSignIn': 'Ir a iniciar sesión',
 };

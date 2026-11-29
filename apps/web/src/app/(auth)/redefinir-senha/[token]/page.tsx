@@ -17,7 +17,10 @@ async function loadInfo(token: string) {
   return unwrap(api.POST('/auth/password-reset/info', { body: { token }, headers }));
 }
 
-type Outcome = { kind: 'ok'; info: Awaited<ReturnType<typeof loadInfo>> } | { kind: 'invalid' } | { kind: 'error'; message: string };
+type Outcome =
+  | { kind: 'ok'; info: Awaited<ReturnType<typeof loadInfo>> }
+  | { kind: 'invalid' }
+  | { kind: 'error'; message: string };
 
 async function check(token: string): Promise<Outcome> {
   if (token.length < 20 || token.length > 200) return { kind: 'invalid' };
@@ -37,7 +40,11 @@ export default async function PasswordResetPage({ params }: PageProps<'/redefini
   if (outcome.kind === 'ok') {
     return (
       <AuthCard title={t('auth.reset.newTitle')} description={t('auth.reset.newDescription')}>
-        <PasswordResetComplete token={token} methods={outcome.info.methods} passkeyOptions={outcome.info.passkeyOptions} />
+        <PasswordResetComplete
+          token={token}
+          methods={outcome.info.methods}
+          passkeyOptions={outcome.info.passkeyOptions}
+        />
       </AuthCard>
     );
   }

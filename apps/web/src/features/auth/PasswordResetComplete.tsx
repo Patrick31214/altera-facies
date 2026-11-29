@@ -18,7 +18,11 @@ type Method = 'totp' | 'webauthn' | 'recovery_code';
 export function ResetLinkInvalid() {
   const t = useT();
   return (
-    <AuthState icon="broken" tone="warn" action={<Button href="/redefinir-senha">{t('auth.reset.requestNew')}</Button>}>
+    <AuthState
+      icon="broken"
+      tone="warn"
+      action={<Button href="/redefinir-senha">{t('auth.reset.requestNew')}</Button>}
+    >
       <p>
         <strong>{t('auth.reset.invalidTitle')}</strong>
       </p>
@@ -65,7 +69,15 @@ export function PasswordResetComplete({
   }
   if (usable.length === 0) {
     return (
-      <AuthState icon="shield" tone="warn" action={<Button href="/entrar" variant="ghost">{t('auth.reset.backToSignIn')}</Button>}>
+      <AuthState
+        icon="shield"
+        tone="warn"
+        action={
+          <Button href="/entrar" variant="ghost">
+            {t('auth.reset.backToSignIn')}
+          </Button>
+        }
+      >
         <p className="muted small">{t('auth.reset.noFactor')}</p>
       </AuthState>
     );
@@ -86,11 +98,19 @@ export function PasswordResetComplete({
         }
         await call((api) =>
           api.POST('/auth/password-reset/complete', {
-            body: { token, password, method: 'webauthn', challengeId: passkeyOptions.challengeId, response: response as never },
+            body: {
+              token,
+              password,
+              method: 'webauthn',
+              challengeId: passkeyOptions.challengeId,
+              response: response as never,
+            },
           }),
         );
       } else {
-        await call((api) => api.POST('/auth/password-reset/complete', { body: { token, password, method, code: code.trim() } }));
+        await call((api) =>
+          api.POST('/auth/password-reset/complete', { body: { token, password, method, code: code.trim() } }),
+        );
       }
       setState('done');
     } catch (e) {
@@ -122,7 +142,13 @@ export function PasswordResetComplete({
     >
       <div className="stack">
         <Field label={t('auth.reset.newPassword')}>
-          <PasswordInput autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} aria-describedby={policyId} required />
+          <PasswordInput
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            aria-describedby={policyId}
+            required
+          />
         </Field>
         <PasswordPolicy id={policyId} password={password} />
       </div>
@@ -145,18 +171,36 @@ export function PasswordResetComplete({
         )}
         {method === 'totp' && (
           <Field label={t('auth.verify.code')}>
-            <TextInput value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" maxLength={7} required />
+            <TextInput
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={7}
+              required
+            />
           </Field>
         )}
         {method === 'recovery_code' && (
           <Field label={t('auth.verify.recoveryLabel')} hint={t('auth.verify.recoveryHint')}>
-            <TextInput value={code} onChange={(e) => setCode(e.target.value)} autoComplete="off" maxLength={32} required />
+            <TextInput
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              autoComplete="off"
+              maxLength={32}
+              required
+            />
           </Field>
         )}
         {method === 'webauthn' && <p className="small">{t('auth.reset.passkeyHint')}</p>}
       </fieldset>
       <ErrorText error={error} />
-      <Button type="submit" variant={method === 'webauthn' ? 'nacre' : 'primary'} loading={busy} disabled={!ready}>
+      <Button
+        type="submit"
+        variant={method === 'webauthn' ? 'nacre' : 'primary'}
+        loading={busy}
+        disabled={!ready}
+      >
         {method === 'webauthn' ? t('auth.reset.submitPasskey') : t('auth.reset.submit')}
       </Button>
     </form>

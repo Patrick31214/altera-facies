@@ -2,7 +2,7 @@
 
 import './account.css';
 import type { paths } from '@af/sdk';
-import { Button, Card, DataTable, Icon, Modal, Pill, useToast, type DataTableColumn } from '@af/ui';
+import { Button, Card, Icon, Modal, Pill, useToast } from '@af/ui';
 import { DesktopTower, DeviceMobile, Devices } from '@phosphor-icons/react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -17,7 +17,8 @@ type Data = paths['/account/sessions']['get']['responses']['200']['content']['ap
 type SessionRow = Data['sessions'][number];
 type DeviceRow = Data['devices'][number];
 
-type Pending = { kind: 'session'; row: SessionRow } | { kind: 'others' } | { kind: 'device'; row: DeviceRow } | null;
+type Pending =
+  { kind: 'session'; row: SessionRow } | { kind: 'others' } | { kind: 'device'; row: DeviceRow } | null;
 
 /** Sessions and devices (/conta/sessoes): end a session, all the others, or forget a device. */
 export function SessionsView({ data, now, timeZone }: { data: Data; now: number; timeZone: string }) {
@@ -43,15 +44,21 @@ export function SessionsView({ data, now, timeZone }: { data: Data; now: number;
     try {
       if (pending.kind === 'session') {
         const id = pending.row.id;
-        await call((api) => api.POST('/account/sessions/{sessionId}/revoke', { params: { path: { sessionId: id } }, body: {} }));
+        await call((api) =>
+          api.POST('/account/sessions/{sessionId}/revoke', { params: { path: { sessionId: id } }, body: {} }),
+        );
         if (pending.row.current) return signedOut();
         toast.success(t('account.sessions.ended'));
       } else if (pending.kind === 'others') {
         const r = await call((api) => api.POST('/account/sessions/revoke-others', { body: {} }));
-        toast.success(plural(t, r.revoked, 'account.sessions.endedOthers.one', 'account.sessions.endedOthers.other'));
+        toast.success(
+          plural(t, r.revoked, 'account.sessions.endedOthers.one', 'account.sessions.endedOthers.other'),
+        );
       } else {
         const id = pending.row.id;
-        await call((api) => api.POST('/account/devices/{deviceId}/forget', { params: { path: { deviceId: id } }, body: {} }));
+        await call((api) =>
+          api.POST('/account/devices/{deviceId}/forget', { params: { path: { deviceId: id } }, body: {} }),
+        );
         if (pending.row.current) return signedOut();
         toast.success(t('account.devices.forgotten'));
       }
@@ -64,63 +71,41 @@ export function SessionsView({ data, now, timeZone }: { data: Data; now: number;
     }
   };
 
-  const deviceLabel = (name: string | null, kind: 'web' | 'mobile' | null) => name ?? (kind === 'mobile' ? t('account.sessions.unknownApp') : t('account.sessions.unknownBrowser'));
-
-  const columns: DataTableColumn<SessionRow>[] = [
-    {
-      key: 'device',
-      header: t('account.sessions.colDevice'),
-      cell: (s) => (
-        <div className="acct-device">
-          <span className="acct-device__name">
-            <Icon icon={s.kind === 'mobile' ? DeviceMobile : DesktopTower} />
-            {deviceLabel(s.deviceName, s.kind)}
-            {s.current && (
-              <Pill tone="ok" size="sm" dot>
-                {t('account.sessions.thisSession')}
-              </Pill>
-            )}
-          </span>
-          <span className="acct-device__meta">
-            {s.kind === 'mobile' ? t('account.sessions.kindMobile') : t('account.sessions.kindWeb')}
-            {s.mfaMethod ? ` · ${t(methodKey(s.mfaMethod))}` : ''}
-          </span>
-        </div>
-      ),
-    },
-    { key: 'ip', header: t('account.sessions.colIp'), cell: (s) => s.ip ?? '—', hideOnMobile: true },
-    { key: 'created', header: t('account.sessions.colStarted'), cell: (s) => <When iso={s.createdAt} {...clock} />, hideOnMobile: true },
-    { key: 'seen', header: t('account.sessions.colLastSeen'), cell: (s) => <When iso={s.lastSeenAt} {...clock} /> },
-    {
-      key: 'actions',
-      header: <span className="visually-hidden">{t('account.sessions.colActions')}</span>,
-      align: 'end',
-      cell: (s) => (
-        <Button
-          size="sm"
-          variant={s.current ? 'quiet' : 'ghost'}
-          onClick={() => {
-            setError(null);
-            setPending({ kind: 'session', row: s });
-          }}
-          aria-label={t('account.sessions.endAria', { device: deviceLabel(s.deviceName, s.kind) })}
-        >
-          {s.current ? t('account.sessions.signOutHere') : t('account.sessions.end')}
-        </Button>
-      ),
-    },
-  ];
+  const deviceLabel = (name: string | null, kind: 'web' | 'mobile' | null) =>
+    name ?? (kind === 'mobile' ? t('account.sessions.unknownApp') : t('account.sessions.unknownBrowser'));
 
   const dialog = (() => {
     if (!pending) return null;
     if (pending.kind === 'session')
       return pending.row.current
-        ? { title: t('account.sessions.endCurrentTitle'), body: t('account.sessions.endCurrentBody'), confirm: t('account.sessions.signOutHere') }
-        : { title: t('account.sessions.endTitle'), body: t('account.sessions.endBody', { device: deviceLabel(pending.row.deviceName, pending.row.kind) }), confirm: t('account.sessions.end') };
-    if (pending.kind === 'others') return { title: t('account.sessions.endOthersTitle'), body: plural(t, others, 'account.sessions.endOthersBody.one', 'account.sessions.endOthersBody.other'), confirm: t('account.sessions.endOthers') };
+        ? {
+            title: t('account.sessions.endCurrentTitle'),
+            body: t('account.sessions.endCurrentBody'),
+            confirm: t('account.sessions.signOutHere'),
+          }
+        : {
+            title: t('account.sessions.endTitle'),
+            body: t('account.sessions.endBody', {
+              device: deviceLabel(pending.row.deviceName, pending.row.kind),
+            }),
+            confirm: t('account.sessions.end'),
+          };
+    if (pending.kind === 'others')
+      return {
+        title: t('account.sessions.endOthersTitle'),
+        body: plural(t, others, 'account.sessions.endOthersBody.one', 'account.sessions.endOthersBody.other'),
+        confirm: t('account.sessions.endOthers'),
+      };
     return {
       title: t('account.devices.forgetTitle', { device: deviceLabel(pending.row.name, null) }),
-      body: pending.row.current ? t('account.devices.forgetCurrentBody') : plural(t, pending.row.activeSessions, 'account.devices.forgetBody.one', 'account.devices.forgetBody.other'),
+      body: pending.row.current
+        ? t('account.devices.forgetCurrentBody')
+        : plural(
+            t,
+            pending.row.activeSessions,
+            'account.devices.forgetBody.one',
+            'account.devices.forgetBody.other',
+          ),
       confirm: t('account.devices.forget'),
     };
   })();
@@ -141,17 +126,64 @@ export function SessionsView({ data, now, timeZone }: { data: Data; now: number;
           ) : undefined
         }
       >
-        <DataTable<SessionRow>
-          caption={t('account.sessions.tableTitle')}
-          columns={columns}
-          rows={data.sessions}
-          rowKey={(s) => s.id}
-          activeRowKey={data.sessions.find((s) => s.current)?.id}
-          empty={<p className="small muted">{t('account.sessions.none')}</p>}
-        />
+        {data.sessions.length === 0 ? (
+          <p className="small muted">{t('account.sessions.none')}</p>
+        ) : (
+          <ul className="acct-list" aria-label={t('account.sessions.tableTitle')}>
+            {data.sessions.map((s) => (
+              <li key={s.id} className="acct-row" data-current={s.current || undefined}>
+                <span className="acct-row__icon" aria-hidden="true">
+                  <Icon icon={s.kind === 'mobile' ? DeviceMobile : DesktopTower} />
+                </span>
+                <div className="acct-row__body">
+                  <h2 className="acct-row__title">
+                    {deviceLabel(s.deviceName, s.kind)}
+                    {s.current && (
+                      <Pill tone="ok" size="sm" dot>
+                        {t('account.sessions.thisSession')}
+                      </Pill>
+                    )}
+                  </h2>
+                  <p className="acct-row__meta">
+                    {s.kind === 'mobile' ? t('account.sessions.kindMobile') : t('account.sessions.kindWeb')}
+                    {s.mfaMethod ? ` · ${t(methodKey(s.mfaMethod))}` : ''}
+                    {s.ip ? ` · ${t('account.sessions.ip', { ip: s.ip })}` : ''}
+                  </p>
+                  <p className="acct-row__meta">
+                    {t('account.sessions.started')} <When iso={s.createdAt} {...clock} /> ·{' '}
+                    {t('account.sessions.lastSeen')} <When iso={s.lastSeenAt} {...clock} />
+                  </p>
+                </div>
+                <div className="acct-row__actions">
+                  <Button
+                    size="sm"
+                    variant={s.current ? 'quiet' : 'ghost'}
+                    onClick={() => {
+                      setError(null);
+                      setPending({ kind: 'session', row: s });
+                    }}
+                    aria-label={
+                      s.current
+                        ? undefined
+                        : t('account.sessions.endAria', { device: deviceLabel(s.deviceName, s.kind) })
+                    }
+                  >
+                    {s.current ? t('account.sessions.signOutHere') : t('account.sessions.end')}
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </Card>
 
-      <Card id="dispositivos" className="acct-anchor" eyebrow={t('account.devices.title')} icon={<Icon icon={Devices} />} count={data.devices.length}>
+      <Card
+        id="dispositivos"
+        className="acct-anchor"
+        eyebrow={t('account.devices.title')}
+        icon={<Icon icon={Devices} />}
+        count={data.devices.length}
+      >
         {data.devices.length === 0 ? (
           <p className="small muted">{t('account.devices.none')}</p>
         ) : (
@@ -171,8 +203,14 @@ export function SessionsView({ data, now, timeZone }: { data: Data; now: number;
                     )}
                   </h2>
                   <p className="acct-row__meta">
-                    {t('account.devices.firstSeen', { date: formatDate(d.firstSeenAt, locale, timeZone) })} · {t('account.devices.lastSeen')} <When iso={d.lastSeenAt} {...clock} /> ·{' '}
-                    {plural(t, d.activeSessions, 'account.devices.activeSessions.one', 'account.devices.activeSessions.other')}
+                    {t('account.devices.firstSeen', { date: formatDate(d.firstSeenAt, locale, timeZone) })} ·{' '}
+                    {t('account.devices.lastSeen')} <When iso={d.lastSeenAt} {...clock} /> ·{' '}
+                    {plural(
+                      t,
+                      d.activeSessions,
+                      'account.devices.activeSessions.one',
+                      'account.devices.activeSessions.other',
+                    )}
                   </p>
                 </div>
                 <div className="acct-row__actions">
@@ -202,7 +240,6 @@ export function SessionsView({ data, now, timeZone }: { data: Data; now: number;
         role="alertdialog"
         size="sm"
         title={dialog?.title ?? ''}
-        description={dialog?.body}
         footer={
           <>
             <Button variant="ghost" onClick={() => setPending(null)} disabled={busy}>
@@ -214,7 +251,10 @@ export function SessionsView({ data, now, timeZone }: { data: Data; now: number;
           </>
         }
       >
-        <ErrorText error={error} />
+        <div className="stack">
+          <p className="small">{dialog?.body}</p>
+          <ErrorText error={error} />
+        </div>
       </Modal>
     </div>
   );

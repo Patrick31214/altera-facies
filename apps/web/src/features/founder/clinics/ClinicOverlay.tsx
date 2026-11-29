@@ -104,7 +104,7 @@ export function ClinicOverlay({ mode, data }: { mode: 'intercepted' | 'page'; da
                   )}
                 </Card>
 
-                <SubscriptionSection organizationId={data.organizationId} live={live} history={history} plans={data.plans} onSaved={overlay.closeAfterSave} />
+                <SubscriptionSection organizationId={data.organizationId} live={live} history={history} plans={data.plans} onSaved={(m) => overlay.closeAfterSave(m)} />
 
                 {live && (
                   <OverridesSection
@@ -112,7 +112,7 @@ export function ClinicOverlay({ mode, data }: { mode: 'intercepted' | 'page'; da
                     plan={data.plans.find((p) => p.id === live.planId) ?? null}
                     entitlements={data.entitlements}
                     initial={data.overrides}
-                    onSaved={overlay.closeAfterSave}
+                    onSaved={(m) => overlay.closeAfterSave(m)}
                   />
                 )}
 

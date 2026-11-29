@@ -12,7 +12,7 @@ import { useApp } from '@/lib/app-context';
 import { ActionError, ReasonModal, useFmt, usePaged } from '../shared';
 import type { LedgerPage, SpendLimit, SpendSummary, UsageMeter } from '../types';
 import { KillSwitchButton } from './KillSwitchButton';
-import { METER_KEYS, meterLabel, meterUnit } from './meters';
+import { METER_KEYS, meterLabel, pricePer } from './meters';
 import '../founder.css';
 
 export interface SpendViewProps {
@@ -48,7 +48,7 @@ export function SpendView({ summary, meters, ledger, orgNames, filters }: SpendV
         )}
       </Card>
 
-      <div className="page-split">
+      <div className="page-split founder-align-start">
         <Counters summary={summary} />
         <TopAndPaused summary={summary} />
       </div>
@@ -281,7 +281,7 @@ function Prices({ meters }: { meters: readonly UsageMeter[] }) {
             key: 'price',
             header: t('founder.spend.col.price'),
             numeric: true,
-            cell: (m) => (m.current ? t('founder.spend.perQty', { price: fmt.money(m.current.unitPriceCents, m.current.currency), qty: fmt.int(m.current.perQuantity), unit: meterUnit(t, m.key) }) : <Pill size="sm" tone="warn">{t('founder.spend.noPrice')}</Pill>),
+            cell: (m) => (m.current ? pricePer(t, m.key, fmt.money(m.current.unitPriceCents, m.current.currency), m.current.perQuantity, fmt.int(m.current.perQuantity)) : <Pill size="sm" tone="warn">{t('founder.spend.noPrice')}</Pill>),
           },
           { key: 'cost', header: t('founder.spend.col.cost'), numeric: true, cell: (m) => (m.current ? fmt.money(m.current.unitCostCents, m.current.currency) : '—') },
           {

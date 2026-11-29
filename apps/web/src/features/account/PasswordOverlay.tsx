@@ -1,5 +1,6 @@
 'use client';
 
+import { ApiError } from '@af/sdk';
 import { Field, PasswordInput, ToggleRow } from '@af/ui';
 import { useId, useState } from 'react';
 import { ErrorText, fieldErrors } from '@/components/ErrorText';
@@ -23,14 +24,29 @@ export function PasswordOverlay({ mode }: { mode: 'intercepted' | 'page' }) {
       eyebrow={t('account.security.title')}
       title={t('account.password.title')}
       description={t('account.password.description')}
-      footer={<OverlayFooter formId={formId} busy={busy} disabled={!ready} submitLabel={t('account.password.submit')} />}
+      footer={
+        <OverlayFooter
+          formId={formId}
+          busy={busy}
+          disabled={!ready}
+          submitLabel={t('account.password.submit')}
+        />
+      }
     >
       <PasswordForm formId={formId} onBusy={setBusy} onReady={setReady} />
     </RouteSheet>
   );
 }
 
-function PasswordForm({ formId, onBusy, onReady }: { formId: string; onBusy: (b: boolean) => void; onReady: (r: boolean) => void }) {
+function PasswordForm({
+  formId,
+  onBusy,
+  onReady,
+}: {
+  formId: string;
+  onBusy: (b: boolean) => void;
+  onReady: (r: boolean) => void;
+}) {
   const { t, session } = useApp();
   const { call } = useApi();
   const overlay = useOverlay();
@@ -50,8 +66,21 @@ function PasswordForm({ formId, onBusy, onReady }: { formId: string; onBusy: (b:
     onBusy(true);
     setError(null);
     try {
-      const r = await call((api) => api.POST('/account/security/password', { body: { currentPassword: current, newPassword: next, signOutOtherSessions: signOut } }));
-      overlay.closeAfterSave(r.signedOutSessions > 0 ? plural(t, r.signedOutSessions, 'account.password.savedSignedOut.one', 'account.password.savedSignedOut.other') : undefined);
+      const r = await call((api) =>
+        api.POST('/account/security/password', {
+          body: { currentPassword: current, newPassword: next, signOutOtherSessions: signOut },
+        }),
+      );
+      overlay.closeAfterSave(
+        r.signedOutSessions > 0
+          ? plural(
+              t,
+              r.signedOutSessions,
+              'account.password.savedSignedOut.one',
+              'account.password.savedSignedOut.other',
+            )
+          : undefined,
+      );
     } catch (e) {
       setError(e);
       onBusy(false);
@@ -59,6 +88,8 @@ function PasswordForm({ formId, onBusy, onReady }: { formId: string; onBusy: (b:
   };
 
   const fields = fieldErrors(error);
+  // A wrong current password is shown on its field, in words that fit this form.
+  const wrongCurrent = error instanceof ApiError && error.code === 'invalid_credentials';
   return (
     <form
       id={formId}
@@ -69,8 +100,18 @@ function PasswordForm({ formId, onBusy, onReady }: { formId: string; onBusy: (b:
       }}
     >
       {/* Lets password managers attach the new password to the right account. */}
-      <input type="email" name="username" autoComplete="username" value={session?.user.email ?? ''} readOnly hidden />
-      <Field label={t('account.password.current')} error={fields.currentPassword}>
+      <input
+        type="email"
+        name="username"
+        autoComplete="username"
+        value={session?.user.email ?? ''}
+        readOnly
+        hidden
+      />
+      <Field
+        label={t('account.password.current')}
+        error={wrongCurrent ? t('account.password.wrongCurrent') : fields.currentPassword}
+      >
         <PasswordInput
           value={current}
           onChange={(e) => {
@@ -79,7 +120,6 @@ function PasswordForm({ formId, onBusy, onReady }: { formId: string; onBusy: (b:
           }}
           autoComplete="current-password"
           required
-         
         />
       </Field>
       <div className="stack">
@@ -97,8 +137,14 @@ function PasswordForm({ formId, onBusy, onReady }: { formId: string; onBusy: (b:
         </Field>
         <PasswordPolicy id={policyId} password={next} name={context.name} email={context.email} />
       </div>
-      <ToggleRow checked={signOut} onCheckedChange={setSignOut} label={t('account.password.signOutOthers')} description={t('account.password.signOutOthersHint')} togglePosition="end" />
-      <ErrorText error={error} />
+      <ToggleRow
+        checked={signOut}
+        onCheckedChange={setSignOut}
+        label={t('account.password.signOutOthers')}
+        description={t('account.password.signOutOthersHint')}
+        togglePosition="end"
+      />
+      {!wrongCurrent && <ErrorText error={error} />}
     </form>
   );
 }

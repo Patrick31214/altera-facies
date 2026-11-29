@@ -17,7 +17,10 @@ export interface TotpSetup {
 
 /** The secret in groups of four characters, easier to type by hand. */
 export function groupSecret(secret: string): string {
-  return secret.replace(/\s+/g, '').replace(/(.{4})/g, '$1 ').trim();
+  return secret
+    .replace(/\s+/g, '')
+    .replace(/(.{4})/g, '$1 ')
+    .trim();
 }
 
 /**
@@ -60,17 +63,33 @@ export function TotpEnrollment({
       </ol>
       <div className="totp-pair">
         {/* The SVG is produced by our API from the otpauth URI: no user-controlled markup. */}
-        <div className="qr totp-qr" role="img" aria-label={t('auth.totp.qrLabel')} dangerouslySetInnerHTML={{ __html: setup.qrSvg }} />
+        <div
+          className="qr totp-qr"
+          role="img"
+          aria-label={t('auth.totp.qrLabel')}
+          dangerouslySetInnerHTML={{ __html: setup.qrSvg }}
+        />
         <div className="stack">
           <p className="small muted">{t('auth.totp.manual')}</p>
           <p className="totp-secret" aria-label={t('auth.totp.secretLabel')}>
             <code>{grouped}</code>
           </p>
           <div className="row">
-            <Button variant="ghost" size="sm" leadingIcon={<Icon icon={copied ? Check : Copy} />} onClick={() => void copy(setup.secret)}>
+            <Button
+              variant="ghost"
+              size="sm"
+              leadingIcon={<Icon icon={copied ? Check : Copy} />}
+              onClick={() => void copy(setup.secret)}
+            >
               {copied ? t('common.copied') : t('auth.totp.copySecret')}
             </Button>
-            <Button variant="quiet" size="sm" href={setup.otpauthUri} leadingIcon={<Icon icon={ArrowSquareOut} />} className="totp-open-app">
+            <Button
+              variant="quiet"
+              size="sm"
+              href={setup.otpauthUri}
+              leadingIcon={<Icon icon={ArrowSquareOut} />}
+              className="totp-open-app"
+            >
               {t('auth.totp.openApp')}
             </Button>
           </div>
@@ -83,7 +102,11 @@ export function TotpEnrollment({
           void submit();
         }}
       >
-        <Field label={t('auth.totp.codeLabel')} hint={t('auth.totp.codeHint')} error={fieldErrors(error).code}>
+        <Field
+          label={t('auth.totp.codeLabel')}
+          hint={t('auth.totp.codeHint')}
+          error={fieldErrors(error).code}
+        >
           <TextInput
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/[^\d\s]/g, ''))}

@@ -17,8 +17,17 @@ export async function SessionsPage() {
   const { data, now } = await loadSessions(api);
   return (
     <div className="page">
-      <TopBar title={t('account.sessions.title')} subtitle={t('account.sessions.subtitle')} leading={<BackToAccount />} actions={<ClinicTopActions />} />
-      {data ? <SessionsView data={data} now={now} timeZone={session.user.timeZone} /> : <EmptyState title={t('account.unavailable')} size="roomy" />}
+      <TopBar
+        title={t('account.sessions.title')}
+        subtitle={t('account.sessions.subtitle')}
+        leading={<BackToAccount />}
+        actions={<ClinicTopActions />}
+      />
+      {data ? (
+        <SessionsView data={data} now={now} timeZone={session.user.timeZone} />
+      ) : (
+        <EmptyState title={t('account.unavailable')} size="roomy" />
+      )}
     </div>
   );
 }

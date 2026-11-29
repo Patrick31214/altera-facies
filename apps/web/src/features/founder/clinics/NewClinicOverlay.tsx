@@ -8,13 +8,14 @@ import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
 import { ActionError, CopyField, WithOverlay, fieldError } from '../shared';
 
-const UF = ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO'];
+const UF = ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO'] as const;
+type Uf = (typeof UF)[number];
 
 interface Unit {
   key: number;
   name: string;
   city: string;
-  state: string;
+  state: Uf | '';
 }
 
 /** "Nova clínica" (/founder/clinicas/nova): the organization, its units and the owner's invitation. */
@@ -81,7 +82,7 @@ export function NewClinicOverlay({ mode }: { mode: 'intercepted' | 'page' }) {
               </>
             ) : (
               <>
-                <Button variant="ghost" onClick={overlay.close}>
+                <Button variant="ghost" onClick={() => overlay.close()}>
                   {t('common.cancel')}
                 </Button>
                 <Button type="submit" form={formId} loading={busy} disabled={!valid}>
@@ -109,7 +110,7 @@ export function NewClinicOverlay({ mode }: { mode: 'intercepted' | 'page' }) {
         >
           <div className="founder-fields founder-fields--wide">
             <Field label={t('founder.clinics.name')} required error={fieldError(t, error, 'name')}>
-              <TextInput value={name} maxLength={200} onChange={(e) => setName(e.target.value)} autoFocus />
+              <TextInput value={name} maxLength={200} onChange={(e) => setName(e.target.value)} />
             </Field>
             <Field label={t('founder.clinics.legalName')} optional error={fieldError(t, error, 'legalName')}>
               <TextInput value={legalName} maxLength={200} onChange={(e) => setLegalName(e.target.value)} />

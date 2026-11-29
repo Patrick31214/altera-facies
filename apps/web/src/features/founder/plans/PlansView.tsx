@@ -105,7 +105,7 @@ export function PlansView({ view, plans, deleted, selected, codes, links, meters
                       <small>{t('founder.plans.perMonthShort')}</small>
                     </span>
                     <span className="founder-plan-card__meta">
-                      {[p.description, t('founder.plans.clinicsCount', { count: fmt.int(p.liveSubscriptions) })].filter(Boolean).join(' · ')}
+                      {[p.description, t(p.liveSubscriptions === 1 ? 'founder.plans.clinicsCountOne' : 'founder.plans.clinicsCount', { count: fmt.int(p.liveSubscriptions) })].filter(Boolean).join(' · ')}
                     </span>
                   </Link>
                 </li>

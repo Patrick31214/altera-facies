@@ -33,7 +33,7 @@ function draftOf(c: PromoCode | null): CodeDraft {
     code: c?.code ?? '',
     description: c?.description ?? '',
     discountKind: c?.discountKind ?? 'percent',
-    percent: c?.percentBp != null ? c.percentBp / 100 : null,
+    percent: c && c.percentBp !== null ? c.percentBp / 100 : null,
     amountOffCents: c?.amountOffCents ?? null,
     forever: c ? c.durationCycles === null : false,
     durationCycles: c ? c.durationCycles : 3,
@@ -127,7 +127,7 @@ export function PromoCodeOverlay({
         <WithOverlay>
           {(overlay) =>
             !manage ? (
-              <Button variant="ghost" onClick={overlay.close}>
+              <Button variant="ghost" onClick={() => overlay.close()}>
                 {t('common.close')}
               </Button>
             ) : code?.deleted ? (
@@ -158,7 +158,7 @@ export function PromoCodeOverlay({
                     {t('common.delete')}
                   </Button>
                 )}
-                <Button variant="ghost" onClick={overlay.close}>
+                <Button variant="ghost" onClick={() => overlay.close()}>
                   {t('common.cancel')}
                 </Button>
                 <Button type="submit" form={formId} loading={busy} disabled={!valid}>
@@ -177,7 +177,7 @@ export function PromoCodeOverlay({
             className="founder-editor"
             onSubmit={(e) => {
               e.preventDefault();
-              if (valid && !ro) void save(overlay.closeAfterSave);
+              if (valid && !ro) void save((m) => overlay.closeAfterSave(m));
             }}
           >
             {code && (

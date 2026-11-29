@@ -11,7 +11,10 @@ export const PASSWORD_MAX = 128;
  * Client-side preview of the password policy (the API is the authority: OWASP ASVS 2.1 —
  * 12+ characters, not a common password, no e-mail or name inside).
  */
-export function passwordChecks(password: string, context: { name?: string | null; email?: string | null } = {}) {
+export function passwordChecks(
+  password: string,
+  context: { name?: string | null; email?: string | null } = {},
+) {
   const lower = password.toLowerCase();
   const local = context.email?.split('@')[0]?.toLowerCase() ?? '';
   const parts = (context.name ?? '')
@@ -30,7 +33,17 @@ export function passwordChecks(password: string, context: { name?: string | null
 }
 
 /** The policy, explained, with each rule ticking as the person types. */
-export function PasswordPolicy({ password, name, email, id }: { password: string; name?: string | null; email?: string | null; id?: string }) {
+export function PasswordPolicy({
+  password,
+  name,
+  email,
+  id,
+}: {
+  password: string;
+  name?: string | null;
+  email?: string | null;
+  id?: string;
+}) {
   const t = useT();
   const checks = passwordChecks(password, { name, email });
   const item = (ok: boolean, label: string) => (
@@ -45,7 +58,14 @@ export function PasswordPolicy({ password, name, email, id }: { password: string
   return (
     <ul className="policy-list" id={id} aria-label={t('auth.policy.title')}>
       {item(checks.length, t('auth.policy.length', { min: PASSWORD_MIN }))}
-      {item(checks.personal, name || email ? t('auth.policy.personal') : t('auth.policy.personalUnknown'))}
+      {name || email ? (
+        item(checks.personal, t('auth.policy.personal'))
+      ) : (
+        <li>
+          <Icon icon={Circle} size={16} />
+          <span>{t('auth.policy.personalUnknown')}</span>
+        </li>
+      )}
       <li>
         <Icon icon={Circle} size={16} />
         <span>{t('auth.policy.common')}</span>

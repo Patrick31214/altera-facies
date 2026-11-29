@@ -18,7 +18,9 @@ export function RecoveryCodes({ codes, email }: { codes: readonly string[]; emai
   const account = email ?? session?.user.email ?? '';
 
   const fileText = () => {
-    const when = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeStyle: 'short' }).format(new Date());
+    const when = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeStyle: 'short' }).format(
+      new Date(),
+    );
     return [
       t('auth.codes.fileTitle', { brand: BRAND_NAME }),
       account ? t('auth.codes.fileAccount', { email: account }) : null,
@@ -38,7 +40,11 @@ export function RecoveryCodes({ codes, email }: { codes: readonly string[]; emai
       <p className="small muted" id={`${listId}-hint`}>
         {t('auth.codes.hint')}
       </p>
-      <ol className="code-grid recovery-codes" aria-label={t('auth.codes.listLabel')} aria-describedby={`${listId}-hint`}>
+      <ol
+        className="code-grid recovery-codes"
+        aria-label={t('auth.codes.listLabel')}
+        aria-describedby={`${listId}-hint`}
+      >
         {codes.map((code) => (
           <li key={code}>
             <code>{code}</code>
@@ -59,7 +65,12 @@ export function RecoveryCodes({ codes, email }: { codes: readonly string[]; emai
           variant="ghost"
           size="sm"
           leadingIcon={<Icon icon={DownloadSimple} />}
-          onClick={() => downloadText(t('auth.codes.fileName', { brand: BRAND_NAME.toLowerCase().replace(/\s+/g, '-') }), fileText())}
+          onClick={() =>
+            downloadText(
+              t('auth.codes.fileName', { brand: BRAND_NAME.toLowerCase().replace(/\s+/g, '-') }),
+              fileText(),
+            )
+          }
         >
           {t('auth.codes.download')}
         </Button>

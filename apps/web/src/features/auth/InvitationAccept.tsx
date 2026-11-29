@@ -14,7 +14,15 @@ import { PasswordPolicy, passwordChecks } from './PasswordPolicy';
 export function InvitationInvalid() {
   const t = useT();
   return (
-    <AuthState icon="broken" tone="warn" action={<Button href="/entrar" variant="ghost">{t('auth.invite.goSignIn')}</Button>}>
+    <AuthState
+      icon="broken"
+      tone="warn"
+      action={
+        <Button href="/entrar" variant="ghost">
+          {t('auth.invite.goSignIn')}
+        </Button>
+      }
+    >
       <p>
         <strong>{t('auth.invite.invalidTitle')}</strong>
       </p>
@@ -24,7 +32,15 @@ export function InvitationInvalid() {
 }
 
 /** New account: name and password; the response opens a session that must set up 2FA next. */
-export function InvitationNewAccount({ token, defaultName, signedInAs }: { token: string; defaultName: string | null; signedInAs: string | null }) {
+export function InvitationNewAccount({
+  token,
+  defaultName,
+  signedInAs,
+}: {
+  token: string;
+  defaultName: string | null;
+  signedInAs: string | null;
+}) {
   const t = useT();
   const { call } = useApi();
   const router = useRouter();
@@ -41,7 +57,11 @@ export function InvitationNewAccount({ token, defaultName, signedInAs }: { token
     setBusy(true);
     setError(null);
     try {
-      const r = await call((api) => api.POST('/auth/invitations/accept', { body: { token, displayName: name.trim(), password, client: 'web' } }));
+      const r = await call((api) =>
+        api.POST('/auth/invitations/accept', {
+          body: { token, displayName: name.trim(), password, client: 'web' },
+        }),
+      );
       setTenantCookies(r.organizationId, null);
       router.replace('/entrar/configurar-2fa');
       router.refresh();
@@ -61,18 +81,37 @@ export function InvitationNewAccount({ token, defaultName, signedInAs }: { token
         void submit();
       }}
     >
-      {signedInAs && <p className="small muted">{t('auth.invite.newWhileSignedIn', { email: signedInAs })}</p>}
+      {signedInAs && (
+        <p className="small muted">{t('auth.invite.newWhileSignedIn', { email: signedInAs })}</p>
+      )}
       <Field label={t('auth.invite.name')} hint={t('auth.invite.nameHint')} error={fields.displayName}>
-        <TextInput value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" minLength={2} maxLength={120} required />
+        <TextInput
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          autoComplete="name"
+          minLength={2}
+          maxLength={120}
+          required
+        />
       </Field>
       <div className="stack">
         <Field label={t('auth.invite.password')} error={fields.password}>
-          <PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" aria-describedby={policyId} required />
+          <PasswordInput
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="new-password"
+            aria-describedby={policyId}
+            required
+          />
         </Field>
         <PasswordPolicy id={policyId} password={password} name={name} />
       </div>
       <ErrorText error={error} />
-      <Button type="submit" loading={busy} disabled={name.trim().length < 2 || !passwordChecks(password, { name }).length}>
+      <Button
+        type="submit"
+        loading={busy}
+        disabled={name.trim().length < 2 || !passwordChecks(password, { name }).length}
+      >
         {t('auth.invite.create')}
       </Button>
       <p className="small muted">{t('auth.invite.nextStep')}</p>

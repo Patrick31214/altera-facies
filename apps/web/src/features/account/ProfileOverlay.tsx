@@ -18,7 +18,15 @@ export interface ProfileData {
 }
 
 /** "Editar perfil" (/conta/perfil): name, language and time zone. The e-mail is read-only. */
-export function ProfileOverlay({ mode, profile, timeZones }: { mode: 'intercepted' | 'page'; profile: ProfileData; timeZones: readonly TimeZoneGroup[] }) {
+export function ProfileOverlay({
+  mode,
+  profile,
+  timeZones,
+}: {
+  mode: 'intercepted' | 'page';
+  profile: ProfileData;
+  timeZones: readonly TimeZoneGroup[];
+}) {
   const t = useT();
   const formId = useId();
   const [busy, setBusy] = useState(false);
@@ -36,7 +44,17 @@ export function ProfileOverlay({ mode, profile, timeZones }: { mode: 'intercepte
   );
 }
 
-function ProfileForm({ formId, profile, timeZones, onBusy }: { formId: string; profile: ProfileData; timeZones: readonly TimeZoneGroup[]; onBusy: (busy: boolean) => void }) {
+function ProfileForm({
+  formId,
+  profile,
+  timeZones,
+  onBusy,
+}: {
+  formId: string;
+  profile: ProfileData;
+  timeZones: readonly TimeZoneGroup[];
+  onBusy: (busy: boolean) => void;
+}) {
   const t = useT();
   const { call } = useApi();
   const overlay = useOverlay();
@@ -45,7 +63,12 @@ function ProfileForm({ formId, profile, timeZones, onBusy }: { formId: string; p
   const [timeZone, setTimeZone] = useState(profile.timeZone);
   const [error, setError] = useState<unknown>(null);
   const known = timeZones.some((g) => g.options.some((o) => o.value === profile.timeZone));
-  const groups = known ? timeZones : [{ label: t('account.tz.current'), options: [{ value: profile.timeZone, label: profile.timeZone }] }, ...timeZones];
+  const groups = known
+    ? timeZones
+    : [
+        { label: t('account.tz.current'), options: [{ value: profile.timeZone, label: profile.timeZone }] },
+        ...timeZones,
+      ];
 
   const submit = async () => {
     const body: { displayName?: string; locale?: Locale; timeZone?: string } = {};
@@ -73,16 +96,39 @@ function ProfileForm({ formId, profile, timeZones, onBusy }: { formId: string; p
         void submit();
       }}
     >
-      <Field label={t('account.profile.name')} hint={t('account.profile.nameHint')} error={fields.displayName}>
-        <TextInput value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" minLength={2} maxLength={120} required />
+      <Field
+        label={t('account.profile.name')}
+        hint={t('account.profile.nameHint')}
+        error={fields.displayName}
+      >
+        <TextInput
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          autoComplete="name"
+          minLength={2}
+          maxLength={120}
+          required
+        />
       </Field>
       <Field label={t('account.profile.email')} hint={t('account.profile.emailHint')}>
         <TextInput value={profile.email} readOnly type="email" />
       </Field>
-      <Field label={t('account.profile.language')} hint={t('account.profile.languageHint')} error={fields.locale}>
-        <Select<Locale> value={locale} onValueChange={setLocale} options={LOCALES.map((l) => ({ value: l, label: t(`account.lang.${l}`) }))} />
+      <Field
+        label={t('account.profile.language')}
+        hint={t('account.profile.languageHint')}
+        error={fields.locale}
+      >
+        <Select<Locale>
+          value={locale}
+          onValueChange={setLocale}
+          options={LOCALES.map((l) => ({ value: l, label: t(`account.lang.${l}`) }))}
+        />
       </Field>
-      <Field label={t('account.profile.timeZone')} hint={t('account.profile.timeZoneHint')} error={fields.timeZone}>
+      <Field
+        label={t('account.profile.timeZone')}
+        hint={t('account.profile.timeZoneHint')}
+        error={fields.timeZone}
+      >
         <Select value={timeZone} onValueChange={setTimeZone} groups={groups} />
       </Field>
       <ErrorText error={error} />

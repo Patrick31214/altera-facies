@@ -35,9 +35,14 @@ export function AuthCard({
 }
 
 /** After sign-in: the next screen for the returned state. */
-export function nextStepFor(state: 'active' | 'mfa_required' | 'mfa_setup_required', next?: string | null): string {
-  if (state === 'mfa_required') return `/entrar/verificacao${next ? `?next=${encodeURIComponent(next)}` : ''}`;
-  if (state === 'mfa_setup_required') return `/entrar/configurar-2fa${next ? `?next=${encodeURIComponent(next)}` : ''}`;
+export function nextStepFor(
+  state: 'active' | 'mfa_required' | 'mfa_setup_required',
+  next?: string | null,
+): string {
+  if (state === 'mfa_required')
+    return `/entrar/verificacao${next ? `?next=${encodeURIComponent(next)}` : ''}`;
+  if (state === 'mfa_setup_required')
+    return `/entrar/configurar-2fa${next ? `?next=${encodeURIComponent(next)}` : ''}`;
   return safeNext(next);
 }
 

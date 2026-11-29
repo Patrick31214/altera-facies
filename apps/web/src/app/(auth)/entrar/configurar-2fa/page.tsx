@@ -21,7 +21,12 @@ export default async function MfaSetupPage({ searchParams }: PageProps<'/entrar/
   if (session.state === 'pending_mfa') redirect(`/entrar/verificacao${query}`);
   const t = await getT();
   return (
-    <AuthCard wide title={t('auth.setup.title')} description={t('auth.setup.description', { name: session.user.displayName })} footer={<SignOutLink label={t('auth.verify.cancel')} />}>
+    <AuthCard
+      wide
+      title={t('auth.setup.title')}
+      description={t('auth.setup.description', { name: session.user.displayName })}
+      footer={<SignOutLink label={t('auth.verify.cancel')} />}
+    >
       <MfaSetup next={next} email={session.user.email} />
     </AuthCard>
   );

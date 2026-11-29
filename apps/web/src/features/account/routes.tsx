@@ -33,7 +33,12 @@ export async function ProfileOverlayRoute({ mode }: { mode: Mode }) {
   return (
     <ProfileOverlay
       mode={mode}
-      profile={{ displayName: profile.displayName, email: profile.email, locale: isLocale(profile.locale) ? profile.locale : 'pt-BR', timeZone: profile.timeZone }}
+      profile={{
+        displayName: profile.displayName,
+        email: profile.email,
+        locale: isLocale(profile.locale) ? profile.locale : 'pt-BR',
+        timeZone: profile.timeZone,
+      }}
       timeZones={timeZones}
     />
   );

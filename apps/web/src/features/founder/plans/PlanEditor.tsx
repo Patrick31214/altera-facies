@@ -169,7 +169,7 @@ export function PlanEditor({ plan, plans, meters, view }: { plan: Plan; plans: r
 
         <div className="founder-editor__foot">
           <p className="muted small">
-            {t('founder.plan.subscribers', { count: fmt.int(plan.liveSubscriptions) })} ·{' '}
+            {t(plan.liveSubscriptions === 1 ? 'founder.plan.subscribersOne' : 'founder.plan.subscribers', { count: fmt.int(plan.liveSubscriptions) })} ·{' '}
             {t('founder.plan.marginLabel')}{' '}
             <span className={margin === null ? undefined : margin < 0 ? 'founder-margin founder-margin--negative' : margin < 3000 ? 'founder-margin founder-margin--low' : 'founder-margin'}>
               {margin === null ? t('founder.plan.marginUnknown') : fmt.pct(margin, 0)}

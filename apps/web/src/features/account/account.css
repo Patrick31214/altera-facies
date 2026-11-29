@@ -164,3 +164,7 @@
     align-items: start;
   }
 }
+.acct-row[data-current] .acct-row__icon {
+  background: var(--af-ok-bg);
+  color: var(--af-ok-text);
+}

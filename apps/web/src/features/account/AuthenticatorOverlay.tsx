@@ -41,7 +41,9 @@ function AuthenticatorFlow() {
         setup={setup}
         submitLabel={t('account.totp.confirm')}
         onConfirm={async (code) => {
-          await call((api) => api.POST('/account/security/totp/confirm', { body: { factorId: setup.factorId, code } }));
+          await call((api) =>
+            api.POST('/account/security/totp/confirm', { body: { factorId: setup.factorId, code } }),
+          );
           overlay.closeAfterSave();
         }}
       />

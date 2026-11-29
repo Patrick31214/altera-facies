@@ -186,3 +186,14 @@
 .reset-factor__legend + * {
   clear: both;
 }
+
+.auth-card .af-card p {
+  margin: 0;
+}
+.auth-card a:not([class*='af-btn']) {
+  color: var(--af-text);
+  text-underline-offset: 2px;
+}
+.auth-footer-links a:not([class*='af-btn']) {
+  color: var(--af-text-muted);
+}

@@ -13,7 +13,11 @@ import { passkeyFailure, suggestedPasskeyName } from './passkey';
 import { RecoveryCodes } from './RecoveryCodes';
 import { TotpEnrollment, type TotpSetup } from './TotpEnrollment';
 
-type Step = { kind: 'choose' } | { kind: 'totp'; setup: TotpSetup } | { kind: 'passkey' } | { kind: 'codes'; codes: string[] };
+type Step =
+  | { kind: 'choose' }
+  | { kind: 'totp'; setup: TotpSetup }
+  | { kind: 'passkey' }
+  | { kind: 'codes'; codes: string[] };
 
 const noSubscribe = () => () => undefined;
 
@@ -71,7 +75,11 @@ export function MfaSetup({ next, email }: { next: string | null; email: string }
     try {
       const { options } = await call((api) => api.POST('/auth/enroll/passkey/options', { body: {} }));
       const response = await startRegistration({ optionsJSON: options as never });
-      const r = await call((api) => api.POST('/auth/enroll/passkey/verify', { body: { response: response as never, name: passkeyName.trim() } }));
+      const r = await call((api) =>
+        api.POST('/auth/enroll/passkey/verify', {
+          body: { response: response as never, name: passkeyName.trim() },
+        }),
+      );
       finish(r.recoveryCodes);
     } catch (e) {
       setError(passkeyFailure(e, t));
@@ -117,7 +125,9 @@ export function MfaSetup({ next, email }: { next: string | null; email: string }
         <TotpEnrollment
           setup={step.setup}
           onConfirm={async (code) => {
-            const r = await call((api) => api.POST('/auth/enroll/totp/confirm', { body: { factorId: step.setup.factorId, code } }));
+            const r = await call((api) =>
+              api.POST('/auth/enroll/totp/confirm', { body: { factorId: step.setup.factorId, code } }),
+            );
             finish(r.recoveryCodes);
           }}
         />
@@ -136,8 +146,17 @@ export function MfaSetup({ next, email }: { next: string | null; email: string }
         }}
       >
         <p className="small muted">{t('auth.setup.passkeyIntro')}</p>
-        <Field label={t('auth.passkey.nameLabel')} hint={t('auth.passkey.nameHint')} error={fieldErrors(error).name}>
-          <TextInput value={passkeyName} onChange={(e) => setPasskeyName(e.target.value)} maxLength={60} required />
+        <Field
+          label={t('auth.passkey.nameLabel')}
+          hint={t('auth.passkey.nameHint')}
+          error={fieldErrors(error).name}
+        >
+          <TextInput
+            value={passkeyName}
+            onChange={(e) => setPasskeyName(e.target.value)}
+            maxLength={60}
+            required
+          />
         </Field>
         <ErrorText error={error} />
         <Button type="submit" variant="nacre" loading={busy} disabled={!passkeyName.trim()}>

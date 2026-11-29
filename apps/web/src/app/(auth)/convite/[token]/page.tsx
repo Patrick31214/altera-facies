@@ -2,7 +2,12 @@ import { ApiError } from '@af/sdk';
 import { Button } from '@af/ui';
 import type { Metadata } from 'next';
 import { AuthCard, maskEmail } from '@/features/auth/AuthCard';
-import { InvitationAcceptExisting, InvitationInvalid, InvitationNewAccount, InvitationSwitchAccount } from '@/features/auth/InvitationAccept';
+import {
+  InvitationAcceptExisting,
+  InvitationInvalid,
+  InvitationNewAccount,
+  InvitationSwitchAccount,
+} from '@/features/auth/InvitationAccept';
 import { getSession, serverApi, unwrap } from '@/lib/api/server';
 import { getLocale, getT } from '@/lib/locale';
 
@@ -25,7 +30,12 @@ async function loadInvitation(token: string) {
 /** Invitation acceptance: a new account (name + password, then 2FA) or an existing one (signed in). */
 export default async function InvitationPage({ params }: PageProps<'/convite/[token]'>) {
   const { token } = await params;
-  const [t, locale, session, info] = await Promise.all([getT(), getLocale(), getSession(), loadInvitation(token)]);
+  const [t, locale, session, info] = await Promise.all([
+    getT(),
+    getLocale(),
+    getSession(),
+    loadInvitation(token),
+  ]);
   if (!info) {
     return (
       <AuthCard title={t('auth.invite.title')}>
@@ -35,7 +45,11 @@ export default async function InvitationPage({ params }: PageProps<'/convite/[to
   }
   const space = info.organizationName ?? t('auth.invite.platformTeam');
   const active = session?.state === 'active' ? session : null;
-  const expires = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeStyle: 'short', timeZone: active?.user.timeZone ?? 'America/Sao_Paulo' }).format(new Date(info.expiresAt));
+  const expires = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'long',
+    timeStyle: 'short',
+    timeZone: active?.user.timeZone ?? 'America/Sao_Paulo',
+  }).format(new Date(info.expiresAt));
   const here = `/convite/${encodeURIComponent(token)}`;
   const invited = active && maskEmail(active.user.email) === info.emailMasked ? active : null;
 
@@ -62,15 +76,23 @@ export default async function InvitationPage({ params }: PageProps<'/convite/[to
         <dd>{expires}</dd>
       </dl>
       {!info.existingAccount ? (
-        <InvitationNewAccount token={token} defaultName={info.displayName} signedInAs={active?.user.email ?? null} />
+        <InvitationNewAccount
+          token={token}
+          defaultName={info.displayName}
+          signedInAs={active?.user.email ?? null}
+        />
       ) : invited ? (
         <div className="stack">
-          <p className="small muted">{t('auth.invite.existingSignedIn', { name: invited.user.displayName })}</p>
+          <p className="small muted">
+            {t('auth.invite.existingSignedIn', { name: invited.user.displayName })}
+          </p>
           <InvitationAcceptExisting token={token} />
         </div>
       ) : active ? (
         <div className="stack">
-          <p className="small muted">{t('auth.invite.otherAccount', { email: active.user.email, invited: info.emailMasked })}</p>
+          <p className="small muted">
+            {t('auth.invite.otherAccount', { email: active.user.email, invited: info.emailMasked })}
+          </p>
           <InvitationSwitchAccount token={token} />
         </div>
       ) : (

@@ -24,14 +24,36 @@ export function PasskeyAddOverlay({ mode, userAgent }: { mode: 'intercepted' | '
       eyebrow={t('account.security.title')}
       title={t('account.passkeys.addTitle')}
       description={t('account.passkeys.addDescription')}
-      footer={<OverlayFooter formId={formId} busy={busy} disabled={!supported} submitLabel={t('auth.passkey.create')} />}
+      footer={
+        <OverlayFooter
+          formId={formId}
+          busy={busy}
+          disabled={!supported}
+          submitLabel={t('auth.passkey.create')}
+        />
+      }
     >
-      <PasskeyForm formId={formId} defaultName={suggestedPasskeyName(userAgent)} supported={supported} onBusy={setBusy} />
+      <PasskeyForm
+        formId={formId}
+        defaultName={suggestedPasskeyName(userAgent)}
+        supported={supported}
+        onBusy={setBusy}
+      />
     </RouteModal>
   );
 }
 
-function PasskeyForm({ formId, defaultName, supported, onBusy }: { formId: string; defaultName: string; supported: boolean; onBusy: (b: boolean) => void }) {
+function PasskeyForm({
+  formId,
+  defaultName,
+  supported,
+  onBusy,
+}: {
+  formId: string;
+  defaultName: string;
+  supported: boolean;
+  onBusy: (b: boolean) => void;
+}) {
   const t = useT();
   const { call } = useApi();
   const overlay = useOverlay();
@@ -44,7 +66,9 @@ function PasskeyForm({ formId, defaultName, supported, onBusy }: { formId: strin
     try {
       const { options } = await call((api) => api.POST('/account/security/passkeys/options', { body: {} }));
       const response = await startRegistration({ optionsJSON: options as never });
-      await call((api) => api.POST('/account/security/passkeys', { body: { response: response as never, name: name.trim() } }));
+      await call((api) =>
+        api.POST('/account/security/passkeys', { body: { response: response as never, name: name.trim() } }),
+      );
       overlay.closeAfterSave();
     } catch (e) {
       setError(passkeyFailure(e, t));
@@ -62,7 +86,11 @@ function PasskeyForm({ formId, defaultName, supported, onBusy }: { formId: strin
       }}
     >
       {!supported && <p className="af-error-text">{t('auth.passkey.unsupported')}</p>}
-      <Field label={t('auth.passkey.nameLabel')} hint={t('auth.passkey.nameHint')} error={fieldErrors(error).name}>
+      <Field
+        label={t('auth.passkey.nameLabel')}
+        hint={t('auth.passkey.nameHint')}
+        error={fieldErrors(error).name}
+      >
         <TextInput value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required />
       </Field>
       <ErrorText error={error} />

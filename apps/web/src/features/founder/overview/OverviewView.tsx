@@ -179,7 +179,7 @@ function RecentActivity({ items }: { items: Overview['recentActivity'] }) {
               <li key={a.id}>
                 <Link href={auditEventHref(a)} className="founder-now__item">
                   <span>
-                    <strong>{a.actorName ?? t('founder.audit.system')}</strong> {key ? t(key) : a.action}
+                    <strong>{a.actorName ?? (a.action === 'team.invitation.accept' ? t('founder.overview.invitee') : t('founder.audit.system'))}</strong> {key ? t(key) : a.action}
                     {a.organizationName ? ` · ${a.organizationName}` : ''}
                   </span>
                   <span className="muted small">{fmt.date(a.occurredAt)} {fmt.time(a.occurredAt)}</span>

@@ -13,8 +13,10 @@ export function passkeyFailure(error: unknown, t: TFunction): unknown {
   const code = error instanceof WebAuthnError ? error.code : null;
   const name = error instanceof Error ? error.name : '';
   let message = t('auth.passkey.failed');
-  if (code === 'ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED' || name === 'InvalidStateError') message = t('auth.passkey.alreadyRegistered');
-  else if (code === 'ERROR_CEREMONY_ABORTED' || name === 'NotAllowedError' || name === 'AbortError') message = t('auth.passkeyError');
+  if (code === 'ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED' || name === 'InvalidStateError')
+    message = t('auth.passkey.alreadyRegistered');
+  else if (code === 'ERROR_CEREMONY_ABORTED' || name === 'NotAllowedError' || name === 'AbortError')
+    message = t('auth.passkeyError');
   else if (name === 'NotSupportedError') message = t('auth.passkey.unsupported');
   return new ApiError(0, { error: { code: 'passkey_failed', message, details: {}, requestId: '' } });
 }

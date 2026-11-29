@@ -132,7 +132,13 @@ function CodesSection({ view, first, plans }: { view: CodesView; first: PromoCod
             header: t('founder.promo.col.validity'),
             hideOnMobile: true,
             cell: (c) =>
-              c.validFrom || c.validUntil ? `${c.validFrom ? fmt.date(c.validFrom) : '…'} – ${c.validUntil ? fmt.date(c.validUntil) : t('founder.promo.noEnd')}` : t('founder.promo.noEnd'),
+              c.validFrom && c.validUntil
+                ? `${fmt.date(c.validFrom)} – ${fmt.date(c.validUntil)}`
+                : c.validUntil
+                  ? t('founder.promo.until', { date: fmt.date(c.validUntil) })
+                  : c.validFrom
+                    ? t('founder.promo.from', { date: fmt.date(c.validFrom) })
+                    : t('founder.promo.noEnd'),
           },
           {
             key: 'plans',

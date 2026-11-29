@@ -14,10 +14,22 @@ import { plural } from './plural';
  * "Gerar novos códigos" (/conta/seguranca/codigos): replaces every recovery code and shows the
  * new ones once, with copy and download.
  */
-export function RecoveryCodesOverlay({ mode, remaining }: { mode: 'intercepted' | 'page'; remaining: number }) {
+export function RecoveryCodesOverlay({
+  mode,
+  remaining,
+}: {
+  mode: 'intercepted' | 'page';
+  remaining: number;
+}) {
   const t = useT();
   return (
-    <RouteModal mode={mode} parentHref="/conta#codigos" eyebrow={t('account.security.title')} title={t('account.codes.title')} description={t('account.codes.description')}>
+    <RouteModal
+      mode={mode}
+      parentHref="/conta#codigos"
+      eyebrow={t('account.security.title')}
+      title={t('account.codes.title')}
+      description={t('account.codes.description')}
+    >
       <RecoveryFlow remaining={remaining} />
     </RouteModal>
   );
@@ -50,7 +62,11 @@ function RecoveryFlow({ remaining }: { remaining: number }) {
 
   return (
     <div className="stack stack--lg">
-      <p className="small">{remaining > 0 ? plural(t, remaining, 'account.codes.warning.one', 'account.codes.warning.other') : t('account.codes.warningNone')}</p>
+      <p className="small">
+        {remaining > 0
+          ? plural(t, remaining, 'account.codes.warning.one', 'account.codes.warning.other')
+          : t('account.codes.warningNone')}
+      </p>
       <ErrorText error={error} />
       <div className="row row--between">
         <Button variant="ghost" onClick={() => overlay.close()} disabled={busy}>

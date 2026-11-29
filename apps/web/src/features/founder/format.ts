@@ -57,7 +57,7 @@ export function monthLabel(month: string, locale: string): string {
 /** The calendar day of an instant in the platform time zone. */
 export function isoToDate(iso: string | null): IsoDate | null {
   if (!iso) return null;
-  return new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: PLATFORM_TIME_ZONE }).format(new Date(iso)) as IsoDate;
+  return new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: PLATFORM_TIME_ZONE }).format(new Date(iso));
 }
 
 function offsetOf(date: IsoDate, time: string): string {

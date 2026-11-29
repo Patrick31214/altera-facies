@@ -7,7 +7,9 @@ import { AccountView } from './AccountView';
 /** "Horário de Brasília (America/Sao_Paulo)": the zone's everyday name, then its id. */
 function timeZoneLabel(timeZone: string, locale: string): string {
   try {
-    const name = new Intl.DateTimeFormat(locale, { timeZone, timeZoneName: 'longGeneric' }).formatToParts(new Date(0)).find((p) => p.type === 'timeZoneName')?.value;
+    const name = new Intl.DateTimeFormat(locale, { timeZone, timeZoneName: 'longGeneric' })
+      .formatToParts(new Date(0))
+      .find((p) => p.type === 'timeZoneName')?.value;
     return name ? `${name} (${timeZone})` : timeZone;
   } catch {
     return timeZone;
@@ -30,7 +32,11 @@ export async function AccountPage() {
   const { profile, security, sessions, now } = await loadAccount(api);
   return (
     <div className="page">
-      <TopBar title={t('account.title')} subtitle={t('account.subtitle', { email: session.user.email })} actions={<ClinicTopActions />} />
+      <TopBar
+        title={t('account.title')}
+        subtitle={t('account.subtitle', { email: session.user.email })}
+        actions={<ClinicTopActions />}
+      />
       {profile ? (
         <AccountView
           profile={profile}

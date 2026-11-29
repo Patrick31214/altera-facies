@@ -5,7 +5,19 @@ import { useOverlay } from '@/components/overlay/RouteOverlay';
 import { useT } from '@/lib/app-context';
 
 /** Footer of an overlay form: "Cancelar" closes, the main button submits the form by id. */
-export function OverlayFooter({ formId, busy, disabled, submitLabel, hideSubmit = false }: { formId: string; busy: boolean; disabled?: boolean; submitLabel?: string; hideSubmit?: boolean }) {
+export function OverlayFooter({
+  formId,
+  busy,
+  disabled,
+  submitLabel,
+  hideSubmit = false,
+}: {
+  formId: string;
+  busy: boolean;
+  disabled?: boolean;
+  submitLabel?: string;
+  hideSubmit?: boolean;
+}) {
   const t = useT();
   const overlay = useOverlay();
   return (

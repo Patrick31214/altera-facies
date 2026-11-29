@@ -23,7 +23,9 @@ export function relativeTime(iso: string, now: number, locale: string): string {
 }
 
 export function formatDateTime(iso: string, locale: string, timeZone: string): string {
-  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone }).format(new Date(iso));
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone }).format(
+    new Date(iso),
+  );
 }
 
 export function formatDate(iso: string, locale: string, timeZone: string): string {

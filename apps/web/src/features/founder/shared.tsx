@@ -174,7 +174,7 @@ export function ReasonModal({
         }}
       >
         <Field label={t('common.reason')} hint={t('common.reasonHint')} required error={fieldError(t, error, 'reason')}>
-          <Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} rows={3} autoFocus />
+          <Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} rows={3} />
         </Field>
         {note && <p className="muted small">{note}</p>}
         <ActionError error={error} />

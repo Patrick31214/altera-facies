@@ -35,7 +35,14 @@ export function PasswordResetRequest({ initialEmail }: { initialEmail: string })
 
   if (sentTo !== null) {
     return (
-      <AuthState icon="mail" action={<Button href="/entrar" variant="ghost">{t('auth.reset.backToSignIn')}</Button>}>
+      <AuthState
+        icon="mail"
+        action={
+          <Button href="/entrar" variant="ghost">
+            {t('auth.reset.backToSignIn')}
+          </Button>
+        }
+      >
         <p>
           <strong>{t('auth.reset.sentTitle')}</strong>
         </p>
@@ -59,7 +66,13 @@ export function PasswordResetRequest({ initialEmail }: { initialEmail: string })
       }}
     >
       <Field label={t('auth.signIn.email')}>
-        <TextInput type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        <TextInput
+          type="email"
+          autoComplete="username"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
       </Field>
       <ErrorText error={error} />
       <Button type="submit" loading={busy} disabled={!email.includes('@')}>

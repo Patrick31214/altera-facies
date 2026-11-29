@@ -86,7 +86,7 @@ export function PromoLinkOverlay({
               <Button onClick={() => overlay.closeAfterSave(t('founder.promo.linkSaved'))}>{t('founder.done')}</Button>
             ) : (
               <>
-                <Button variant="ghost" onClick={overlay.close}>
+                <Button variant="ghost" onClick={() => overlay.close()}>
                   {t('common.cancel')}
                 </Button>
                 <Button type="submit" form={formId} loading={busy} disabled={!codeId || !tagsValid || !slugValid}>

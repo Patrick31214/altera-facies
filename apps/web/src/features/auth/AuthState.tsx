@@ -7,7 +7,17 @@ import type { ReactNode } from 'react';
 const ICONS = { ok: CheckCircle, mail: EnvelopeSimple, broken: LinkBreak, shield: ShieldCheck } as const;
 
 /** A centred result inside an auth card: success, "check your e-mail", or an invalid link. */
-export function AuthState({ icon, tone = 'ok', children, action }: { icon: keyof typeof ICONS; tone?: 'ok' | 'warn'; children: ReactNode; action?: ReactNode }) {
+export function AuthState({
+  icon,
+  tone = 'ok',
+  children,
+  action,
+}: {
+  icon: keyof typeof ICONS;
+  tone?: 'ok' | 'warn';
+  children: ReactNode;
+  action?: ReactNode;
+}) {
   return (
     <div className="auth-state" role="status">
       <span className={`auth-state__icon auth-state__icon--${tone}`}>

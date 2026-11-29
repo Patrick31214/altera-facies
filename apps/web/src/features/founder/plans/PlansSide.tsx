@@ -158,7 +158,7 @@ export function PromoPlansCard({ plans, view }: { plans: readonly Plan[]; view: 
                 </Pill>
                 <Link className="founder-link" href={plansHref(p.status === 'archived' ? 'arquivados' : view === 'lixeira' ? 'atuais' : view, p.id)}>
                   <span>
-                    <strong>{p.promoLabel || p.name}</strong>
+                    <strong>{p.name}</strong>
                     {' · '}
                     {base
                       ? t('founder.promo.basedOn', { base: base.name, price: fmt.money(p.priceMonthlyCents) })
@@ -169,7 +169,11 @@ export function PromoPlansCard({ plans, view }: { plans: readonly Plan[]; view: 
                   {state === 'ended'
                     ? t('founder.promo.adoptions', { count: fmt.int(p.liveSubscriptions) })
                     : p.availableFrom || p.availableUntil
-                      ? `${p.availableFrom ? fmt.date(p.availableFrom) : '…'} – ${p.availableUntil ? fmt.date(p.availableUntil) : '…'}`
+                      ? p.availableFrom && p.availableUntil
+                        ? `${fmt.date(p.availableFrom)} – ${fmt.date(p.availableUntil)}`
+                        : p.availableUntil
+                          ? t('founder.promo.until', { date: fmt.date(p.availableUntil) })
+                          : t('founder.promo.from', { date: fmt.date(p.availableFrom ?? '') })
                       : t('founder.promo.noWindow')}
                 </span>
               </li>

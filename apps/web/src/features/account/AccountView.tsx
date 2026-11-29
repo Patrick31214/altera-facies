@@ -3,7 +3,16 @@
 import './account.css';
 import type { paths } from '@af/sdk';
 import { Avatar, Button, Card, Icon, Modal, Pill, TextInput, Title, useToast } from '@af/ui';
-import { ArrowRight, DeviceMobile, Fingerprint, Key, LockKey, Password, ShieldCheck, UserCircle } from '@phosphor-icons/react';
+import {
+  ArrowRight,
+  DeviceMobile,
+  Fingerprint,
+  Key,
+  LockKey,
+  Password,
+  ShieldCheck,
+  UserCircle,
+} from '@phosphor-icons/react';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 
@@ -46,42 +55,74 @@ export function AccountView({
   const clock: Clock = { now, locale, timeZone: profile.timeZone };
   return (
     <div className="acct-page">
-     <div className="page-split">
-      <div className="stack stack--lg">
-        <ProfileCard profile={profile} clock={clock} timeZoneLabel={timeZoneLabel} />
-        {security && <SecurityCard security={security} clock={clock} />}
-      </div>
-      <div className="stack stack--lg">
-        {sessions && (
-          <Card id="sessoes" className="acct-anchor" eyebrow={t('account.sessions.cardTitle')} icon={<Icon icon={DeviceMobile} />}>
-            <div className="stack">
-              <p className="acct-stat">
-                <strong>{plural(t, sessions.active, 'account.sessions.activeCount.one', 'account.sessions.activeCount.other')}</strong>
-              </p>
-              <p className="small muted">{plural(t, sessions.devices, 'account.sessions.cardBody.one', 'account.sessions.cardBody.other')}</p>
-              {profile.lastSignInAt && (
-                <p className="small muted">
-                  {t('account.profile.lastSignIn')} <When iso={profile.lastSignInAt} {...clock} />
+      <div className="page-split">
+        <div className="stack stack--lg">
+          <ProfileCard profile={profile} clock={clock} timeZoneLabel={timeZoneLabel} />
+          {security && <SecurityCard security={security} clock={clock} />}
+        </div>
+        <div className="stack stack--lg">
+          {sessions && (
+            <Card
+              id="sessoes"
+              className="acct-anchor"
+              eyebrow={t('account.sessions.cardTitle')}
+              icon={<Icon icon={DeviceMobile} />}
+            >
+              <div className="stack">
+                <p className="acct-stat">
+                  <strong>
+                    {plural(
+                      t,
+                      sessions.active,
+                      'account.sessions.activeCount.one',
+                      'account.sessions.activeCount.other',
+                    )}
+                  </strong>
                 </p>
-              )}
-              <div>
-                <Button href="/conta/sessoes" variant="ghost" size="sm" trailingIcon={<Icon icon={ArrowRight} />}>
-                  {t('account.sessions.manage')}
-                </Button>
+                <p className="small muted">
+                  {plural(
+                    t,
+                    sessions.devices,
+                    'account.sessions.cardBody.one',
+                    'account.sessions.cardBody.other',
+                  )}
+                </p>
+                {profile.lastSignInAt && (
+                  <p className="small muted">
+                    {t('account.profile.lastSignIn')} <When iso={profile.lastSignInAt} {...clock} />
+                  </p>
+                )}
+                <div>
+                  <Button
+                    href="/conta/sessoes"
+                    variant="ghost"
+                    size="sm"
+                    trailingIcon={<Icon icon={ArrowRight} />}
+                  >
+                    {t('account.sessions.manage')}
+                  </Button>
+                </div>
               </div>
-            </div>
+            </Card>
+          )}
+          <Card eyebrow={t('account.about.title')} icon={<Icon icon={ShieldCheck} />}>
+            <p className="small muted">{t('account.about.body')}</p>
           </Card>
-        )}
-        <Card eyebrow={t('account.about.title')} icon={<Icon icon={ShieldCheck} />}>
-          <p className="small muted">{t('account.about.body')}</p>
-        </Card>
+        </div>
       </div>
-     </div>
     </div>
   );
 }
 
-function ProfileCard({ profile, clock, timeZoneLabel }: { profile: Profile; clock: Clock; timeZoneLabel: string }) {
+function ProfileCard({
+  profile,
+  clock,
+  timeZoneLabel,
+}: {
+  profile: Profile;
+  clock: Clock;
+  timeZoneLabel: string;
+}) {
   const { t } = useApp();
   return (
     <Card
@@ -124,7 +165,21 @@ function ProfileCard({ profile, clock, timeZoneLabel }: { profile: Profile; cloc
   );
 }
 
-function Row({ id, icon, title, meta, actions, children }: { id: string; icon: ReactNode; title: ReactNode; meta?: ReactNode; actions?: ReactNode; children?: ReactNode }) {
+function Row({
+  id,
+  icon,
+  title,
+  meta,
+  actions,
+  children,
+}: {
+  id: string;
+  icon: ReactNode;
+  title: ReactNode;
+  meta?: ReactNode;
+  actions?: ReactNode;
+  children?: ReactNode;
+}) {
   return (
     <li id={id} className="acct-row acct-anchor">
       <span className="acct-row__icon" aria-hidden="true">
@@ -171,7 +226,6 @@ function ConfirmModal({
       role="alertdialog"
       size="sm"
       title={title}
-      description={description}
       footer={
         <>
           <Button
@@ -206,7 +260,10 @@ function ConfirmModal({
         </>
       }
     >
-      <ErrorText error={error} />
+      <div className="stack">
+        <p className="small">{description}</p>
+        <ErrorText error={error} />
+      </div>
     </Modal>
   );
 }
@@ -216,7 +273,9 @@ function SecurityCard({ security, clock }: { security: Security; clock: Clock })
   const { call } = useApi();
   const router = useRouter();
   const toast = useToast();
-  const [confirm, setConfirm] = useState<{ kind: 'totp' } | { kind: 'passkey'; passkey: Passkey } | null>(null);
+  const [confirm, setConfirm] = useState<{ kind: 'totp' } | { kind: 'passkey'; passkey: Passkey } | null>(
+    null,
+  );
   const codesLow = security.recoveryCodes.remaining <= 3;
   const factors = (security.totp ? 1 : 0) + security.passkeys.length;
 
@@ -261,7 +320,13 @@ function SecurityCard({ security, clock }: { security: Security; clock: Clock })
               )}
             </>
           }
-          meta={security.totp ? t('account.totp.since', { date: formatDate(security.totp.createdAt, clock.locale, clock.timeZone) }) : t('account.totp.offHint')}
+          meta={
+            security.totp
+              ? t('account.totp.since', {
+                  date: formatDate(security.totp.createdAt, clock.locale, clock.timeZone),
+                })
+              : t('account.totp.offHint')
+          }
           actions={
             <>
               <Button href="/conta/seguranca/autenticador" variant="ghost" size="sm">
@@ -283,7 +348,12 @@ function SecurityCard({ security, clock }: { security: Security; clock: Clock })
               {t('account.passkeys.title')}
               {security.passkeys.length > 0 && (
                 <Pill tone="ok" size="sm">
-                  {plural(t, security.passkeys.length, 'account.passkeys.count.one', 'account.passkeys.count.other')}
+                  {plural(
+                    t,
+                    security.passkeys.length,
+                    'account.passkeys.count.one',
+                    'account.passkeys.count.other',
+                  )}
                 </Pill>
               )}
             </>
@@ -298,7 +368,14 @@ function SecurityCard({ security, clock }: { security: Security; clock: Clock })
           {security.passkeys.length > 0 && (
             <ul className="acct-sublist" aria-label={t('account.passkeys.title')}>
               {security.passkeys.map((p) => (
-                <PasskeyItem key={p.id} passkey={p} clock={clock} onRemove={() => setConfirm({ kind: 'passkey', passkey: p })} onRenamed={done} call={call} />
+                <PasskeyItem
+                  key={p.id}
+                  passkey={p}
+                  clock={clock}
+                  onRemove={() => setConfirm({ kind: 'passkey', passkey: p })}
+                  onRenamed={done}
+                  call={call}
+                />
               ))}
             </ul>
           )}
@@ -310,14 +387,21 @@ function SecurityCard({ security, clock }: { security: Security; clock: Clock })
             <>
               {t('account.codes.rowTitle')}
               <Pill tone={codesLow ? 'warn' : 'ok'} size="sm">
-                {plural(t, security.recoveryCodes.remaining, 'account.codes.remaining.one', 'account.codes.remaining.other')}
+                {plural(
+                  t,
+                  security.recoveryCodes.remaining,
+                  'account.codes.remaining.one',
+                  'account.codes.remaining.other',
+                )}
               </Pill>
             </>
           }
           meta={
             <>
               {security.recoveryCodes.generatedAt
-                ? t('account.codes.generatedAt', { date: formatDate(security.recoveryCodes.generatedAt, clock.locale, clock.timeZone) })
+                ? t('account.codes.generatedAt', {
+                    date: formatDate(security.recoveryCodes.generatedAt, clock.locale, clock.timeZone),
+                  })
                 : t('account.codes.never')}
               {codesLow ? ` · ${t('account.codes.low')}` : ''}
             </>
@@ -362,14 +446,21 @@ function SecurityCard({ security, clock }: { security: Security; clock: Clock })
       />
       <ConfirmModal
         open={confirm?.kind === 'passkey'}
-        title={t('account.passkeys.removeTitle', { name: confirm?.kind === 'passkey' ? confirm.passkey.name : '' })}
+        title={t('account.passkeys.removeTitle', {
+          name: confirm?.kind === 'passkey' ? confirm.passkey.name : '',
+        })}
         description={factors <= 1 ? t('account.totp.removeLast') : t('account.passkeys.removeBody')}
         confirmLabel={t('account.passkeys.remove')}
         onClose={() => setConfirm(null)}
         onConfirm={async () => {
           if (confirm?.kind !== 'passkey') return;
           const id = confirm.passkey.id;
-          await call((api) => api.POST('/account/security/passkeys/{passkeyId}/remove', { params: { path: { passkeyId: id } }, body: {} }));
+          await call((api) =>
+            api.POST('/account/security/passkeys/{passkeyId}/remove', {
+              params: { path: { passkeyId: id } },
+              body: {},
+            }),
+          );
           done();
         }}
       />
@@ -410,7 +501,12 @@ function PasskeyItem({
             }
             setBusy(true);
             setError(null);
-            void call((api) => api.PATCH('/account/security/passkeys/{passkeyId}', { params: { path: { passkeyId: passkey.id } }, body: { name: name.trim() } }))
+            void call((api) =>
+              api.PATCH('/account/security/passkeys/{passkeyId}', {
+                params: { path: { passkeyId: passkey.id } },
+                body: { name: name.trim() },
+              }),
+            )
               .then(() => {
                 setEditing(false);
                 onRenamed();
@@ -427,7 +523,7 @@ function PasskeyItem({
               maxLength={60}
               aria-label={t('account.passkeys.renameLabel')}
               ref={focusOnMount}
-             
+
               onKeyDown={(e) => {
                 if (e.key === 'Escape') {
                   e.preventDefault();
@@ -467,7 +563,10 @@ function PasskeyItem({
           </Pill>
         </p>
         <p className="acct-passkey__meta">
-          {t('account.passkeys.created', { date: formatDate(passkey.createdAt, clock.locale, clock.timeZone) })} ·{' '}
+          {t('account.passkeys.created', {
+            date: formatDate(passkey.createdAt, clock.locale, clock.timeZone),
+          })}{' '}
+          ·{' '}
           {passkey.lastUsedAt ? (
             <>
               {t('account.passkeys.lastUsed')} <When iso={passkey.lastUsedAt} {...clock} />
@@ -478,10 +577,20 @@ function PasskeyItem({
         </p>
       </div>
       <div className="acct-row__actions">
-        <Button size="sm" variant="quiet" onClick={() => setEditing(true)} aria-label={t('account.passkeys.renameAria', { name: passkey.name })}>
+        <Button
+          size="sm"
+          variant="quiet"
+          onClick={() => setEditing(true)}
+          aria-label={t('account.passkeys.renameAria', { name: passkey.name })}
+        >
           {t('account.passkeys.rename')}
         </Button>
-        <Button size="sm" variant="quiet" onClick={onRemove} aria-label={t('account.passkeys.removeAria', { name: passkey.name })}>
+        <Button
+          size="sm"
+          variant="quiet"
+          onClick={onRemove}
+          aria-label={t('account.passkeys.removeAria', { name: passkey.name })}
+        >
           {t('account.passkeys.remove')}
         </Button>
       </div>
