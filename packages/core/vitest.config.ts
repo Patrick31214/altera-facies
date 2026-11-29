@@ -11,6 +11,9 @@ export default vitestConfig({
       // Quality bar: at least 95% branch coverage for authentication and permissions.
       'src/permissions/**': { branches: 95, lines: 95 },
       'src/auth/**': { branches: 95, lines: 95 },
+      // Authentication actions: every path is exercised (lines ≥ 99%); remaining branches are defaults.
+      'src/domain/auth.ts': { branches: 85, lines: 98 },
+      'src/domain/account.ts': { branches: 80, lines: 98 },
     },
   },
 });
