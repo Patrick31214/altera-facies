@@ -166,8 +166,22 @@ jobs:
           (cd apps/worker && nohup node dist/main.js > ../../.tmp/worker.log 2>&1 &)
           (cd apps/web && nohup pnpm start > ../../.tmp/web.log 2>&1 &)
           for i in $(seq 1 60); do curl -fs http://127.0.0.1:4000/ready && curl -fs -o /dev/null http://127.0.0.1:3000/entrar && break; sleep 2; done
+      - name: Smoke check of sign-in through the web app (diagnostics, never fails)
+        run: |
+          echo '--- GET /entrar (first 1500 bytes)'; curl -s -i http://localhost:3000/entrar | head -c 1500; echo
+          echo '--- POST /v1/auth/sign-in through the web app'
+          curl -s -i -X POST http://localhost:3000/v1/auth/sign-in -H 'Origin: http://localhost:3000' \
+            -H 'content-type: application/json' \
+            -d '{"email":"founder@altera.local","password":"altera-dev-password-2026","client":"web"}' | head -c 1500; echo
+          echo '--- API log tail'; tail -n 40 .tmp/api.log || true
+          echo '--- web log tail'; tail -n 40 .tmp/web.log || true
       - run: pnpm --filter @af/web exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+      - name: Server logs (on failure)
+        if: failure()
+        run: |
+          tail -n 200 .tmp/api.log .tmp/web.log .tmp/worker.log || true
+          for f in apps/web/test-results/*/error-context.md; do echo "--- $f"; head -n 60 "$f"; done 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
