@@ -41,12 +41,16 @@ A premium SaaS for facial-aesthetics (HOF) clinics in Brazil. The entry price is
     - the platform provides the number, billed per message at prices the Founder sets;
     - the clinic connects its own number and pays Meta directly.
   - Secretary AI inbox. The first contact is always human, from AI suggestions a person approves. Nobody is left unanswered.
-- **Professional mobile app (iPhone and iPad)**
-  - 3D scan
-  - AR Live Muscle Mirror
-  - Voice Clinic: dictation becomes a structured record after confirmation
-  - Emergency Assist: protocols, elapsed time, hyaluronidase stock, referral contact
-  - Copilot
+- **Mobile: a very efficient PWA on every phone (Android and iPhone)**
+  - The whole platform, installable, with push notifications, offline-ready critical screens and app-like navigation. This includes the clinic, the Founder and network areas, and the patient portal.
+  - 3D from 1–3 photos taken in the PWA.
+  - AR Live Muscle Mirror through the browser camera (MediaPipe face landmarks, WebGL).
+  - Voice Clinic: dictation becomes a structured record after confirmation.
+  - Emergency Assist (works offline): protocols, elapsed time, hyaluronidase stock, referral contact.
+  - Copilot.
+- **Native iPhone and iPad app, only for what a browser cannot do**
+  - The precise TrueDepth 3D scan.
+  - The ARKit AR mirror, with the same Voice Clinic, Emergency Assist and Copilot.
 - **Founder and network**
   - Founder console:
     - plans: create, edit, archive and restore, duplicate
@@ -61,6 +65,12 @@ A premium SaaS for facial-aesthetics (HOF) clinics in Brazil. The entry price is
 ## 2. Architecture (decided)
 - **Monorepo:** pnpm workspaces and Turborepo, Node.js 22 LTS, strict TypeScript.
 - **`apps/web`:** Next.js (App Router, React 19, server components). It holds the clinic app, the Founder console and the network areas. Later builds add `apps/portal` (patients) and `apps/site` (public site, pre-marketing).
+- **PWA:** `apps/web` and `apps/portal` are installable PWAs:
+  - web app manifest (from the brand config), a service worker (offline app shell, cache strategies, background sync for queued actions, safe update flow), and Web Push with VAPID;
+  - push subscriptions stored per device, notification preferences per category with quiet hours, and every notification deep-linking to the exact place;
+  - the iOS 16.4+ install guide, because iOS sends push only to installed web apps;
+  - app badges, share target and camera capture.
+  - Build 2 delivers the PWA layer. Every later build keeps it working.
 - **`apps/api`:** Fastify 5 serving REST under `/v1`, generated from the action registry. OpenAPI 3.1 is at `/v1/openapi.json`, plus WebSockets for realtime.
 - **`apps/worker`:** BullMQ on Valkey, with idempotent jobs, retries, a dead-letter queue and audit.
 - **`packages/db`:** PostgreSQL 17 with Drizzle ORM and SQL migrations.
@@ -101,7 +111,7 @@ A premium SaaS for facial-aesthetics (HOF) clinics in Brazil. The entry price is
   - Build 3A: 3D face engine.
   - Build 5A: iPhone and iPad app core.
 - **Wave 2 (in parallel, after wave 1 is merged):**
-  - Build 2: Clinic and patients (including WhatsApp, the Secretary AI inbox, Care AI, Beauty Plan, the portal and the Passport).
+  - Build 2: Clinic and patients (including the PWA layer with push notifications, WhatsApp, the Secretary AI inbox, Care AI, Beauty Plan, the portal and the Passport).
   - Build 3B: 3D Studio and Face AI on the web.
   - Build 4: Growth and network (pre-marketing, partners, affiliates, agents, workers, support).
 - **Wave 3:**

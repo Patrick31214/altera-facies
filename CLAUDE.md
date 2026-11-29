@@ -28,6 +28,7 @@ Before writing any code, read:
 17. Health data is sensitive personal data under LGPD: encrypted at rest (field-level for identifiers and clinical content), least privilege, consent recorded, export and correction supported.
 18. Simulations are always labelled "simulação ilustrativa"; anatomy projections are labelled as estimated and educational.
 19. Interface text in Brazilian Portuguese (pt-BR) from message catalogs, ready for en and es. Code, comments and docs in English.
+20. The mobile version is a very efficient PWA — never forget it: installable, with push notifications and everything, offline-ready, and fast on mid-range phones. Every screen is built mobile-first for it (see "Mobile PWA" in docs/brief/design.md). The native iPhone/iPad app exists only for what a browser cannot do: the precise TrueDepth scan and the ARKit mirror.
 
 ## Working rules for every session
 - Never ask questions through the question/selection widget. If you hit a real design fork, do not pick for that part: write the fork into your final report and keep building everything else.

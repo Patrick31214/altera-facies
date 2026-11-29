@@ -113,6 +113,27 @@ The faces in picture 3 are older placeholders. The real-photo style of pictures 
 - **AR and 3D:** dark glass panels; callout labels with leader lines; the watermark "simulação ilustrativa".
 - **States:** empty states, skeleton loaders, the "Em breve" state, toasts.
 
+## Mobile PWA (never forget)
+- **Installable on every phone:** a manifest with icons from the logo, theme colours porcelain and theatre, standalone display, and safe-area insets respected.
+- **Push notifications:**
+  - Opt-in only from a clear "Ativar notificações neste celular" action, followed by an immediate test notification.
+  - One subscription per device, listed with "remover este aparelho".
+  - Preferences per category, with quiet hours.
+  - Every notification opens the exact place it refers to.
+- **iPhone:** iOS sends push only to installed web apps. When the PWA runs in Safari, show the short install guide (Compartilhar → Adicionar à Tela de Início) before offering push.
+- **Offline-ready:** today's agenda, the open patient record, Emergency Assist protocols and the outbox of pending actions work offline and sync when back online. The offline state is always visible.
+- **Performance budgets on a mid-range Android over 4G:**
+  - LCP under 1.8 s
+  - INP under 200 ms
+  - CLS under 0.05
+  - first-load JavaScript per route under 170 KB gzipped
+  - images in AVIF/WebP at the size shown
+- **Phone layout:**
+  - bottom tab bar, as on screens 11–13
+  - touch targets of at least 44 px
+  - no hover-only interactions
+  - sheets that slide up for every overlay, keeping the "closing returns you exactly where you were" rule
+
 ## Interaction rules
 - Every click opens over the page you are on (a sheet or modal with its own URL). Closing returns you exactly where you were.
 - A save inside an overlay closes it and shows "Alterações salvas". Pages that keep you there show the confirmation and stay.
