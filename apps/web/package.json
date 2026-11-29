@@ -1,0 +1,37 @@
+{
+  "name": "@af/web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:e2e": "playwright test --trace off"
+  },
+  "dependencies": {
+    "@af/config": "workspace:*",
+    "@af/sdk": "workspace:*",
+    "@af/ui": "workspace:*",
+    "@phosphor-icons/react": "2.1.10",
+    "@simplewebauthn/browser": "14.0.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "@af/testing": "workspace:*",
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "otpauth": "9.6.0",
+    "pg": "8.23.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

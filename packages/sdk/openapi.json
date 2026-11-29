@@ -4205,6 +4205,17 @@
                     },
                     "platformAccess": {
                       "type": "boolean"
+                    },
+                    "mfaMethods": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "totp",
+                          "webauthn",
+                          "recovery_code"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -4215,7 +4226,8 @@
                     "user",
                     "memberships",
                     "grants",
-                    "platformAccess"
+                    "platformAccess",
+                    "mfaMethods"
                   ],
                   "additionalProperties": false
                 }

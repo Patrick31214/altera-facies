@@ -3660,6 +3660,7 @@ export interface operations {
               expiresAt: string | null;
             }[];
             platformAccess: boolean;
+            mfaMethods: ('totp' | 'webauthn' | 'recovery_code')[];
           };
         };
       };

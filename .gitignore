@@ -14,3 +14,5 @@ playwright-report/
 blob-report/
 infra/backups/
 *.log
+apps/web/AGENTS.md
+apps/web/next-env.d.ts

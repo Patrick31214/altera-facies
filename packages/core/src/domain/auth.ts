@@ -667,6 +667,8 @@ export const getSession = defineAction({
     memberships: z.array(zMembership),
     grants: z.array(zGrantView),
     platformAccess: z.boolean(),
+    /** Second-factor methods available to this account (for the verification step). */
+    mfaMethods: z.array(z.enum(['totp', 'webauthn', 'recovery_code'])),
   }),
   handler: async (ctx) => {
     const actor = requireActor(ctx);
@@ -713,6 +715,7 @@ export const getSession = defineAction({
       })),
       grants: (perms?.grants ?? []).map((g) => ({ key: g.key, scopeType: g.scopeType, organizationId: g.orgId, clinicId: g.clinicId, expiresAt: isoOrNull(g.expiresAt) })),
       platformAccess: actor.isFounder || (perms?.grants.some((g) => g.scopeType === 'platform') ?? false),
+      mfaMethods: await methodsOf(tx, actor.userId),
     };
   },
 });
