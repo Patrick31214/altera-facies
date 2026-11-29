@@ -16,7 +16,8 @@ public final class PlatformPasskeyAuthenticator: NSObject, PasskeyAuthenticating
 }
 
 @MainActor
-private final class PasskeyRequest: NSObject, ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
+private final class PasskeyRequest: NSObject, @preconcurrency ASAuthorizationControllerDelegate,
+    @preconcurrency ASAuthorizationControllerPresentationContextProviding {
     private var continuation: CheckedContinuation<PasskeyAssertion, any Error>?
     private var retainSelf: PasskeyRequest?
 

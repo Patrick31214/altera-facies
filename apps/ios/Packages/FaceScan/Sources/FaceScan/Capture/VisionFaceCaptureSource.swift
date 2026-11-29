@@ -92,8 +92,11 @@ public final class VisionFaceCaptureSource: NSObject, FaceCaptureSource, AVCaptu
         captureSession.addOutput(videoOutput)
         captureSession.addOutput(photoOutput)
         photoOutput.maxPhotoQualityPrioritization = .quality
+        // Upright buffers and photos for the device's current orientation.
+        let coordinator = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: nil)
+        let angle = coordinator.videoRotationAngleForHorizonLevelCapture
         for connection in [videoOutput.connection(with: .video), photoOutput.connection(with: .video)].compactMap({ $0 }) {
-            if connection.isVideoRotationAngleSupported(90) { connection.videoRotationAngle = 90 }
+            if connection.isVideoRotationAngleSupported(angle) { connection.videoRotationAngle = angle }
             if connection.isVideoMirroringSupported {
                 connection.automaticallyAdjustsVideoMirroring = false
                 connection.isVideoMirrored = false

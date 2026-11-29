@@ -83,13 +83,23 @@ public final class ReplayKitExplanationRecorder: ExplanationRecording {
 
     public func stop() async throws -> URL {
         try await RPScreenRecorder.shared().stopCapture()
-        let (writer, url, video, audio) = state.withLock { s in (s.writer, s.url, s.videoInput, s.audioInput) }
+        // Inputs are finished under the lock so a late ReplayKit buffer can
+        // never be appended to a finished input.
+        let (writer, url) = state.withLock { s -> (AVAssetWriter?, URL?) in
+            let result = (s.writer, s.url)
+            if s.writer?.status == .writing {
+                s.videoInput?.markAsFinished()
+                s.audioInput?.markAsFinished()
+            }
+            s.sessionStarted = false
+            s.videoInput = nil
+            s.audioInput = nil
+            return result
+        }
         guard let writer, let url, writer.status == .writing else {
             discard()
             throw Failure.writerFailed
         }
-        video?.markAsFinished()
-        audio?.markAsFinished()
         await writer.finishWriting()
         state.set(State())
         guard writer.status == .completed else {

@@ -41,7 +41,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         let uploads = env.uploads
         let box = BackgroundTaskBox()
         box.id = application.beginBackgroundTask(withName: "uploads") {
-            box.end(application)
+            // UIKit calls the expiration handler on the main thread.
+            MainActor.assumeIsolated { box.end(application) }
         }
         Task { @MainActor in
             await uploads.waitForIdle()

@@ -74,6 +74,8 @@ public struct ScanView: View {
             let height = width * 1.32
             ZStack {
                 CameraPreview(source: model.phase == .scanning || model.phase == .starting ? previewSource : nil)
+                    // Rebuilt when the camera source appears or changes.
+                    .id(model.phase == .scanning || model.phase == .starting ? previewSource.map { ObjectIdentifier($0) } : nil)
                     .frame(width: width, height: height)
                     .clipShape(Ellipse())
                     .overlay(Ellipse().strokeBorder(Color.white.opacity(0.08), lineWidth: 6))

@@ -8,6 +8,7 @@ final class AppUITests: XCTestCase {
         continueAfterFailure = false
     }
 
+    @MainActor
     func launch(_ extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing"] + extra
@@ -15,6 +16,7 @@ final class AppUITests: XCTestCase {
         return app
     }
 
+    @MainActor
     func screenshot(_ app: XCUIApplication, _ name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name
@@ -22,6 +24,7 @@ final class AppUITests: XCTestCase {
         add(attachment)
     }
 
+    @MainActor
     func testSignInRequiresSecondFactor() {
         let app = launch()
         let email = app.textFields["auth-email"]
@@ -39,6 +42,7 @@ final class AppUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["auth-error"].waitForExistence(timeout: 10))
     }
 
+    @MainActor
     func testTodayShowsSessionsAndOpensTheSessionSheet() {
         let app = launch(["-ui-signed-in"])
         let helena = app.buttons["session-Helena Duarte"]
@@ -50,6 +54,7 @@ final class AppUITests: XCTestCase {
         screenshot(app, "04-session")
     }
 
+    @MainActor
     func testScanScreenIsHonestWithoutTrueDepth() {
         let app = launch(["-ui-signed-in"])
         let helena = app.buttons["session-Helena Duarte"]
@@ -64,6 +69,7 @@ final class AppUITests: XCTestCase {
         screenshot(app, "06-scan-unavailable")
     }
 
+    @MainActor
     func testEmergencyRecordsStepsWithTimer() {
         let app = launch(["-ui-signed-in"])
         let open = app.buttons["open-emergency"]
@@ -77,6 +83,7 @@ final class AppUITests: XCTestCase {
         screenshot(app, "07-emergency")
     }
 
+    @MainActor
     func testVoiceClinicScreen() {
         let app = launch(["-ui-signed-in"])
         let helena = app.buttons["session-Helena Duarte"]
@@ -87,6 +94,7 @@ final class AppUITests: XCTestCase {
         screenshot(app, "08-voice")
     }
 
+    @MainActor
     func testCopilotAnswersAndAsksForConfirmation() {
         let app = launch(["-ui-signed-in"])
         let tab = app.tabBars.buttons.element(boundBy: 4)
@@ -108,6 +116,7 @@ final class AppUITests: XCTestCase {
         screenshot(app, "10-copilot-confirm")
     }
 
+    @MainActor
     func testDynamicTypeAccessibilitySizes() {
         let app = XCUIApplication()
         app.launchArguments = ["-ui-testing", "-ui-signed-in", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
@@ -116,6 +125,7 @@ final class AppUITests: XCTestCase {
         screenshot(app, "11-today-ax-xxxl")
     }
 
+    @MainActor
     func testAccessibilityAudit() throws {
         guard #available(iOS 17.0, *) else { return }
         let app = launch(["-ui-signed-in"])

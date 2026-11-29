@@ -18,22 +18,31 @@ public final class MirrorRenderer: NSObject {
     public let session = ARSession()
     weak var model: MirrorModel?
 
-    private let device: MTLDevice
-    private let commandQueue: MTLCommandQueue
-    private let cameraPipeline: MTLRenderPipelineState
-    private let facePipeline: MTLRenderPipelineState
-    private let cameraDepthState: MTLDepthStencilState
-    private let faceDepthState: MTLDepthStencilState
+    private let device: any MTLDevice
+    private let commandQueue: any MTLCommandQueue
+    private let cameraPipeline: any MTLRenderPipelineState
+    private let facePipeline: any MTLRenderPipelineState
+    private let cameraDepthState: any MTLDepthStencilState
+    private let faceDepthState: any MTLDepthStencilState
     private var textureCache: CVMetalTextureCache?
     private let textureLoader: MTKTextureLoader
-    private var layerTextures: [URL: MTLTexture] = [:]
-    private var diagnosticTexture: MTLTexture?
+    private var layerTextures: [URL: any MTLTexture] = [:]
+    private var diagnosticTexture: (any MTLTexture)?
 
-    private var positionBuffer: MTLBuffer?
-    private var uvBuffer: MTLBuffer?
-    private var indexBuffer: MTLBuffer?
+    /// Frames in flight: vertex data and camera textures are triple-buffered so
+    /// the CPU never overwrites what the GPU is still reading.
+    private static let maxFramesInFlight = 3
+    private let inFlight = DispatchSemaphore(value: MirrorRenderer.maxFramesInFlight)
+    private var frameIndex = 0
+    private var positionBuffers: [(any MTLBuffer)?] = Array(repeating: nil, count: MirrorRenderer.maxFramesInFlight)
+    /// CVMetalTextures must stay alive until the GPU finished with them.
+    private var cameraTextureRefs: [[CVMetalTexture]] = Array(repeating: [], count: MirrorRenderer.maxFramesInFlight)
+    private var uvBuffer: (any MTLBuffer)?
+    private var indexBuffer: (any MTLBuffer)?
     private var indexCount = 0
-    private var bindings: [String: SurfaceBinding] = [:]
+    private var muscleBindings: [String: SurfaceBinding] = [:]
+    private var pointBindings: [String: SurfaceBinding] = [:]
+    private var boundPointIds: Set<PlannedPointID> = []
     private var lastModelPush: TimeInterval = 0
     private var viewportSize: CGSize = .zero
     private var orientation: UIInterfaceOrientation = .portrait
@@ -107,7 +116,9 @@ public final class MirrorRenderer: NSObject {
             .max(by: { $0.imageResolution.width < $1.imageResolution.width }) {
             configuration.videoFormat = format
         }
-        bindings = [:]
+        muscleBindings = [:]
+        pointBindings = [:]
+        boundPointIds = []
         session.run(configuration, options: [.resetTracking, .removeExistingAnchors])
     }
 
@@ -117,15 +128,16 @@ public final class MirrorRenderer: NSObject {
 
     // MARK: Textures
 
-    private func texture(for url: URL) -> MTLTexture? {
+    private func texture(for url: URL) -> (any MTLTexture)? {
         if let t = layerTextures[url] { return t }
-        let options: [MTKTextureLoader.Option: Any] = [.SRGB: true, .generateMipmaps: true, .textureStorageMode: MTLStorageMode.private.rawValue]
+        // Linear sampling into the non-sRGB drawable keeps authored colours.
+        let options: [MTKTextureLoader.Option: Any] = [.SRGB: false, .generateMipmaps: true, .textureStorageMode: MTLStorageMode.private.rawValue]
         guard let t = try? textureLoader.newTexture(URL: url, options: options) else { return nil }
         layerTextures[url] = t
         return t
     }
 
-    private func diagnostic() -> MTLTexture? {
+    private func diagnostic() -> (any MTLTexture)? {
         if let diagnosticTexture { return diagnosticTexture }
         let size = 512
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: size, height: size, mipmapped: false)
@@ -138,25 +150,27 @@ public final class MirrorRenderer: NSObject {
         return texture
     }
 
-    private func cameraTexture(_ buffer: CVPixelBuffer, plane: Int, format: MTLPixelFormat) -> MTLTexture? {
+    private func cameraTexture(_ buffer: CVPixelBuffer, plane: Int, format: MTLPixelFormat) -> (any MTLTexture)? {
         guard let cache = textureCache else { return nil }
         let width = CVPixelBufferGetWidthOfPlane(buffer, plane), height = CVPixelBufferGetHeightOfPlane(buffer, plane)
         var out: CVMetalTexture?
         let status = CVMetalTextureCacheCreateTextureFromImage(nil, cache, buffer, nil, format, width, height, plane, &out)
-        guard status == kCVReturnSuccess, let out else { return nil }
-        return CVMetalTextureGetTexture(out)
+        guard status == kCVReturnSuccess, let out, let texture = CVMetalTextureGetTexture(out) else { return nil }
+        cameraTextureRefs[frameIndex].append(out)
+        return texture
     }
 
     // MARK: Geometry
 
-    private func updateGeometry(_ geometry: ARFaceGeometry) {
+    private func updateGeometry(_ geometry: ARFaceGeometry) -> (any MTLBuffer)? {
         let vertices = geometry.vertices
         let positionsLength = vertices.count * MemoryLayout<SIMD3<Float>>.stride
-        if positionBuffer == nil || positionBuffer!.length != positionsLength {
-            positionBuffer = device.makeBuffer(length: positionsLength, options: .storageModeShared)
+        if positionBuffers[frameIndex] == nil || positionBuffers[frameIndex]!.length != positionsLength {
+            positionBuffers[frameIndex] = device.makeBuffer(length: positionsLength, options: .storageModeShared)
         }
+        guard let buffer = positionBuffers[frameIndex] else { return nil }
         vertices.withUnsafeBytes { raw in
-            positionBuffer?.contents().copyMemory(from: raw.baseAddress!, byteCount: positionsLength)
+            buffer.contents().copyMemory(from: raw.baseAddress!, byteCount: positionsLength)
         }
         if uvBuffer == nil {
             let uvs = geometry.textureCoordinates
@@ -165,26 +179,36 @@ public final class MirrorRenderer: NSObject {
             indexCount = indices.count
             indexBuffer = indices.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: indices.count * MemoryLayout<Int16>.stride) }
         }
+        return buffer
     }
 
-    /// Binds callout anchors and planned points to the mesh once per session.
+    /// Binds callout anchors once per session, and planned points whenever the
+    /// loaded plan changes (it can arrive after tracking starts).
     private func ensureBindings(_ geometry: ARFaceGeometry) {
-        guard bindings.isEmpty else { return }
+        let points = model?.plannedPoints ?? []
+        let ids = Set(points.map(\.id))
+        guard muscleBindings.isEmpty || ids != boundPointIds else { return }
         let vertices = geometry.vertices.map { [$0.x, $0.y, $0.z] }
-        for muscle in MuscleCatalog.all {
-            if let b = SurfaceBinding.bind(muscle.anchor, to: vertices) { bindings["muscle.\(muscle.id)"] = b }
-        }
-        for point in model?.plannedPoints ?? [] {
-            for (i, site) in point.sites.enumerated() {
-                if let b = SurfaceBinding.bind(site, to: vertices) { bindings["point.\(point.id.rawValue).\(i)"] = b }
+        if muscleBindings.isEmpty {
+            for muscle in MuscleCatalog.all {
+                if let b = SurfaceBinding.bind(muscle.anchor, to: vertices) { muscleBindings["muscle.\(muscle.id)"] = b }
             }
+        }
+        if ids != boundPointIds {
+            pointBindings = [:]
+            for point in points {
+                for (i, site) in point.sites.enumerated() {
+                    if let b = SurfaceBinding.bind(site, to: vertices) { pointBindings["point.\(point.id.rawValue).\(i)"] = b }
+                }
+            }
+            boundPointIds = ids
         }
     }
 
     private func project(frame: ARFrame, face: ARFaceAnchor, size: CGSize) -> [String: ScreenPoint] {
         let vertices = face.geometry.vertices.map { [$0.x, $0.y, $0.z] }
         var out: [String: ScreenPoint] = [:]
-        for (key, binding) in bindings {
+        for (key, binding) in muscleBindings.merging(pointBindings, uniquingKeysWith: { a, _ in a }) {
             guard let local = binding.position(on: vertices) else { continue }
             let world = face.transform * SIMD4<Float>(local[0], local[1], local[2], 1)
             let p = frame.camera.projectPoint(SIMD3<Float>(world.x, world.y, world.z), orientation: orientation, viewportSize: size)
@@ -202,11 +226,18 @@ extension MirrorRenderer: @preconcurrency MTKViewDelegate {
     }
 
     public func draw(in view: MTKView) {
-        guard let frame = session.currentFrame,
-              let pass = view.currentRenderPassDescriptor,
+        guard let frame = session.currentFrame else { return }
+        inFlight.wait()
+        frameIndex = (frameIndex + 1) % Self.maxFramesInFlight
+        cameraTextureRefs[frameIndex].removeAll()
+        guard let pass = view.currentRenderPassDescriptor,
               let drawable = view.currentDrawable,
               let commands = commandQueue.makeCommandBuffer(),
-              let encoder = commands.makeRenderCommandEncoder(descriptor: pass) else { return }
+              let encoder = commands.makeRenderCommandEncoder(descriptor: pass) else {
+            inFlight.signal()
+            return
+        }
+        commands.addCompletedHandler(Self.completion(signal: inFlight))
         if viewportSize == .zero {
             viewportSize = view.bounds.size
             orientation = view.window?.windowScene?.interfaceOrientation ?? .portrait
@@ -235,9 +266,9 @@ extension MirrorRenderer: @preconcurrency MTKViewDelegate {
         // Anatomy layers on the face mesh.
         let face = frame.anchors.compactMap { $0 as? ARFaceAnchor }.first
         if let face, face.isTracked, let model {
-            updateGeometry(face.geometry)
+            let positionBuffer = updateGeometry(face.geometry)
             ensureBindings(face.geometry)
-            var textures: [(MTLTexture, Float)] = model.texturesForSelectedLayer.compactMap { url in
+            var textures: [(any MTLTexture, Float)] = model.texturesForSelectedLayer.compactMap { url in
                 texture(for: url).map { ($0, Float(model.opacity[model.selectedLayer] ?? 1)) }
             }
             if model.showUVDiagnostics, let diag = diagnostic() {
@@ -276,6 +307,13 @@ extension MirrorRenderer: @preconcurrency MTKViewDelegate {
                 model.trackingLost()
             }
         }
+    }
+}
+
+extension MirrorRenderer {
+    /// Built outside the main actor: Metal calls it on its own thread.
+    nonisolated static func completion(signal semaphore: DispatchSemaphore) -> @Sendable (any MTLCommandBuffer) -> Void {
+        { _ in semaphore.signal() }
     }
 }
 
