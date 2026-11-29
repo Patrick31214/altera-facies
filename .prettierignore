@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+dist
+.next
+coverage
+packages/sdk/src/schema.ts
+docs/permissions.md
+docs/actions.md

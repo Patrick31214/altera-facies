@@ -1,0 +1,29 @@
+{
+  "name": "@af/testing",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Test infrastructure: a real PostgreSQL 17 (embedded binaries or TEST_DATABASE_URL) and Valkey/Redis (spawned or TEST_REDIS_URL).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@af/config": "workspace:*",
+    "@types/node": "22.20.7",
+    "@types/pg": "8.23.1",
+    "typescript": "6.0.3"
+  },
+  "optionalDependencies": {
+    "@embedded-postgres/linux-x64": "17.12.0-beta.19",
+    "@embedded-postgres/linux-arm64": "17.12.0-beta.19",
+    "@embedded-postgres/darwin-arm64": "17.12.0-beta.19",
+    "@embedded-postgres/darwin-x64": "17.12.0-beta.19"
+  }
+}

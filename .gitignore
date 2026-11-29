@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.next/
+.turbo/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
+.tmp/
+test-results/
+playwright-report/
+blob-report/
+infra/backups/
+*.log
