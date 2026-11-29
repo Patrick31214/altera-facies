@@ -6,7 +6,7 @@ import CryptoKit
 /// SHA-256 for upload integrity. Uses CryptoKit on Apple platforms; a portable
 /// implementation (FIPS 180-4) keeps the logic testable on Linux and is checked
 /// against the standard test vectors.
-public struct SHA256Hasher: Sendable {
+public struct SHA256Hasher {
     #if canImport(CryptoKit)
     private var hasher = CryptoKit.SHA256()
     #else
