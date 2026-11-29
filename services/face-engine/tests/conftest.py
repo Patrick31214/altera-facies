@@ -16,7 +16,13 @@ import pytest
 
 # Deterministic numerics: multi-threaded BLAS can change the last bits of QR/GEMM results between runs,
 # so BLAS is pinned to one thread before NumPy is first imported (the container image does the same).
-for _var in ("OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "BLIS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+for _var in (
+    "OMP_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "BLIS_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS",
+):
     os.environ[_var] = "1"
 
 TEST_HMAC_KEY = "test-hmac-key-0123456789abcdef0123456789abcdef"
