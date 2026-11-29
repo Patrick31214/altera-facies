@@ -232,3 +232,19 @@ final class MirrorModelTests: XCTestCase {
         guard case .recorded = model.recording else { return XCTFail("sent without consent") }
     }
 }
+
+final class MirrorCatalogTests: XCTestCase {
+    func testEveryMuscleExpressionAndLayerHasText() throws {
+        let pt = try MessageCatalog.messages(for: "pt-BR")
+        for group in MuscleCatalog.groupIds {
+            XCTAssertNotNil(pt["muscle.\(group)"], group)
+            XCTAssertNotNil(pt["muscle.\(group).action"], group)
+        }
+        for e in GuidedExpression.all {
+            XCTAssertNotNil(pt[e.labelKey], e.id)
+            XCTAssertNotNil(pt[e.explanationKey], e.id)
+        }
+        for l in MirrorLayer.allCases { XCTAssertNotNil(pt[l.labelKey], l.rawValue) }
+        for p in DevelopmentSeed.plannedPoints() { XCTAssertNotNil(pt["region.\(p.regionId)"], p.regionId) }
+    }
+}

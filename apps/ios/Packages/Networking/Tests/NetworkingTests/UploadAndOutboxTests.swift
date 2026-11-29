@@ -26,7 +26,7 @@ final class UploadServiceTests: XCTestCase {
         let file = try makeFile(size: 12 * 1024 * 1024 + 77, in: dir)
         let events = await service.events()
         let job = try await service.enqueue(fileURL: file, kind: .scanPackage, patientId: session.patient.id, sessionId: session.id,
-                                            contentType: "application/vnd.altera.afscan+zip", metadata: ["mode": "truedepth"])
+                                            contentType: "application/vnd.afscan+zip", metadata: ["mode": "truedepth"])
         XCTAssertFalse(FileManager.default.fileExists(atPath: file.path), "the service owns the file")
         await service.waitForIdle()
         let maybeDone = await service.job(job.id)
@@ -56,7 +56,7 @@ final class UploadServiceTests: XCTestCase {
         let dir = TestEnv.tempDir()
         let service = try UploadService(api: client, journal: MemoryDataStore(), filesDirectory: dir.appendingPathComponent("f"), sleeper: InstantSleeper())
         let job = try await service.enqueue(fileURL: try makeFile(size: 1000, in: dir), kind: .scanPackage, patientId: bianca.patient.id,
-                                            sessionId: bianca.id, contentType: "application/vnd.altera.afscan+zip")
+                                            sessionId: bianca.id, contentType: "application/vnd.afscan+zip")
         await service.waitForIdle()
         let failed = await service.job(job.id)
         XCTAssertEqual(failed?.state, .failed)
@@ -74,7 +74,7 @@ final class UploadServiceTests: XCTestCase {
         // Fail the 2nd part with "offline": first part succeeds, then the job waits for network.
         client.failNext("uploads.parts.put", with: APIError.client(.offline), afterSuccesses: 1)
         let job = try await first.enqueue(fileURL: file, kind: .scanPackage, patientId: session.patient.id, sessionId: session.id,
-                                          contentType: "application/vnd.altera.afscan+zip")
+                                          contentType: "application/vnd.afscan+zip")
         await first.waitForIdle()
         let waiting = await first.job(job.id)
         XCTAssertEqual(waiting?.state, .waitingForNetwork)
@@ -98,7 +98,7 @@ final class UploadServiceTests: XCTestCase {
                                         sleeper: sleeper, retry: RetryPolicy(baseDelay: 1, maxDelay: 10, maxAttempts: 3))
         for _ in 0..<2 { client.failNext("uploads.create", with: APIError(code: .unavailable, message: "x", httpStatus: 503)) }
         let ok = try await service.enqueue(fileURL: try makeFile(size: 2000, in: dir), kind: .scanPackage, patientId: session.patient.id,
-                                           sessionId: session.id, contentType: "application/vnd.altera.afscan+zip")
+                                           sessionId: session.id, contentType: "application/vnd.afscan+zip")
         await service.waitForIdle()
         let okState = await service.job(ok.id)?.state
         XCTAssertEqual(okState, .completed)
@@ -106,7 +106,7 @@ final class UploadServiceTests: XCTestCase {
 
         for _ in 0..<3 { client.failNext("uploads.create", with: APIError(code: .unavailable, message: "x", httpStatus: 503)) }
         let bad = try await service.enqueue(fileURL: try makeFile(size: 2000, in: dir), kind: .scanPackage, patientId: session.patient.id,
-                                            sessionId: session.id, contentType: "application/vnd.altera.afscan+zip")
+                                            sessionId: session.id, contentType: "application/vnd.afscan+zip")
         await service.waitForIdle()
         let badJob = await service.job(bad.id)
         XCTAssertEqual(badJob?.state, .failed)
@@ -123,7 +123,7 @@ final class UploadServiceTests: XCTestCase {
         let service = try UploadService(api: client, journal: MemoryDataStore(), filesDirectory: dir.appendingPathComponent("f"), sleeper: InstantSleeper())
         client.failNext("uploads.parts.put", with: APIError(code: .uploadExpired, message: "expired", httpStatus: 410))
         let job = try await service.enqueue(fileURL: try makeFile(size: 6 * 1024 * 1024, in: dir), kind: .scanPackage, patientId: session.patient.id,
-                                            sessionId: session.id, contentType: "application/vnd.altera.afscan+zip")
+                                            sessionId: session.id, contentType: "application/vnd.afscan+zip")
         await service.waitForIdle()
         let done = await service.job(job.id)
         XCTAssertEqual(done?.state, .completed)

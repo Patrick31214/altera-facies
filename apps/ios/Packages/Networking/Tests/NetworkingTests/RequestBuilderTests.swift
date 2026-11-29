@@ -99,3 +99,15 @@ final class RequestBuilderTests: XCTestCase {
         XCTAssertEqual(p.delay(forAttempt: 3, random: 0), 4)
     }
 }
+
+final class NetworkingCatalogTests: XCTestCase {
+    func testStatesAndMethodsHaveText() throws {
+        let pt = try MessageCatalog.messages(for: "pt-BR")
+        let states: [UploadJob.State] = [.queued, .uploading, .waitingForNetwork, .completing, .completed, .failed, .cancelled]
+        for s in states { XCTAssertNotNil(pt["uploads.state.\(s.rawValue)"], s.rawValue) }
+        for k in [UploadKind.scanPackage, .explanationVideo, .incidentPhoto] { XCTAssertNotNil(pt["uploads.kind.\(k.rawValue)"]) }
+        for m in SecondFactorMethod.allCases { XCTAssertNotNil(pt["auth.2fa.use.\(m.rawValue)"], m.rawValue) }
+        let jobStates: [ScanProcessingJob.State] = [.queued, .processing, .done, .failed]
+        for s in jobStates { XCTAssertNotNil(pt["scan.process.state.\(s.rawValue)"]) }
+    }
+}

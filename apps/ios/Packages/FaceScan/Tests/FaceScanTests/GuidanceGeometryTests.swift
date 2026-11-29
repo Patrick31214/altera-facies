@@ -1,5 +1,6 @@
 import XCTest
 @testable import FaceScan
+import Core
 
 final class GeometryTests: XCTestCase {
     /// Rotating the image, intrinsics and camera transform together must keep
@@ -190,5 +191,15 @@ final class QualityTests: XCTestCase {
         let rb = ScanQualityReport.evaluate(frames: blurry, mode: .truedepth)
         XCTAssertTrue(rb.canExport, "blur is a warning")
         XCTAssertTrue(rb.issues.contains(.blurryFrames(1)))
+    }
+}
+
+final class ScanCatalogTests: XCTestCase {
+    func testEveryGuidanceMessageAndPackageHasText() throws {
+        let pt = try MessageCatalog.messages(for: "pt-BR")
+        let messages: [ScanGuidance.Message] = [.findFace, .moveCloser, .moveBack, .moreLight, .neutralExpression, .openEyes, .slowDown,
+                                                .turnLeft, .turnRight, .chinUp, .chinDown, .lookAhead, .hold, .done]
+        for m in messages { XCTAssertNotNil(pt[m.rawValue], m.rawValue) }
+        for mode in ScanMode.allCases { XCTAssertNotNil(pt["scan.package.\(mode.rawValue)"]) }
     }
 }

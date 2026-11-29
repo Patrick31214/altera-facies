@@ -37,7 +37,7 @@ public struct AppLogger: Sendable {
     public let category: String
     private let sink: any LogSink
 
-    public init(subsystem: String = "app.facies.ios", category: String, sink: any LogSink = SystemLogSink.shared) {
+    public init(subsystem: String = Bundle.main.bundleIdentifier ?? "app", category: String, sink: any LogSink = SystemLogSink.shared) {
         self.subsystem = subsystem
         self.category = category
         self.sink = sink

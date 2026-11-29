@@ -91,8 +91,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild build-for-testing \
-            -project AlteraFacies.xcodeproj \
-            -scheme AlteraFacies \
+            -project ProfessionalApp.xcodeproj \
+            -scheme ProfessionalApp \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath build/DerivedData \
             -skipPackagePluginValidation \
@@ -102,8 +102,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild test-without-building \
-            -project AlteraFacies.xcodeproj \
-            -scheme AlteraFacies \
+            -project ProfessionalApp.xcodeproj \
+            -scheme ProfessionalApp \
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath build/DerivedData \
             -resultBundlePath build/AppTests-${{ matrix.family }}.xcresult \

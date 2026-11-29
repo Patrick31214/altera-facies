@@ -11,7 +11,7 @@ public enum ScanPackageFormat {
     public static let faceVertexCount = 1220
     public static let blendShapeCount = 52
     public static let minJPEGQuality = 0.92
-    public static let contentType = "application/vnd.altera.afscan+zip"
+    public static let contentType = "application/vnd.afscan+zip"
     public static let fileExtension = "afscan"
 
     public static func colorPath(_ index: Int, ext: String) -> String { String(format: "frames/%04d_color.%@", index, ext) }

@@ -1,0 +1,7 @@
+// The ONE place the product name lives on iOS (contracts.md §1).
+// Xcode writes it into Info.plist (CFBundleDisplayName and AFBrandName); the
+// app reads it at launch through Core.BrandConfig. Change it here only.
+BRAND_NAME = Altera Facies
+
+// Custom URL scheme for deep links (<scheme>://scan?session=…). Lower case.
+APP_URL_SCHEME = altera

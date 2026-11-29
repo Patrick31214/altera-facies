@@ -8,6 +8,7 @@ import Networking
 /// Screen 9 · iPhone Emergency Assist (full screen, emergency theme).
 public struct EmergencyView: View {
     @Bindable var model: EmergencyModel
+    let resume: IncidentID?
     let onClose: () -> Void
     @Environment(\.openURL) private var openURL
     @State private var protocolStep: EmergencyProtocol.Step?
@@ -16,8 +17,10 @@ public struct EmergencyView: View {
     @State private var note = ""
     private let locale = Locale(identifier: "pt_BR")
 
-    public init(model: EmergencyModel, onClose: @escaping () -> Void) {
+    /// `resume` reopens a specific incident (from its deep link).
+    public init(model: EmergencyModel, resume: IncidentID? = nil, onClose: @escaping () -> Void) {
         self.model = model
+        self.resume = resume
         self.onClose = onClose
     }
 
@@ -49,7 +52,7 @@ public struct EmergencyView: View {
             .frame(maxWidth: .infinity)
         }
         .nacreTheme(.emergency)
-        .task { await model.start() }
+        .task { await model.start(resume: resume) }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         .sheet(item: $protocolStep) { step in ProtocolStepSheet(step: step, protocolTitle: model.emergencyProtocol?.title ?? "") {

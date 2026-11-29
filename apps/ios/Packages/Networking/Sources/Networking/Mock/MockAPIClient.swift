@@ -425,7 +425,7 @@ public actor MockServer {
             let b = try decode(B.self, r)
             try require(permission(for: b.kind), m)
             if b.kind == .scanPackage {
-                guard b.contentType == "application/vnd.altera.afscan+zip" else { throw Self.error(400, "validation_failed", "Tipo de arquivo inválido.") }
+                guard b.contentType == "application/vnd.afscan+zip" else { throw Self.error(400, "validation_failed", "Tipo de arquivo inválido.") }
                 guard b.byteSize <= UploadService.maxPackageBytes else { throw Self.error(400, "validation_failed", "O pacote passa do limite de 150 MB.") }
             }
             if b.kind == .scanPackage || b.kind == .explanationVideo {
