@@ -59,7 +59,7 @@ final class AppModel {
         guard !started else { return }
         started = true
         await env.session.attach(api: env.api)
-        if env.isUITesting, ProcessInfo.processInfo.arguments.contains(LaunchArgument.signedIn) {
+        if env.startsSignedIn {
             await signInForUITests()
         }
         if await env.session.isSignedIn {

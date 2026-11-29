@@ -10,6 +10,9 @@ import ARMirror
 final class AppEnvironment {
     let brand: BrandConfig
     let isUITesting: Bool
+    /// UI and app tests only: sign in with the development account at launch (from the given arguments,
+    /// not the process arguments, so unit tests can build a signed-in environment).
+    let startsSignedIn: Bool
     let appVersion: String
     let locale: String
     let clock: any AppClock = SystemClock()
@@ -55,6 +58,7 @@ final class AppEnvironment {
             throw SetupError.brand(error)
         }
         isUITesting = arguments.contains(LaunchArgument.uiTesting)
+        startsSignedIn = isUITesting && arguments.contains(LaunchArgument.signedIn)
         let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
         appVersion = "\(short) (\(build))"

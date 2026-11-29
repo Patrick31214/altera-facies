@@ -140,6 +140,7 @@ public struct SegmentedPills<Value: Hashable>: View {
     let options: [(Value, String)]
     @Binding var selection: Value
     @Environment(\.nacrePalette) private var palette
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Namespace private var namespace
 
     public init(_ options: [(Value, String)], selection: Binding<Value>) {
@@ -155,8 +156,8 @@ public struct SegmentedPills<Value: Hashable>: View {
                 } label: {
                     Text(title)
                         .nacreFont(selection == value ? .captionEmphasis : .caption)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
+                        .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 1 : 0.8)
                         .frame(maxWidth: .infinity, minHeight: 36)
                         .padding(.horizontal, 8)
                         .foregroundStyle(selection == value ? palette.textColor : palette.secondaryTextColor)

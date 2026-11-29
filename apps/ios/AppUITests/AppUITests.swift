@@ -101,9 +101,10 @@ final class AppUITests: XCTestCase {
         if tab.waitForExistence(timeout: 15) {
             tab.tap()
         } else {
-            app.descendants(matching: .any)["sidebar-copilot"].tap()
+            app.descendants(matching: .any).matching(identifier: "sidebar-copilot").firstMatch.tap()
         }
-        let input = app.textFields["copilot-input"]
+        // A vertical TextField is exposed as a text view, so match the identifier on any element type.
+        let input = app.descendants(matching: .any).matching(identifier: "copilot-input").firstMatch
         XCTAssertTrue(input.waitForExistence(timeout: 10))
         input.tap()
         input.typeText("Tenho estoque para amanhã?")
@@ -132,7 +133,11 @@ final class AppUITests: XCTestCase {
         XCTAssertTrue(app.buttons["session-Helena Duarte"].waitForExistence(timeout: 15))
         try app.performAccessibilityAudit(for: [.dynamicType, .sufficientElementDescription, .hitRegion]) { issue in
             // Text clipped inside system tab bar items is outside the app's control.
-            issue.element?.elementType == .tabBar
+            let outsideTheApp = issue.element?.elementType == .tabBar
+            if !outsideTheApp {
+                print("Accessibility audit issue: \(issue.compactDescription) | \(issue.detailedDescription)")
+            }
+            return outsideTheApp
         }
     }
 }
