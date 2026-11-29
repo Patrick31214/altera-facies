@@ -619,6 +619,8 @@ export const ptBR = {
   'founder.promo.from': 'a partir de {date}',
   'founder.plans.clinicsCountOne': '{count} clínica',
   'founder.plan.subscribersOne': '{count} clínica assinante',
+  'founder.spend.limitsTrash': 'Lixeira de limites ({count})',
+  'founder.spend.limitClash': 'Já existe um limite ativo com o mesmo escopo, medidor, período e medida. Remova-o antes de restaurar este.',
 } as const;
 
 export const en: Translations<typeof ptBR> = {
@@ -1239,6 +1241,8 @@ export const en: Translations<typeof ptBR> = {
   'founder.promo.from': 'from {date}',
   'founder.plans.clinicsCountOne': '{count} clinic',
   'founder.plan.subscribersOne': '{count} subscribing clinic',
+  'founder.spend.limitsTrash': 'Limits trash ({count})',
+  'founder.spend.limitClash': 'An active limit with the same scope, meter, period and measure already exists. Remove it before restoring this one.',
 };
 
 export const es: Translations<typeof ptBR> = {
@@ -1859,4 +1863,6 @@ export const es: Translations<typeof ptBR> = {
   'founder.promo.from': 'desde {date}',
   'founder.plans.clinicsCountOne': '{count} clínica',
   'founder.plan.subscribersOne': '{count} clínica suscriptora',
+  'founder.spend.limitsTrash': 'Papelera de límites ({count})',
+  'founder.spend.limitClash': 'Ya existe un límite activo con el mismo ámbito, medidor, período y medida. Elimínelo antes de restaurar este.',
 };

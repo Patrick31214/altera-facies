@@ -10,15 +10,13 @@ import { LIMIT_KEYS, MODULE_KEYS, WHATSAPP_OWN, WHATSAPP_PLATFORM, entitlementLa
 import { endOfDayIso } from '../format';
 import { ActionError, ReasonModal, WithOverlay, useFmt } from '../shared';
 import { KillSwitchButton } from '../spend/KillSwitchButton';
-import type { BillingProvider, OrgClinics, OrgDetails, OrgEntitlements, OrganizationRow, Plan, Subscription } from '../types';
+import type { BillingProvider, OrgEntitlements, OrganizationDetail, Plan, Subscription } from '../types';
 import { SUB_STATUS } from './ClinicsView';
 import type { OverrideRow } from './overrides';
 
 export interface ClinicData {
   organizationId: string;
-  org: OrgDetails | null;
-  row: OrganizationRow | null;
-  units: OrgClinics['items'];
+  org: OrganizationDetail | null;
   subscriptions: readonly Subscription[];
   entitlements: OrgEntitlements | null;
   overrides: OverrideRow[];
@@ -33,8 +31,8 @@ const ALL_KEYS = [...MODULE_KEYS, ...LIMIT_KEYS, WHATSAPP_PLATFORM, WHATSAPP_OWN
 export function ClinicOverlay({ mode, data }: { mode: 'intercepted' | 'page'; data: ClinicData }) {
   const { t, can } = useApp();
   const fmt = useFmt();
-  const name = data.org?.name ?? data.row?.name ?? t('founder.clinics.unknown');
-  const status = data.org?.status ?? data.row?.status ?? 'active';
+  const name = data.org?.name ?? data.subscriptions[0]?.organizationName ?? t('founder.clinics.unknown');
+  const status = data.org?.status ?? 'active';
   const manageOrg = can('platform.organization.manage', { kind: 'platform' });
   const [statusOpen, setStatusOpen] = useState(false);
   const { call } = useApi();
@@ -50,8 +48,8 @@ export function ClinicOverlay({ mode, data }: { mode: 'intercepted' | 'page'; da
       title={name}
       description={data.org ? `${data.org.slug} · ${t('founder.clinics.since', { date: fmt.dateMedium(data.org.createdAt) })}` : undefined}
       headerAside={
-        <Pill tone={data.row?.deleted ? 'line' : status === 'suspended' ? 'err' : 'ok'}>
-          {data.row?.deleted ? t('founder.org.status.deleted') : status === 'suspended' ? t('founder.org.status.suspended') : t('founder.org.status.active')}
+        <Pill tone={!data.org ? 'line' : status === 'suspended' ? 'err' : 'ok'}>
+          {!data.org ? t('founder.org.status.deleted') : status === 'suspended' ? t('founder.org.status.suspended') : t('founder.org.status.active')}
         </Pill>
       }
       footer={
@@ -77,21 +75,19 @@ export function ClinicOverlay({ mode, data }: { mode: 'intercepted' | 'page'; da
                   <dl className="founder-kv">
                     <dt>{t('founder.clinics.legalName')}</dt>
                     <dd>{data.org.legalName ?? '—'}</dd>
-                    <dt>{t('founder.clinics.cnpj')}</dt>
-                    <dd>{data.org.cnpj ?? '—'}</dd>
                     <dt>{t('founder.clinics.timeZone')}</dt>
                     <dd>{data.org.timeZone}</dd>
                     <dt>{t('founder.clinics.members')}</dt>
-                    <dd>{data.row ? fmt.int(data.row.membersCount) : '—'}</dd>
+                    <dd>{fmt.int(data.org.membersCount)}</dd>
                   </dl>
                 </Card>
 
-                <Card id="unidades" eyebrow={t('founder.clinics.unitsCount', { count: data.units.length })} padding="sm" variant="flat">
-                  {data.units.length === 0 ? (
+                <Card id="unidades" eyebrow={t('founder.clinics.unitsCount', { count: data.org.clinics.length })} padding="sm" variant="flat">
+                  {data.org.clinics.length === 0 ? (
                     <p className="muted small">{t('founder.clinics.noUnits')}</p>
                   ) : (
                     <div>
-                      {data.units.map((u) => (
+                      {data.org.clinics.map((u) => (
                         <MetricRow
                           key={u.id}
                           label={u.name}

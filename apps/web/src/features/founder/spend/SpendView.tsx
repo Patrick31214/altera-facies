@@ -1,8 +1,8 @@
 'use client';
 
-import { unwrap } from '@af/sdk';
+import { ApiError, unwrap } from '@af/sdk';
 import { Button, Card, DataTable, EmptyState, Field, Icon, IconButton, Pill, ProgressBar, Select, TopBar, Tooltip, useToast } from '@af/ui';
-import { PencilSimple, Plus, Trash } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, PencilSimple, Plus, Trash } from '@phosphor-icons/react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -156,14 +156,30 @@ function Limits({ limits, orgNames }: { limits: readonly SpendLimit[]; orgNames:
   const manage = can('platform.spend_limit.manage', { kind: 'platform' });
   const [deleting, setDeleting] = useState<SpendLimit | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const [restoring, setRestoring] = useState<string | null>(null);
+  const active = limits.filter((l) => !l.deleted);
+  const trashed = limits.filter((l) => l.deleted);
+  const describe = (l: SpendLimit) =>
+    [
+      l.scopeType === 'platform' ? t('founder.spend.scopePlatform') : l.organizationId ? (orgNames[l.organizationId] ?? t('founder.spend.scopeOrganization')) : t('founder.spend.scopeOrganization'),
+      meterLabel(t, l.meterKey),
+      l.period === 'day' ? t('founder.spend.perDay') : t('founder.spend.perMonth'),
+      l.measure === 'cost' ? t('founder.spend.measureCost') : t('founder.spend.measureAmount'),
+      fmt.money(l.limitCents),
+    ].join(' · ');
 
   const restore = async (id: string) => {
+    setRestoring(id);
+    setError(null);
     try {
       await call((api) => api.POST('/founder/spend/limits/{limitId}/restore', { params: { path: { limitId: id } }, body: {} }));
       toast.success(t('founder.spend.limitRestored'));
       router.refresh();
     } catch (e) {
-      setError(e);
+      // Restoring a limit while another one with the same scope, meter, period and measure is active is refused.
+      setError(e instanceof ApiError && e.code === 'already_exists' ? new Error(t('founder.spend.limitClash')) : e);
+    } finally {
+      setRestoring(null);
     }
   };
 
@@ -181,7 +197,7 @@ function Limits({ limits, orgNames }: { limits: readonly SpendLimit[]; orgNames:
     >
       <DataTable
         caption={t('founder.spend.limits')}
-        rows={limits}
+        rows={active}
         rowKey={(l) => l.id}
         empty={<EmptyState size="compact" title={t('founder.spend.limitsEmpty')} />}
         columns={[
@@ -240,7 +256,31 @@ function Limits({ limits, orgNames }: { limits: readonly SpendLimit[]; orgNames:
           },
         ]}
       />
-      <ActionError error={error} />
+      {error instanceof Error && !(error instanceof ApiError) ? (
+        <p role="alert" className="af-error-text">
+          {error.message}
+        </p>
+      ) : (
+        <ActionError error={error} />
+      )}
+      {trashed.length > 0 && (
+        <details id="limites-lixeira" className="founder-trash">
+          <summary className="small">{t('founder.spend.limitsTrash', { count: trashed.length })}</summary>
+          <p className="muted small">{t('common.trashNote')}</p>
+          <ul className="founder-now__list">
+            {trashed.map((l) => (
+              <li key={l.id} className="founder-trash__item">
+                <span className="small">{describe(l)}</span>
+                {manage && (
+                  <Button size="sm" variant="ghost" leadingIcon={<Icon icon={ArrowCounterClockwise} />} loading={restoring === l.id} onClick={() => void restore(l.id)}>
+                    {t('common.restore')}
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       <ReasonModal
         open={deleting !== null}
         onOpenChange={(o) => {

@@ -39,12 +39,7 @@ export function actionLabel(action: string): MessageKey | null {
   return ACTION_LABEL[action] ?? null;
 }
 
-/** Reads (listing pages) are audited too, but they are not news for "Agora". */
-export function isReadAction(action: string): boolean {
-  return action.endsWith('.list') || action.endsWith('.get');
-}
-
-/** The audit row of an event (the overview's activity has no target, the audit row does). */
+/** The audit row of an event (where an event points when the console has no page for its record). */
 export function auditEventHref(e: { id: string; action: string }): string {
   return `/founder/auditoria?action=${encodeURIComponent(e.action)}&evento=${encodeURIComponent(e.id)}#evento-${e.id}`;
 }

@@ -33,5 +33,7 @@ export type PermissionItem = PermissionCatalog['items'][number];
 export type RoleList = Get<'/team/roles'>;
 export type Role = RoleList['items'][number];
 export type OrgDetails = Get<'/org'>;
+export type OrganizationDetail = Get<'/founder/organizations/{organizationId}'>;
+export type SubscriptionOverrides = Get<'/founder/subscriptions/{subscriptionId}/overrides'>;
 export type OrgClinics = Get<'/org/clinics'>;
 export type OrgEntitlements = Get<'/org/entitlements'>;

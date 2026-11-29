@@ -6,7 +6,7 @@ import { ArrowRight, Pause } from '@phosphor-icons/react';
 import Link from 'next/link';
 import { FounderTopActions } from '@/components/shell/FounderShell';
 import { useApp } from '@/lib/app-context';
-import { actionLabel, auditEventHref, isReadAction } from '../activity';
+import { actionLabel, auditEventHref, targetHref } from '../activity';
 import { useFmt } from '../shared';
 import type { Overview } from '../types';
 import { KillSwitchButton } from '../spend/KillSwitchButton';
@@ -163,21 +163,20 @@ function PlanMix({ mix, total }: { mix: Overview['planMix']; total: number }) {
 function RecentActivity({ items }: { items: Overview['recentActivity'] }) {
   const { t } = useApp();
   const fmt = useFmt();
-  const news = items.filter((a) => !isReadAction(a.action));
   return (
     <section className="founder-now" aria-labelledby="founder-now-h">
       <h3 id="founder-now-h" className="af-eyebrow">
         {t('founder.overview.now')}
       </h3>
-      {news.length === 0 ? (
+      {items.length === 0 ? (
         <p className="muted small">{t('founder.overview.nowEmpty')}</p>
       ) : (
         <ul className="founder-now__list">
-          {news.map((a) => {
+          {items.map((a) => {
             const key = actionLabel(a.action);
             return (
               <li key={a.id}>
-                <Link href={auditEventHref(a)} className="founder-now__item">
+                <Link href={targetHref(a) ?? auditEventHref(a)} className="founder-now__item">
                   <span>
                     <strong>{a.actorName ?? (a.action === 'team.invitation.accept' ? t('founder.overview.invitee') : t('founder.audit.system'))}</strong> {key ? t(key) : a.action}
                     {a.organizationName ? ` · ${a.organizationName}` : ''}
