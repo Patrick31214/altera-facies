@@ -305,6 +305,8 @@ create trigger af_perm_notify after update of status, deleted_at on clinics
   for each row execute function af_notify_perm_change();
 create trigger af_perm_notify after insert or update on permissions
   for each statement execute function af_notify_perm_change();
+create trigger af_perm_notify after insert on founder
+  for each statement execute function af_notify_perm_change();
 
 -- The Founder's memberships can only be changed by the Founder.
 create or replace function af_protect_founder_membership() returns trigger

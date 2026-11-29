@@ -3,9 +3,9 @@ import type { TestProject } from 'vitest/node';
 import { migrate } from '../src/migrate';
 
 /**
- * Starts (or connects to) PostgreSQL 17, creates a fresh database, applies every migration
- * and a login role for the runtime (af_app), then exposes both URLs to the tests.
- * Reusable by other packages: import '@af/db/test-setup'.
+ * Starts (or connects to) PostgreSQL 17, migrates a template database once, and exposes
+ * URLs to the tests. Test files that need isolation clone the template (CREATE DATABASE …
+ * TEMPLATE …), which takes milliseconds. Reusable by other packages: '@af/db/test-setup'.
  */
 let handle: PostgresHandle | undefined;
 
@@ -19,6 +19,9 @@ export default async function setup(project: TestProject): Promise<() => Promise
   await migrate({ adminUrl, appUser: APP_ROLE });
   project.provide('adminDatabaseUrl', adminUrl);
   project.provide('appDatabaseUrl', handle.urlFor(name, APP_ROLE));
+  project.provide('templateDatabase', name);
+  project.provide('serverAdminUrl', handle.adminUrl);
+  project.provide('appRole', APP_ROLE);
   return async () => {
     await handle?.stop();
   };
@@ -28,5 +31,8 @@ declare module 'vitest' {
   export interface ProvidedContext {
     adminDatabaseUrl: string;
     appDatabaseUrl: string;
+    templateDatabase: string;
+    serverAdminUrl: string;
+    appRole: { name: string; password: string };
   }
 }
