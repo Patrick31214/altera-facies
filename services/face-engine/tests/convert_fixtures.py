@@ -352,3 +352,133 @@ def ground_truth_albedo(size: int) -> np.ndarray:
 
 def sample_gt(uv: np.ndarray, size: int) -> np.ndarray:
     return sample_texture(texture(size), uv)
+
+
+# --- vendor anatomy model -------------------------------------------------------------------------------------
+VENDOR_SIZE = 1.12
+"""The vendor's head is 12 % larger than the subject it was modelled on (the converter normalises the size)."""
+DEPTHS_M = {"frontalis": 0.003, "corrugator": 0.004, "procerus": 0.003, "skull": 0.008, "artery": 0.005}
+
+
+def _patch(
+    V: np.ndarray, F: np.ndarray, n: np.ndarray, keep: np.ndarray, depth: float
+) -> tuple[np.ndarray, np.ndarray]:
+    """Skin triangles moved `depth` inward along the normals; triangles that would leave the skin (concave spots
+    such as the eye sockets) are dropped, as a vendor's modelled structure never crosses its own skin."""
+    from face_engine.geometry.mesh import SignedDistance
+
+    _, assets = model_and_assets()
+    moved = V - depth * n
+    inside = SignedDistance(V, F[assets.skin_face_ids])(moved)[0] < -0.0005
+    f = F[keep & inside[F].all(axis=1)]
+    used, inv = np.unique(f, return_inverse=True)
+    return moved[used], inv.reshape(-1, 3)
+
+
+def _tube(path: np.ndarray, radius: float, sides: int = 8) -> tuple[np.ndarray, np.ndarray]:
+    verts = []
+    for i, p in enumerate(path):
+        d = path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]
+        d /= np.linalg.norm(d)
+        a = np.cross(d, [0.0, 1.0, 0.0])
+        a /= np.linalg.norm(a)
+        b = np.cross(d, a)
+        for k in range(sides):
+            ang = 2 * np.pi * k / sides
+            verts.append(p + radius * (np.cos(ang) * a + np.sin(ang) * b))
+    faces = []
+    for i in range(len(path) - 1):
+        for k in range(sides):
+            a0, a1 = i * sides + k, i * sides + (k + 1) % sides
+            faces += [(a0, a1, a0 + sides), (a1, a1 + sides, a0 + sides)]
+    return np.asarray(verts), np.asarray(faces)
+
+
+@dataclass(frozen=True)
+class VendorAnatomy:
+    model_path: Path
+    mapping_path: Path
+    subject_vertices: np.ndarray
+    """The vendor's head (model topology, model space, before the vendor's size and file transform)."""
+
+
+def vendor_mapping(**overrides: object) -> dict:
+    label = {"pt-BR": "estrutura", "en": "structure", "es": "estructura"}
+    doc: dict = {
+        "packId": "vendor-anatomy",
+        "packVersion": "3.1.0",
+        "vendor": "Vendor Anatomy Ltd",
+        "licence": {"id": "vendor-eula", "commercialUse": True, "attribution": "Anatomy by Vendor Anatomy Ltd"},
+        "skin": "Skin",
+        "ignore": ["Helper_*"],
+        "structures": [
+            {"node": "Frontalis_L", "layer": "muscles", "id": "frontalis_left", "label": label},
+            {"node": "Frontalis_R", "layer": "muscles", "id": "frontalis_right", "label": label},
+            {"node": "Corrugator", "layer": "muscles", "id": "corrugator", "label": label, "splitSides": True},
+            {"node": "Procerus", "layer": "muscles", "id": "procerus", "label": label, "kind": "depressor"},
+            {"node": "Skull_*", "layer": "bone", "id": "frontal_and_facial_bones", "label": label},
+            {"node": "Facial_Artery", "layer": "arteries", "id": "facial_artery_right", "label": label},
+        ],
+        "anchors": [
+            {"id": "G1", "layer": "muscles", "structure": "procerus", "position": {"node": "Procerus", "vertex": 0},
+             "label": label, "technique": "intramuscular", "riskLevel": "medium"},
+            {"id": "F1", "layer": "planned_points", "structure": "", "position": [0.0, 0.0, 0.0], "label": label,
+             "technique": "supraperiosteal", "riskLevel": "low"},
+        ],
+    }  # fmt: skip
+    doc.update(overrides)
+    return doc
+
+
+def vendor_anatomy(root: Path, seed: int = 9, mapping: dict | None = None) -> VendorAnatomy:
+    import io
+
+    model, assets = model_and_assets()
+    betas = np.random.default_rng(seed).normal(0.0, 0.5, model.n_shape)
+    V = model.shaped(betas)
+    F = model.faces
+    n = vertex_normals(V, F)
+    lm = assets.landmarks(V)
+    region = assets.vertex_region[F]
+    face_tri = assets.face_mask[F].all(axis=1)
+    forehead = (region == 0).all(axis=1) & face_tri
+    centroid_x = V[F].mean(axis=1)[:, 0]
+    glabella = np.linalg.norm(V[F].mean(axis=1) - lm[9], axis=1) < 0.012
+    nasion = np.linalg.norm(V[F].mean(axis=1) - lm[168], axis=1) < 0.007
+    deep = np.isin(region, [0, 4, 6, 7]).all(axis=1) & face_tri
+    parts = {
+        "Frontalis_L": _patch(V, F, n, forehead & (centroid_x > 0.004) & ~glabella, DEPTHS_M["frontalis"]),
+        "Frontalis_R": _patch(V, F, n, forehead & (centroid_x < -0.004) & ~glabella, DEPTHS_M["frontalis"]),
+        "Corrugator": _patch(V, F, n, glabella & ~nasion, DEPTHS_M["corrugator"]),
+        "Procerus": _patch(V, F, n, nasion, DEPTHS_M["procerus"]),
+        "Skull_Front": _patch(V, F, n, deep, DEPTHS_M["skull"]),
+    }
+    ln = assets.landmarks(V + n) - lm
+    ln /= np.linalg.norm(ln, axis=1, keepdims=True)
+    path = np.stack([lm[98] + (lm[61] - lm[98]) * s for s in np.linspace(0, 1, 12)])
+    pn = np.stack([ln[98] + (ln[61] - ln[98]) * s for s in np.linspace(0, 1, 12)])
+    pn /= np.linalg.norm(pn, axis=1, keepdims=True)
+    parts["Facial_Artery"] = _tube(path - DEPTHS_M["artery"] * pn, 0.001)
+    parts["Helper_Grid"] = (
+        np.array([[0.5, 0.5, 0.5], [0.51, 0.5, 0.5], [0.5, 0.51, 0.5]]),
+        np.array([[0, 1, 2]]),
+    )
+
+    def to_file(p: np.ndarray) -> np.ndarray:
+        return ((p * VENDOR_SIZE) @ Z_UP.T) * 100.0 + np.array([0.0, 0.0, 160.0])
+
+    skin_f = F[assets.skin_face_ids]
+    corners = np.stack([skin_f.reshape(-1), model.uv.faces[assets.skin_face_ids].reshape(-1)], 1)
+    pairs, inv = np.unique(corners, axis=0, return_inverse=True)
+    meshes = [("Skin", to_file(V[pairs[:, 0]]), inv.reshape(-1, 3), model.uv.coords[pairs[:, 1]], None)]
+    meshes += [(name, to_file(p), f, None, None) for name, (p, f) in parts.items()]
+    buf = io.BytesIO()
+    Image.fromarray(texture(1024)).save(buf, format="PNG")
+    model_path = write_glb_meshes(root / "vendor.glb", meshes, texture_png=buf.getvalue())
+    doc = mapping if mapping is not None else vendor_mapping()
+    for a in doc.get("anchors", []):
+        if a["id"] == "F1" and a["position"] == [0.0, 0.0, 0.0]:
+            a["position"] = [float(c) for c in to_file(lm[152:153] - 0.004 * ln[152:153])[0]]
+    mapping_path = root / "mapping.json"
+    mapping_path.write_text(json.dumps(doc))
+    return VendorAnatomy(model_path, mapping_path, V)

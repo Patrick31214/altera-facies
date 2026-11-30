@@ -209,6 +209,34 @@ def _cmd_convert_head(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_convert_anatomy(args: argparse.Namespace) -> int:
+    from face_engine.convert.anatomy import convert_anatomy  # noqa: PLC0415
+    from face_engine.convert.scene import SceneError  # noqa: PLC0415
+    from face_engine.morphable.assets import ModelAssets  # noqa: PLC0415
+
+    assets = _converter_assets()
+    assert isinstance(assets, ModelAssets)
+    try:
+        report = convert_anatomy(
+            Path(args.input),
+            Path(args.mapping),
+            Path(args.output),
+            assets=assets,
+            zip_path=Path(args.zip) if args.zip else None,
+            scale=args.scale,
+            landmarks=Path(args.landmarks) if args.landmarks else None,
+        )
+    except SceneError as exc:
+        return _conversion_failed(exc, args.locale)
+    summary = {k: report[k] for k in ("packId", "placement", "landmarks", "skinRegistration", "anchors")}
+    summary["structures"] = [
+        {k: s[k] for k in ("id", "layer", "vertices", "pushedInside", "depthBelowSkinMm")}
+        for s in report["structures"]
+    ]
+    print(json.dumps(summary, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="face-engine")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -257,6 +285,20 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--normal-map", action="store_true", help="also bake a tangent-space normal map")
     p.add_argument("--locale", default="pt-BR", choices=("pt-BR", "en", "es"))
     p.set_defaults(func=_cmd_convert_head)
+    p = sub.add_parser(
+        "convert-anatomy",
+        help="convert a licensed anatomy model (glTF/GLB, OBJ, FBX) to an af-anatomy-pack v1",
+    )
+    p.add_argument("input", help="the vendor model: one node per structure plus the vendor's skin")
+    p.add_argument(
+        "--mapping", required=True, help="mapping JSON (skin node, structures, anchors, pack, licence)"
+    )
+    p.add_argument("--output", required=True, help="pack directory (usable as FACE_ENGINE_ANATOMY_DIR)")
+    p.add_argument("--zip", help="also write the installable archive (PUT /v1/admin/anatomy-pack)")
+    p.add_argument("--scale", type=float, help="metres per file unit (default: detected from the skin)")
+    p.add_argument("--landmarks", help="manual 3D landmarks on the vendor skin (JSON) when detection fails")
+    p.add_argument("--locale", default="pt-BR", choices=("pt-BR", "en", "es"))
+    p.set_defaults(func=_cmd_convert_anatomy)
     args = parser.parse_args(argv)
     result: int = args.func(args)
     return result
