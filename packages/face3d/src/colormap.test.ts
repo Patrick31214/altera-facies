@@ -14,7 +14,8 @@ import {
 import type { Vec3 } from './types';
 
 /** Relative luminance (WCAG). */
-const luminance = (c: Vec3) => 0.2126 * srgbToLinear(c[0]) + 0.7152 * srgbToLinear(c[1]) + 0.0722 * srgbToLinear(c[2]);
+const luminance = (c: Vec3) =>
+  0.2126 * srgbToLinear(c[0]) + 0.7152 * srgbToLinear(c[1]) + 0.0722 * srgbToLinear(c[2]);
 
 /** Machado et al. (2009) deuteranopia simulation, severity 1. */
 function deuteranopia([r, g, b]: Vec3): Vec3 {
@@ -55,7 +56,11 @@ describe('diverging colour map', () => {
     const srgb = heatMapColors(values);
     expect(srgb.length).toBe(12);
     expect(srgb[9]).toBeCloseTo(HEAT_MAP_MISSING[0]);
-    const linear = heatMapColors(values, { linear: true, rangeMm: 2, missing: [1, 1, 1] }, new Float32Array(12));
+    const linear = heatMapColors(
+      values,
+      { linear: true, rangeMm: 2, missing: [1, 1, 1] },
+      new Float32Array(12),
+    );
     expect(linear[0]).toBeCloseTo(srgbToLinear(srgb[0]!), 6);
     expect(linear[9]).toBe(1);
     expect(() => heatMapColors(values, { rangeMm: 0 })).toThrow(RangeError);
@@ -64,7 +69,9 @@ describe('diverging colour map', () => {
 
   it('builds a CSS legend gradient', () => {
     const css = heatMapGradientCss(5);
-    expect(css).toBe('linear-gradient(90deg, #2e5bc9 0%, #8da5e6 25%, #e7e3ec 50%, #efb36b 75%, #c8661f 100%)');
+    expect(css).toBe(
+      'linear-gradient(90deg, #2e5bc9 0%, #8da5e6 25%, #e7e3ec 50%, #efb36b 75%, #c8661f 100%)',
+    );
     expect(heatMapGradientCss()).toContain('100%');
     expect(() => heatMapGradientCss(1)).toThrow(RangeError);
   });

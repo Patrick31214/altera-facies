@@ -6,7 +6,8 @@
   "description": "3D face geometry shared by the web Studio, the API and the worker: head GLB reader, rigid alignment, Beauty Evolution, surface anchors, heat-map colours and illustrative volume simulation. Pure TypeScript, no DOM.",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./colormap": "./src/colormap.ts"
   },
   "scripts": {
     "lint": "eslint .",

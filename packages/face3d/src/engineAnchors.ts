@@ -39,7 +39,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function vec3(value: unknown, what: string): Vec3 {
-  if (!Array.isArray(value) || value.length !== 3 || !value.every((v) => typeof v === 'number' && Number.isFinite(v))) {
+  if (
+    !Array.isArray(value) ||
+    value.length !== 3 ||
+    !value.every((v) => typeof v === 'number' && Number.isFinite(v))
+  ) {
     throw new AnchorsFileError(`${what} must be three finite numbers`);
   }
   return [value[0] as number, value[1] as number, value[2] as number];

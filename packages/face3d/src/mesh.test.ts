@@ -25,7 +25,9 @@ describe('mesh helpers', () => {
     expect(() => buildModelMesh([0, 0, 0], [5], null, 2)).toThrow(/out of range/);
     expect(() => buildModelMesh([0, 0, 0], [0.5], null, 2)).toThrow(/out of range/);
     expect(() => buildModelMesh([0, 0, 0, 0, 0, 0], [0, 1], null, 2)).toThrow(/multiple of 3/);
-    expect(() => buildModelMesh([0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 1, 2], [0, 1, 4], 3)).toThrow(/index out of range/);
+    expect(() => buildModelMesh([0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 1, 2], [0, 1, 4], 3)).toThrow(
+      /index out of range/,
+    );
   });
 
   it('computes area-weighted normals and skips missing corners', () => {
@@ -33,13 +35,16 @@ describe('mesh helpers', () => {
     const normals = computeVertexNormals(positions, Uint32Array.from([0, 1, 2, 0, 1, 3]), 4);
     expect([...normals.slice(0, 3)]).toEqual([0, 0, 1]);
     expect([...normals.slice(9, 12)]).toEqual([0, 0, 0]);
-    expect(() => computeVertexNormals(positions, new Uint32Array(0), 4, new Float32Array(3))).toThrow(RangeError);
+    expect(() => computeVertexNormals(positions, new Uint32Array(0), 4, new Float32Array(3))).toThrow(
+      RangeError,
+    );
   });
 
   it('measures triangle areas', () => {
     const grid = gridMesh(2, 0.1);
     let total = 0;
-    for (let t = 0; t < grid.triangles.length / 3; t++) total += triangleArea(grid.positions, grid.triangles, t);
+    for (let t = 0; t < grid.triangles.length / 3; t++)
+      total += triangleArea(grid.positions, grid.triangles, t);
     expect(total).toBeCloseTo(0.01, 8);
   });
 

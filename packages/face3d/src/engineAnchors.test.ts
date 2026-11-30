@@ -15,9 +15,18 @@ const anchor = {
 
 describe('anchors.json', () => {
   it('parses the engine output', () => {
-    const file = parseAnchorsFile({ estimated: true, labelKey: 'label.anatomy_estimated', anchors: [anchor] });
+    const file = parseAnchorsFile({
+      estimated: true,
+      labelKey: 'label.anatomy_estimated',
+      anchors: [anchor],
+    });
     expect(file.estimated).toBe(true);
-    expect(file.anchors[0]).toMatchObject({ id: anchor.id, riskLevel: 'high', technique: 'supraperiosteal', depthMm: 4.2 });
+    expect(file.anchors[0]).toMatchObject({
+      id: anchor.id,
+      riskLevel: 'high',
+      technique: 'supraperiosteal',
+      depthMm: 4.2,
+    });
     expect(file.anchors[0]!.surfacePoint).toEqual([0.065, 0.05, 0.012]);
   });
 
@@ -26,7 +35,10 @@ describe('anchors.json', () => {
     expect(file.estimated).toBe(true);
     expect(file.anchors[0]!.technique).toBeNull();
     expect(file.anchors[0]!.riskLevel).toBeNull();
-    const plain = parseAnchorsFile({ estimated: false, anchors: [{ ...anchor, technique: undefined, riskLevel: undefined }] });
+    const plain = parseAnchorsFile({
+      estimated: false,
+      anchors: [{ ...anchor, technique: undefined, riskLevel: undefined }],
+    });
     expect(plain.estimated).toBe(false);
   });
 

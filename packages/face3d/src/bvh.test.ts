@@ -30,7 +30,15 @@ describe('MeshBvh', () => {
       [0.3, -0.4, 0.866],
     ] as const) {
       const len = Math.hypot(dx, dy, dz);
-      const r = bvh.raycast(-dx * 0.5 / len, -dy * 0.5 / len, -dz * 0.5 / len, dx / len, dy / len, dz / len, out);
+      const r = bvh.raycast(
+        (-dx * 0.5) / len,
+        (-dy * 0.5) / len,
+        (-dz * 0.5) / len,
+        dx / len,
+        dy / len,
+        dz / len,
+        out,
+      );
       expect(r).not.toBeNull();
       expect(r!.t).toBeGreaterThan(0.39);
       expect(r!.t).toBeLessThan(0.401);

@@ -24,7 +24,14 @@ describe('Beauty Evolution', () => {
     expect(left!.peakMm).toBeCloseTo(1, 4);
     expect(left!.areaCm2).toBeGreaterThan(40);
     // A region with no vertex reports nulls, never zeros.
-    expect(empty).toMatchObject({ vertexCount: 0, volumeMl: 0, meanMm: null, minMm: null, maxMm: null, peakMm: null });
+    expect(empty).toMatchObject({
+      vertexCount: 0,
+      volumeMl: 0,
+      meanMm: null,
+      minMm: null,
+      maxMm: null,
+      peakMm: null,
+    });
   });
 
   it('reports signed peaks and skips missing vertices', () => {
@@ -45,7 +52,9 @@ describe('Beauty Evolution', () => {
     expect(() => normalDisplacementMm(grid, new Float32Array(3))).toThrow(RangeError);
     expect(() => evolutionFromDisplacement(grid, new Float32Array(2))).toThrow(RangeError);
     const wrong = { ids: ['a'], regions: [], vertexRegion: new Uint8Array(2) };
-    expect(() => evolutionFromDisplacement(grid, new Float32Array(grid.vertexCount), wrong)).toThrow(RangeError);
+    expect(() => evolutionFromDisplacement(grid, new Float32Array(grid.vertexCount), wrong)).toThrow(
+      RangeError,
+    );
   });
 
   it('marks vertices without a normal or not in the file as unknown', () => {
@@ -65,7 +74,8 @@ describe('Beauty Evolution', () => {
     // The later session: cheek inflated by 1 mm along the normal, then the whole head moved.
     const later = sphere.positions.slice();
     for (let v = 0; v < sphere.vertexCount; v++) {
-      if (regions.vertexRegion[v] === 3) for (let a = 0; a < 3; a++) later[v * 3 + a] = later[v * 3 + a]! + sphere.normals[v * 3 + a]! * 0.001;
+      if (regions.vertexRegion[v] === 3)
+        for (let a = 0; a < 3; a++) later[v * 3 + a] = later[v * 3 + a]! + sphere.normals[v * 3 + a]! * 0.001;
     }
     const moved = applyRigid(later, {
       rotation: quaternionToMatrix(0.995, 0.05, 0.08, 0),

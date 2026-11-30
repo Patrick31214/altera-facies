@@ -38,7 +38,8 @@ export function parseRegions(
   vertexRegion: ArrayBuffer | ArrayBufferView,
   vertexCount: number,
 ): RegionMap {
-  if (!isRecord(document) || document.version !== 1) throw new RegionsError('regions.json must have version 1');
+  if (!isRecord(document) || document.version !== 1)
+    throw new RegionsError('regions.json must have version 1');
   const list = document.regions;
   if (!Array.isArray(list)) throw new RegionsError('regions must be an array');
   if (list.length >= NO_REGION) throw new RegionsError('at most 254 regions are supported');

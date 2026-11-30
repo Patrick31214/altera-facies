@@ -108,7 +108,8 @@ export function buildModelMesh(
 
 /** A copy of `mesh` with new positions (same topology), normals recomputed. */
 export function withPositions(mesh: ModelMesh, positions: Float32Array): ModelMesh {
-  if (positions.length !== mesh.vertexCount * 3) throw new RangeError('positions must hold vertexCount × 3 values');
+  if (positions.length !== mesh.vertexCount * 3)
+    throw new RangeError('positions must hold vertexCount × 3 values');
   return {
     vertexCount: mesh.vertexCount,
     positions,

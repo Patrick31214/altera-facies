@@ -13,7 +13,12 @@ import { readFixture, regionMapOf, sphereMesh } from './test/helpers';
 function transformOf(axis: [number, number, number], angle: number, t: [number, number, number]) {
   const len = Math.hypot(...axis);
   const s = Math.sin(angle / 2) / len;
-  return { rotation: quaternionToMatrix(Math.cos(angle / 2), axis[0] * s, axis[1] * s, axis[2] * s), translation: Float64Array.from(t), rmsMm: 0, count: 0 };
+  return {
+    rotation: quaternionToMatrix(Math.cos(angle / 2), axis[0] * s, axis[1] * s, axis[2] * s),
+    translation: Float64Array.from(t),
+    rmsMm: 0,
+    count: 0,
+  };
 }
 
 describe('rigid alignment', () => {
@@ -34,7 +39,8 @@ describe('rigid alignment', () => {
     const moved = applyRigid(sphere.positions, truth);
     // Inflate the front (z > 0.05) of the moved head: a "treated" region.
     for (let v = 0; v < sphere.vertexCount; v++) {
-      if (sphere.positions[v * 3 + 2]! > 0.05) for (let a = 0; a < 3; a++) moved[v * 3 + a] = moved[v * 3 + a]! * 1.05;
+      if (sphere.positions[v * 3 + 2]! > 0.05)
+        for (let a = 0; a < 3; a++) moved[v * 3 + a] = moved[v * 3 + a]! * 1.05;
     }
     const regions = regionMapOf(sphere, ['front', 'back'], (_x, _y, z) => (z > 0.04 ? 0 : 1));
     const stable = verticesInRegions(regions, ['back', 'unknown']);
@@ -77,7 +83,9 @@ describe('rigid alignment', () => {
     const out = new Float32Array(3);
     applyRigid(Float32Array.from([1, 2, 3]), IDENTITY_TRANSFORM, out);
     expect([...out]).toEqual([1, 2, 3]);
-    expect(() => applyRigid(Float32Array.from([1, 2, 3]), IDENTITY_TRANSFORM, new Float32Array(6))).toThrow(RangeError);
+    expect(() => applyRigid(Float32Array.from([1, 2, 3]), IDENTITY_TRANSFORM, new Float32Array(6))).toThrow(
+      RangeError,
+    );
   });
 
   it('finds the dominant eigenvector of a symmetric matrix', () => {

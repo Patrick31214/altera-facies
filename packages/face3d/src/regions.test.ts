@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { localizedLabel, NO_REGION, parseRegions, regionIndex, regionVertices, RegionsError } from './regions';
+import {
+  localizedLabel,
+  NO_REGION,
+  parseRegions,
+  regionIndex,
+  regionVertices,
+  RegionsError,
+} from './regions';
 
 const doc = {
   version: 1,
@@ -36,7 +43,14 @@ describe('regions', () => {
       [null, new Uint8Array(1), 1],
       [{ ...doc, version: 2 }, new Uint8Array(1), 1],
       [{ ...doc, regions: {} }, new Uint8Array(1), 1],
-      [{ ...doc, regions: Array.from({ length: 255 }, (_, i) => ({ id: `r${i}`, label: { 'pt-BR': 'x' } })) }, new Uint8Array(1), 1],
+      [
+        {
+          ...doc,
+          regions: Array.from({ length: 255 }, (_, i) => ({ id: `r${i}`, label: { 'pt-BR': 'x' } })),
+        },
+        new Uint8Array(1),
+        1,
+      ],
       [{ ...doc, regions: [{ id: '', label: { 'pt-BR': 'x' } }] }, new Uint8Array(1), 1],
       [{ ...doc, regions: ['forehead'] }, new Uint8Array(1), 1],
       [{ ...doc, regions: [doc.regions[0], doc.regions[0]] }, new Uint8Array(1), 1],

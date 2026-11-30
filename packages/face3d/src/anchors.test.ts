@@ -36,7 +36,9 @@ describe('surface anchors', () => {
     expect(anchorPoint(holed, { vertices: [0, 1, 4], barycentric: [0.4, 0.3, 0.3], depthMm: 0 })).toBeNull();
     const flat = { ...grid, normals: new Float32Array(grid.normals.length) };
     expect(anchorPoint(flat, { vertices: [0, 1, 4], barycentric: [0.4, 0.3, 0.3], depthMm: 0 })).toBeNull();
-    expect(() => anchorPoint(grid, { vertices: [0, 1, 99], barycentric: [0.4, 0.3, 0.3], depthMm: 0 })).toThrow(RangeError);
+    expect(() =>
+      anchorPoint(grid, { vertices: [0, 1, 99], barycentric: [0.4, 0.3, 0.3], depthMm: 0 }),
+    ).toThrow(RangeError);
   });
 
   it('validates anchors', () => {
@@ -58,7 +60,11 @@ describe('surface anchors', () => {
     expect(b.barycentric[0]).toBe(0);
     expect(b.barycentric[1] + b.barycentric[2]).toBeCloseTo(1);
     expect(b.depthMm).toBe(0);
-    expect(anchorFromModelTriangle(1, 2, 3, Number.NaN, Number.NaN).barycentric).toEqual([1 / 3, 1 / 3, 1 / 3]);
+    expect(anchorFromModelTriangle(1, 2, 3, Number.NaN, Number.NaN).barycentric).toEqual([
+      1 / 3,
+      1 / 3,
+      1 / 3,
+    ]);
     const g = anchorFromGltfTriangle([10, 11, 12, 10], 3, 1, 2, 0, 0);
     expect(g.vertices).toEqual([10, 11, 12]);
     expect(g.depthMm).toBe(0);
@@ -70,8 +76,12 @@ describe('surface anchors', () => {
     const grid = gridMesh(2);
     const regions = regionMapOf(grid, ['a', 'b'], (x) => (x < 0 ? 0 : x > 0 ? 1 : NO_REGION));
     // Vertex 1 is at x = 0 (no region); the next heaviest corner decides.
-    expect(anchorRegion({ vertices: [1, 2, 0], barycentric: [0.6, 0.3, 0.1], depthMm: 0 }, regions)).toBe('b');
-    expect(anchorRegion({ vertices: [1, 4, 7], barycentric: [0.6, 0.3, 0.1], depthMm: 0 }, regions)).toBeNull();
+    expect(anchorRegion({ vertices: [1, 2, 0], barycentric: [0.6, 0.3, 0.1], depthMm: 0 }, regions)).toBe(
+      'b',
+    );
+    expect(
+      anchorRegion({ vertices: [1, 4, 7], barycentric: [0.6, 0.3, 0.1], depthMm: 0 }, regions),
+    ).toBeNull();
   });
 
   it('computes closest points in every Voronoi region of a triangle', () => {
@@ -79,13 +89,34 @@ describe('surface anchors', () => {
     const b: Vec3 = [1, 0, 0];
     const c: Vec3 = [0, 1, 0];
     const cases: [Vec3, [number, number, number]][] = [
-      [[-1, -1, 1], [1, 0, 0]],
-      [[2, -0.5, 0], [0, 1, 0]],
-      [[0.5, -1, 0], [0.5, 0.5, 0]],
-      [[-0.5, 2, 0], [0, 0, 1]],
-      [[-1, 0.5, 0], [0.5, 0, 0.5]],
-      [[1, 1, 0], [0, 0.5, 0.5]],
-      [[0.25, 0.25, 3], [0.5, 0.25, 0.25]],
+      [
+        [-1, -1, 1],
+        [1, 0, 0],
+      ],
+      [
+        [2, -0.5, 0],
+        [0, 1, 0],
+      ],
+      [
+        [0.5, -1, 0],
+        [0.5, 0.5, 0],
+      ],
+      [
+        [-0.5, 2, 0],
+        [0, 0, 1],
+      ],
+      [
+        [-1, 0.5, 0],
+        [0.5, 0, 0.5],
+      ],
+      [
+        [1, 1, 0],
+        [0, 0.5, 0.5],
+      ],
+      [
+        [0.25, 0.25, 3],
+        [0.5, 0.25, 0.25],
+      ],
     ];
     for (const [p, w] of cases) {
       const r = closestPointBarycentric(p, a, b, c);
@@ -119,7 +150,10 @@ describe('surface anchors', () => {
       { id: 'b', position: [0.01, 0, 0] as Vec3 },
       { id: 'c', position: [0.01, 0, 0] as Vec3 },
     ];
-    expect(nearestAnchor(candidates, [0.009, 0, 0])).toEqual({ id: 'b', distance: expect.closeTo(0.001) as number });
+    expect(nearestAnchor(candidates, [0.009, 0, 0])).toEqual({
+      id: 'b',
+      distance: expect.closeTo(0.001) as number,
+    });
     expect(nearestAnchor(candidates, [0.5, 0, 0], 0.1)).toBeNull();
     expect(nearestAnchor([], [0, 0, 0])).toBeNull();
   });

@@ -51,7 +51,8 @@ export function normalDisplacementMm(
   compared: Float32Array,
   out: Float32Array = new Float32Array(reference.vertexCount),
 ): Float32Array {
-  if (compared.length !== reference.vertexCount * 3) throw new RangeError('compared head has another topology');
+  if (compared.length !== reference.vertexCount * 3)
+    throw new RangeError('compared head has another topology');
   const { positions, normals, present } = reference;
   for (let v = 0; v < reference.vertexCount; v++) {
     const i = v * 3;
@@ -59,7 +60,9 @@ export function normalDisplacementMm(
     const ny = normals[i + 1]!;
     const nz = normals[i + 2]!;
     const d =
-      (compared[i]! - positions[i]!) * nx + (compared[i + 1]! - positions[i + 1]!) * ny + (compared[i + 2]! - positions[i + 2]!) * nz;
+      (compared[i]! - positions[i]!) * nx +
+      (compared[i + 1]! - positions[i + 1]!) * ny +
+      (compared[i + 2]! - positions[i + 2]!) * nz;
     out[v] = present[v] && nx * nx + ny * ny + nz * nz > 0.5 && Number.isFinite(d) ? d * 1000 : Number.NaN;
   }
   return out;
@@ -161,7 +164,8 @@ export function beautyEvolution(
   compared: ModelMesh,
   options: BeautyEvolutionOptions = {},
 ): BeautyEvolution {
-  if (compared.vertexCount !== reference.vertexCount) throw new RangeError('the heads have different topologies');
+  if (compared.vertexCount !== reference.vertexCount)
+    throw new RangeError('the heads have different topologies');
   const regions = options.regions ?? null;
   let alignment = IDENTITY_TRANSFORM;
   let alignedOnRegions = false;
@@ -181,4 +185,3 @@ export function beautyEvolution(
   const displacement = normalDisplacementMm(reference, positions);
   return { ...evolutionFromDisplacement(reference, displacement, regions), alignment, alignedOnRegions };
 }
-

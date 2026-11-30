@@ -161,7 +161,10 @@ export class MeshBvh {
       const right = this.nodes[node * 4 + 1]!;
       for (let a = 0; a < 3; a++) {
         this.bounds[node * 6 + a] = Math.min(this.bounds[left * 6 + a]!, this.bounds[right * 6 + a]!);
-        this.bounds[node * 6 + 3 + a] = Math.max(this.bounds[left * 6 + 3 + a]!, this.bounds[right * 6 + 3 + a]!);
+        this.bounds[node * 6 + 3 + a] = Math.max(
+          this.bounds[left * 6 + 3 + a]!,
+          this.bounds[right * 6 + 3 + a]!,
+        );
       }
     }
   }
@@ -232,8 +235,17 @@ export class MeshBvh {
     const uy = dy / length;
     const uz = dz / length;
     return (
-      this.raycast(fx + ux * epsilon, fy + uy * epsilon, fz + uz * epsilon, ux, uy, uz, scratch, length - 2 * epsilon, true) !==
-      null
+      this.raycast(
+        fx + ux * epsilon,
+        fy + uy * epsilon,
+        fz + uz * epsilon,
+        ux,
+        uy,
+        uz,
+        scratch,
+        length - 2 * epsilon,
+        true,
+      ) !== null
     );
   }
 

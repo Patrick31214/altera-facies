@@ -97,7 +97,11 @@ const CHUNK_JSON = 0x4e4f534a;
 const CHUNK_BIN = 0x004e4942;
 
 /** Extensions a head file may require: the reader understands the first, the others do not affect geometry. */
-export const SUPPORTED_EXTENSIONS: readonly string[] = ['EXT_meshopt_compression', 'EXT_texture_webp', 'MSFT_lod'];
+export const SUPPORTED_EXTENSIONS: readonly string[] = [
+  'EXT_meshopt_compression',
+  'EXT_texture_webp',
+  'MSFT_lod',
+];
 
 function toBytes(data: ArrayBuffer | ArrayBufferView): Uint8Array {
   if (data instanceof Uint8Array) return data;
@@ -171,7 +175,8 @@ export class AccessorReader {
   read(index: number): Float32Array | Uint32Array {
     const accessor = this.doc.json.accessors?.[index];
     if (!accessor) throw new GlbError('bad_accessor', `accessor ${index} does not exist`);
-    if (accessor.sparse !== undefined) throw new GlbError('bad_accessor', 'sparse accessors are not supported');
+    if (accessor.sparse !== undefined)
+      throw new GlbError('bad_accessor', 'sparse accessors are not supported');
     if (accessor.normalized) throw new GlbError('bad_accessor', 'normalised accessors are not supported');
     if (accessor.bufferView === undefined) throw new GlbError('bad_accessor', 'accessor without buffer view');
     const componentSize = COMPONENT_SIZE[accessor.componentType];
@@ -182,7 +187,8 @@ export class AccessorReader {
     const count = accessor.count;
     if (!Number.isInteger(count) || count < 0) throw new GlbError('bad_accessor', 'invalid accessor count');
     const bufferView = this.doc.json.bufferViews?.[accessor.bufferView];
-    if (!bufferView) throw new GlbError('bad_buffer_view', `buffer view ${accessor.bufferView} does not exist`);
+    if (!bufferView)
+      throw new GlbError('bad_buffer_view', `buffer view ${accessor.bufferView} does not exist`);
     const data = this.view(accessor.bufferView, bufferView);
     const elementSize = componentSize * components;
     const stride = bufferView.byteStride ?? elementSize;
@@ -193,7 +199,8 @@ export class AccessorReader {
     }
     const dv = new DataView(data.buffer, data.byteOffset, data.byteLength);
     // Unsigned integers stay exact in a Uint32Array; signed and float components fit a Float32Array exactly.
-    const unsigned = accessor.componentType === 5121 || accessor.componentType === 5123 || accessor.componentType === 5125;
+    const unsigned =
+      accessor.componentType === 5121 || accessor.componentType === 5123 || accessor.componentType === 5125;
     const out = unsigned ? new Uint32Array(count * components) : new Float32Array(count * components);
     for (let i = 0; i < count; i++) {
       const at = base + i * stride;
@@ -307,13 +314,17 @@ function assertIdentity(node: GltfNode) {
   const identity =
     (node.matrix === undefined || node.matrix.every((v, i) => v === (i % 5 === 0 ? 1 : 0))) &&
     (node.translation === undefined || node.translation.every((v) => v === 0)) &&
-    (node.rotation === undefined || (node.rotation.slice(0, 3).every((v) => v === 0) && node.rotation[3] === 1)) &&
+    (node.rotation === undefined ||
+      (node.rotation.slice(0, 3).every((v) => v === 0) && node.rotation[3] === 1)) &&
     (node.scale === undefined || node.scale.every((v) => v === 1));
   if (!identity) throw new GlbError('unsupported_transform', 'head nodes must not carry transforms');
 }
 
 /** Reads a head GLB written by the face engine and returns LOD0 in model topology. */
-export async function readHeadGlb(data: ArrayBuffer | ArrayBufferView, options: ReadHeadOptions = {}): Promise<HeadGlb> {
+export async function readHeadGlb(
+  data: ArrayBuffer | ArrayBufferView,
+  options: ReadHeadOptions = {},
+): Promise<HeadGlb> {
   const doc = parseGlb(data);
   const { json } = doc;
   for (const ext of json.extensionsRequired ?? []) {
@@ -356,7 +367,10 @@ export async function readHeadGlb(data: ArrayBuffer | ArrayBufferView, options: 
   }
   const vertexCount = options.expectedVertexCount ?? max + 1;
   if (max >= vertexCount) {
-    throw new GlbError('bad_model_vertex', `model vertex ${max} exceeds the expected ${vertexCount} vertices`);
+    throw new GlbError(
+      'bad_model_vertex',
+      `model vertex ${max} exceeds the expected ${vertexCount} vertices`,
+    );
   }
   let indices: Uint32Array | null = null;
   if (primitive.indices !== undefined) {

@@ -35,7 +35,11 @@ export const IDENTITY_TRANSFORM: RigidTransform = {
 };
 
 /** Finds R, t minimising Σ w‖R·source_i + t − target_i‖² over the chosen vertices (NaN pairs are skipped). */
-export function rigidAlign(source: Float32Array, target: Float32Array, options: AlignOptions = {}): RigidTransform {
+export function rigidAlign(
+  source: Float32Array,
+  target: Float32Array,
+  options: AlignOptions = {},
+): RigidTransform {
   if (source.length !== target.length || source.length % 3 !== 0) {
     throw new RangeError('source and target must have the same vertex count');
   }
@@ -176,7 +180,9 @@ export function quaternionToMatrix(w: number, x: number, y: number, z: number): 
 }
 
 /** Cyclic Jacobi eigen-decomposition of a symmetric 4 × 4 matrix; returns the eigenvector of the largest eigenvalue. */
-export function largestEigenvector4(matrix: readonly (readonly number[])[]): [number, number, number, number] {
+export function largestEigenvector4(
+  matrix: readonly (readonly number[])[],
+): [number, number, number, number] {
   const a = matrix.map((row) => [...row]);
   const v = [
     [1, 0, 0, 0],

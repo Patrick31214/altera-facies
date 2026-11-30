@@ -119,7 +119,8 @@ export function simulateVolumes(
   targets: readonly VolumeTarget[],
   options: SimulationOptions = {},
 ): SimulationResult {
-  if (regions.vertexRegion.length !== mesh.vertexCount) throw new RangeError('the region map belongs to another topology');
+  if (regions.vertexRegion.length !== mesh.vertexCount)
+    throw new RangeError('the region map belongs to another topology');
   const rings = options.falloffRings ?? 3;
   const merged = new Map<number, number>();
   const requested = new Map<string, number>();
@@ -163,7 +164,9 @@ export function simulateVolumes(
   const solvable = profiles.map((_, s) => M[s]![s]! > 1e-12);
   const heights =
     solveLinear(
-      M.map((row, r) => (solvable[r] ? row.map((v, s) => (solvable[s] ? v : 0)) : row.map((_, s) => (s === r ? 1 : 0)))),
+      M.map((row, r) =>
+        solvable[r] ? row.map((v, s) => (solvable[s] ? v : 0)) : row.map((_, s) => (s === r ? 1 : 0)),
+      ),
       Float64Array.from(profiles.map((p, s) => (solvable[s] ? p.ml : 0))),
     ) ?? new Float64Array(K);
   profiles.forEach((p, s) => {

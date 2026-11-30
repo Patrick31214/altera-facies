@@ -42,7 +42,8 @@ describe('readHeadGlb on the face engine fixture', () => {
     expect(minZ).toBeCloseTo(-0.11477309465408325, 6);
     // Normals are unit length and point away from the head's centre (eye sockets aside).
     const c = [0, 0, 0];
-    for (let v = 0; v < mesh.vertexCount; v++) for (let a = 0; a < 3; a++) c[a] = c[a]! + mesh.positions[v * 3 + a]! / mesh.vertexCount;
+    for (let v = 0; v < mesh.vertexCount; v++)
+      for (let a = 0; a < 3; a++) c[a] = c[a]! + mesh.positions[v * 3 + a]! / mesh.vertexCount;
     let unit = 0;
     let outward = 0;
     for (let v = 0; v < mesh.vertexCount; v++) {
@@ -88,7 +89,9 @@ describe('readHeadGlb on generated files', () => {
   });
 
   it('reads integer model vertex indices and non-indexed primitives', async () => {
-    const head = await readHeadGlb(await tinyHeadGlb({ compress: false, modelVertexType: 'ushort', indices: false }));
+    const head = await readHeadGlb(
+      await tinyHeadGlb({ compress: false, modelVertexType: 'ushort', indices: false }),
+    );
     expect(head.mesh.vertexCount).toBe(4);
     expect(head.mesh.triangles.length).toBe(6);
   });
@@ -128,49 +131,162 @@ describe('readHeadGlb on generated files', () => {
   });
 
   const variants: [string, GlbErrorCode, (j: Record<string, unknown>) => void][] = [
-    ['an unsupported required extension', 'unsupported_extension', (j) => (j.extensionsRequired = ['KHR_draco_mesh_compression'])],
-    ['no _MODEL_VERTEX', 'missing_lod0', (j) => delete (j.meshes as { primitives: { attributes: Record<string, number> }[] }[])[0]!.primitives[0]!.attributes._MODEL_VERTEX],
+    [
+      'an unsupported required extension',
+      'unsupported_extension',
+      (j) => (j.extensionsRequired = ['KHR_draco_mesh_compression']),
+    ],
+    [
+      'no _MODEL_VERTEX',
+      'missing_lod0',
+      (j) =>
+        delete (j.meshes as { primitives: { attributes: Record<string, number> }[] }[])[0]!.primitives[0]!
+          .attributes._MODEL_VERTEX,
+    ],
     ['a missing node', 'missing_lod0', (j) => ((j.nodes as Record<string, unknown>[])[0]!.children = [9])],
     ['no scenes', 'missing_lod0', (j) => delete j.scenes],
-    ['a node cycle without the head', 'missing_lod0', (j) => (j.nodes = [{ children: [1] }, { children: [0] }])],
-    ['a translation', 'unsupported_transform', (j) => ((j.nodes as Record<string, unknown>[])[1]!.translation = [0, 1, 0])],
-    ['a matrix', 'unsupported_transform', (j) => ((j.nodes as Record<string, unknown>[])[1]!.matrix = [2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])],
-    ['a rotation', 'unsupported_transform', (j) => ((j.nodes as Record<string, unknown>[])[1]!.rotation = [0, 1, 0, 0])],
-    ['a scale', 'unsupported_transform', (j) => ((j.nodes as Record<string, unknown>[])[1]!.scale = [1, 2, 1])],
-    ['two primitives', 'unsupported_primitive', (j) => {
-      const mesh = (j.meshes as { primitives: unknown[] }[])[0]!;
-      mesh.primitives.push(mesh.primitives[0]);
-    }],
-    ['lines', 'unsupported_primitive', (j) => ((j.meshes as { primitives: Record<string, unknown>[] }[])[0]!.primitives[0]!.mode = 1)],
-    ['no POSITION', 'bad_accessor', (j) => delete (j.meshes as { primitives: { attributes: Record<string, number> }[] }[])[0]!.primitives[0]!.attributes.POSITION],
-    ['a VEC2 POSITION', 'bad_accessor', (j) => ((j.accessors as Record<string, unknown>[])[0]!.type = 'VEC2')],
-    ['a VEC3 _MODEL_VERTEX', 'bad_accessor', (j) => ((j.accessors as Record<string, unknown>[])[1]!.type = 'VEC3')],
-    ['float indices', 'bad_accessor', (j) => ((j.accessors as Record<string, unknown>[])[2]!.componentType = 5126)],
+    [
+      'a node cycle without the head',
+      'missing_lod0',
+      (j) => (j.nodes = [{ children: [1] }, { children: [0] }]),
+    ],
+    [
+      'a translation',
+      'unsupported_transform',
+      (j) => ((j.nodes as Record<string, unknown>[])[1]!.translation = [0, 1, 0]),
+    ],
+    [
+      'a matrix',
+      'unsupported_transform',
+      (j) =>
+        ((j.nodes as Record<string, unknown>[])[1]!.matrix = [
+          2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1,
+        ]),
+    ],
+    [
+      'a rotation',
+      'unsupported_transform',
+      (j) => ((j.nodes as Record<string, unknown>[])[1]!.rotation = [0, 1, 0, 0]),
+    ],
+    [
+      'a scale',
+      'unsupported_transform',
+      (j) => ((j.nodes as Record<string, unknown>[])[1]!.scale = [1, 2, 1]),
+    ],
+    [
+      'two primitives',
+      'unsupported_primitive',
+      (j) => {
+        const mesh = (j.meshes as { primitives: unknown[] }[])[0]!;
+        mesh.primitives.push(mesh.primitives[0]);
+      },
+    ],
+    [
+      'lines',
+      'unsupported_primitive',
+      (j) => ((j.meshes as { primitives: Record<string, unknown>[] }[])[0]!.primitives[0]!.mode = 1),
+    ],
+    [
+      'no POSITION',
+      'bad_accessor',
+      (j) =>
+        delete (j.meshes as { primitives: { attributes: Record<string, number> }[] }[])[0]!.primitives[0]!
+          .attributes.POSITION,
+    ],
+    [
+      'a VEC2 POSITION',
+      'bad_accessor',
+      (j) => ((j.accessors as Record<string, unknown>[])[0]!.type = 'VEC2'),
+    ],
+    [
+      'a VEC3 _MODEL_VERTEX',
+      'bad_accessor',
+      (j) => ((j.accessors as Record<string, unknown>[])[1]!.type = 'VEC3'),
+    ],
+    [
+      'float indices',
+      'bad_accessor',
+      (j) => ((j.accessors as Record<string, unknown>[])[2]!.componentType = 5126),
+    ],
     ['VEC2 indices', 'bad_accessor', (j) => ((j.accessors as Record<string, unknown>[])[2]!.type = 'VEC2')],
-    ['a short _MODEL_VERTEX', 'bad_accessor', (j) => ((j.accessors as Record<string, unknown>[])[1]!.count = 5)],
-    ['a sparse accessor', 'bad_accessor', (j) => ((j.accessors as Record<string, unknown>[])[0]!.sparse = {})],
-    ['a normalised accessor', 'bad_accessor', (j) => ((j.accessors as Record<string, unknown>[])[0]!.normalized = true)],
-    ['an accessor without view', 'bad_accessor', (j) => delete (j.accessors as Record<string, unknown>[])[0]!.bufferView],
-    ['an unknown component type', 'bad_accessor', (j) => ((j.accessors as Record<string, unknown>[])[2]!.componentType = 5130)],
+    [
+      'a short _MODEL_VERTEX',
+      'bad_accessor',
+      (j) => ((j.accessors as Record<string, unknown>[])[1]!.count = 5),
+    ],
+    [
+      'a sparse accessor',
+      'bad_accessor',
+      (j) => ((j.accessors as Record<string, unknown>[])[0]!.sparse = {}),
+    ],
+    [
+      'a normalised accessor',
+      'bad_accessor',
+      (j) => ((j.accessors as Record<string, unknown>[])[0]!.normalized = true),
+    ],
+    [
+      'an accessor without view',
+      'bad_accessor',
+      (j) => delete (j.accessors as Record<string, unknown>[])[0]!.bufferView,
+    ],
+    [
+      'an unknown component type',
+      'bad_accessor',
+      (j) => ((j.accessors as Record<string, unknown>[])[2]!.componentType = 5130),
+    ],
     ['a negative count', 'bad_accessor', (j) => ((j.accessors as Record<string, unknown>[])[0]!.count = -1)],
-    ['a missing buffer view', 'bad_buffer_view', (j) => ((j.accessors as Record<string, unknown>[])[0]!.bufferView = 7)],
-    ['a too small stride', 'bad_buffer_view', (j) => ((j.bufferViews as Record<string, unknown>[])[0]!.byteStride = 4)],
-    ['an accessor past its view', 'bad_accessor', (j) => ((j.accessors as Record<string, unknown>[])[0]!.byteOffset = 12)],
-    ['a mismatched compressed length', 'bad_buffer_view', (j) => ((j.bufferViews as Record<string, unknown>[])[0]!.byteLength = 60)],
-    ['a corrupt compressed stream', 'bad_buffer_view', (j) => {
-      const ext = (j.bufferViews as { extensions: { EXT_meshopt_compression: Record<string, unknown> } }[])[0]!.extensions
-        .EXT_meshopt_compression;
-      ext.byteLength = 3;
-    }],
-    ['an external buffer', 'bad_buffer_view', (j) => ((j.buffers as Record<string, unknown>[])[0]!.uri = 'head.bin')],
-    ['a view past the binary chunk', 'bad_buffer_view', (j) => {
-      const ext = (j.bufferViews as { extensions: { EXT_meshopt_compression: Record<string, unknown> } }[])[0]!.extensions
-        .EXT_meshopt_compression;
-      ext.byteOffset = 100000;
-    }],
-    ['a reference to the fallback buffer', 'bad_buffer_view', (j) => {
-      delete (j.bufferViews as Record<string, unknown>[])[0]!.extensions;
-    }],
+    [
+      'a missing buffer view',
+      'bad_buffer_view',
+      (j) => ((j.accessors as Record<string, unknown>[])[0]!.bufferView = 7),
+    ],
+    [
+      'a too small stride',
+      'bad_buffer_view',
+      (j) => ((j.bufferViews as Record<string, unknown>[])[0]!.byteStride = 4),
+    ],
+    [
+      'an accessor past its view',
+      'bad_accessor',
+      (j) => ((j.accessors as Record<string, unknown>[])[0]!.byteOffset = 12),
+    ],
+    [
+      'a mismatched compressed length',
+      'bad_buffer_view',
+      (j) => ((j.bufferViews as Record<string, unknown>[])[0]!.byteLength = 60),
+    ],
+    [
+      'a corrupt compressed stream',
+      'bad_buffer_view',
+      (j) => {
+        const ext = (
+          j.bufferViews as { extensions: { EXT_meshopt_compression: Record<string, unknown> } }[]
+        )[0]!.extensions.EXT_meshopt_compression;
+        ext.byteLength = 3;
+      },
+    ],
+    [
+      'an external buffer',
+      'bad_buffer_view',
+      (j) => ((j.buffers as Record<string, unknown>[])[0]!.uri = 'head.bin'),
+    ],
+    [
+      'a view past the binary chunk',
+      'bad_buffer_view',
+      (j) => {
+        const ext = (
+          j.bufferViews as { extensions: { EXT_meshopt_compression: Record<string, unknown> } }[]
+        )[0]!.extensions.EXT_meshopt_compression;
+        ext.byteOffset = 100000;
+      },
+    ],
+    [
+      'a reference to the fallback buffer',
+      'bad_buffer_view',
+      (j) => {
+        delete (j.bufferViews as Record<string, unknown>[])[0]!.extensions;
+      },
+    ],
   ];
 
   for (const [name, code, patch] of variants) {
@@ -259,11 +375,28 @@ describe('AccessorReader', () => {
   });
 
   it('refuses to read without a binary chunk or accessors', () => {
-    const doc = parseGlb(glbFromParts(enc({ asset: { version: '2.0' }, bufferViews: [{ buffer: 0, byteLength: 4 }], accessors: [{ bufferView: 0, componentType: 5126, count: 1, type: 'SCALAR' }] }), null));
+    const doc = parseGlb(
+      glbFromParts(
+        enc({
+          asset: { version: '2.0' },
+          bufferViews: [{ buffer: 0, byteLength: 4 }],
+          accessors: [{ bufferView: 0, componentType: 5126, count: 1, type: 'SCALAR' }],
+        }),
+        null,
+      ),
+    );
     expectSyncCode(() => new AccessorReader(doc).read(0), 'bad_buffer_view');
     const bare = parseGlb(glbFromParts(enc({ asset: { version: '2.0' } }), null));
     expectSyncCode(() => new AccessorReader(bare).read(0), 'bad_accessor');
-    const noViews = parseGlb(glbFromParts(enc({ asset: { version: '2.0' }, accessors: [{ bufferView: 0, componentType: 5126, count: 1, type: 'SCALAR' }] }), null));
+    const noViews = parseGlb(
+      glbFromParts(
+        enc({
+          asset: { version: '2.0' },
+          accessors: [{ bufferView: 0, componentType: 5126, count: 1, type: 'SCALAR' }],
+        }),
+        null,
+      ),
+    );
     expectSyncCode(() => new AccessorReader(noViews).read(0), 'bad_buffer_view');
   });
 });
@@ -272,7 +405,11 @@ describe('parseGlb', () => {
   const valid = () => glbFromParts(enc({ asset: { version: '2.0' } }), new Uint8Array(4));
 
   it('splits the chunks and skips unknown ones', () => {
-    const doc = parseGlb(glbFromParts(enc({ asset: { version: '2.0' } }), Uint8Array.from([1, 2, 3, 4]), [{ type: 0x12345678, bytes: new Uint8Array(4) }]));
+    const doc = parseGlb(
+      glbFromParts(enc({ asset: { version: '2.0' } }), Uint8Array.from([1, 2, 3, 4]), [
+        { type: 0x12345678, bytes: new Uint8Array(4) },
+      ]),
+    );
     expect(doc.json.asset.version).toBe('2.0');
     expect([...doc.bin!]).toEqual([1, 2, 3, 4]);
     expect(parseGlb(glbFromParts(enc({ asset: { version: '2.0' } }), null)).bin).toBeNull();
@@ -299,7 +436,9 @@ describe('parseGlb', () => {
     const binFirst = valid();
     new DataView(binFirst.buffer).setUint32(16, 0x004e4942, true);
     expectSyncCode(() => parseGlb(binFirst), 'bad_chunk');
-    const twoBins = glbFromParts(enc({ asset: { version: '2.0' } }), new Uint8Array(4), [{ type: 0x004e4942, bytes: new Uint8Array(4) }]);
+    const twoBins = glbFromParts(enc({ asset: { version: '2.0' } }), new Uint8Array(4), [
+      { type: 0x004e4942, bytes: new Uint8Array(4) },
+    ]);
     expectSyncCode(() => parseGlb(twoBins), 'bad_chunk');
     const headerOnly = new Uint8Array(20);
     const hv = new DataView(headerOnly.buffer);
@@ -314,7 +453,10 @@ describe('parseGlb', () => {
     expectSyncCode(() => parseGlb(glbFromParts(Uint8Array.from([0xff, 0xfe, 0x7b, 0x7d]), null)), 'bad_json');
     expectSyncCode(() => parseGlb(glbFromParts(enc([1, 2]), null)), 'bad_json');
     expectSyncCode(() => parseGlb(glbFromParts(enc(null), null)), 'bad_json');
-    expectSyncCode(() => parseGlb(glbFromParts(enc({ asset: { version: '1.0' } }), null)), 'unsupported_version');
+    expectSyncCode(
+      () => parseGlb(glbFromParts(enc({ asset: { version: '1.0' } }), null)),
+      'unsupported_version',
+    );
     expectSyncCode(() => parseGlb(glbFromParts(enc({ asset: null }), null)), 'unsupported_version');
     expectSyncCode(() => parseGlb(glbFromParts(enc({}), null)), 'unsupported_version');
   });
