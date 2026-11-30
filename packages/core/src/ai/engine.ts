@@ -420,7 +420,7 @@ export async function readConversation(base: ExecutionBase, conversationId: stri
   for (const m of rows) {
     const stored = JSON.parse(await base.services.crypto.decrypt(m.contentCiphertext, aadFor('ai_messages', 'content', m.id))) as StoredContent;
     if (m.role === 'user') {
-      const content = typeof stored.content === 'string' ? stored.content : stored.content.filter((b) => b.type === 'text').map((b) => (b as Anthropic.TextBlockParam).text).filter((t) => !t.startsWith('<context>')).join('\n');
+      const content = typeof stored.content === 'string' ? stored.content : stored.content.filter((b) => b.type === 'text').map((b) => (b).text).filter((t) => !t.startsWith('<context>')).join('\n');
       if (content) out.push({ id: m.id, role: 'user', text: content, blocks: [], suggestions: [], proposalIds: [], createdAt: m.createdAt.toISOString() });
     } else if (stored.display) {
       out.push({ id: m.id, role: 'assistant', text: stored.display.text, blocks: stored.display.blocks, suggestions: stored.display.suggestions, proposalIds: m.proposalIds, createdAt: m.createdAt.toISOString() });

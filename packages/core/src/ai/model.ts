@@ -77,8 +77,8 @@ export class AnthropicModelClient implements AiModelClient {
           model: request.model ?? this.defaultModel,
           max_tokens: request.maxTokens,
           system: request.system,
-          tools: request.tools as Anthropic.Beta.BetaTool[],
-          messages: request.messages as Anthropic.Beta.BetaMessageParam[],
+          tools: request.tools,
+          messages: request.messages,
           output_config: { effort: request.effort },
           ...(this.fallback ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const } : {}),
         },
@@ -118,17 +118,17 @@ export class ScriptedAiClient implements AiModelClient {
     this.script.push(step);
     return this;
   }
-  async create(request: AiModelRequest): Promise<AiModelResponse> {
+  create(request: AiModelRequest): Promise<AiModelResponse> {
     this.requests.push(request);
     const step = this.script.shift();
-    if (!step) throw new AppError('ai_unavailable', { details: { reason: 'script_exhausted' } });
+    if (!step) return Promise.reject(new AppError('ai_unavailable', { details: { reason: 'script_exhausted' } }));
     const out = step(request, this.requests.length);
     for (const b of out.content) if (b.type === 'text') request.onText?.(b.text);
-    return {
+    return Promise.resolve({
       model: out.model ?? this.defaultModel,
       content: out.content,
       stopReason: out.stopReason ?? (out.content.some((b) => b.type === 'tool_use') ? 'tool_use' : 'end_turn'),
       usage: out.usage ?? { inputTokens: 1000, outputTokens: 200, cacheReadTokens: 0, cacheWriteTokens: 0 },
-    };
+    });
   }
 }

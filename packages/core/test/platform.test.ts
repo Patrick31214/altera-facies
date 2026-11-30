@@ -180,11 +180,11 @@ describe('notifications', () => {
   class FakePush implements PushSender {
     sent: { endpoint: string; payload: Record<string, unknown> }[] = [];
     mode: 'ok' | 'gone' | 'fail' = 'ok';
-    async send(target: { endpoint: string }, payload: string) {
-      if (this.mode === 'gone') return { ok: false as const, gone: true, error: '410 Gone' };
-      if (this.mode === 'fail') return { ok: false as const, gone: false, error: '503' };
+    send(target: { endpoint: string }, payload: string) {
+      if (this.mode === 'gone') return Promise.resolve({ ok: false as const, gone: true, error: '410 Gone' });
+      if (this.mode === 'fail') return Promise.resolve({ ok: false as const, gone: false, error: '503' });
       this.sent.push({ endpoint: target.endpoint, payload: JSON.parse(payload) as Record<string, unknown> });
-      return { ok: true as const };
+      return Promise.resolve({ ok: true as const });
     }
   }
   const push = new FakePush();

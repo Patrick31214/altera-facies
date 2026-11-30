@@ -1,6 +1,7 @@
 import { envInt, nodeEnv, parseEnv } from '@af/config/env';
 import { parseKeyList } from '@af/core';
 import { z } from 'zod';
+import { platformEnvShape } from '@af/platform';
 
 const key32 = z.string().transform((v, ctx) => {
   const b = Buffer.from(v, 'base64');
@@ -35,6 +36,8 @@ export const workerEnvSchema = z
     WORKER_CONCURRENCY: envInt(8),
     WORKER_HEALTH_PORT: envInt(4100),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+    // Build 2 (platform layer)
+    ...platformEnvShape,
   })
   .superRefine((env, ctx) => {
     if (env.MAIL_TRANSPORT === 'smtp' && !env.SMTP_URL) ctx.addIssue({ code: 'custom', path: ['SMTP_URL'], message: 'required for MAIL_TRANSPORT=smtp' });

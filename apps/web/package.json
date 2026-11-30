@@ -10,7 +10,9 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "test:e2e": "playwright test --trace off"
+    "test:e2e": "playwright test --trace off",
+    "predev": "node ../../packages/pwa/scripts/build-sw.mjs .",
+    "prebuild": "node ../../packages/pwa/scripts/build-sw.mjs ."
   },
   "dependencies": {
     "@af/config": "workspace:*",
@@ -21,7 +23,8 @@
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "server-only": "0.0.1"
+    "server-only": "0.0.1",
+    "@af/pwa": "workspace:*"
   },
   "devDependencies": {
     "@af/testing": "workspace:*",

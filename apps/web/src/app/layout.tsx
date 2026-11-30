@@ -1,4 +1,6 @@
 import '@af/ui/styles.css';
+import '@af/pwa/styles.css';
+import '@/features/platform/platform.css';
 import './app.css';
 import { BRAND_NAME } from '@af/config/brand';
 import type { Metadata, Viewport } from 'next';
@@ -11,9 +13,21 @@ export const metadata: Metadata = {
   title: { default: BRAND_NAME, template: `%s · ${BRAND_NAME}` },
   applicationName: BRAND_NAME,
   robots: { index: false, follow: false },
+  // Build 2: installable PWA (manifest from app/manifest.ts; icons generated from the logo).
+  appleWebApp: { capable: true, title: BRAND_NAME, statusBarStyle: 'default' },
+  icons: { apple: '/pwa/apple-touch-icon.png' },
+  formatDetection: { telephone: false },
 };
 
-export const viewport: Viewport = { themeColor: '#F4F0EB', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#F4F0EB' },
+    { media: '(prefers-color-scheme: dark)', color: '#0A0B0F' },
+  ],
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const [locale, session, selection] = await Promise.all([getLocale(), getSession(), tenantSelection()]);

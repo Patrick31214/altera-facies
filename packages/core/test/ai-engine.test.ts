@@ -21,7 +21,7 @@ type Reply = {
 };
 
 const toolUse = (id: string, name: string, input: unknown): Anthropic.ToolUseBlock => ({ type: 'tool_use', id, name, input, caller: { type: 'direct' } }) as unknown as Anthropic.ToolUseBlock;
-const text = (t: string): Anthropic.TextBlock => ({ type: 'text', text: t, citations: null }) as Anthropic.TextBlock;
+const text = (t: string): Anthropic.TextBlock => ({ type: 'text', text: t, citations: null });
 
 beforeAll(async () => {
   h = await createHarness('aiengine');
@@ -80,7 +80,7 @@ describe('AI engine (laws 8, 15, 17)', () => {
       .push(() => ({ content: [toolUse('p1', toolNameOf('org.clinic.update'), { input: { clinicId: c.clinicId, name: 'Aurora Centro' }, rationale: 'Nome incompleto.' })] }))
       .push((req) => {
         const r = req.messages[req.messages.length - 1]!.content as Anthropic.ToolResultBlockParam[];
-        expect(String(r[0]?.content)).toContain('NOT been executed');
+        expect(r[0]?.content).toContain('NOT been executed');
         return { content: [text('Preparei a alteração para você confirmar.')] };
       });
     const reply = await call<Reply>(h, 'copilot.messages.create', { message: 'Renomeie a unidade', inputMode: 'voice' }, { session: owner, tenant: c.tenant });

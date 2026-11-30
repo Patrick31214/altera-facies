@@ -4,18 +4,20 @@ import * as common from './areas/common';
 import * as founder from './areas/founder';
 import * as shell from './areas/shell';
 import * as team from './areas/team';
+// Build 2
+import * as platform from './areas/platform';
 import type { Locale } from './types';
 
 export * from './types';
 
-const ptBR = { ...common.ptBR, ...shell.ptBR, ...auth.ptBR, ...account.ptBR, ...team.ptBR, ...founder.ptBR };
+const ptBR = { ...common.ptBR, ...shell.ptBR, ...auth.ptBR, ...account.ptBR, ...team.ptBR, ...founder.ptBR, ...platform.ptBR };
 export type MessageKey = keyof typeof ptBR;
 export type Messages = Record<MessageKey, string>;
 
 export const catalogs: Record<Locale, Messages> = {
   'pt-BR': ptBR,
-  en: { ...common.en, ...shell.en, ...auth.en, ...account.en, ...team.en, ...founder.en },
-  es: { ...common.es, ...shell.es, ...auth.es, ...account.es, ...team.es, ...founder.es },
+  en: { ...common.en, ...shell.en, ...auth.en, ...account.en, ...team.en, ...founder.en, ...platform.en },
+  es: { ...common.es, ...shell.es, ...auth.es, ...account.es, ...team.es, ...founder.es, ...platform.es },
 };
 
 export type TParams = Record<string, string | number>;

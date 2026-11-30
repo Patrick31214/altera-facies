@@ -4,7 +4,7 @@ import { CopilotBar } from '@af/ui';
 import { useRouter } from 'next/navigation';
 import { useT } from '@/lib/app-context';
 
-/** The Copilot entry (screen 1). The Copilot engine arrives in a later build: it opens "Em breve". */
+/** The Copilot entry (screen 1): opens the Copilot over the current page. */
 export function CopilotEntry() {
   const router = useRouter();
   const t = useT();

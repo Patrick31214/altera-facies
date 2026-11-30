@@ -1,4 +1,5 @@
 import type { Tx } from '@af/db';
+import type { Services } from '../actions/types';
 
 /**
  * File kinds: what may be uploaded, by whom, how big, which real content types, whether it is
@@ -42,7 +43,8 @@ export function fileKinds(): FileKind[] {
 }
 
 const MB = 1024 * 1024;
-const IMAGES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'image/avif'];
+// HEIC/HEIF (HEVC) is not decodable with the bundled, patent-free codecs: browsers and the app send JPEG.
+const IMAGES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 const PHOTO_WIDTHS = [320, 640, 1280, 2048];
 
 defineFileKind({ kind: 'scan_package', clinical: true, uploadPermission: 'files.scan_package.upload', readPermission: 'files.scan_package.read', maxBytes: 150 * MB, contentTypes: ['application/zip'], declaredContentTypes: ['application/vnd.afscan+zip'], requiresPatient: true, consentPurpose: 'face_capture' });
@@ -72,4 +74,14 @@ export function clinicalFileHooks(): ClinicalFileHooks {
       hasConsent: () => Promise.resolve(false),
     }
   );
+}
+
+/** Runs in the worker once a file passed the scan and is available (e.g. link a photo, start a transcription). */
+export type FileReadyHook = (services: Services, object: { id: string; organizationId: string | null; clinicId: string | null; kind: string; patientId: string | null; ownerType: string | null; ownerId: string | null; createdBy: string | null; metadata: Record<string, string> }) => Promise<void>;
+const READY = new Map<string, FileReadyHook[]>();
+export function onFileReady(kind: string, hook: FileReadyHook): void {
+  READY.set(kind, [...(READY.get(kind) ?? []), hook]);
+}
+export function fileReadyHooks(kind: string): FileReadyHook[] {
+  return READY.get(kind) ?? [];
 }

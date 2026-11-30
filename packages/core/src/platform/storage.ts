@@ -25,9 +25,9 @@ export interface ObjectStorage {
 export class MemoryObjectStorage implements ObjectStorage {
   readonly objects = new Map<string, { body: Buffer; contentType: string }>();
 
-  async put(key: string, body: Buffer, opts: { contentType: string }) {
+  put(key: string, body: Buffer, opts: { contentType: string }) {
     this.objects.set(key, { body: Buffer.from(body), contentType: opts.contentType });
-    return { etag: etagOf(body) };
+    return Promise.resolve({ etag: etagOf(body) });
   }
 
   async putStream(key: string, body: Readable, opts: { contentType: string }) {
@@ -43,19 +43,20 @@ export class MemoryObjectStorage implements ObjectStorage {
     return R.from([await this.getBuffer(key)]);
   }
 
-  async getBuffer(key: string): Promise<Buffer> {
+  getBuffer(key: string): Promise<Buffer> {
     const o = this.objects.get(key);
-    if (!o) throw Object.assign(new Error(`no such key ${key}`), { code: 'NoSuchKey' });
-    return Buffer.from(o.body);
+    if (!o) return Promise.reject(Object.assign(new Error(`no such key ${key}`), { code: 'NoSuchKey' }));
+    return Promise.resolve(Buffer.from(o.body));
   }
 
-  async head(key: string) {
+  head(key: string) {
     const o = this.objects.get(key);
-    return o ? { byteSize: o.body.length, etag: etagOf(o.body) } : null;
+    return Promise.resolve(o ? { byteSize: o.body.length, etag: etagOf(o.body) } : null);
   }
 
-  async deleteTransient(key: string) {
+  deleteTransient(key: string) {
     this.objects.delete(key);
+    return Promise.resolve();
   }
 }
 

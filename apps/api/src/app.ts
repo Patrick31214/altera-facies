@@ -28,6 +28,9 @@ import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest }
 import type { Redis } from 'ioredis';
 import type { Logger } from 'pino';
 import { Metrics } from './metrics';
+// Build 2
+import type { ValkeyRealtimeSubscriber } from '@af/platform';
+import { registerPlatformRoutes } from './platform';
 
 export interface AppOptions {
   readonly services: Services;
@@ -43,6 +46,8 @@ export interface AppOptions {
   readonly routeRateLimitMultiplier?: number;
   readonly version: string;
   readonly metricsToken?: string | undefined;
+  /** Build 2: realtime fan-out (the WebSocket is not registered without it). */
+  readonly realtimeSubscriber?: ValkeyRealtimeSubscriber;
 }
 
 declare module 'fastify' {
@@ -118,7 +123,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
 
   app.addHook('onSend', async (req, reply, payload) => {
     reply.header('x-request-id', req.id);
-    reply.header('cache-control', 'no-store');
+    if (!reply.hasHeader('cache-control')) reply.header('cache-control', 'no-store');
     return payload;
   });
   app.addHook('onResponse', async (req, reply) => {
@@ -212,12 +217,19 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   const openapi = buildOpenApi(registry, { version: opts.version, serverUrl: '/v1' });
   app.get('/v1/openapi.json', { config: { rateLimit: false } }, () => openapi);
 
+  // ── Build 2: binary bodies (upload parts), signed file content, realtime ─────────────
+  app.addContentTypeParser('application/octet-stream', { parseAs: 'buffer', bodyLimit: 6 * 1024 * 1024 }, (_req, body, done) => done(null, body));
+  if (opts.realtimeSubscriber) {
+    await registerPlatformRoutes(app as unknown as FastifyInstance, { services, subscriber: opts.realtimeSubscriber, allowedOrigins: opts.allowedOrigins, sessionCookieName: names.session });
+  }
+
   // ── Every action becomes a route under /v1 ────────────────────────────────────────
   for (const action of registry.all()) {
     const url = `/v1${action.path.replace(/\{(\w+)\}/g, ':$1')}`;
     app.route({
       method: action.method,
       url,
+      ...(action.rawBody ? { bodyLimit: action.rawBody.maxBytes + 1024 } : {}),
       config: action.rateLimit
         ? {
             rateLimit: {
@@ -233,9 +245,16 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   }
 
   async function handle(action: AnyAction, req: FastifyRequest, reply: FastifyReply) {
+    // Build 2: binary bodies travel as ctx.rawBody; their other inputs come from headers.
+    const rawBody = action.rawBody ? (Buffer.isBuffer(req.body) ? req.body : null) : null;
+    if (action.rawBody && !rawBody) throw new AppError('bad_request', { details: { reason: 'octet_stream_required' } });
+    const fromHeaders = action.rawBody
+      ? Object.fromEntries(Object.entries(action.rawBody.headers ?? {}).map(([field, h]) => [field, req.headers[h.toLowerCase()]]))
+      : {};
     const raw = {
       ...(req.query as Record<string, unknown>),
-      ...(action.method === 'GET' || action.method === 'DELETE' ? {} : ((req.body as Record<string, unknown> | null) ?? {})),
+      ...(action.method === 'GET' || action.method === 'DELETE' || action.rawBody ? {} : ((req.body as Record<string, unknown> | null) ?? {})),
+      ...fromHeaders,
       ...(req.params as Record<string, unknown>),
     };
     const header = (name: string) => {
@@ -253,6 +272,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
         tenant,
         request: { requestId: req.id, ip: req.ip, userAgent: header('user-agent'), deviceUuid: req.deviceUuid },
         locale: req.locale,
+        rawBody,
       });
     const idemKey = header('idempotency-key');
     const status = action.successStatus ?? (action.method === 'POST' ? 201 : 200);

@@ -10,7 +10,7 @@ export const emailSend = defineJob({
     to: z.email(),
     subject: z.string().min(1).max(300),
     text: z.string().min(1).max(20_000),
-    kind: z.enum(['invitation', 'password_reset', 'security_notice', 'spend_alert']),
+    kind: z.enum(['invitation', 'password_reset', 'security_notice', 'spend_alert', 'notification']),
   }),
   idempotencyKey: (d) => d.messageId,
   attempts: 10,
@@ -65,4 +65,43 @@ export const spendAlerts = defineJob({
   repeat: { pattern: '*/15 * * * *' },
 });
 
-export const ALL_JOBS = [emailSend, partitionsEnsure, authCleanup, proposalsExpire, reencrypt, spendAlerts];
+// ── Build 2 (platform layer and clinic modules) ─────────────────────────────────
+/** Sniffs, scans (ClamAV), strips metadata, builds derivatives and encrypts an uploaded file. */
+export const mediaProcess = defineJob({
+  name: 'media.process',
+  queue: 'media',
+  schema: z.object({ objectId: z.uuid() }),
+  idempotencyKey: (d) => d.objectId,
+  attempts: 10,
+  backoffMs: 15_000,
+  timeoutMs: 10 * 60_000,
+  audit: 'failures',
+});
+
+/** Delivers one notification on Web Push and e-mail (preferences, quiet hours, retries). */
+export const notificationsDeliver = defineJob({
+  name: 'notifications.deliver',
+  queue: 'notifications',
+  schema: z.object({ notificationId: z.uuid(), channel: z.enum(['all', 'push', 'email']).default('all'), after: z.string().optional() }),
+  idempotencyKey: (d) => `${d.notificationId}:${d.channel}:${d.after ?? 'now'}`,
+  attempts: 8,
+  backoffMs: 10_000,
+});
+
+/** Expires stale uploads and removes their staging parts (transient blobs). */
+export const uploadsExpire = defineJob({
+  name: 'maintenance.uploads_expire',
+  queue: 'maintenance',
+  schema: z.object({ runAt: z.string() }),
+  idempotencyKey: (d) => d.runAt,
+  repeat: { pattern: '23 * * * *' },
+});
+
+export const BUILD2_JOBS = [mediaProcess, notificationsDeliver, uploadsExpire];
+
+export const ALL_JOBS = [emailSend, partitionsEnsure, authCleanup, proposalsExpire, reencrypt, spendAlerts, ...BUILD2_JOBS];
+
+/** The job definition for a name (the domain enqueues by name through core's JobEnqueuer). */
+export function jobByName(name: string) {
+  return ALL_JOBS.find((j) => j.name === name);
+}

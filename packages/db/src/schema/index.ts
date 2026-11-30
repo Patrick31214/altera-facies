@@ -7,3 +7,4 @@ export * from './platform';
 export * from './storage';
 export * from './notifications';
 export * from './ai';
+export * from './clinical';

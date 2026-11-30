@@ -26,8 +26,9 @@ export interface RealtimePublisher {
 
 export class MemoryRealtime implements RealtimePublisher {
   readonly published: { channel: string; event: RealtimeEvent }[] = [];
-  async publish(channel: string, event: RealtimeEvent): Promise<void> {
+  publish(channel: string, event: RealtimeEvent): Promise<void> {
     this.published.push({ channel, event });
+    return Promise.resolve();
   }
 }
 

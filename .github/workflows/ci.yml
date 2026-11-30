@@ -68,9 +68,27 @@ jobs:
         ports: ['6379:6379']
         options: >-
           --health-cmd "valkey-cli ping" --health-interval 5s --health-timeout 3s --health-retries 20
+      # Build 2: object storage and malware scanning for the platform layer.
+      minio:
+        image: bitnamilegacy/minio:2025.7.23
+        env:
+          MINIO_ROOT_USER: minioadmin
+          MINIO_ROOT_PASSWORD: minioadmin
+          MINIO_DEFAULT_BUCKETS: af-test
+        ports: ['9000:9000']
+        options: >-
+          --health-cmd "curl -fs http://127.0.0.1:9000/minio/health/live" --health-interval 5s --health-timeout 3s --health-retries 30
+      clamav:
+        image: clamav/clamav:1.4
+        ports: ['3310:3310']
+        options: >-
+          --health-cmd "clamdcheck.sh" --health-interval 10s --health-timeout 10s --health-retries 40
     env:
       TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
       TEST_REDIS_URL: redis://127.0.0.1:6379
+      # Build 2
+      TEST_S3_URL: http://minioadmin:minioadmin@127.0.0.1:9000/af-test
+      TEST_CLAMAV_URL: tcp://127.0.0.1:3310
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -122,8 +140,30 @@ jobs:
         ports: ['6379:6379']
         options: >-
           --health-cmd "valkey-cli ping" --health-interval 5s --health-timeout 3s --health-retries 20
+      # Build 2: object storage and malware scanning
+      minio:
+        image: bitnamilegacy/minio:2025.7.23
+        env:
+          MINIO_ROOT_USER: minioadmin
+          MINIO_ROOT_PASSWORD: minioadmin
+          MINIO_DEFAULT_BUCKETS: altera-e2e
+        ports: ['9000:9000']
+        options: >-
+          --health-cmd "curl -fs http://127.0.0.1:9000/minio/health/live" --health-interval 5s --health-timeout 3s --health-retries 30
+      clamav:
+        image: clamav/clamav:1.4
+        ports: ['3310:3310']
+        options: >-
+          --health-cmd "clamdcheck.sh" --health-interval 10s --health-timeout 10s --health-retries 40
     env:
       NODE_ENV: test
+      # Build 2: platform layer
+      S3_ENDPOINT: http://127.0.0.1:9000
+      S3_BUCKET: altera-e2e
+      S3_ACCESS_KEY: minioadmin
+      S3_SECRET_KEY: minioadmin
+      S3_SSE: none
+      CLAMAV_URL: tcp://127.0.0.1:3310
       DATABASE_ADMIN_URL: postgres://postgres:postgres@127.0.0.1:5432/altera
       DATABASE_APP_USER: af_api
       DATABASE_APP_PASSWORD: af_api_ci

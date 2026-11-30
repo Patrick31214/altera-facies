@@ -832,6 +832,274 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/copilot/conversations/{conversationId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Uma conversa com o Copilot
+     * @description A Copilot conversation
+     */
+    get: operations['copilotConversationsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/copilot/conversations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Minhas conversas com o Copilot
+     * @description My Copilot conversations
+     */
+    get: operations['copilotConversationsList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/copilot/messages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Perguntar ao Copilot
+     * @description Ask the Copilot
+     */
+    post: operations['copilotMessagesCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/files/{objectId}/link': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Gerar um link temporário para um arquivo
+     * @description Create a temporary link to a file
+     */
+    post: operations['filesLinkCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications/devices': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Aparelhos com notificações
+     * @description Devices with notifications
+     */
+    get: operations['notificationsDevicesList'];
+    put?: never;
+    /**
+     * Ativar notificações neste aparelho
+     * @description Turn on notifications on this device
+     */
+    post: operations['notificationsDevicesSubscribe'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications/devices/{subscriptionId}/remove': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Remover este aparelho
+     * @description Remove this device
+     */
+    post: operations['notificationsDevicesRemove'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications/devices/{subscriptionId}/test': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Enviar notificação de teste
+     * @description Send a test notification
+     */
+    post: operations['notificationsDevicesTest'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Minhas notificações
+     * @description My notifications
+     */
+    get: operations['notificationsList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications/preferences': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Preferências de notificação
+     * @description Notification preferences
+     */
+    get: operations['notificationsPreferencesGet'];
+    /**
+     * Alterar preferências de notificação
+     * @description Change notification preferences
+     */
+    put: operations['notificationsPreferencesUpdate'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications/push/config': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Configuração de notificações push
+     * @description Push notification settings
+     */
+    get: operations['notificationsPushConfig'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications/{notificationId}/read': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Marcar notificação como lida
+     * @description Mark a notification as read
+     */
+    post: operations['notificationsRead'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications/read-all': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Marcar todas como lidas
+     * @description Mark all as read
+     */
+    post: operations['notificationsReadAll'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications/unread-count': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Notificações não lidas
+     * @description Unread notifications
+     */
+    get: operations['notificationsUnreadCount'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/org/audit': {
     parameters: {
       query?: never;
@@ -2148,6 +2416,86 @@ export interface paths {
     patch: operations['teamRoleUpdate'];
     trace?: never;
   };
+  '/uploads/{uploadId}/complete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Concluir o envio de um arquivo
+     * @description Complete a file upload
+     */
+    post: operations['uploadsComplete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/uploads': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Iniciar o envio de um arquivo
+     * @description Start uploading a file
+     */
+    post: operations['uploadsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/uploads/{uploadId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Situação de um envio
+     * @description Upload status
+     */
+    get: operations['uploadsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/uploads/{uploadId}/parts/{partNumber}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Enviar uma parte de um arquivo
+     * @description Upload one part of a file
+     */
+    put: operations['uploadsPartsPut'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2194,7 +2542,30 @@ export interface components {
           | 'device_mismatch'
           | 'unsupported'
           | 'internal_error'
-          | 'service_unavailable';
+          | 'service_unavailable'
+          | 'upload_expired'
+          | 'checksum_mismatch'
+          | 'file_too_large'
+          | 'content_type_not_allowed'
+          | 'file_not_ready'
+          | 'file_rejected'
+          | 'consent_required'
+          | 'ai_unavailable'
+          | 'ai_refused'
+          | 'record_signed'
+          | 'insufficient_stock'
+          | 'lot_expired'
+          | 'schedule_conflict'
+          | 'invalid_state'
+          | 'otp_invalid'
+          | 'link_expired'
+          | 'link_revoked'
+          | 'acknowledgement_required'
+          | 'channel_not_connected'
+          | 'messaging_window_closed'
+          | 'signature_failed'
+          | 'provider_error'
+          | 'webhook_invalid';
         message: string;
         details: {
           [key: string]: unknown;
@@ -3978,6 +4349,702 @@ export interface operations {
             provider: {
               connected: boolean;
             };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  copilotConversationsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        conversationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            title: string | null;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              role: 'user' | 'assistant';
+              text: string | null;
+              blocks: (
+                | {
+                    /** @constant */
+                    type: 'stock_check';
+                    title: string;
+                    lines: {
+                      label: string;
+                      needed: string;
+                      available: number;
+                      sufficient: boolean;
+                    }[];
+                  }
+                | {
+                    /** @constant */
+                    type: 'metrics';
+                    title: string;
+                    primary: {
+                      label: string;
+                      value: {
+                        amountCents: number;
+                        currency: string;
+                      };
+                      caption: string | null;
+                    };
+                    secondary?: {
+                      label: string;
+                      value: {
+                        amountCents: number;
+                        currency: string;
+                      };
+                      caption: string | null;
+                    } | null;
+                  }
+                | {
+                    /** @constant */
+                    type: 'list';
+                    title: string;
+                    items: {
+                      title: string;
+                      subtitle: string | null;
+                      link: string | null;
+                    }[];
+                  }
+              )[];
+              suggestions: string[];
+              proposals: {
+                /** Format: uuid */
+                id: string;
+                actionId: string;
+                input: unknown;
+                rationale: string;
+                summary: string;
+                effects: string[];
+                cost: {
+                  amountCents: number;
+                  currency: string;
+                } | null;
+                /** @enum {string} */
+                status: 'pending' | 'confirmed' | 'rejected' | 'executed' | 'failed' | 'expired';
+                /** Format: date-time */
+                createdAt: string;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  copilotConversationsList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              purpose: string;
+              title: string | null;
+              messageCount: number;
+              lastMessageAt: string | null;
+              cost: {
+                amountCents: number;
+                currency: string;
+              };
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  copilotMessagesCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          conversationId?: string | null;
+          message: string;
+          /**
+           * @default text
+           * @enum {string}
+           */
+          inputMode?: 'text' | 'voice';
+          /** @enum {string} */
+          locale?: 'pt-BR' | 'en' | 'es';
+          streamId?: string;
+          page?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            conversationId: string;
+            /** Format: uuid */
+            messageId: string;
+            text: string | null;
+            blocks: (
+              | {
+                  /** @constant */
+                  type: 'stock_check';
+                  title: string;
+                  lines: {
+                    label: string;
+                    needed: string;
+                    available: number;
+                    sufficient: boolean;
+                  }[];
+                }
+              | {
+                  /** @constant */
+                  type: 'metrics';
+                  title: string;
+                  primary: {
+                    label: string;
+                    value: {
+                      amountCents: number;
+                      currency: string;
+                    };
+                    caption: string | null;
+                  };
+                  secondary?: {
+                    label: string;
+                    value: {
+                      amountCents: number;
+                      currency: string;
+                    };
+                    caption: string | null;
+                  } | null;
+                }
+              | {
+                  /** @constant */
+                  type: 'list';
+                  title: string;
+                  items: {
+                    title: string;
+                    subtitle: string | null;
+                    link: string | null;
+                  }[];
+                }
+            )[];
+            proposals: {
+              /** Format: uuid */
+              id: string;
+              actionId: string;
+              input: unknown;
+              rationale: string;
+              summary: string;
+              effects: string[];
+              cost: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              /** @enum {string} */
+              status: 'pending' | 'confirmed' | 'rejected' | 'executed' | 'failed' | 'expired';
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            suggestions: string[];
+            cost: {
+              amountCents: number;
+              currency: string;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  filesLinkCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        objectId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @default original */
+          variant?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** @enum {string} */
+            status: 'processing' | 'available' | 'quarantined' | 'rejected';
+            contentType: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  notificationsDevicesList: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              label: string;
+              platform: string | null;
+              /** @enum {string} */
+              app: 'web' | 'portal';
+              /** @enum {string} */
+              status: 'active' | 'expired' | 'removed';
+              current: boolean;
+              /** Format: date-time */
+              createdAt: string;
+              lastSuccessAt: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  notificationsDevicesSubscribe: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uri */
+          endpoint: string;
+          keys: {
+            p256dh: string;
+            auth: string;
+          };
+          /**
+           * @default web
+           * @enum {string}
+           */
+          app?: 'web' | 'portal';
+          label?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            platform: string | null;
+            /** @enum {string} */
+            app: 'web' | 'portal';
+            /** @enum {string} */
+            status: 'active' | 'expired' | 'removed';
+            current: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            lastSuccessAt: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  notificationsDevicesRemove: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        subscriptionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  notificationsDevicesTest: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        subscriptionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  notificationsList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        unread?: boolean;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              category: string;
+              /** @enum {string} */
+              priority: 'low' | 'normal' | 'high' | 'urgent';
+              title: string;
+              body: string | null;
+              link: string;
+              organizationId: string | null;
+              clinicId: string | null;
+              readAt: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            nextCursor: string | null;
+            unreadCount: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  notificationsPreferencesGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            categories: {
+              category: string;
+              label: string;
+              description: string;
+              required: boolean;
+              urgent: boolean;
+              inApp: boolean;
+              push: boolean;
+              email: boolean;
+            }[];
+            quietHours: {
+              enabled: boolean;
+              start: string;
+              end: string;
+              timeZone: string;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  notificationsPreferencesUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @default [] */
+          categories?: {
+            category: string;
+            inApp: boolean;
+            push: boolean;
+            email: boolean;
+          }[];
+          quietHours?: {
+            enabled: boolean;
+            start: string;
+            end: string;
+            timeZone: string;
+          };
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            categories: {
+              category: string;
+              label: string;
+              description: string;
+              required: boolean;
+              urgent: boolean;
+              inApp: boolean;
+              push: boolean;
+              email: boolean;
+            }[];
+            quietHours: {
+              enabled: boolean;
+              start: string;
+              end: string;
+              timeZone: string;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  notificationsPushConfig: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            available: boolean;
+            vapidPublicKey: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  notificationsRead: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        notificationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            unreadCount: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  notificationsReadAll: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            unreadCount: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  notificationsUnreadCount: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            unreadCount: number;
           };
         };
       };
@@ -7718,6 +8785,164 @@ export interface operations {
           'application/json': {
             /** @constant */
             ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  uploadsComplete: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        uploadId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          parts: {
+            partNumber: number;
+            etag: string;
+            sha256: string;
+          }[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            objectId: string;
+            kind: string;
+            byteSize: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  uploadsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          kind: string;
+          patientId?: string | null;
+          sessionId?: string | null;
+          contentType: string;
+          byteSize: number;
+          sha256: string;
+          /** @default {} */
+          metadata?: {
+            [key: string]: string;
+          };
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            uploadId: string;
+            partSize: number;
+            partCount: number;
+            /** Format: date-time */
+            expiresAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  uploadsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        uploadId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            uploadId: string;
+            /** @enum {string} */
+            state: 'open' | 'completed' | 'expired';
+            receivedParts: {
+              partNumber: number;
+              etag: string;
+              sha256: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  uploadsPartsPut: {
+    parameters: {
+      query?: never;
+      header: {
+        'X-Content-SHA256': string;
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        uploadId: string;
+        partNumber: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/octet-stream': string;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            partNumber: number;
+            etag: string;
+            sha256: string;
           };
         };
       };

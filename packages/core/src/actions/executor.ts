@@ -210,6 +210,9 @@ function toAppError(error: unknown): AppError | null {
       return new AppError('already_exists', { details: { constraint: dbErrorConstraint(error) }, cause: error });
     case 'insufficient_privilege':
       return new AppError('permission_denied', { cause: error });
+    // Build 2: a signed clinical record is never changed (database trigger)
+    case 'record_signed':
+      return new AppError('record_signed', { cause: error });
     default:
       return null;
   }

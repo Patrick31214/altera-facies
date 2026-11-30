@@ -9,9 +9,9 @@ export interface JobEnqueuer {
 
 export class MemoryJobEnqueuer implements JobEnqueuer {
   readonly jobs: { name: string; data: unknown; delayMs?: number | undefined }[] = [];
-  async enqueue(name: string, data: unknown, opts: { delayMs?: number } = {}): Promise<string> {
+  enqueue(name: string, data: unknown, opts: { delayMs?: number } = {}): Promise<string> {
     this.jobs.push({ name, data, delayMs: opts.delayMs });
-    return `${name}:${this.jobs.length}`;
+    return Promise.resolve(`${name}:${this.jobs.length}`);
   }
   take(name: string) {
     const out = this.jobs.filter((j) => j.name === name);
