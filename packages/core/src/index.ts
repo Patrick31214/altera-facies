@@ -36,3 +36,4 @@ export { verifyArPack, AR_UV_LAYOUTS } from './face3d/ar-pack';
 export { ZipReader, ZipError, writeZip } from './face3d/zip';
 export { PLATFORM_ENGINE_ORG } from './face3d/views';
 export { syncFace3dEngine } from './face3d/sync';
+export * from './face3d/analysis';

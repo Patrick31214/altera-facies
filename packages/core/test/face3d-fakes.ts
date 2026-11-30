@@ -77,7 +77,12 @@ export class FakeEngine {
     }
     if (method === 'POST' && path === '/v1/admin/cancel-all') {
       let n = 0;
-      for (const j of this.jobs.values()) if (j.status === 'queued' || j.status === 'running') ((j.status = 'cancelled'), n++);
+      for (const j of this.jobs.values()) {
+        if (j.status === 'queued' || j.status === 'running') {
+          j.status = 'cancelled';
+          n++;
+        }
+      }
       return json({ cancelled: n });
     }
     if (method === 'POST' && path === '/v1/admin/packs/verify') {
