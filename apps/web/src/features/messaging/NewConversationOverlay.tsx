@@ -15,11 +15,16 @@ export function NewConversationOverlay({ mode }: { mode: 'intercepted' | 'page' 
   const router = useRouter();
   const toast = useToast();
   const [q, setQ] = useState('');
-  const [items, setItems] = useState<{ id: string; displayName: string; recordNumber: number }[] | null>(null);
+  const [items, setItems] = useState<{ id: string; displayName: string; recordNumber: number }[] | null>(
+    null,
+  );
   const [busy, setBusy] = useState<string | null>(null);
   const search = (v: string) => {
     if (v.trim().length < 2) return setItems(null);
-    call((api) => api.GET('/patients', { params: { query: { q: v.trim(), limit: 10 } } })).then((r) => setItems(r.items), () => setItems([]));
+    call((api) => api.GET('/patients', { params: { query: { q: v.trim(), limit: 10 } } })).then(
+      (r) => setItems(r.items),
+      () => setItems([]),
+    );
   };
   const open = async (patientId: string) => {
     setBusy(patientId);
@@ -32,7 +37,13 @@ export function NewConversationOverlay({ mode }: { mode: 'intercepted' | 'page' 
     }
   };
   return (
-    <RouteModal mode={mode} parentHref="/mensagens" title={t('messaging.new.title')} description={t('messaging.new.description')} size="md">
+    <RouteModal
+      mode={mode}
+      parentHref="/mensagens"
+      title={t('messaging.new.title')}
+      description={t('messaging.new.description')}
+      size="md"
+    >
       <SearchField
         placeholder={t('messaging.new.search')}
         value={q}
@@ -40,7 +51,6 @@ export function NewConversationOverlay({ mode }: { mode: 'intercepted' | 'page' 
           setQ(v);
           search(v);
         }}
-        autoFocus
       />
       {items?.length === 0 && <EmptyState title={t('messaging.new.none')} />}
       <ul className="msg-list">

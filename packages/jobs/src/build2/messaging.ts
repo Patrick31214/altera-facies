@@ -64,4 +64,11 @@ export const messagingRecover = defineJob({
 });
 
 /** WhatsApp (Cloud API) and the Secretary AI inbox: background jobs. */
-export const jobs: JobDefinition[] = [messagingWebhookProcess, messagingSend, messagingMediaFetch, messagingAutomation, messagingSlaCheck, messagingRecover];
+export const jobs: JobDefinition[] = [
+  messagingWebhookProcess,
+  messagingSend,
+  messagingMediaFetch,
+  messagingAutomation,
+  messagingSlaCheck,
+  messagingRecover,
+];

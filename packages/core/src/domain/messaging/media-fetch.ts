@@ -13,7 +13,11 @@ import { clinicAccount, publishConversation, runSystem } from './store';
  * encryption) as a `message_attachment` of the patient. Idempotent: a message whose media is
  * no longer pending is left alone.
  */
-export async function fetchInboundMedia(services: Services, deps: MediaPipeline, messageId: string): Promise<{ status: string }> {
+export async function fetchInboundMedia(
+  services: Services,
+  deps: MediaPipeline,
+  messageId: string,
+): Promise<{ status: string }> {
   const loaded = await withContext(services.db, { scope: 'system' }, async (tx) => {
     const [m] = await tx.select().from(messages).where(eq(messages.id, messageId));
     if (!m || m.mediaStatus !== 'pending' || !m.providerMediaId) return null;
@@ -22,13 +26,22 @@ export async function fetchInboundMedia(services: Services, deps: MediaPipeline,
   });
   if (!loaded) return { status: 'skipped' };
   const { m, conv, account } = loaded;
-  const finish = (mediaStatus: 'available' | 'rejected' | 'failed', objectId: string | null, reason: string | null) =>
+  const finish = (
+    mediaStatus: 'available' | 'rejected' | 'failed',
+    objectId: string | null,
+    reason: string | null,
+  ) =>
     runSystem(services, async (c) => {
-      await c.tx.update(messages).set({ mediaStatus, mediaObjectId: objectId, errorCode: reason }).where(eq(messages.id, m.id));
+      await c.tx
+        .update(messages)
+        .set({ mediaStatus, mediaObjectId: objectId, errorCode: reason })
+        .where(eq(messages.id, m.id));
       publishConversation(c, conv, 'message.media', { messageId: m.id, status: mediaStatus });
     });
   // Inbound media to the platform number is downloaded with the platform's token.
-  const sender = (await senderFor(services, account)) ?? (whatsAppConfig().platform ? { token: whatsAppConfig().platform!.accessToken } : null);
+  const sender =
+    (await senderFor(services, account)) ??
+    (whatsAppConfig().platform ? { token: whatsAppConfig().platform!.accessToken } : null);
   if (!sender) {
     await finish('failed', null, 'channel_not_connected');
     return { status: 'failed' };

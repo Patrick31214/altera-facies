@@ -1,6 +1,16 @@
 import { createHash } from 'node:crypto';
 import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
-import { conversations, messages, messagingContacts, newId, whatsappAccounts, whatsappTemplates, whatsappUnroutedMessages, whatsappWebhookEvents, withContext } from '@af/db';
+import {
+  conversations,
+  messages,
+  messagingContacts,
+  newId,
+  whatsappAccounts,
+  whatsappTemplates,
+  whatsappUnroutedMessages,
+  whatsappWebhookEvents,
+  withContext,
+} from '@af/db';
 import type { Services } from '../../actions/types';
 import { auditDetached } from '../../actions/executor';
 import { AppError } from '../../errors';
@@ -11,7 +21,20 @@ import { verifyWebhookSignature, whatsAppConfig } from './graph';
 import { afterInbound, MEDIA_FETCH_JOB } from './inbound';
 import { CHANNEL_ISSUE, UNROUTED } from './notify';
 import { queueOutbound } from './send';
-import { appendMessage, contactByPhone, conversationFor, e164FromWaId, holders, open, phoneBidx, publishConversation, runSystem, seal, type AccountRow, type DbCtx } from './store';
+import {
+  appendMessage,
+  contactByPhone,
+  conversationFor,
+  e164FromWaId,
+  holders,
+  open,
+  phoneBidx,
+  publishConversation,
+  runSystem,
+  seal,
+  type AccountRow,
+  type DbCtx,
+} from './store';
 
 /**
  * WhatsApp Cloud API webhooks. The API verifies `X-Hub-Signature-256` over the exact bytes,
@@ -21,26 +44,39 @@ import { appendMessage, contactByPhone, conversationFor, e164FromWaId, holders, 
  */
 export const WEBHOOK_JOB = 'messaging.webhook_process';
 
-export async function receiveWhatsAppWebhook(services: Services, rawBody: Buffer, signature: string | null): Promise<{ eventId: string; duplicate: boolean }> {
+export async function receiveWhatsAppWebhook(
+  services: Services,
+  rawBody: Buffer,
+  signature: string | null,
+): Promise<{ eventId: string; duplicate: boolean }> {
   const secret = whatsAppConfig().appSecret;
-  if (!secret || !verifyWebhookSignature(secret, rawBody, signature)) throw new AppError('webhook_invalid', { details: { reason: secret ? 'signature' : 'not_configured' } });
+  if (!secret || !verifyWebhookSignature(secret, rawBody, signature))
+    throw new AppError('webhook_invalid', { details: { reason: secret ? 'signature' : 'not_configured' } });
   let parsed: unknown;
   try {
     parsed = JSON.parse(rawBody.toString('utf8'));
   } catch {
     throw new AppError('webhook_invalid', { details: { reason: 'json' } });
   }
-  if ((parsed as { object?: string }).object !== 'whatsapp_business_account') throw new AppError('webhook_invalid', { details: { reason: 'object' } });
+  if ((parsed as { object?: string }).object !== 'whatsapp_business_account')
+    throw new AppError('webhook_invalid', { details: { reason: 'object' } });
   const sha = createHash('sha256').update(rawBody).digest('hex');
   return withContext(services.db, { scope: 'system' }, async (tx) => {
     const id = newId();
     const [row] = await tx
       .insert(whatsappWebhookEvents)
-      .values({ id, bodySha256: sha, payloadCiphertext: seal(services, 'whatsapp_webhook_events', 'payload', id, rawBody.toString('utf8')) })
+      .values({
+        id,
+        bodySha256: sha,
+        payloadCiphertext: seal(services, 'whatsapp_webhook_events', 'payload', id, rawBody.toString('utf8')),
+      })
       .onConflictDoNothing()
       .returning({ id: whatsappWebhookEvents.id });
     if (row) return { eventId: row.id, duplicate: false };
-    const [existing] = await tx.select({ id: whatsappWebhookEvents.id, status: whatsappWebhookEvents.status }).from(whatsappWebhookEvents).where(eq(whatsappWebhookEvents.bodySha256, sha));
+    const [existing] = await tx
+      .select({ id: whatsappWebhookEvents.id, status: whatsappWebhookEvents.status })
+      .from(whatsappWebhookEvents)
+      .where(eq(whatsappWebhookEvents.bodySha256, sha));
     return { eventId: existing!.id, duplicate: existing!.status === 'processed' };
   });
 }
@@ -48,7 +84,12 @@ export async function receiveWhatsAppWebhook(services: Services, rawBody: Buffer
 /** GET verification handshake (hub.mode=subscribe, hub.verify_token, hub.challenge). */
 export function verifyWebhookSubscription(query: Record<string, unknown>): string {
   const token = whatsAppConfig().verifyToken;
-  if (!token || query['hub.mode'] !== 'subscribe' || query['hub.verify_token'] !== token || typeof query['hub.challenge'] !== 'string') {
+  if (
+    !token ||
+    query['hub.mode'] !== 'subscribe' ||
+    query['hub.verify_token'] !== token ||
+    typeof query['hub.challenge'] !== 'string'
+  ) {
     throw new AppError('webhook_invalid', { details: { reason: 'verify_token' } });
   }
   return query['hub.challenge'];
@@ -67,7 +108,11 @@ interface WaInbound {
   document?: { id: string; mime_type?: string; caption?: string; filename?: string };
   sticker?: { id: string; mime_type?: string };
   location?: { latitude: number; longitude: number; name?: string; address?: string };
-  interactive?: { type: string; button_reply?: { id: string; title: string }; list_reply?: { id: string; title: string } };
+  interactive?: {
+    type: string;
+    button_reply?: { id: string; title: string };
+    list_reply?: { id: string; title: string };
+  };
   button?: { text: string; payload?: string };
   reaction?: { message_id: string; emoji?: string };
   context?: { id?: string };
@@ -99,10 +144,17 @@ interface WaPayload {
   entry?: { id: string; changes?: { field: string; value: WaValue }[] }[];
 }
 
-export async function processWebhookEvent(services: Services, eventId: string): Promise<{ status: 'processed' | 'skipped'; messages: number; statuses: number }> {
-  const [ev] = await withContext(services.db, { scope: 'system' }, (tx) => tx.select().from(whatsappWebhookEvents).where(eq(whatsappWebhookEvents.id, eventId)));
+export async function processWebhookEvent(
+  services: Services,
+  eventId: string,
+): Promise<{ status: 'processed' | 'skipped'; messages: number; statuses: number }> {
+  const [ev] = await withContext(services.db, { scope: 'system' }, (tx) =>
+    tx.select().from(whatsappWebhookEvents).where(eq(whatsappWebhookEvents.id, eventId)),
+  );
   if (!ev || ev.status === 'processed') return { status: 'skipped', messages: 0, statuses: 0 };
-  const payload = JSON.parse((await open(services, 'whatsapp_webhook_events', 'payload', ev.id, ev.payloadCiphertext))!) as WaPayload;
+  const payload = JSON.parse(
+    (await open(services, 'whatsapp_webhook_events', 'payload', ev.id, ev.payloadCiphertext))!,
+  ) as WaPayload;
   let m = 0;
   let s = 0;
   try {
@@ -129,12 +181,27 @@ export async function processWebhookEvent(services: Services, eventId: string): 
     }
   } catch (error) {
     await withContext(services.db, { scope: 'system' }, (tx) =>
-      tx.update(whatsappWebhookEvents).set({ status: 'failed', attempts: sql`${whatsappWebhookEvents.attempts} + 1`, lastError: (error as Error).message.slice(0, 500) }).where(eq(whatsappWebhookEvents.id, ev.id)),
+      tx
+        .update(whatsappWebhookEvents)
+        .set({
+          status: 'failed',
+          attempts: sql`${whatsappWebhookEvents.attempts} + 1`,
+          lastError: (error as Error).message.slice(0, 500),
+        })
+        .where(eq(whatsappWebhookEvents.id, ev.id)),
     );
     throw error;
   }
   await withContext(services.db, { scope: 'system' }, (tx) =>
-    tx.update(whatsappWebhookEvents).set({ status: 'processed', processedAt: services.now(), attempts: sql`${whatsappWebhookEvents.attempts} + 1`, lastError: null }).where(eq(whatsappWebhookEvents.id, ev.id)),
+    tx
+      .update(whatsappWebhookEvents)
+      .set({
+        status: 'processed',
+        processedAt: services.now(),
+        attempts: sql`${whatsappWebhookEvents.attempts} + 1`,
+        lastError: null,
+      })
+      .where(eq(whatsappWebhookEvents.id, ev.id)),
   );
   return { status: 'processed', messages: m, statuses: s };
 }
@@ -146,12 +213,31 @@ async function routeFor(services: Services, phoneNumberId: string | null): Promi
   const platform = whatsAppConfig().platform;
   if (platform && platform.phoneNumberId === phoneNumberId) return { kind: 'platform' };
   const [a] = await withContext(services.db, { scope: 'system' }, (tx) =>
-    tx.select().from(whatsappAccounts).where(and(eq(whatsappAccounts.phoneNumberId, phoneNumberId), eq(whatsappAccounts.mode, 'own'), inArray(whatsappAccounts.status, ['connected', 'error']), isNull(whatsappAccounts.deletedAt))),
+    tx
+      .select()
+      .from(whatsappAccounts)
+      .where(
+        and(
+          eq(whatsappAccounts.phoneNumberId, phoneNumberId),
+          eq(whatsappAccounts.mode, 'own'),
+          inArray(whatsappAccounts.status, ['connected', 'error']),
+          isNull(whatsappAccounts.deletedAt),
+        ),
+      ),
   );
   return a ? { kind: 'own', account: a } : { kind: 'unknown' };
 }
 
-function inboundContent(msg: WaInbound): { kind: 'text' | 'media' | 'interactive' | 'reaction' | 'location' | 'unsupported'; text: string | null; media: { id: string; kind: 'image' | 'video' | 'audio' | 'document' | 'sticker'; mime: string | null; filename: string | null } | null } {
+function inboundContent(msg: WaInbound): {
+  kind: 'text' | 'media' | 'interactive' | 'reaction' | 'location' | 'unsupported';
+  text: string | null;
+  media: {
+    id: string;
+    kind: 'image' | 'video' | 'audio' | 'document' | 'sticker';
+    mime: string | null;
+    filename: string | null;
+  } | null;
+} {
   switch (msg.type) {
     case 'text':
       return { kind: 'text', text: msg.text?.body ?? '', media: null };
@@ -161,17 +247,34 @@ function inboundContent(msg: WaInbound): { kind: 'text' | 'media' | 'interactive
     case 'document':
     case 'sticker': {
       const part = msg[msg.type]!;
-      return { kind: 'media', text: ('caption' in part ? part.caption : null) ?? null, media: { id: part.id, kind: msg.type, mime: part.mime_type ?? null, filename: 'filename' in part ? (part.filename ?? null) : null } };
+      return {
+        kind: 'media',
+        text: ('caption' in part ? part.caption : null) ?? null,
+        media: {
+          id: part.id,
+          kind: msg.type,
+          mime: part.mime_type ?? null,
+          filename: 'filename' in part ? (part.filename ?? null) : null,
+        },
+      };
     }
     case 'interactive':
-      return { kind: 'interactive', text: msg.interactive?.button_reply?.title ?? msg.interactive?.list_reply?.title ?? null, media: null };
+      return {
+        kind: 'interactive',
+        text: msg.interactive?.button_reply?.title ?? msg.interactive?.list_reply?.title ?? null,
+        media: null,
+      };
     case 'button':
       return { kind: 'interactive', text: msg.button?.text ?? null, media: null };
     case 'reaction':
       return { kind: 'reaction', text: msg.reaction?.emoji ?? null, media: null };
     case 'location': {
       const l = msg.location!;
-      return { kind: 'location', text: [l.name, l.address, `${l.latitude},${l.longitude}`].filter(Boolean).join(' · '), media: null };
+      return {
+        kind: 'location',
+        text: [l.name, l.address, `${l.latitude},${l.longitude}`].filter(Boolean).join(' · '),
+        media: null,
+      };
     }
     default:
       return { kind: 'unsupported', text: null, media: null };
@@ -181,11 +284,24 @@ function inboundContent(msg: WaInbound): { kind: 'text' | 'media' | 'interactive
 const ROUTING_CODE = /\b([A-Z0-9]{2,12}-[A-Z0-9]{3,8})\b/;
 
 /** The clinic a message to the shared platform number is for (law 10: or a platform person routes it). */
-async function platformClinic(services: Services, e164: string, text: string | null): Promise<AccountRow | null> {
+async function platformClinic(
+  services: Services,
+  e164: string,
+  text: string | null,
+): Promise<AccountRow | null> {
   return withContext(services.db, { scope: 'system' }, async (tx) => {
     const code = text ? ROUTING_CODE.exec(text.toUpperCase())?.[1] : undefined;
     if (code) {
-      const [a] = await tx.select().from(whatsappAccounts).where(and(eq(whatsappAccounts.routingCode, code), eq(whatsappAccounts.mode, 'platform'), isNull(whatsappAccounts.deletedAt)));
+      const [a] = await tx
+        .select()
+        .from(whatsappAccounts)
+        .where(
+          and(
+            eq(whatsappAccounts.routingCode, code),
+            eq(whatsappAccounts.mode, 'platform'),
+            isNull(whatsappAccounts.deletedAt),
+          ),
+        );
       if (a) return a;
     }
     const bidx = phoneBidx(services, e164);
@@ -194,12 +310,27 @@ async function platformClinic(services: Services, e164: string, text: string | n
       .select({ clinicId: conversations.clinicId })
       .from(conversations)
       .innerJoin(messagingContacts, eq(messagingContacts.id, conversations.contactId))
-      .where(and(eq(messagingContacts.phoneBidx, bidx), eq(conversations.channel, 'whatsapp_platform'), isNull(conversations.deletedAt)))
+      .where(
+        and(
+          eq(messagingContacts.phoneBidx, bidx),
+          eq(conversations.channel, 'whatsapp_platform'),
+          isNull(conversations.deletedAt),
+        ),
+      )
       .orderBy(desc(conversations.lastMessageAt))
       .limit(1);
     const clinicId = recent[0]?.clinicId ?? null;
     if (clinicId) {
-      const [a] = await tx.select().from(whatsappAccounts).where(and(eq(whatsappAccounts.clinicId, clinicId), eq(whatsappAccounts.mode, 'platform'), isNull(whatsappAccounts.deletedAt)));
+      const [a] = await tx
+        .select()
+        .from(whatsappAccounts)
+        .where(
+          and(
+            eq(whatsappAccounts.clinicId, clinicId),
+            eq(whatsappAccounts.mode, 'platform'),
+            isNull(whatsappAccounts.deletedAt),
+          ),
+        );
       if (a) return a;
     }
     // A patient of exactly one platform-number clinic.
@@ -211,14 +342,22 @@ async function platformClinic(services: Services, e164: string, text: string | n
       where pc.kind = 'phone' and pc.value_bidx = ${bidx} and pc.deleted_at is null
       limit 2`);
     if (r.rows.length === 1) {
-      const [a] = await tx.select().from(whatsappAccounts).where(and(eq(whatsappAccounts.clinicId, r.rows[0]!.clinic_id), isNull(whatsappAccounts.deletedAt)));
+      const [a] = await tx
+        .select()
+        .from(whatsappAccounts)
+        .where(and(eq(whatsappAccounts.clinicId, r.rows[0]!.clinic_id), isNull(whatsappAccounts.deletedAt)));
       return a ?? null;
     }
     return null;
   });
 }
 
-async function handleInbound(services: Services, route: Route, msg: WaInbound, profileName: string | null): Promise<void> {
+async function handleInbound(
+  services: Services,
+  route: Route,
+  msg: WaInbound,
+  profileName: string | null,
+): Promise<void> {
   const e164 = e164FromWaId(msg.from);
   const content = inboundContent(msg);
   const at = new Date(Number(msg.timestamp) * 1000 || services.now().getTime());
@@ -232,9 +371,20 @@ async function handleInbound(services: Services, route: Route, msg: WaInbound, p
   await runSystem(services, async (c) => {
     const { contact, created } = await contactByPhone(c, acc.organizationId, acc.clinicId, e164, profileName);
     const channel = acc.mode === 'own' ? 'whatsapp_own' : 'whatsapp_platform';
-    const { conversation } = await conversationFor(c, { orgId: acc.organizationId, clinicId: acc.clinicId, contact, channel, firstContact: created && !contact.patientId });
+    const { conversation } = await conversationFor(c, {
+      orgId: acc.organizationId,
+      clinicId: acc.clinicId,
+      contact,
+      channel,
+      firstContact: created && !contact.patientId,
+    });
     const replyTo = msg.context?.id
-      ? ((await c.tx.select({ id: messages.id }).from(messages).where(eq(messages.providerMessageId, msg.context.id)))[0]?.id ?? null)
+      ? ((
+          await c.tx
+            .select({ id: messages.id })
+            .from(messages)
+            .where(eq(messages.providerMessageId, msg.context.id))
+        )[0]?.id ?? null)
       : null;
     const row = await appendMessage(c, conversation, {
       direction: 'inbound',
@@ -261,7 +411,13 @@ async function handleInbound(services: Services, route: Route, msg: WaInbound, p
   });
 }
 
-async function storeUnrouted(services: Services, e164: string, profileName: string | null, msg: WaInbound, at: Date) {
+async function storeUnrouted(
+  services: Services,
+  e164: string,
+  profileName: string | null,
+  msg: WaInbound,
+  at: Date,
+) {
   const people = await withContext(services.db, { scope: 'system' }, (tx) =>
     tx.execute<{ user_id: string }>(sql`
       select distinct g.user_id from grants g join users u on u.id = g.user_id and u.status = 'active' and u.deleted_at is null
@@ -277,7 +433,9 @@ async function storeUnrouted(services: Services, e164: string, profileName: stri
         phoneCiphertext: seal(services, 'whatsapp_unrouted_messages', 'phone', id, e164),
         phoneBidx: phoneBidx(services, e164),
         phoneHint: hintOf(e164),
-        profileNameCiphertext: profileName ? seal(services, 'whatsapp_unrouted_messages', 'profile_name', id, profileName) : null,
+        profileNameCiphertext: profileName
+          ? seal(services, 'whatsapp_unrouted_messages', 'profile_name', id, profileName)
+          : null,
         payloadCiphertext: seal(services, 'whatsapp_unrouted_messages', 'payload', id, JSON.stringify(msg)),
         providerMessageId: msg.id,
         receivedAt: at,
@@ -289,8 +447,16 @@ async function storeUnrouted(services: Services, e164: string, profileName: stri
       userIds: people.rows.map((r) => r.user_id),
       category: UNROUTED.key,
       orgId: null,
-      title: L('Mensagem no número da plataforma sem clínica', 'Platform-number message without a clinic', 'Mensaje en el número de la plataforma sin clínica'),
-      body: L('Encaminhe para a clínica certa para que a pessoa seja respondida.', 'Route it to the right clinic so the person gets an answer.', 'Encamínelo a la clínica correcta para que la persona reciba respuesta.'),
+      title: L(
+        'Mensagem no número da plataforma sem clínica',
+        'Platform-number message without a clinic',
+        'Mensaje en el número de la plataforma sin clínica',
+      ),
+      body: L(
+        'Encaminhe para a clínica certa para que a pessoa seja respondida.',
+        'Route it to the right clinic so the person gets an answer.',
+        'Encamínelo a la clínica correcta para que la persona reciba respuesta.',
+      ),
       link: `/mensagens/nao-encaminhadas?mensagem=${row.id}`,
       priority: 'high',
       source: { type: 'whatsapp_unrouted', id: row.id },
@@ -299,18 +465,51 @@ async function storeUnrouted(services: Services, e164: string, profileName: stri
 }
 
 /** Routes a stored unrouted message into a clinic's inbox (a platform person decided). */
-export async function routeUnrouted(c: DbCtx, unroutedId: string, clinicId: string, userId: string): Promise<{ conversationId: string }> {
-  const [u] = await c.tx.select().from(whatsappUnroutedMessages).where(eq(whatsappUnroutedMessages.id, unroutedId)).for('update');
+export async function routeUnrouted(
+  c: DbCtx,
+  unroutedId: string,
+  clinicId: string,
+  userId: string,
+): Promise<{ conversationId: string }> {
+  const [u] = await c.tx
+    .select()
+    .from(whatsappUnroutedMessages)
+    .where(eq(whatsappUnroutedMessages.id, unroutedId))
+    .for('update');
   if (!u || u.deletedAt) throw new AppError('not_found', { details: { resource: 'unrouted_message' } });
   if (u.routedAt) throw new AppError('invalid_state', { details: { reason: 'already_routed' } });
-  const [acc] = await c.tx.select().from(whatsappAccounts).where(and(eq(whatsappAccounts.clinicId, clinicId), eq(whatsappAccounts.mode, 'platform'), isNull(whatsappAccounts.deletedAt)));
-  if (!acc) throw new AppError('channel_not_connected', { details: { reason: 'clinic_not_on_platform_number' } });
+  const [acc] = await c.tx
+    .select()
+    .from(whatsappAccounts)
+    .where(
+      and(
+        eq(whatsappAccounts.clinicId, clinicId),
+        eq(whatsappAccounts.mode, 'platform'),
+        isNull(whatsappAccounts.deletedAt),
+      ),
+    );
+  if (!acc)
+    throw new AppError('channel_not_connected', { details: { reason: 'clinic_not_on_platform_number' } });
   const e164 = (await open(c.services, 'whatsapp_unrouted_messages', 'phone', u.id, u.phoneCiphertext))!;
-  const profile = await open(c.services, 'whatsapp_unrouted_messages', 'profile_name', u.id, u.profileNameCiphertext);
-  const msg = JSON.parse((await open(c.services, 'whatsapp_unrouted_messages', 'payload', u.id, u.payloadCiphertext))!) as WaInbound;
+  const profile = await open(
+    c.services,
+    'whatsapp_unrouted_messages',
+    'profile_name',
+    u.id,
+    u.profileNameCiphertext,
+  );
+  const msg = JSON.parse(
+    (await open(c.services, 'whatsapp_unrouted_messages', 'payload', u.id, u.payloadCiphertext))!,
+  ) as WaInbound;
   const content = inboundContent(msg);
   const { contact, created } = await contactByPhone(c, acc.organizationId, acc.clinicId, e164, profile);
-  const { conversation } = await conversationFor(c, { orgId: acc.organizationId, clinicId: acc.clinicId, contact, channel: 'whatsapp_platform', firstContact: created && !contact.patientId });
+  const { conversation } = await conversationFor(c, {
+    orgId: acc.organizationId,
+    clinicId: acc.clinicId,
+    contact,
+    channel: 'whatsapp_platform',
+    firstContact: created && !contact.patientId,
+  });
   const row = await appendMessage(c, conversation, {
     direction: 'inbound',
     kind: content.kind,
@@ -331,7 +530,16 @@ export async function routeUnrouted(c: DbCtx, unroutedId: string, clinicId: stri
       await c.services.jobs.enqueue(MEDIA_FETCH_JOB, { messageId: row.id });
     });
   }
-  await c.tx.update(whatsappUnroutedMessages).set({ organizationId: acc.organizationId, routedClinicId: clinicId, routedBy: userId, routedAt: c.services.now(), routedMessageId: row.id }).where(eq(whatsappUnroutedMessages.id, u.id));
+  await c.tx
+    .update(whatsappUnroutedMessages)
+    .set({
+      organizationId: acc.organizationId,
+      routedClinicId: clinicId,
+      routedBy: userId,
+      routedAt: c.services.now(),
+      routedMessageId: row.id,
+    })
+    .where(eq(whatsappUnroutedMessages.id, u.id));
   await afterInbound(c, conversation, row, contact, content.text);
   return { conversationId: conversation.id };
 }
@@ -346,16 +554,46 @@ async function handleStatus(services: Services, st: WaStatus): Promise<void> {
     if (st.status === 'failed') {
       if (m.status === 'read' || m.status === 'failed') return;
       const code = st.errors?.[0]?.code ?? null;
-      const reason = code === 131047 ? 'window_closed' : code === 131026 ? 'undeliverable' : code === 131050 ? 'recipient_opted_out' : 'provider_rejected';
-      await c.tx.update(messages).set({ status: 'failed', failedAt: at, errorCode: reason, errorDetail: (st.errors?.[0]?.message ?? st.errors?.[0]?.title ?? '').slice(0, 300) }).where(eq(messages.id, m.id));
+      const reason =
+        code === 131047
+          ? 'window_closed'
+          : code === 131026
+            ? 'undeliverable'
+            : code === 131050
+              ? 'recipient_opted_out'
+              : 'provider_rejected';
+      await c.tx
+        .update(messages)
+        .set({
+          status: 'failed',
+          failedAt: at,
+          errorCode: reason,
+          errorDetail: (st.errors?.[0]?.message ?? st.errors?.[0]?.title ?? '').slice(0, 300),
+        })
+        .where(eq(messages.id, m.id));
       const [conv] = await c.tx.select().from(conversations).where(eq(conversations.id, m.conversationId));
       publishConversation(c, conv!, 'message.status', { messageId: m.id, status: 'failed' });
       // Messages a module sent still reach the patient by e-mail or the portal.
       if (m.purpose && m.purpose !== 'secretary' && m.authorType !== 'user') {
-        const [contact] = await c.tx.select().from(messagingContacts).where(eq(messagingContacts.id, conv!.contactId));
-        const text = m.bodyCiphertext ? await open(services, 'messages', 'body', m.id, m.bodyCiphertext) : null;
+        const [contact] = await c.tx
+          .select()
+          .from(messagingContacts)
+          .where(eq(messagingContacts.id, conv!.contactId));
+        const text = m.bodyCiphertext
+          ? await open(services, 'messages', 'body', m.id, m.bodyCiphertext)
+          : null;
         try {
-          await queueOutbound(c, { conversation: conv!, contact: contact!, text, authorType: m.authorType === 'care_ai' ? 'care_ai' : 'system', authorUserId: null, purpose: m.purpose as 'care_followup', source: m.sourceType && m.sourceId ? { type: m.sourceType, id: m.sourceId } : null, preferredChannel: 'email', answers: false });
+          await queueOutbound(c, {
+            conversation: conv!,
+            contact: contact!,
+            text,
+            authorType: m.authorType === 'care_ai' ? 'care_ai' : 'system',
+            authorUserId: null,
+            purpose: m.purpose as 'care_followup',
+            source: m.sourceType && m.sourceId ? { type: m.sourceType, id: m.sourceId } : null,
+            preferredChannel: 'email',
+            answers: false,
+          });
         } catch {
           // no other channel: the failure stays visible in the conversation
         }
@@ -365,7 +603,12 @@ async function handleStatus(services: Services, st: WaStatus): Promise<void> {
     if ((RANK[st.status] ?? 0) <= (RANK[m.status] ?? -1) || m.status === 'failed') return;
     await c.tx
       .update(messages)
-      .set({ status: st.status, ...(st.status === 'delivered' ? { deliveredAt: at } : {}), ...(st.status === 'read' ? { readAt: at, deliveredAt: m.deliveredAt ?? at } : {}), ...(st.status === 'sent' && !m.sentAt ? { sentAt: at } : {}) })
+      .set({
+        status: st.status,
+        ...(st.status === 'delivered' ? { deliveredAt: at } : {}),
+        ...(st.status === 'read' ? { readAt: at, deliveredAt: m.deliveredAt ?? at } : {}),
+        ...(st.status === 'sent' && !m.sentAt ? { sentAt: at } : {}),
+      })
       .where(eq(messages.id, m.id));
     const [conv] = await c.tx.select().from(conversations).where(eq(conversations.id, m.conversationId));
     publishConversation(c, conv!, 'message.status', { messageId: m.id, status: st.status });
@@ -391,23 +634,66 @@ async function handleTemplateStatus(services: Services, wabaId: string, v: WaVal
     const rows = await c.tx
       .select()
       .from(whatsappTemplates)
-      .where(and(isNull(whatsappTemplates.deletedAt), metaId ? eq(whatsappTemplates.metaTemplateId, metaId) : and(eq(whatsappTemplates.name, v.message_template_name ?? ''), eq(whatsappTemplates.language, v.message_template_language ?? ''))));
+      .where(
+        and(
+          isNull(whatsappTemplates.deletedAt),
+          metaId
+            ? eq(whatsappTemplates.metaTemplateId, metaId)
+            : and(
+                eq(whatsappTemplates.name, v.message_template_name ?? ''),
+                eq(whatsappTemplates.language, v.message_template_language ?? ''),
+              ),
+        ),
+      );
     for (const t of rows) {
       await c.tx
         .update(whatsappTemplates)
-        .set({ status, rejectionReason: status === 'rejected' ? (v.reason ?? 'rejected') : null, approvedAt: status === 'approved' ? services.now() : t.approvedAt, lastSyncedAt: services.now() })
+        .set({
+          status,
+          rejectionReason: status === 'rejected' ? (v.reason ?? 'rejected') : null,
+          approvedAt: status === 'approved' ? services.now() : t.approvedAt,
+          lastSyncedAt: services.now(),
+        })
         .where(eq(whatsappTemplates.id, t.id));
-      await auditDetached(services, { action: 'messaging.template.review', outcome: 'success', actorType: 'system', organizationId: t.organizationId, targetType: 'whatsapp_template', targetId: t.id, after: { status, reason: v.reason ?? null, wabaId } });
-      if ((status === 'rejected' || status === 'paused' || status === 'disabled') && t.organizationId && t.whatsappAccountId) {
-        const [acc] = await c.tx.select().from(whatsappAccounts).where(eq(whatsappAccounts.id, t.whatsappAccountId));
-        const people = await holders(services, 'messaging.template.manage', t.organizationId, acc?.clinicId ?? null);
+      await auditDetached(services, {
+        action: 'messaging.template.review',
+        outcome: 'success',
+        actorType: 'system',
+        organizationId: t.organizationId,
+        targetType: 'whatsapp_template',
+        targetId: t.id,
+        after: { status, reason: v.reason ?? null, wabaId },
+      });
+      if (
+        (status === 'rejected' || status === 'paused' || status === 'disabled') &&
+        t.organizationId &&
+        t.whatsappAccountId
+      ) {
+        const [acc] = await c.tx
+          .select()
+          .from(whatsappAccounts)
+          .where(eq(whatsappAccounts.id, t.whatsappAccountId));
+        const people = await holders(
+          services,
+          'messaging.template.manage',
+          t.organizationId,
+          acc?.clinicId ?? null,
+        );
         await notify(c, {
           userIds: people,
           category: CHANNEL_ISSUE.key,
           orgId: t.organizationId,
           clinicId: acc?.clinicId ?? null,
-          title: L('Um modelo de mensagem não foi aprovado pela Meta', 'A message template was not approved by Meta', 'Meta no aprobó una plantilla de mensaje'),
-          body: { 'pt-BR': `Modelo “${t.name}” (${t.language}).`, en: `Template “${t.name}” (${t.language}).`, es: `Plantilla “${t.name}” (${t.language}).` },
+          title: L(
+            'Um modelo de mensagem não foi aprovado pela Meta',
+            'A message template was not approved by Meta',
+            'Meta no aprobó una plantilla de mensaje',
+          ),
+          body: {
+            'pt-BR': `Modelo “${t.name}” (${t.language}).`,
+            en: `Template “${t.name}” (${t.language}).`,
+            es: `Plantilla “${t.name}” (${t.language}).`,
+          },
           link: `/mensagens/configuracoes?secao=modelos&modelo=${t.id}`,
           source: { type: 'whatsapp_template_review', id: `${t.id}:${status}` },
         });
@@ -420,7 +706,11 @@ async function handleAccountUpdate(services: Services, wabaId: string, v: WaValu
   await withContext(services.db, { scope: 'system' }, (tx) =>
     tx
       .update(whatsappAccounts)
-      .set({ ...(v.current_limit ? { messagingLimit: v.current_limit } : {}), ...(v.event ? { qualityRating: v.event } : {}), lastSyncedAt: services.now() })
+      .set({
+        ...(v.current_limit ? { messagingLimit: v.current_limit } : {}),
+        ...(v.event ? { qualityRating: v.event } : {}),
+        lastSyncedAt: services.now(),
+      })
       .where(and(eq(whatsappAccounts.wabaId, wabaId), isNull(whatsappAccounts.deletedAt))),
   );
 }
@@ -431,7 +721,13 @@ export async function pendingWebhookEvents(services: Services): Promise<string[]
     tx
       .select({ id: whatsappWebhookEvents.id })
       .from(whatsappWebhookEvents)
-      .where(and(sql`${whatsappWebhookEvents.status} <> 'processed'`, sql`${whatsappWebhookEvents.receivedAt} < now() - interval '2 minutes'`, sql`${whatsappWebhookEvents.attempts} < 20`))
+      .where(
+        and(
+          sql`${whatsappWebhookEvents.status} <> 'processed'`,
+          sql`${whatsappWebhookEvents.receivedAt} < now() - interval '2 minutes'`,
+          sql`${whatsappWebhookEvents.attempts} < 20`,
+        ),
+      )
       .limit(500),
   );
   return rows.map((r) => r.id);

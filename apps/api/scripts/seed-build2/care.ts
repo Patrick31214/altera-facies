@@ -11,8 +11,17 @@ export async function seed(ctx: SeedContext): Promise<void> {
     'records.create',
     {
       sessionId: sessions['Juliana Prado'],
-      transcript: 'Preenchimento labial, 1 ml de ácido hialurônico, lote JV-88231. Sem intercorrências. Retorno em 15 dias.',
-      applications: [{ id: crypto.randomUUID(), productKind: 'filler', region: { id: 'lips', side: 'midline' }, quantity: { value: 1, unit: 'ml' }, lot: { code: 'JV-88231' } }],
+      transcript:
+        'Preenchimento labial, 1 ml de ácido hialurônico, lote JV-88231. Sem intercorrências. Retorno em 15 dias.',
+      applications: [
+        {
+          id: crypto.randomUUID(),
+          productKind: 'filler',
+          region: { id: 'lips', side: 'midline' },
+          quantity: { value: 1, unit: 'ml' },
+          lot: { code: 'JV-88231' },
+        },
+      ],
       intercurrences: [],
       returnInDays: 15,
       unparsedFragments: [],

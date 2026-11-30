@@ -15,7 +15,14 @@ import { S, iso, zId, zIso } from '../shared';
  * when they start, so editing a protocol never changes a running follow-up.
  */
 const TAGS = ['care'];
-export const RED_FLAG_CATEGORIES = ['vascular_occlusion', 'infection', 'allergic_reaction', 'severe_pain', 'neurological', 'other'] as const;
+export const RED_FLAG_CATEGORIES = [
+  'vascular_occlusion',
+  'infection',
+  'allergic_reaction',
+  'severe_pain',
+  'neurological',
+  'other',
+] as const;
 
 export const zStep = z.object({
   id: z.string().regex(/^[a-z0-9_]{1,40}$/),
@@ -25,11 +32,37 @@ export const zStep = z.object({
   text: z.string().trim().min(3).max(1000),
   quickReplies: z.array(z.string().trim().min(1).max(40)).max(3).default([]),
   askPhoto: z.boolean().default(false),
-  templateKey: z.string().regex(/^[a-z][a-z0-9_]*$/).nullable().default(null),
+  templateKey: z
+    .string()
+    .regex(/^[a-z][a-z0-9_]*$/)
+    .nullable()
+    .default(null),
 });
-const zProcedureCategory = z.enum(['toxin', 'filler', 'biostimulator', 'skin', 'thread', 'peel', 'laser', 'consultation', 'follow_up', 'other']);
-const zProductKind = z.enum(['toxin', 'filler', 'biostimulator', 'hyaluronidase', 'skinbooster', 'anesthetic', 'other']);
-const zRule = z.object({ category: z.enum(RED_FLAG_CATEGORIES), keywords: z.array(z.string().trim().min(2).max(60)).min(1).max(60) });
+const zProcedureCategory = z.enum([
+  'toxin',
+  'filler',
+  'biostimulator',
+  'skin',
+  'thread',
+  'peel',
+  'laser',
+  'consultation',
+  'follow_up',
+  'other',
+]);
+const zProductKind = z.enum([
+  'toxin',
+  'filler',
+  'biostimulator',
+  'hyaluronidase',
+  'skinbooster',
+  'anesthetic',
+  'other',
+]);
+const zRule = z.object({
+  category: z.enum(RED_FLAG_CATEGORIES),
+  keywords: z.array(z.string().trim().min(2).max(60)).min(1).max(60),
+});
 
 const zProtocolIn = {
   key: z.string().regex(/^[a-z][a-z0-9_]{1,40}$/),
@@ -93,13 +126,20 @@ export const protocolOut = (p: typeof careProtocols.$inferSelect) => ({
 });
 
 function validateSteps(steps: z.infer<typeof zStep>[]) {
-  if (new Set(steps.map((s) => s.id)).size !== steps.length) throw new AppError('validation_failed', { details: { fields: { steps: 'duplicate_id' } } });
-  if (steps.some((s) => s.time === 'start' && s.day !== 0)) throw new AppError('validation_failed', { details: { fields: { steps: 'start_only_day_0' } } });
+  if (new Set(steps.map((s) => s.id)).size !== steps.length)
+    throw new AppError('validation_failed', { details: { fields: { steps: 'duplicate_id' } } });
+  if (steps.some((s) => s.time === 'start' && s.day !== 0))
+    throw new AppError('validation_failed', { details: { fields: { steps: 'start_only_day_0' } } });
 }
 
-const orgScope = (_i: unknown, ctx: Pick<ActionContext, 'tenant'>): ScopeTarget => ({ kind: 'organization', orgId: ctx.tenant.orgId as string });
+const orgScope = (_i: unknown, ctx: Pick<ActionContext, 'tenant'>): ScopeTarget => ({
+  kind: 'organization',
+  orgId: ctx.tenant.orgId as string,
+});
 const readScope = (_i: unknown, ctx: Pick<ActionContext, 'tenant'>): ScopeTarget =>
-  ctx.tenant.clinicId ? { kind: 'clinic', orgId: ctx.tenant.orgId as string, clinicId: ctx.tenant.clinicId } : { kind: 'organization', orgId: ctx.tenant.orgId as string };
+  ctx.tenant.clinicId
+    ? { kind: 'clinic', orgId: ctx.tenant.orgId as string, clinicId: ctx.tenant.clinicId }
+    : { kind: 'organization', orgId: ctx.tenant.orgId as string };
 
 export const listProtocols = defineAction({
   id: 'care.protocols.list',
@@ -116,12 +156,25 @@ export const listProtocols = defineAction({
   input: z.object({ includeArchived: z.coerce.boolean().default(false) }),
   output: z.object({ items: z.array(zProtocol) }),
   handler: async (ctx, input) => {
-    const rows = await ctx.tx.select().from(careProtocols).where(and(eq(careProtocols.organizationId, orgOf(ctx)), input.includeArchived ? undefined : isNull(careProtocols.deletedAt))).orderBy(careProtocols.name);
+    const rows = await ctx.tx
+      .select()
+      .from(careProtocols)
+      .where(
+        and(
+          eq(careProtocols.organizationId, orgOf(ctx)),
+          input.includeArchived ? undefined : isNull(careProtocols.deletedAt),
+        ),
+      )
+      .orderBy(careProtocols.name);
     return { items: rows.map(protocolOut) };
   },
 });
 
-export async function insertProtocol(ctx: Pick<ActionContext, 'tx'>, orgId: string, input: z.output<typeof zProtocolInput>) {
+export async function insertProtocol(
+  ctx: Pick<ActionContext, 'tx'>,
+  orgId: string,
+  input: z.output<typeof zProtocolInput>,
+) {
   validateSteps(input.steps);
   const [row] = await ctx.tx
     .insert(careProtocols)
@@ -194,13 +247,33 @@ export const updateProtocol = defineAction({
   }),
   output: zProtocol,
   handler: async (ctx, input) => {
-    const [p] = await ctx.tx.select().from(careProtocols).where(and(eq(careProtocols.id, input.protocolId), eq(careProtocols.organizationId, orgOf(ctx)), isNull(careProtocols.deletedAt))).for('update');
+    const [p] = await ctx.tx
+      .select()
+      .from(careProtocols)
+      .where(
+        and(
+          eq(careProtocols.id, input.protocolId),
+          eq(careProtocols.organizationId, orgOf(ctx)),
+          isNull(careProtocols.deletedAt),
+        ),
+      )
+      .for('update');
     if (!p) throw new AppError('not_found', { details: { resource: 'care_protocol' } });
     const { protocolId: _id, ...patch } = input;
     if (patch.steps) validateSteps(patch.steps);
     const set = Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined));
-    const [row] = await ctx.tx.update(careProtocols).set({ ...set, version: p.version + 1 } as never).where(eq(careProtocols.id, p.id)).returning();
-    await ctx.audit({ action: 'care.protocols.update', targetType: 'care_protocol', targetId: p.id, before: protocolOut(p), after: protocolOut(row!) });
+    const [row] = await ctx.tx
+      .update(careProtocols)
+      .set({ ...set, version: p.version + 1 })
+      .where(eq(careProtocols.id, p.id))
+      .returning();
+    await ctx.audit({
+      action: 'care.protocols.update',
+      targetType: 'care_protocol',
+      targetId: p.id,
+      before: protocolOut(p),
+      after: protocolOut(row!),
+    });
     return protocolOut(row!);
   },
 });
@@ -209,7 +282,11 @@ export const archiveProtocol = defineAction({
   id: 'care.protocols.archive',
   method: 'POST',
   path: '/care/protocols/{protocolId}/archive',
-  summary: S('Arquivar ou restaurar protocolo de cuidados', 'Archive or restore a care protocol', 'Archivar o restaurar protocolo de cuidados'),
+  summary: S(
+    'Arquivar ou restaurar protocolo de cuidados',
+    'Archive or restore a care protocol',
+    'Archivar o restaurar protocolo de cuidados',
+  ),
   tags: TAGS,
   auth: 'session',
   tenant: 'organization',
@@ -218,13 +295,29 @@ export const archiveProtocol = defineAction({
   audit: 'mutation',
   ai: 'never',
   successStatus: 200,
-  input: z.object({ protocolId: zId(), archived: z.boolean(), reason: z.string().trim().min(3).max(300).optional() }),
+  input: z.object({
+    protocolId: zId(),
+    archived: z.boolean(),
+    reason: z.string().trim().min(3).max(300).optional(),
+  }),
   output: zProtocol,
   handler: async (ctx, input) => {
-    const [p] = await ctx.tx.select().from(careProtocols).where(and(eq(careProtocols.id, input.protocolId), eq(careProtocols.organizationId, orgOf(ctx))));
+    const [p] = await ctx.tx
+      .select()
+      .from(careProtocols)
+      .where(and(eq(careProtocols.id, input.protocolId), eq(careProtocols.organizationId, orgOf(ctx))));
     if (!p) throw new AppError('not_found', { details: { resource: 'care_protocol' } });
-    if (input.archived && !input.reason) throw new AppError('validation_failed', { details: { fields: { reason: 'required' } } });
-    const [row] = await ctx.tx.update(careProtocols).set(input.archived ? { deletedAt: ctx.services.now(), deletionReason: input.reason ?? null } : { deletedAt: null }).where(eq(careProtocols.id, p.id)).returning();
+    if (input.archived && !input.reason)
+      throw new AppError('validation_failed', { details: { fields: { reason: 'required' } } });
+    const [row] = await ctx.tx
+      .update(careProtocols)
+      .set(
+        input.archived
+          ? { deletedAt: ctx.services.now(), deletionReason: input.reason ?? null }
+          : { deletedAt: null },
+      )
+      .where(eq(careProtocols.id, p.id))
+      .returning();
     return protocolOut(row!);
   },
 });
@@ -233,7 +326,11 @@ export const installDefaults = defineAction({
   id: 'care.protocols.install_defaults',
   method: 'POST',
   path: '/care/protocols/defaults',
-  summary: S('Instalar os protocolos de cuidados sugeridos', 'Install the suggested care protocols', 'Instalar los protocolos de cuidados sugeridos'),
+  summary: S(
+    'Instalar os protocolos de cuidados sugeridos',
+    'Install the suggested care protocols',
+    'Instalar los protocolos de cuidados sugeridos',
+  ),
   tags: TAGS,
   auth: 'session',
   tenant: 'organization',
@@ -245,28 +342,55 @@ export const installDefaults = defineAction({
   input: z.object({}),
   output: z.object({ items: z.array(zProtocol), installed: z.number().int() }),
   handler: async (ctx) => {
-    const existing = await ctx.tx.select({ key: careProtocols.key }).from(careProtocols).where(and(eq(careProtocols.organizationId, orgOf(ctx)), isNull(careProtocols.deletedAt)));
+    const existing = await ctx.tx
+      .select({ key: careProtocols.key })
+      .from(careProtocols)
+      .where(and(eq(careProtocols.organizationId, orgOf(ctx)), isNull(careProtocols.deletedAt)));
     let installed = 0;
     for (const d of DEFAULT_PROTOCOLS) {
       if (existing.some((e) => e.key === d.key)) continue;
       await insertProtocol(ctx, orgOf(ctx), zProtocolInput.parse(d));
       installed++;
     }
-    const rows = await ctx.tx.select().from(careProtocols).where(and(eq(careProtocols.organizationId, orgOf(ctx)), isNull(careProtocols.deletedAt))).orderBy(careProtocols.name);
+    const rows = await ctx.tx
+      .select()
+      .from(careProtocols)
+      .where(and(eq(careProtocols.organizationId, orgOf(ctx)), isNull(careProtocols.deletedAt)))
+      .orderBy(careProtocols.name);
     return { items: rows.map(protocolOut), installed };
   },
 });
 
 // ── Suggested protocols (the clinic reviews and adapts them; nothing runs until a record is signed) ──
-const HOLDING = 'Recebemos sua mensagem e {professional} já foi avisada agora. Se notar palidez, manchas arroxeadas, dor forte, febre ou falta de ar, ligue já para a clínica: {emergencyPhone}. Em caso de falta de ar ou piora rápida, procure um pronto-socorro.';
+const HOLDING =
+  'Recebemos sua mensagem e {professional} já foi avisada agora. Se notar palidez, manchas arroxeadas, dor forte, febre ou falta de ar, ligue já para a clínica: {emergencyPhone}. Em caso de falta de ar ou piora rápida, procure um pronto-socorro.';
 const OK_REPLY = 'Obrigada pela resposta, {name}! Seguimos acompanhando. Se algo mudar, é só escrever aqui.';
-const ATTENTION = 'Obrigada, {name}. {professional} vai ver sua mensagem ainda hoje. Se notar palidez, manchas arroxeadas ou dor forte, fale agora com a clínica: {emergencyPhone}.';
-const PHOTO = 'Recebido! {professional} vai ver sua foto ainda hoje. Se notar palidez, manchas arroxeadas ou dor forte, fale agora com a clínica: {emergencyPhone}.';
+const ATTENTION =
+  'Obrigada, {name}. {professional} vai ver sua mensagem ainda hoje. Se notar palidez, manchas arroxeadas ou dor forte, fale agora com a clínica: {emergencyPhone}.';
+const PHOTO =
+  'Recebido! {professional} vai ver sua foto ainda hoje. Se notar palidez, manchas arroxeadas ou dor forte, fale agora com a clínica: {emergencyPhone}.';
 const CHECK = ['Tudo bem', 'Inchaço leve', 'Dor ou mudança de cor'];
 type Rule = { category: (typeof RED_FLAG_CATEGORIES)[number]; keywords: string[] };
-const ALLERGY: Rule = { category: 'allergic_reaction', keywords: ['falta de ar', 'dificuldade para respirar', 'garganta fechando', 'língua inchada', 'inchaço na língua', 'urticária', 'placas vermelhas pelo corpo'] };
-const PAIN: Rule = { category: 'severe_pain', keywords: ['dor forte', 'dor intensa', 'muita dor', 'dor insuportável', 'dor que piora'] };
-const INFECTION: Rule = { category: 'infection', keywords: ['pus', 'febre', 'secreção', 'vermelhidão aumentando', 'muito quente', 'calafrio'] };
+const ALLERGY: Rule = {
+  category: 'allergic_reaction',
+  keywords: [
+    'falta de ar',
+    'dificuldade para respirar',
+    'garganta fechando',
+    'língua inchada',
+    'inchaço na língua',
+    'urticária',
+    'placas vermelhas pelo corpo',
+  ],
+};
+const PAIN: Rule = {
+  category: 'severe_pain',
+  keywords: ['dor forte', 'dor intensa', 'muita dor', 'dor insuportável', 'dor que piora'],
+};
+const INFECTION: Rule = {
+  category: 'infection',
+  keywords: ['pus', 'febre', 'secreção', 'vermelhidão aumentando', 'muito quente', 'calafrio'],
+};
 
 export const DEFAULT_PROTOCOLS: ProtocolInput[] = [
   {
@@ -276,13 +400,71 @@ export const DEFAULT_PROTOCOLS: ProtocolInput[] = [
     procedureCategories: ['toxin'],
     productKinds: ['toxin'],
     steps: [
-      { id: 'd0', day: 0, time: 'start', kind: 'instructions', text: 'Olá, {name}! Cuidados de hoje: fique sem deitar por 4 horas, não massageie a região e evite exercícios, sauna e calor intenso até amanhã. Qualquer dúvida, responda esta mensagem.', quickReplies: [], askPhoto: false, templateKey: 'care_instructions' },
-      { id: 'd1', day: 1, time: '10:00', kind: 'checkin', text: 'Bom dia, {name}! Como está a região tratada hoje?', quickReplies: CHECK, askPhoto: false, templateKey: 'care_checkin' },
-      { id: 'd2', day: 2, time: '10:00', kind: 'checkin', text: 'Bom dia, {name}! Como você está se sentindo hoje? Alguma dor, inchaço ou alteração?', quickReplies: CHECK, askPhoto: false, templateKey: 'care_checkin' },
-      { id: 'd3', day: 3, time: '10:00', kind: 'checkin', text: '{name}, passando para saber como está. Alguma pálpebra mais pesada, visão dupla ou algo diferente?', quickReplies: CHECK, askPhoto: false, templateKey: 'care_checkin' },
-      { id: 'd5', day: 5, time: '10:00', kind: 'checkin', text: '{name}, já começou a notar o efeito? Conte para nós como está.', quickReplies: ['Tudo bem', 'Ainda não notei', 'Algo me preocupa'], askPhoto: false, templateKey: 'care_checkin' },
+      {
+        id: 'd0',
+        day: 0,
+        time: 'start',
+        kind: 'instructions',
+        text: 'Olá, {name}! Cuidados de hoje: fique sem deitar por 4 horas, não massageie a região e evite exercícios, sauna e calor intenso até amanhã. Qualquer dúvida, responda esta mensagem.',
+        quickReplies: [],
+        askPhoto: false,
+        templateKey: 'care_instructions',
+      },
+      {
+        id: 'd1',
+        day: 1,
+        time: '10:00',
+        kind: 'checkin',
+        text: 'Bom dia, {name}! Como está a região tratada hoje?',
+        quickReplies: CHECK,
+        askPhoto: false,
+        templateKey: 'care_checkin',
+      },
+      {
+        id: 'd2',
+        day: 2,
+        time: '10:00',
+        kind: 'checkin',
+        text: 'Bom dia, {name}! Como você está se sentindo hoje? Alguma dor, inchaço ou alteração?',
+        quickReplies: CHECK,
+        askPhoto: false,
+        templateKey: 'care_checkin',
+      },
+      {
+        id: 'd3',
+        day: 3,
+        time: '10:00',
+        kind: 'checkin',
+        text: '{name}, passando para saber como está. Alguma pálpebra mais pesada, visão dupla ou algo diferente?',
+        quickReplies: CHECK,
+        askPhoto: false,
+        templateKey: 'care_checkin',
+      },
+      {
+        id: 'd5',
+        day: 5,
+        time: '10:00',
+        kind: 'checkin',
+        text: '{name}, já começou a notar o efeito? Conte para nós como está.',
+        quickReplies: ['Tudo bem', 'Ainda não notei', 'Algo me preocupa'],
+        askPhoto: false,
+        templateKey: 'care_checkin',
+      },
     ],
-    redFlagRules: [ALLERGY, PAIN, { category: 'neurological', keywords: ['visão dupla', 'pálpebra caída', 'dificuldade para engolir', 'dificuldade para falar', 'fraqueza no rosto'] }],
+    redFlagRules: [
+      ALLERGY,
+      PAIN,
+      {
+        category: 'neurological',
+        keywords: [
+          'visão dupla',
+          'pálpebra caída',
+          'dificuldade para engolir',
+          'dificuldade para falar',
+          'fraqueza no rosto',
+        ],
+      },
+    ],
     holdingMessage: HOLDING,
     okReply: OK_REPLY,
     attentionReply: ATTENTION,
@@ -296,14 +478,77 @@ export const DEFAULT_PROTOCOLS: ProtocolInput[] = [
     procedureCategories: ['filler'],
     productKinds: ['filler', 'skinbooster'],
     steps: [
-      { id: 'd0', day: 0, time: 'start', kind: 'instructions', text: 'Olá, {name}! Cuidados de hoje: compressa fria nos primeiros dias se houver inchaço, não massageie e evite maquiagem, exercícios e calor intenso por 24 horas. Se notar palidez, manchas arroxeadas ou dor forte, fale agora com a clínica.', quickReplies: [], askPhoto: false, templateKey: 'care_instructions' },
-      { id: 'd1', day: 1, time: '09:00', kind: 'checkin', text: 'Bom dia, {name}! Como está a região tratada hoje?', quickReplies: CHECK, askPhoto: false, templateKey: 'care_checkin' },
-      { id: 'd2', day: 2, time: '09:00', kind: 'checkin', text: 'Bom dia, {name}! Como está a região dos lábios hoje? Se puder, envie uma foto de frente, com boa luz.', quickReplies: CHECK, askPhoto: true, templateKey: 'care_checkin' },
-      { id: 'd3', day: 3, time: '09:00', kind: 'checkin', text: '{name}, como você está? O inchaço está diminuindo?', quickReplies: CHECK, askPhoto: false, templateKey: 'care_checkin' },
-      { id: 'd5', day: 5, time: '09:00', kind: 'checkin', text: '{name}, como ficou o resultado? Se quiser, envie uma foto para a sua profissional.', quickReplies: ['Tudo bem', 'Ficou irregular', 'Algo me preocupa'], askPhoto: true, templateKey: 'care_checkin' },
+      {
+        id: 'd0',
+        day: 0,
+        time: 'start',
+        kind: 'instructions',
+        text: 'Olá, {name}! Cuidados de hoje: compressa fria nos primeiros dias se houver inchaço, não massageie e evite maquiagem, exercícios e calor intenso por 24 horas. Se notar palidez, manchas arroxeadas ou dor forte, fale agora com a clínica.',
+        quickReplies: [],
+        askPhoto: false,
+        templateKey: 'care_instructions',
+      },
+      {
+        id: 'd1',
+        day: 1,
+        time: '09:00',
+        kind: 'checkin',
+        text: 'Bom dia, {name}! Como está a região tratada hoje?',
+        quickReplies: CHECK,
+        askPhoto: false,
+        templateKey: 'care_checkin',
+      },
+      {
+        id: 'd2',
+        day: 2,
+        time: '09:00',
+        kind: 'checkin',
+        text: 'Bom dia, {name}! Como está a região dos lábios hoje? Se puder, envie uma foto de frente, com boa luz.',
+        quickReplies: CHECK,
+        askPhoto: true,
+        templateKey: 'care_checkin',
+      },
+      {
+        id: 'd3',
+        day: 3,
+        time: '09:00',
+        kind: 'checkin',
+        text: '{name}, como você está? O inchaço está diminuindo?',
+        quickReplies: CHECK,
+        askPhoto: false,
+        templateKey: 'care_checkin',
+      },
+      {
+        id: 'd5',
+        day: 5,
+        time: '09:00',
+        kind: 'checkin',
+        text: '{name}, como ficou o resultado? Se quiser, envie uma foto para a sua profissional.',
+        quickReplies: ['Tudo bem', 'Ficou irregular', 'Algo me preocupa'],
+        askPhoto: true,
+        templateKey: 'care_checkin',
+      },
     ],
     redFlagRules: [
-      { category: 'vascular_occlusion', keywords: ['palidez', 'pálido', 'pálida', 'esbranquiçado', 'arroxeado', 'arroxeada', 'mancha roxa', 'manchas roxas', 'rendilhado', 'pele fria', 'bolhas', 'enxergar', 'visão embaçada', 'perdi a visão'] },
+      {
+        category: 'vascular_occlusion',
+        keywords: [
+          'palidez',
+          'pálido',
+          'pálida',
+          'esbranquiçado',
+          'arroxeado',
+          'arroxeada',
+          'mancha roxa',
+          'manchas roxas',
+          'rendilhado',
+          'pele fria',
+          'bolhas',
+          'enxergar',
+          'visão embaçada',
+          'perdi a visão',
+        ],
+      },
       INFECTION,
       ALLERGY,
       PAIN,
@@ -321,11 +566,56 @@ export const DEFAULT_PROTOCOLS: ProtocolInput[] = [
     procedureCategories: ['biostimulator'],
     productKinds: ['biostimulator'],
     steps: [
-      { id: 'd0', day: 0, time: 'start', kind: 'instructions', text: 'Olá, {name}! Siga a massagem orientada pela sua profissional e evite calor intenso e exercícios por 24 horas. Qualquer dúvida, responda esta mensagem.', quickReplies: [], askPhoto: false, templateKey: 'care_instructions' },
-      { id: 'd1', day: 1, time: '10:00', kind: 'checkin', text: 'Bom dia, {name}! Como está a região tratada hoje?', quickReplies: CHECK, askPhoto: false, templateKey: 'care_checkin' },
-      { id: 'd2', day: 2, time: '10:00', kind: 'checkin', text: '{name}, está conseguindo fazer a massagem? Notou algum caroço ou dor?', quickReplies: CHECK, askPhoto: false, templateKey: 'care_checkin' },
-      { id: 'd3', day: 3, time: '10:00', kind: 'checkin', text: '{name}, como você está hoje?', quickReplies: CHECK, askPhoto: false, templateKey: 'care_checkin' },
-      { id: 'd5', day: 5, time: '10:00', kind: 'checkin', text: '{name}, como está a região? Se quiser, envie uma foto para a sua profissional.', quickReplies: CHECK, askPhoto: true, templateKey: 'care_checkin' },
+      {
+        id: 'd0',
+        day: 0,
+        time: 'start',
+        kind: 'instructions',
+        text: 'Olá, {name}! Siga a massagem orientada pela sua profissional e evite calor intenso e exercícios por 24 horas. Qualquer dúvida, responda esta mensagem.',
+        quickReplies: [],
+        askPhoto: false,
+        templateKey: 'care_instructions',
+      },
+      {
+        id: 'd1',
+        day: 1,
+        time: '10:00',
+        kind: 'checkin',
+        text: 'Bom dia, {name}! Como está a região tratada hoje?',
+        quickReplies: CHECK,
+        askPhoto: false,
+        templateKey: 'care_checkin',
+      },
+      {
+        id: 'd2',
+        day: 2,
+        time: '10:00',
+        kind: 'checkin',
+        text: '{name}, está conseguindo fazer a massagem? Notou algum caroço ou dor?',
+        quickReplies: CHECK,
+        askPhoto: false,
+        templateKey: 'care_checkin',
+      },
+      {
+        id: 'd3',
+        day: 3,
+        time: '10:00',
+        kind: 'checkin',
+        text: '{name}, como você está hoje?',
+        quickReplies: CHECK,
+        askPhoto: false,
+        templateKey: 'care_checkin',
+      },
+      {
+        id: 'd5',
+        day: 5,
+        time: '10:00',
+        kind: 'checkin',
+        text: '{name}, como está a região? Se quiser, envie uma foto para a sua profissional.',
+        quickReplies: CHECK,
+        askPhoto: true,
+        templateKey: 'care_checkin',
+      },
     ],
     redFlagRules: [INFECTION, ALLERGY, PAIN],
     holdingMessage: HOLDING,

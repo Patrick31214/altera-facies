@@ -39,7 +39,8 @@ export const ptBR = {
   'messaging.time.minutes': 'há {n} min',
   'messaging.time.hours': 'há {n} h',
   'messaging.empty.title': 'Escolha uma conversa',
-  'messaging.empty.body': 'O primeiro contato é sempre humano: a Secretária IA sugere, você aprova antes de enviar.',
+  'messaging.empty.body':
+    'O primeiro contato é sempre humano: a Secretária IA sugere, você aprova antes de enviar.',
   'messaging.conversation.notFound': 'Conversa não encontrada ou sem acesso',
   'messaging.conversation.backToList': 'Voltar às conversas',
   'messaging.channel.own': 'WhatsApp · número da clínica',
@@ -57,7 +58,8 @@ export const ptBR = {
   'messaging.channel.pickNumber': 'Escolha o número que esta unidade vai usar:',
   'messaging.channel.usePlatform': 'Usar o número da plataforma',
   'messaging.channel.connectOwn': 'Conectar número próprio (Meta)',
-  'messaging.channel.platformUnavailable': 'O número da plataforma ainda não está configurado neste ambiente.',
+  'messaging.channel.platformUnavailable':
+    'O número da plataforma ainda não está configurado neste ambiente.',
   'messaging.channel.ownUnavailable': 'A conexão com a Meta ainda não está configurada neste ambiente.',
   'messaging.channel.disconnectReason': 'Motivo para desconectar',
   'messaging.channel.disconnect': 'Desconectar WhatsApp',
@@ -73,7 +75,8 @@ export const ptBR = {
   'messaging.close.reasonPrompt': 'Há mensagem sem resposta. Por que encerrar sem responder?',
   'messaging.reopen.action': 'Reabrir',
   'messaging.thread.older': 'Mensagens anteriores',
-  'messaging.firstContact.banner': 'Primeiro contato deste número: responda pessoalmente (nada é respondido automaticamente).',
+  'messaging.firstContact.banner':
+    'Primeiro contato deste número: responda pessoalmente (nada é respondido automaticamente).',
   'messaging.suggestion.label': 'Resposta sugerida',
   'messaging.suggestion.send': 'Enviar',
   'messaging.suggestion.edit': 'Editar',
@@ -105,7 +108,8 @@ export const ptBR = {
   'messaging.side.waitingFor': 'Paciente sem resposta {since}.',
   'messaging.side.escalated': 'Escalada (nível {level}).',
   'messaging.side.automations': 'Automações',
-  'messaging.side.automationsBody': 'Lembretes, horário e endereço respondidos por regras que a clínica definiu — sempre identificados como automáticos.',
+  'messaging.side.automationsBody':
+    'Lembretes, horário e endereço respondidos por regras que a clínica definiu — sempre identificados como automáticos.',
   'messaging.side.automationsLink': 'Ver automações',
   'messaging.side.cost': 'Custo de mensagens',
   'messaging.side.costOwn': 'Número próprio: a clínica paga a Meta direto.',
@@ -172,7 +176,8 @@ export const ptBR = {
   'messaging.reason.spend_paused': '(envios pausados pela plataforma)',
   'messaging.reason.spend_limit_reached': '(limite de gastos atingido)',
   'messaging.settings.title': 'Configurações de mensagens',
-  'messaging.settings.description': 'Canal de WhatsApp, responsáveis, horários e as únicas automações permitidas.',
+  'messaging.settings.description':
+    'Canal de WhatsApp, responsáveis, horários e as únicas automações permitidas.',
   'messaging.settings.sections': 'Seções',
   'messaging.settings.section.canal': 'Canal',
   'messaging.settings.section.atendimento': 'Atendimento',
@@ -184,32 +189,41 @@ export const ptBR = {
   'messaging.settings.assignment.manual': 'Equipe escolhe',
   'messaging.settings.assignment.round_robin': 'Rodízio',
   'messaging.settings.assignment.default_user': 'Sempre a mesma pessoa',
-  'messaging.settings.assignment.manual.hint': 'Todos da unidade são avisados; quem responder fica responsável.',
-  'messaging.settings.assignment.round_robin.hint': 'Cada nova conversa vai para quem recebeu uma conversa há mais tempo.',
+  'messaging.settings.assignment.manual.hint':
+    'Todos da unidade são avisados; quem responder fica responsável.',
+  'messaging.settings.assignment.round_robin.hint':
+    'Cada nova conversa vai para quem recebeu uma conversa há mais tempo.',
   'messaging.settings.assignment.default_user.hint': 'Todas as novas conversas vão para a pessoa escolhida.',
   'messaging.settings.defaultAssignee': 'Pessoa responsável',
   'messaging.settings.slaFirst': 'Prazo para a primeira resposta',
   'messaging.settings.slaEscalation': 'Escalar de novo após',
   'messaging.settings.minutes': 'minutos (conta só no horário de atendimento)',
   'messaging.settings.escalationUsers': 'Recebem as escalações',
-  'messaging.settings.escalationUsersHint': 'Quando ninguém responde a tempo, estas pessoas são avisadas (a gerente primeiro).',
+  'messaging.settings.escalationUsersHint':
+    'Quando ninguém responde a tempo, estas pessoas são avisadas (a gerente primeiro).',
   'messaging.settings.emailFallback': 'Enviar por e-mail quando o WhatsApp não for possível',
   'messaging.settings.portalFallback': 'Deixar no portal do paciente quando não houver outro canal',
-  'messaging.settings.hoursHint': 'Horário de atendimento no fuso da unidade. Fora dele os prazos de resposta param.',
+  'messaging.settings.hoursHint':
+    'Horário de atendimento no fuso da unidade. Fora dele os prazos de resposta param.',
   'messaging.settings.opens': 'Abre',
   'messaging.settings.closes': 'Fecha',
   'messaging.settings.closed': 'Fechado',
-  'messaging.settings.automationsIntro': 'A IA nunca decide. Ela só responde sozinha dentro destas regras, nunca no primeiro contato, e toda resposta automática fica identificada e registrada.',
+  'messaging.settings.automationsIntro':
+    'A IA nunca decide. Ela só responde sozinha dentro destas regras, nunca no primeiro contato, e toda resposta automática fica identificada e registrada.',
   'messaging.settings.autoDraft': 'Secretária IA prepara sugestões para cada mensagem',
-  'messaging.settings.autoDraftHint': 'Usa créditos de IA (com os limites definidos pela plataforma). Ninguém recebe nada sem a sua aprovação.',
+  'messaging.settings.autoDraftHint':
+    'Usa créditos de IA (com os limites definidos pela plataforma). Ninguém recebe nada sem a sua aprovação.',
   'messaging.settings.outsideHours': 'Aviso automático fora do horário',
-  'messaging.settings.outsideHoursHint': 'Uma vez a cada 12 horas por conversa; a equipe responde quando abrir.',
+  'messaging.settings.outsideHoursHint':
+    'Uma vez a cada 12 horas por conversa; a equipe responde quando abrir.',
   'messaging.settings.outsideHoursText': 'Texto do aviso',
   'messaging.settings.emergencyPhone': 'Telefone de emergência da clínica',
-  'messaging.settings.emergencyPhoneHint': 'Formato internacional, ex.: +5511987654321. Vai nas mensagens de segurança do Care AI.',
+  'messaging.settings.emergencyPhoneHint':
+    'Formato internacional, ex.: +5511987654321. Vai nas mensagens de segurança do Care AI.',
   'messaging.settings.address': 'Endereço',
   'messaging.settings.faqs': 'Perguntas frequentes',
-  'messaging.settings.faqsHint': 'Respostas escritas pela equipe. Com “responder sozinha”, a resposta vai automaticamente quando a pergunta tem uma das palavras-chave (ou a IA reconhece o assunto com alta certeza).',
+  'messaging.settings.faqsHint':
+    'Respostas escritas pela equipe. Com “responder sozinha”, a resposta vai automaticamente quando a pergunta tem uma das palavras-chave (ou a IA reconhece o assunto com alta certeza).',
   'messaging.settings.faqQuestion': 'Pergunta',
   'messaging.settings.faqAnswer': 'Resposta',
   'messaging.settings.faqKeywords': 'Palavras-chave',
@@ -224,7 +238,8 @@ export const ptBR = {
   'messaging.day.fri': 'Sexta',
   'messaging.day.sat': 'Sábado',
   'messaging.day.sun': 'Domingo',
-  'messaging.templates.intro': 'Fora da janela de 24 horas o WhatsApp só aceita modelos aprovados pela Meta, por idioma.',
+  'messaging.templates.intro':
+    'Fora da janela de 24 horas o WhatsApp só aceita modelos aprovados pela Meta, por idioma.',
   'messaging.templates.empty': 'Nenhum modelo ainda',
   'messaging.templates.status.draft': 'rascunho',
   'messaging.templates.status.pending': 'em análise na Meta',
@@ -259,7 +274,8 @@ export const ptBR = {
   'messaging.meta.cancelled': 'A conexão com a Meta foi cancelada.',
   'messaging.meta.back': 'Voltar ao canal',
   'messaging.unrouted.title': 'Mensagens sem clínica',
-  'messaging.unrouted.subtitle': 'Escreveram para o número da plataforma e nenhuma clínica foi identificada. Encaminhe para que a pessoa seja respondida.',
+  'messaging.unrouted.subtitle':
+    'Escreveram para o número da plataforma e nenhuma clínica foi identificada. Encaminhe para que a pessoa seja respondida.',
   'messaging.unrouted.empty': 'Nenhuma mensagem aguardando encaminhamento',
   'messaging.unrouted.organization': 'Organização',
   'messaging.unrouted.searchOrg': 'Buscar organização',
@@ -305,7 +321,8 @@ export const en: Translations<typeof ptBR> = {
   'messaging.time.minutes': '{n} min ago',
   'messaging.time.hours': '{n} h ago',
   'messaging.empty.title': 'Choose a conversation',
-  'messaging.empty.body': 'The first contact is always human: the Secretary AI suggests, you approve before sending.',
+  'messaging.empty.body':
+    'The first contact is always human: the Secretary AI suggests, you approve before sending.',
   'messaging.conversation.notFound': 'Conversation not found or not allowed',
   'messaging.conversation.backToList': 'Back to conversations',
   'messaging.channel.own': 'WhatsApp · clinic number',
@@ -339,7 +356,8 @@ export const en: Translations<typeof ptBR> = {
   'messaging.close.reasonPrompt': 'There is an unanswered message. Why close without answering?',
   'messaging.reopen.action': 'Reopen',
   'messaging.thread.older': 'Earlier messages',
-  'messaging.firstContact.banner': 'First contact from this number: answer in person (nothing is answered automatically).',
+  'messaging.firstContact.banner':
+    'First contact from this number: answer in person (nothing is answered automatically).',
   'messaging.suggestion.label': 'Suggested reply',
   'messaging.suggestion.send': 'Send',
   'messaging.suggestion.edit': 'Edit',
@@ -371,7 +389,8 @@ export const en: Translations<typeof ptBR> = {
   'messaging.side.waitingFor': 'Patient unanswered {since}.',
   'messaging.side.escalated': 'Escalated (level {level}).',
   'messaging.side.automations': 'Automations',
-  'messaging.side.automationsBody': 'Reminders, hours and address answered by rules the clinic set — always labelled as automatic.',
+  'messaging.side.automationsBody':
+    'Reminders, hours and address answered by rules the clinic set — always labelled as automatic.',
   'messaging.side.automationsLink': 'See automations',
   'messaging.side.cost': 'Message cost',
   'messaging.side.costOwn': 'Own number: the clinic pays Meta directly.',
@@ -451,31 +470,39 @@ export const en: Translations<typeof ptBR> = {
   'messaging.settings.assignment.round_robin': 'Rotation',
   'messaging.settings.assignment.default_user': 'Always the same person',
   'messaging.settings.assignment.manual.hint': 'Everyone in the unit is told; whoever answers owns it.',
-  'messaging.settings.assignment.round_robin.hint': 'Each new conversation goes to whoever got one longest ago.',
+  'messaging.settings.assignment.round_robin.hint':
+    'Each new conversation goes to whoever got one longest ago.',
   'messaging.settings.assignment.default_user.hint': 'Every new conversation goes to the chosen person.',
   'messaging.settings.defaultAssignee': 'Responsible person',
   'messaging.settings.slaFirst': 'Time to first answer',
   'messaging.settings.slaEscalation': 'Escalate again after',
   'messaging.settings.minutes': 'minutes (counted only during opening hours)',
   'messaging.settings.escalationUsers': 'Receive escalations',
-  'messaging.settings.escalationUsersHint': 'When nobody answers in time, these people are told (the manager first).',
+  'messaging.settings.escalationUsersHint':
+    'When nobody answers in time, these people are told (the manager first).',
   'messaging.settings.emailFallback': 'Send by e-mail when WhatsApp is not possible',
   'messaging.settings.portalFallback': 'Leave it in the patient portal when there is no other channel',
-  'messaging.settings.hoursHint': 'Opening hours in the unit’s time zone. Outside them the response timers stop.',
+  'messaging.settings.hoursHint':
+    'Opening hours in the unit’s time zone. Outside them the response timers stop.',
   'messaging.settings.opens': 'Opens',
   'messaging.settings.closes': 'Closes',
   'messaging.settings.closed': 'Closed',
-  'messaging.settings.automationsIntro': 'The AI never decides. It only answers by itself within these rules, never on a first contact, and every automatic answer is labelled and recorded.',
+  'messaging.settings.automationsIntro':
+    'The AI never decides. It only answers by itself within these rules, never on a first contact, and every automatic answer is labelled and recorded.',
   'messaging.settings.autoDraft': 'Secretary AI drafts suggestions for every message',
-  'messaging.settings.autoDraftHint': 'Uses AI credits (within the platform’s limits). Nobody receives anything without your approval.',
+  'messaging.settings.autoDraftHint':
+    'Uses AI credits (within the platform’s limits). Nobody receives anything without your approval.',
   'messaging.settings.outsideHours': 'Automatic notice outside hours',
-  'messaging.settings.outsideHoursHint': 'Once every 12 hours per conversation; the team answers when it opens.',
+  'messaging.settings.outsideHoursHint':
+    'Once every 12 hours per conversation; the team answers when it opens.',
   'messaging.settings.outsideHoursText': 'Notice text',
   'messaging.settings.emergencyPhone': 'Clinic emergency phone',
-  'messaging.settings.emergencyPhoneHint': 'International format, e.g. +5511987654321. Used in Care AI safety messages.',
+  'messaging.settings.emergencyPhoneHint':
+    'International format, e.g. +5511987654321. Used in Care AI safety messages.',
   'messaging.settings.address': 'Address',
   'messaging.settings.faqs': 'Frequent questions',
-  'messaging.settings.faqsHint': 'Answers written by the team. With “answer by itself”, the answer goes automatically when the question has one of the keywords (or the AI recognises the topic with high certainty).',
+  'messaging.settings.faqsHint':
+    'Answers written by the team. With “answer by itself”, the answer goes automatically when the question has one of the keywords (or the AI recognises the topic with high certainty).',
   'messaging.settings.faqQuestion': 'Question',
   'messaging.settings.faqAnswer': 'Answer',
   'messaging.settings.faqKeywords': 'Keywords',
@@ -490,7 +517,8 @@ export const en: Translations<typeof ptBR> = {
   'messaging.day.fri': 'Friday',
   'messaging.day.sat': 'Saturday',
   'messaging.day.sun': 'Sunday',
-  'messaging.templates.intro': 'Outside the 24-hour window WhatsApp only accepts templates approved by Meta, per language.',
+  'messaging.templates.intro':
+    'Outside the 24-hour window WhatsApp only accepts templates approved by Meta, per language.',
   'messaging.templates.empty': 'No templates yet',
   'messaging.templates.status.draft': 'draft',
   'messaging.templates.status.pending': 'under Meta review',
@@ -525,7 +553,8 @@ export const en: Translations<typeof ptBR> = {
   'messaging.meta.cancelled': 'The Meta connection was cancelled.',
   'messaging.meta.back': 'Back to the channel',
   'messaging.unrouted.title': 'Messages without a clinic',
-  'messaging.unrouted.subtitle': 'They wrote to the platform number and no clinic was identified. Route them so the person gets an answer.',
+  'messaging.unrouted.subtitle':
+    'They wrote to the platform number and no clinic was identified. Route them so the person gets an answer.',
   'messaging.unrouted.empty': 'No message waiting to be routed',
   'messaging.unrouted.organization': 'Organization',
   'messaging.unrouted.searchOrg': 'Search organization',
@@ -571,7 +600,8 @@ export const es: Translations<typeof ptBR> = {
   'messaging.time.minutes': 'hace {n} min',
   'messaging.time.hours': 'hace {n} h',
   'messaging.empty.title': 'Elija una conversación',
-  'messaging.empty.body': 'El primer contacto es siempre humano: la Secretaria IA sugiere, usted aprueba antes de enviar.',
+  'messaging.empty.body':
+    'El primer contacto es siempre humano: la Secretaria IA sugiere, usted aprueba antes de enviar.',
   'messaging.conversation.notFound': 'Conversación no encontrada o sin acceso',
   'messaging.conversation.backToList': 'Volver a las conversaciones',
   'messaging.channel.own': 'WhatsApp · número de la clínica',
@@ -589,7 +619,8 @@ export const es: Translations<typeof ptBR> = {
   'messaging.channel.pickNumber': 'Elija el número que usará esta unidad:',
   'messaging.channel.usePlatform': 'Usar el número de la plataforma',
   'messaging.channel.connectOwn': 'Conectar número propio (Meta)',
-  'messaging.channel.platformUnavailable': 'El número de la plataforma aún no está configurado en este entorno.',
+  'messaging.channel.platformUnavailable':
+    'El número de la plataforma aún no está configurado en este entorno.',
   'messaging.channel.ownUnavailable': 'La conexión con Meta aún no está configurada en este entorno.',
   'messaging.channel.disconnectReason': 'Motivo para desconectar',
   'messaging.channel.disconnect': 'Desconectar WhatsApp',
@@ -605,7 +636,8 @@ export const es: Translations<typeof ptBR> = {
   'messaging.close.reasonPrompt': 'Hay un mensaje sin respuesta. ¿Por qué cerrar sin responder?',
   'messaging.reopen.action': 'Reabrir',
   'messaging.thread.older': 'Mensajes anteriores',
-  'messaging.firstContact.banner': 'Primer contacto de este número: responda personalmente (nada se responde automáticamente).',
+  'messaging.firstContact.banner':
+    'Primer contacto de este número: responda personalmente (nada se responde automáticamente).',
   'messaging.suggestion.label': 'Respuesta sugerida',
   'messaging.suggestion.send': 'Enviar',
   'messaging.suggestion.edit': 'Editar',
@@ -637,7 +669,8 @@ export const es: Translations<typeof ptBR> = {
   'messaging.side.waitingFor': 'Paciente sin respuesta {since}.',
   'messaging.side.escalated': 'Escalada (nivel {level}).',
   'messaging.side.automations': 'Automatizaciones',
-  'messaging.side.automationsBody': 'Recordatorios, horario y dirección respondidos por reglas que la clínica definió — siempre identificados como automáticos.',
+  'messaging.side.automationsBody':
+    'Recordatorios, horario y dirección respondidos por reglas que la clínica definió — siempre identificados como automáticos.',
   'messaging.side.automationsLink': 'Ver automatizaciones',
   'messaging.side.cost': 'Costo de mensajes',
   'messaging.side.costOwn': 'Número propio: la clínica paga a Meta directamente.',
@@ -704,7 +737,8 @@ export const es: Translations<typeof ptBR> = {
   'messaging.reason.spend_paused': '(envíos pausados por la plataforma)',
   'messaging.reason.spend_limit_reached': '(límite de gastos alcanzado)',
   'messaging.settings.title': 'Configuración de mensajes',
-  'messaging.settings.description': 'Canal de WhatsApp, responsables, horarios y las únicas automatizaciones permitidas.',
+  'messaging.settings.description':
+    'Canal de WhatsApp, responsables, horarios y las únicas automatizaciones permitidas.',
   'messaging.settings.sections': 'Secciones',
   'messaging.settings.section.canal': 'Canal',
   'messaging.settings.section.atendimento': 'Atención',
@@ -716,32 +750,42 @@ export const es: Translations<typeof ptBR> = {
   'messaging.settings.assignment.manual': 'El equipo elige',
   'messaging.settings.assignment.round_robin': 'Rotación',
   'messaging.settings.assignment.default_user': 'Siempre la misma persona',
-  'messaging.settings.assignment.manual.hint': 'Todos en la unidad son avisados; quien responda queda como responsable.',
-  'messaging.settings.assignment.round_robin.hint': 'Cada nueva conversación va a quien recibió una hace más tiempo.',
-  'messaging.settings.assignment.default_user.hint': 'Todas las nuevas conversaciones van a la persona elegida.',
+  'messaging.settings.assignment.manual.hint':
+    'Todos en la unidad son avisados; quien responda queda como responsable.',
+  'messaging.settings.assignment.round_robin.hint':
+    'Cada nueva conversación va a quien recibió una hace más tiempo.',
+  'messaging.settings.assignment.default_user.hint':
+    'Todas las nuevas conversaciones van a la persona elegida.',
   'messaging.settings.defaultAssignee': 'Persona responsable',
   'messaging.settings.slaFirst': 'Plazo para la primera respuesta',
   'messaging.settings.slaEscalation': 'Volver a escalar después de',
   'messaging.settings.minutes': 'minutos (cuenta solo en horario de atención)',
   'messaging.settings.escalationUsers': 'Reciben los escalamientos',
-  'messaging.settings.escalationUsersHint': 'Cuando nadie responde a tiempo, se avisa a estas personas (la gerente primero).',
+  'messaging.settings.escalationUsersHint':
+    'Cuando nadie responde a tiempo, se avisa a estas personas (la gerente primero).',
   'messaging.settings.emailFallback': 'Enviar por correo cuando WhatsApp no sea posible',
   'messaging.settings.portalFallback': 'Dejarlo en el portal del paciente cuando no haya otro canal',
-  'messaging.settings.hoursHint': 'Horario de atención en la zona horaria de la unidad. Fuera de él los plazos se detienen.',
+  'messaging.settings.hoursHint':
+    'Horario de atención en la zona horaria de la unidad. Fuera de él los plazos se detienen.',
   'messaging.settings.opens': 'Abre',
   'messaging.settings.closes': 'Cierra',
   'messaging.settings.closed': 'Cerrado',
-  'messaging.settings.automationsIntro': 'La IA nunca decide. Solo responde sola dentro de estas reglas, nunca en el primer contacto, y toda respuesta automática queda identificada y registrada.',
+  'messaging.settings.automationsIntro':
+    'La IA nunca decide. Solo responde sola dentro de estas reglas, nunca en el primer contacto, y toda respuesta automática queda identificada y registrada.',
   'messaging.settings.autoDraft': 'La Secretaria IA prepara sugerencias para cada mensaje',
-  'messaging.settings.autoDraftHint': 'Usa créditos de IA (con los límites de la plataforma). Nadie recibe nada sin su aprobación.',
+  'messaging.settings.autoDraftHint':
+    'Usa créditos de IA (con los límites de la plataforma). Nadie recibe nada sin su aprobación.',
   'messaging.settings.outsideHours': 'Aviso automático fuera de horario',
-  'messaging.settings.outsideHoursHint': 'Una vez cada 12 horas por conversación; el equipo responde al abrir.',
+  'messaging.settings.outsideHoursHint':
+    'Una vez cada 12 horas por conversación; el equipo responde al abrir.',
   'messaging.settings.outsideHoursText': 'Texto del aviso',
   'messaging.settings.emergencyPhone': 'Teléfono de emergencia de la clínica',
-  'messaging.settings.emergencyPhoneHint': 'Formato internacional, ej.: +5511987654321. Se usa en los mensajes de seguridad de Care AI.',
+  'messaging.settings.emergencyPhoneHint':
+    'Formato internacional, ej.: +5511987654321. Se usa en los mensajes de seguridad de Care AI.',
   'messaging.settings.address': 'Dirección',
   'messaging.settings.faqs': 'Preguntas frecuentes',
-  'messaging.settings.faqsHint': 'Respuestas escritas por el equipo. Con “responder sola”, la respuesta se envía automáticamente cuando la pregunta tiene una de las palabras clave (o la IA reconoce el tema con alta certeza).',
+  'messaging.settings.faqsHint':
+    'Respuestas escritas por el equipo. Con “responder sola”, la respuesta se envía automáticamente cuando la pregunta tiene una de las palabras clave (o la IA reconoce el tema con alta certeza).',
   'messaging.settings.faqQuestion': 'Pregunta',
   'messaging.settings.faqAnswer': 'Respuesta',
   'messaging.settings.faqKeywords': 'Palabras clave',
@@ -756,7 +800,8 @@ export const es: Translations<typeof ptBR> = {
   'messaging.day.fri': 'Viernes',
   'messaging.day.sat': 'Sábado',
   'messaging.day.sun': 'Domingo',
-  'messaging.templates.intro': 'Fuera de la ventana de 24 horas WhatsApp solo acepta plantillas aprobadas por Meta, por idioma.',
+  'messaging.templates.intro':
+    'Fuera de la ventana de 24 horas WhatsApp solo acepta plantillas aprobadas por Meta, por idioma.',
   'messaging.templates.empty': 'Aún no hay plantillas',
   'messaging.templates.status.draft': 'borrador',
   'messaging.templates.status.pending': 'en revisión por Meta',
@@ -791,7 +836,8 @@ export const es: Translations<typeof ptBR> = {
   'messaging.meta.cancelled': 'La conexión con Meta fue cancelada.',
   'messaging.meta.back': 'Volver al canal',
   'messaging.unrouted.title': 'Mensajes sin clínica',
-  'messaging.unrouted.subtitle': 'Escribieron al número de la plataforma y no se identificó ninguna clínica. Encamínelos para que la persona reciba respuesta.',
+  'messaging.unrouted.subtitle':
+    'Escribieron al número de la plataforma y no se identificó ninguna clínica. Encamínelos para que la persona reciba respuesta.',
   'messaging.unrouted.empty': 'Ningún mensaje esperando encaminamiento',
   'messaging.unrouted.organization': 'Organización',
   'messaging.unrouted.searchOrg': 'Buscar organización',

@@ -2,7 +2,16 @@ import type { AnyAction } from '../../actions/types';
 import './notify';
 import './engine';
 import './assess';
-import { acknowledgeAlert, cancelPlan, careDashboard, getPlan, listPlans, resolveAlert, sendCheckinNow, startPlan } from './plans';
+import {
+  acknowledgeAlert,
+  cancelPlan,
+  careDashboard,
+  getPlan,
+  listPlans,
+  resolveAlert,
+  sendCheckinNow,
+  startPlan,
+} from './plans';
 import { portalCare, portalCarePhoto, portalCareReply } from './portal';
 import { archiveProtocol, createProtocol, installDefaults, listProtocols, updateProtocol } from './protocols';
 
@@ -24,4 +33,4 @@ export const actions: AnyAction[] = [
   portalCare,
   portalCareReply,
   portalCarePhoto,
-] as unknown as AnyAction[];
+];

@@ -32,26 +32,38 @@ export function CareDashboard() {
   const waited = useWaited();
   const qs = params.toString() ? `?${params.toString()}` : '';
 
-  const load = useCallback(async () => {
-    const [d, p] = await Promise.all([call((api) => api.GET('/care/dashboard')), call((api) => api.GET('/care/plans', { params: { query: { filter, limit: 30 } } }))]);
-    setDash(d);
-    setPlans(p.items);
-    setCursor(p.nextCursor);
-  }, [call, filter]);
+  const load = useCallback(
+    () =>
+      Promise.all([
+        call((api) => api.GET('/care/dashboard')),
+        call((api) => api.GET('/care/plans', { params: { query: { filter, limit: 30 } } })),
+      ]).then(
+        ([d, p]) => {
+          setDash(d);
+          setPlans(p.items);
+          setCursor(p.nextCursor);
+        },
+        () => {
+          setDash(null);
+          setPlans([]);
+        },
+      ),
+    [call, filter],
+  );
 
   useEffect(() => {
     if (!selection.clinicId) return;
-    load().catch(() => {
-      setDash(null);
-      setPlans([]);
-    });
+    void load();
   }, [load, selection.clinicId]);
 
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useChannel(selection.orgId && selection.clinicId ? `clinic:${selection.orgId}:${selection.clinicId}:care` : null, () => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => void load().catch(() => undefined), 400);
-  });
+  useChannel(
+    selection.orgId && selection.clinicId ? `clinic:${selection.orgId}:${selection.clinicId}:care` : null,
+    () => {
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(() => void load(), 400);
+    },
+  );
 
   const actions = (
     <>
@@ -68,7 +80,11 @@ export function CareDashboard() {
     return (
       <div className="page">
         <TopBar title={t('care.title')} actions={actions} />
-        <EmptyState size="roomy" title={t('messaging.pickUnit.title')} description={t('messaging.pickUnit.body')} />
+        <EmptyState
+          size="roomy"
+          title={t('messaging.pickUnit.title')}
+          description={t('messaging.pickUnit.body')}
+        />
       </div>
     );
   }
@@ -80,10 +96,40 @@ export function CareDashboard() {
         <Skeleton height={120} />
       ) : (
         <div className="care-kpis">
-          <KpiTile label={t('care.kpi.active')} value={String(dash.active)} caption={dash.byDay.length ? dash.byDay.map((d) => `D${d.day}·${d.count}`).join('  ') : t('care.kpi.noneActive')} />
-          <KpiTile label={t('care.kpi.urgent')} value={String(dash.alerts.urgent)} captionTone={dash.alerts.urgent > 0 ? 'danger' : 'muted'} caption={t('care.kpi.attention', { n: dash.alerts.attention })} />
-          <KpiTile label={t('care.kpi.today')} value={`${dash.checkinsToday.sent + dash.checkinsToday.answered}/${dash.checkinsToday.scheduled + dash.checkinsToday.sent + dash.checkinsToday.answered + dash.checkinsToday.failed}`} caption={t('care.kpi.todayCaption', { answered: dash.checkinsToday.answered, failed: dash.checkinsToday.failed })} captionTone={dash.checkinsToday.failed > 0 ? 'warn' : 'muted'} />
-          <KpiTile label={t('care.kpi.pending')} value={String(dash.pendingSignature)} caption={dash.noConsent > 0 ? t('care.kpi.noConsent', { n: dash.noConsent }) : t('care.kpi.pendingCaption')} captionTone={dash.noConsent > 0 ? 'warn' : 'muted'} />
+          <KpiTile
+            label={t('care.kpi.active')}
+            value={String(dash.active)}
+            caption={
+              dash.byDay.length
+                ? dash.byDay.map((d) => `D${d.day}·${d.count}`).join('  ')
+                : t('care.kpi.noneActive')
+            }
+          />
+          <KpiTile
+            label={t('care.kpi.urgent')}
+            value={String(dash.alerts.urgent)}
+            captionTone={dash.alerts.urgent > 0 ? 'danger' : 'muted'}
+            caption={t('care.kpi.attention', { n: dash.alerts.attention })}
+          />
+          <KpiTile
+            label={t('care.kpi.today')}
+            value={`${dash.checkinsToday.sent + dash.checkinsToday.answered}/${dash.checkinsToday.scheduled + dash.checkinsToday.sent + dash.checkinsToday.answered + dash.checkinsToday.failed}`}
+            caption={t('care.kpi.todayCaption', {
+              answered: dash.checkinsToday.answered,
+              failed: dash.checkinsToday.failed,
+            })}
+            captionTone={dash.checkinsToday.failed > 0 ? 'warn' : 'muted'}
+          />
+          <KpiTile
+            label={t('care.kpi.pending')}
+            value={String(dash.pendingSignature)}
+            caption={
+              dash.noConsent > 0
+                ? t('care.kpi.noConsent', { n: dash.noConsent })
+                : t('care.kpi.pendingCaption')
+            }
+            captionTone={dash.noConsent > 0 ? 'warn' : 'muted'}
+          />
         </div>
       )}
 
@@ -111,7 +157,12 @@ export function CareDashboard() {
           items={PLAN_FILTERS.map((f) => ({ value: f, label: t(`care.filter.${f}`) }))}
         />
         {plans === null && <Skeleton height={120} />}
-        {plans?.length === 0 && <EmptyState title={t('care.plans.empty')} description={filter === 'active' ? t('care.plans.emptyActive') : undefined} />}
+        {plans?.length === 0 && (
+          <EmptyState
+            title={t('care.plans.empty')}
+            description={filter === 'active' ? t('care.plans.emptyActive') : undefined}
+          />
+        )}
         <ul className="care-plans">
           {(plans ?? []).map((p) => (
             <li key={p.id}>
@@ -125,7 +176,18 @@ export function CareDashboard() {
                 </span>
                 <span className="care-plan__side">
                   <DayDots day={p.day} status={p.status} />
-                  <Pill size="sm" tone={p.alertLevel === 'urgent' ? 'err' : p.alertLevel === 'attention' ? 'warn' : p.status === 'active' ? 'ok' : 'line'}>
+                  <Pill
+                    size="sm"
+                    tone={
+                      p.alertLevel === 'urgent'
+                        ? 'err'
+                        : p.alertLevel === 'attention'
+                          ? 'warn'
+                          : p.status === 'active'
+                            ? 'ok'
+                            : 'line'
+                    }
+                  >
                     {p.alertLevel !== 'none' ? t(`care.level.${p.alertLevel}`) : t(`care.status.${p.status}`)}
                   </Pill>
                 </span>
@@ -138,7 +200,9 @@ export function CareDashboard() {
             variant="ghost"
             size="sm"
             onClick={() =>
-              void call((api) => api.GET('/care/plans', { params: { query: { filter, limit: 30, cursor } } })).then((r) => {
+              void call((api) =>
+                api.GET('/care/plans', { params: { query: { filter, limit: 30, cursor } } }),
+              ).then((r) => {
                 setPlans((x) => [...(x ?? []), ...r.items]);
                 setCursor(r.nextCursor);
               })
@@ -157,15 +221,25 @@ function AlertRow({ a, qs, waited }: { a: AlertItem; qs: string; waited: (iso: s
   const sep = qs ? '&' : '?';
   return (
     <li>
-      <Link href={`/cuidados/${a.planId}${qs}${sep}alerta=${a.id}`} scroll={false} className="care-alert" data-level={a.level}>
+      <Link
+        href={`/cuidados/${a.planId}${qs}${sep}alerta=${a.id}`}
+        scroll={false}
+        className="care-alert"
+        data-level={a.level}
+      >
         <span className="care-alert__main">
           <span className="care-plan__name">{a.patient.name}</span>
           <span>
             {t('care.alert.line', { day: a.day, since: waited(a.createdAt) })}
-            {a.categories.length > 0 && ` · ${a.categories.map((c) => t(`care.category.${c}` as never)).join(', ')}`}
+            {a.categories.length > 0 &&
+              ` · ${a.categories.map((c) => t(`care.category.${c}` as never)).join(', ')}`}
           </span>
           <span className="conv-card__muted">
-            {a.status === 'acknowledged' ? t('care.alert.takenBy', { name: a.assignedTo?.name ?? '' }) : a.escalationLevel > 0 ? t('care.alert.escalated', { name: a.assignedTo?.name ?? '' }) : t('care.alert.forwardedTo', { name: a.assignedTo?.name ?? '' })}
+            {a.status === 'acknowledged'
+              ? t('care.alert.takenBy', { name: a.assignedTo?.name ?? '' })
+              : a.escalationLevel > 0
+                ? t('care.alert.escalated', { name: a.assignedTo?.name ?? '' })
+                : t('care.alert.forwardedTo', { name: a.assignedTo?.name ?? '' })}
           </span>
         </span>
         <Pill size="sm" tone={a.level === 'urgent' ? 'err' : 'warn'}>
@@ -183,7 +257,20 @@ export function DayDots({ day, status }: { day: number; status: string }) {
   return (
     <span className="care-days" aria-label={t('care.dayOf', { day: Math.min(day, 5) })}>
       {days.map((d) => (
-        <span key={d} className="care-days__dot" data-state={status !== 'active' && status !== 'starting' ? 'off' : d < day ? 'done' : d === day ? 'now' : 'next'} aria-hidden>
+        <span
+          key={d}
+          className="care-days__dot"
+          data-state={
+            status !== 'active' && status !== 'starting'
+              ? 'off'
+              : d < day
+                ? 'done'
+                : d === day
+                  ? 'now'
+                  : 'next'
+          }
+          aria-hidden
+        >
           {d === day ? `D${d}` : ''}
         </span>
       ))}

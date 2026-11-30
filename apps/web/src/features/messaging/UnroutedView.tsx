@@ -24,7 +24,14 @@ export function UnroutedView() {
   const focus = params.get('mensagem');
   const when = useRelativeTime();
   const [items, setItems] = useState<Item[] | null>(null);
-  const load = useCallback(() => call((api) => api.GET('/messaging/unrouted', { params: { query: { limit: 50 } } })).then((r) => setItems(r.items), () => setItems([])), [call]);
+  const load = useCallback(
+    () =>
+      call((api) => api.GET('/messaging/unrouted', { params: { query: { limit: 50 } } })).then(
+        (r) => setItems(r.items),
+        () => setItems([]),
+      ),
+    [call],
+  );
   useEffect(() => void load(), [load]);
   return (
     <div className="page">
@@ -35,7 +42,10 @@ export function UnroutedView() {
         {(items ?? []).map((m) => (
           <li key={m.id} className="conv-card" data-focus={focus === m.id || undefined}>
             <p className="conv-card__title">
-              {m.profileName ?? m.phoneHint} <Pill size="sm" tone="warn">{when(m.receivedAt)}</Pill>
+              {m.profileName ?? m.phoneHint}{' '}
+              <Pill size="sm" tone="warn">
+                {when(m.receivedAt)}
+              </Pill>
             </p>
             <p>{m.text}</p>
             <RouteTo id={m.id} onDone={() => void load()} />
@@ -66,7 +76,13 @@ function RouteTo({ id, onDone }: { id: string; onDone: () => void }) {
           value={q}
           onValueChange={(v) => {
             setQ(v);
-            if (v.trim().length >= 2) call((api) => api.GET('/founder/organizations', { params: { query: { q: v.trim(), limit: 10 } } })).then((r) => setOrgs(r.items.map((o) => ({ id: o.id, name: o.name }))), () => setOrgs([]));
+            if (v.trim().length >= 2)
+              call((api) =>
+                api.GET('/founder/organizations', { params: { query: { q: v.trim(), limit: 10 } } }),
+              ).then(
+                (r) => setOrgs(r.items.map((o) => ({ id: o.id, name: o.name }))),
+                () => setOrgs([]),
+              );
           }}
         />
         {orgs.length > 0 && (
@@ -76,14 +92,26 @@ function RouteTo({ id, onDone }: { id: string; onDone: () => void }) {
             onValueChange={(v) => {
               setOrgId(v);
               setClinicId('');
-              call((api) => api.GET('/founder/organizations/{organizationId}', { params: { path: { organizationId: v } } })).then((o) => setClinics(o.clinics.map((c) => ({ id: c.id, name: c.name }))), () => setClinics([]));
+              call((api) =>
+                api.GET('/founder/organizations/{organizationId}', {
+                  params: { path: { organizationId: v } },
+                }),
+              ).then(
+                (o) => setClinics(o.clinics.map((c) => ({ id: c.id, name: c.name }))),
+                () => setClinics([]),
+              );
             }}
             options={orgs.map((o) => ({ value: o.id, label: o.name }))}
           />
         )}
       </Field>
       <Field label={t('messaging.unrouted.clinic')}>
-        <Select value={clinicId} disabled={clinics.length === 0} onValueChange={setClinicId} options={clinics.map((c) => ({ value: c.id, label: c.name }))} />
+        <Select
+          value={clinicId}
+          disabled={clinics.length === 0}
+          onValueChange={setClinicId}
+          options={clinics.map((c) => ({ value: c.id, label: c.name }))}
+        />
       </Field>
       <Button
         size="sm"
@@ -91,7 +119,12 @@ function RouteTo({ id, onDone }: { id: string; onDone: () => void }) {
         disabled={!clinicId}
         onClick={() => {
           setBusy(true);
-          call((api) => api.POST('/messaging/unrouted/{unroutedId}/route', { params: { path: { unroutedId: id } }, body: { clinicId } })).then(
+          call((api) =>
+            api.POST('/messaging/unrouted/{unroutedId}/route', {
+              params: { path: { unroutedId: id } },
+              body: { clinicId },
+            }),
+          ).then(
             () => {
               toast.success(t('messaging.unrouted.routed'));
               onDone();

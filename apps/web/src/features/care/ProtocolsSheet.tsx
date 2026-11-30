@@ -13,7 +13,13 @@ import type { Protocol } from './types';
 export function ProtocolsSheet({ mode }: { mode: 'intercepted' | 'page' }) {
   const { t } = useApp();
   return (
-    <RouteSheet mode={mode} parentHref="/cuidados" size="lg" title={t('care.protocols.title')} description={t('care.protocols.description')}>
+    <RouteSheet
+      mode={mode}
+      parentHref="/cuidados"
+      size="lg"
+      title={t('care.protocols.title')}
+      description={t('care.protocols.description')}
+    >
       <ProtocolsBody />
     </RouteSheet>
   );
@@ -27,13 +33,18 @@ function ProtocolsBody() {
   const [items, setItems] = useState<Protocol[] | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    call((api) => api.GET('/care/protocols', { params: { query: { includeArchived: true } } })).then((r) => setItems(r.items), () => setItems([]));
+    call((api) => api.GET('/care/protocols', { params: { query: { includeArchived: true } } })).then(
+      (r) => setItems(r.items),
+      () => setItems([]),
+    );
   }, [call]);
   const manage = can('care.protocol.manage', undefined);
   if (!items) return <Skeleton height={200} />;
   return (
     <div className="msg-section">
-      {items.length === 0 && <EmptyState title={t('care.protocols.empty')} description={t('care.protocols.emptyBody')} />}
+      {items.length === 0 && (
+        <EmptyState title={t('care.protocols.empty')} description={t('care.protocols.emptyBody')} />
+      )}
       <ul className="msg-list">
         {items.map((p) => (
           <li key={p.id}>
@@ -41,11 +52,19 @@ function ProtocolsBody() {
               <span className="conv-card__title">
                 {p.name}{' '}
                 <Pill size="sm" tone={p.archived ? 'line' : p.active ? 'ok' : 'warn'}>
-                  {p.archived ? t('care.protocols.archived') : p.active ? t('care.protocols.active') : t('care.protocols.inactive')}
+                  {p.archived
+                    ? t('care.protocols.archived')
+                    : p.active
+                      ? t('care.protocols.active')
+                      : t('care.protocols.inactive')}
                 </Pill>
               </span>
               <span className="conv-card__muted">{p.steps.map((s) => `D${s.day}`).join(' · ')}</span>
-              <span className="conv-card__muted">{t('care.protocols.redFlags', { n: p.redFlagRules.reduce((n, r) => n + r.keywords.length, 0) })}</span>
+              <span className="conv-card__muted">
+                {t('care.protocols.redFlags', {
+                  n: p.redFlagRules.reduce((n, r) => n + r.keywords.length, 0),
+                })}
+              </span>
             </Link>
           </li>
         ))}

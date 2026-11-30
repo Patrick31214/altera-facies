@@ -88,4 +88,4 @@ export const actions: AnyAction[] = [
   sendMediaToPatient,
   portalMessages,
   portalSend,
-] as unknown as AnyAction[];
+];

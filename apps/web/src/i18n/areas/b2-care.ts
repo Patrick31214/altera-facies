@@ -27,7 +27,8 @@ export const ptBR = {
   'care.plans.title': 'Acompanhamentos',
   'care.plans.filter': 'Filtrar acompanhamentos',
   'care.plans.empty': 'Nenhum acompanhamento aqui',
-  'care.plans.emptyActive': 'Um acompanhamento começa quando o prontuário de um procedimento com protocolo de cuidados é assinado.',
+  'care.plans.emptyActive':
+    'Um acompanhamento começa quando o prontuário de um procedimento com protocolo de cuidados é assinado.',
   'care.filter.active': 'Ativos',
   'care.filter.alerts': 'Com alertas',
   'care.filter.pending': 'Aguardando assinatura',
@@ -70,7 +71,8 @@ export const ptBR = {
   'care.plan.notFound': 'Acompanhamento não encontrado ou sem acesso.',
   'care.plan.responsible': 'responsável: {name}',
   'care.plan.openConversation': 'Abrir conversa com o paciente',
-  'care.plan.noConsentHelp': 'O paciente ainda não consentiu com o acompanhamento. Registre o consentimento e inicie de novo.',
+  'care.plan.noConsentHelp':
+    'O paciente ainda não consentiu com o acompanhamento. Registre o consentimento e inicie de novo.',
   'care.plan.pendingHelp': 'Começa quando o prontuário for assinado.',
   'care.plan.replies': 'Respostas do paciente',
   'care.plan.photoReceived': 'Foto recebida (veja na conversa).',
@@ -94,13 +96,16 @@ export const ptBR = {
   'care.protocols.installDefaults': 'Instalar protocolos sugeridos',
   'care.protocols.installed': '{n} protocolos instalados',
   'care.protocol.title': 'Protocolo de cuidados',
-  'care.protocol.placeholders': 'Use {name}, {professional}, {clinic} e {emergencyPhone} nos textos. Acompanhamentos já iniciados mantêm a versão com que começaram.',
+  'care.protocol.placeholders':
+    'Use {name}, {professional}, {clinic} e {emergencyPhone} nos textos. Acompanhamentos já iniciados mantêm a versão com que começaram.',
   'care.protocol.notFound': 'Protocolo não encontrado.',
   'care.protocol.name': 'Nome',
   'care.protocol.active': 'Ativo',
-  'care.protocol.activeHint': 'Novos prontuários deste tipo de procedimento começam este acompanhamento ao serem assinados (as mensagens são cobradas no canal da plataforma).',
+  'care.protocol.activeHint':
+    'Novos prontuários deste tipo de procedimento começam este acompanhamento ao serem assinados (as mensagens são cobradas no canal da plataforma).',
   'care.protocol.aiTriage': 'Triagem pela IA das respostas',
-  'care.protocol.aiTriageHint': 'A IA classifica e explica para a profissional; nunca diagnostica nem escreve ao paciente. Usa créditos de IA.',
+  'care.protocol.aiTriageHint':
+    'A IA classifica e explica para a profissional; nunca diagnostica nem escreve ao paciente. Usa créditos de IA.',
   'care.protocol.ackMinutes': 'Escalar alerta urgente após',
   'care.protocol.ackMinutesHint': 'minutos sem que a profissional assuma',
   'care.protocol.steps': 'Etapas',
@@ -109,7 +114,8 @@ export const ptBR = {
   'care.protocol.quickReplies': 'Respostas rápidas (até 3)',
   'care.protocol.commaHint': 'Separadas por vírgula.',
   'care.protocol.redFlags': 'Palavras de alerta',
-  'care.protocol.redFlagsHint': 'Se a resposta do paciente tiver uma destas palavras, o alerta é urgente na hora, mesmo sem a IA.',
+  'care.protocol.redFlagsHint':
+    'Se a resposta do paciente tiver uma destas palavras, o alerta é urgente na hora, mesmo sem a IA.',
   'care.protocol.replies': 'Respostas aprovadas ao paciente',
   'care.protocol.holding': 'Mensagem de segurança (alerta urgente)',
   'care.protocol.holdingHint': 'Vai na hora, com o telefone de emergência da clínica.',
@@ -143,7 +149,8 @@ export const en: Translations<typeof ptBR> = {
   'care.plans.title': 'Follow-ups',
   'care.plans.filter': 'Filter follow-ups',
   'care.plans.empty': 'No follow-ups here',
-  'care.plans.emptyActive': 'A follow-up starts when the record of a procedure with a care protocol is signed.',
+  'care.plans.emptyActive':
+    'A follow-up starts when the record of a procedure with a care protocol is signed.',
   'care.filter.active': 'Active',
   'care.filter.alerts': 'With alerts',
   'care.filter.pending': 'Waiting for signature',
@@ -186,7 +193,8 @@ export const en: Translations<typeof ptBR> = {
   'care.plan.notFound': 'Follow-up not found or not allowed.',
   'care.plan.responsible': 'responsible: {name}',
   'care.plan.openConversation': 'Open the conversation with the patient',
-  'care.plan.noConsentHelp': 'The patient has not consented to the follow-up yet. Record the consent and start again.',
+  'care.plan.noConsentHelp':
+    'The patient has not consented to the follow-up yet. Record the consent and start again.',
   'care.plan.pendingHelp': 'Starts when the record is signed.',
   'care.plan.replies': 'Patient answers',
   'care.plan.photoReceived': 'Photo received (see the conversation).',
@@ -210,13 +218,16 @@ export const en: Translations<typeof ptBR> = {
   'care.protocols.installDefaults': 'Install suggested protocols',
   'care.protocols.installed': '{n} protocols installed',
   'care.protocol.title': 'Care protocol',
-  'care.protocol.placeholders': 'Use {name}, {professional}, {clinic} and {emergencyPhone} in the texts. Follow-ups already running keep the version they started with.',
+  'care.protocol.placeholders':
+    'Use {name}, {professional}, {clinic} and {emergencyPhone} in the texts. Follow-ups already running keep the version they started with.',
   'care.protocol.notFound': 'Protocol not found.',
   'care.protocol.name': 'Name',
   'care.protocol.active': 'Active',
-  'care.protocol.activeHint': 'New records of this kind of procedure start this follow-up when signed (messages are billed on the platform channel).',
+  'care.protocol.activeHint':
+    'New records of this kind of procedure start this follow-up when signed (messages are billed on the platform channel).',
   'care.protocol.aiTriage': 'AI triage of the answers',
-  'care.protocol.aiTriageHint': 'The AI classifies and explains to the professional; it never diagnoses or writes to the patient. Uses AI credits.',
+  'care.protocol.aiTriageHint':
+    'The AI classifies and explains to the professional; it never diagnoses or writes to the patient. Uses AI credits.',
   'care.protocol.ackMinutes': 'Escalate an urgent alert after',
   'care.protocol.ackMinutesHint': 'minutes without the professional taking it',
   'care.protocol.steps': 'Steps',
@@ -225,7 +236,8 @@ export const en: Translations<typeof ptBR> = {
   'care.protocol.quickReplies': 'Quick replies (up to 3)',
   'care.protocol.commaHint': 'Comma-separated.',
   'care.protocol.redFlags': 'Warning words',
-  'care.protocol.redFlagsHint': 'If the patient’s answer has one of these words, the alert is urgent at once, even without the AI.',
+  'care.protocol.redFlagsHint':
+    'If the patient’s answer has one of these words, the alert is urgent at once, even without the AI.',
   'care.protocol.replies': 'Approved answers to the patient',
   'care.protocol.holding': 'Safety message (urgent alert)',
   'care.protocol.holdingHint': 'Goes at once, with the clinic’s emergency phone.',
@@ -259,7 +271,8 @@ export const es: Translations<typeof ptBR> = {
   'care.plans.title': 'Seguimientos',
   'care.plans.filter': 'Filtrar seguimientos',
   'care.plans.empty': 'No hay seguimientos aquí',
-  'care.plans.emptyActive': 'Un seguimiento empieza cuando se firma la historia de un procedimiento con protocolo de cuidados.',
+  'care.plans.emptyActive':
+    'Un seguimiento empieza cuando se firma la historia de un procedimiento con protocolo de cuidados.',
   'care.filter.active': 'Activos',
   'care.filter.alerts': 'Con alertas',
   'care.filter.pending': 'Esperando firma',
@@ -302,7 +315,8 @@ export const es: Translations<typeof ptBR> = {
   'care.plan.notFound': 'Seguimiento no encontrado o sin acceso.',
   'care.plan.responsible': 'responsable: {name}',
   'care.plan.openConversation': 'Abrir la conversación con el paciente',
-  'care.plan.noConsentHelp': 'El paciente aún no consintió el seguimiento. Registre el consentimiento e inicie de nuevo.',
+  'care.plan.noConsentHelp':
+    'El paciente aún no consintió el seguimiento. Registre el consentimiento e inicie de nuevo.',
   'care.plan.pendingHelp': 'Empieza cuando se firme la historia.',
   'care.plan.replies': 'Respuestas del paciente',
   'care.plan.photoReceived': 'Foto recibida (vea la conversación).',
@@ -326,13 +340,16 @@ export const es: Translations<typeof ptBR> = {
   'care.protocols.installDefaults': 'Instalar protocolos sugeridos',
   'care.protocols.installed': '{n} protocolos instalados',
   'care.protocol.title': 'Protocolo de cuidados',
-  'care.protocol.placeholders': 'Use {name}, {professional}, {clinic} y {emergencyPhone} en los textos. Los seguimientos ya iniciados mantienen su versión.',
+  'care.protocol.placeholders':
+    'Use {name}, {professional}, {clinic} y {emergencyPhone} en los textos. Los seguimientos ya iniciados mantienen su versión.',
   'care.protocol.notFound': 'Protocolo no encontrado.',
   'care.protocol.name': 'Nombre',
   'care.protocol.active': 'Activo',
-  'care.protocol.activeHint': 'Las nuevas historias de este tipo de procedimiento inician este seguimiento al firmarse (los mensajes se cobran en el canal de la plataforma).',
+  'care.protocol.activeHint':
+    'Las nuevas historias de este tipo de procedimiento inician este seguimiento al firmarse (los mensajes se cobran en el canal de la plataforma).',
   'care.protocol.aiTriage': 'Triaje por IA de las respuestas',
-  'care.protocol.aiTriageHint': 'La IA clasifica y explica a la profesional; nunca diagnostica ni escribe al paciente. Usa créditos de IA.',
+  'care.protocol.aiTriageHint':
+    'La IA clasifica y explica a la profesional; nunca diagnostica ni escribe al paciente. Usa créditos de IA.',
   'care.protocol.ackMinutes': 'Escalar una alerta urgente después de',
   'care.protocol.ackMinutesHint': 'minutos sin que la profesional la asuma',
   'care.protocol.steps': 'Etapas',
@@ -341,7 +358,8 @@ export const es: Translations<typeof ptBR> = {
   'care.protocol.quickReplies': 'Respuestas rápidas (hasta 3)',
   'care.protocol.commaHint': 'Separadas por coma.',
   'care.protocol.redFlags': 'Palabras de alerta',
-  'care.protocol.redFlagsHint': 'Si la respuesta del paciente tiene una de estas palabras, la alerta es urgente de inmediato, incluso sin la IA.',
+  'care.protocol.redFlagsHint':
+    'Si la respuesta del paciente tiene una de estas palabras, la alerta es urgente de inmediato, incluso sin la IA.',
   'care.protocol.replies': 'Respuestas aprobadas al paciente',
   'care.protocol.holding': 'Mensaje de seguridad (alerta urgente)',
   'care.protocol.holdingHint': 'Se envía de inmediato, con el teléfono de emergencia de la clínica.',

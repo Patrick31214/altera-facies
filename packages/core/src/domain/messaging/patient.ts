@@ -19,13 +19,22 @@ import { assertPatientFor, messageViews } from './views';
  * documents — `POST /patients/{patientId}/media/send`, exactly the app's payload), and the patient
  * portal's inbox (fallback channel when WhatsApp is not possible, and where the patient can write).
  */
-const SENDABLE_KINDS = new Set(['explanation_video', 'patient_photo', 'clinical_document', 'message_attachment']);
+const SENDABLE_KINDS = new Set([
+  'explanation_video',
+  'patient_photo',
+  'clinical_document',
+  'message_attachment',
+]);
 
 export const sendMediaToPatient = defineAction({
   id: 'patients.media.send',
   method: 'POST',
   path: '/patients/{patientId}/media/send',
-  summary: S('Enviar foto, vídeo ou documento ao paciente', 'Send a photo, video or document to the patient', 'Enviar foto, video o documento al paciente'),
+  summary: S(
+    'Enviar foto, vídeo ou documento ao paciente',
+    'Send a photo, video or document to the patient',
+    'Enviar foto, video o documento al paciente',
+  ),
   tags: ['messaging', 'patients'],
   auth: 'session',
   tenant: 'organization',
@@ -36,19 +45,37 @@ export const sendMediaToPatient = defineAction({
   successStatus: 200,
   rateLimit: { max: 30, windowSeconds: 60, by: 'user' },
   input: z.object({ patientId: zId(), mediaId: zId(), note: z.string().trim().max(1000).nullish() }),
-  output: z.object({ messageId: zId(), channel: z.enum(['whatsapp', 'email', 'portal']), status: z.enum(['queued', 'sent']) }),
+  output: z.object({
+    messageId: zId(),
+    channel: z.enum(['whatsapp', 'email', 'portal']),
+    status: z.enum(['queued', 'sent']),
+  }),
   handler: async (ctx, input) => {
     const actor = requireActor(ctx);
     const p = await loadPatient(ctx, input.patientId);
     await assertPatientFor(ctx, 'messaging.media.send', p);
-    const [o] = await ctx.tx.select().from(storedObjects).where(and(eq(storedObjects.id, input.mediaId), eq(storedObjects.organizationId, p.organizationId), isNull(storedObjects.deletedAt)));
-    if (!o || !SENDABLE_KINDS.has(o.kind) || (o.patientId && o.patientId !== p.id)) throw new AppError('not_found', { details: { resource: 'media' } });
+    const [o] = await ctx.tx
+      .select()
+      .from(storedObjects)
+      .where(
+        and(
+          eq(storedObjects.id, input.mediaId),
+          eq(storedObjects.organizationId, p.organizationId),
+          isNull(storedObjects.deletedAt),
+        ),
+      );
+    if (!o || !SENDABLE_KINDS.has(o.kind) || (o.patientId && o.patientId !== p.id))
+      throw new AppError('not_found', { details: { resource: 'media' } });
     const kind = fileKind(o.kind)!;
-    const target = o.clinicId ? { kind: 'clinic' as const, orgId: p.organizationId, clinicId: o.clinicId } : { kind: 'organization' as const, orgId: p.organizationId };
-    if (!ctx.perms!.can(kind.readPermission, target)) throw new AppError('permission_denied', { details: { permission: kind.readPermission } });
+    const target = o.clinicId
+      ? { kind: 'clinic' as const, orgId: p.organizationId, clinicId: o.clinicId }
+      : { kind: 'organization' as const, orgId: p.organizationId };
+    if (!ctx.perms!.can(kind.readPermission, target))
+      throw new AppError('permission_denied', { details: { permission: kind.readPermission } });
     if (o.status === 'processing') throw new AppError('file_not_ready');
     if (o.status !== 'available') throw new AppError('file_rejected', { details: { status: o.status } });
-    if (!(await hasConsent(ctx, p.organizationId, p.id, 'media_sharing', ctx.services.now()))) throw new AppError('consent_required', { details: { purpose: 'media_sharing' } });
+    if (!(await hasConsent(ctx, p.organizationId, p.id, 'media_sharing', ctx.services.now())))
+      throw new AppError('consent_required', { details: { purpose: 'media_sharing' } });
     const sent = await patientMessenger().send(ctx, {
       orgId: p.organizationId,
       clinicId: ctx.tenant.clinicId ?? o.clinicId ?? p.primaryClinicId,
@@ -60,7 +87,12 @@ export const sendMediaToPatient = defineAction({
       source: { type: 'stored_object', id: o.id },
       actorUserId: actor.userId,
     });
-    await ctx.audit({ action: 'patients.media.send', targetType: 'stored_object', targetId: o.id, metadata: { patientId: p.id, kind: o.kind, channel: sent.channel, messageId: sent.messageId } });
+    await ctx.audit({
+      action: 'patients.media.send',
+      targetType: 'stored_object',
+      targetId: o.id,
+      metadata: { patientId: p.id, kind: o.kind, channel: sent.channel, messageId: sent.messageId },
+    });
     return { messageId: sent.messageId, channel: sent.channel, status: sent.status };
   },
 });
@@ -78,7 +110,10 @@ const zPortalMessage = z.object({
 });
 
 async function portalConversations(ctx: ActionContext, patientId: string) {
-  return ctx.tx.select().from(conversations).where(and(eq(conversations.patientId, patientId), isNull(conversations.deletedAt)));
+  return ctx.tx
+    .select()
+    .from(conversations)
+    .where(and(eq(conversations.patientId, patientId), isNull(conversations.deletedAt)));
 }
 
 export const portalMessages = defineAction({
@@ -105,11 +140,16 @@ export const portalMessages = defineAction({
       .from(messages)
       .where(
         and(
-          inArray(messages.conversationId, convs.map((c) => c.id)),
+          inArray(
+            messages.conversationId,
+            convs.map((c) => c.id),
+          ),
           isNull(messages.deletedAt),
           sql`${messages.direction} <> 'internal'`,
           sql`${messages.status} <> 'failed'`,
-          cursor ? sql`(${messages.createdAt}, ${messages.id}) < (${cursor[0]}::timestamptz, ${cursor[1]}::uuid)` : undefined,
+          cursor
+            ? sql`(${messages.createdAt}, ${messages.id}) < (${cursor[0]}::timestamptz, ${cursor[1]}::uuid)`
+            : undefined,
         ),
       )
       .orderBy(desc(messages.createdAt), desc(messages.id))
@@ -134,15 +174,42 @@ export const portalMessages = defineAction({
 });
 
 /** A patient writes to the clinic from the portal (it lands in the clinic's inbox like WhatsApp). */
-export async function portalInbound(c: DbCtx, patient: typeof patients.$inferSelect, clinicId: string | null, text: string | null, mediaObjectId: string | null, kind: 'text' | 'media' = 'text') {
+export async function portalInbound(
+  c: DbCtx,
+  patient: typeof patients.$inferSelect,
+  clinicId: string | null,
+  text: string | null,
+  mediaObjectId: string | null,
+  kind: 'text' | 'media' = 'text',
+) {
   const clinic = clinicId ?? patient.primaryClinicId;
   if (!clinic) throw new AppError('invalid_state', { details: { reason: 'no_clinic' } });
   const contact = await contactForPatient(c, patient.organizationId, clinic, patient.id);
   const account = await clinicAccount(c.tx, clinic);
-  const channel = contact.phoneBidx && account?.status === 'connected' ? (account.mode === 'own' ? 'whatsapp_own' : 'whatsapp_platform') : 'portal';
-  const { conversation } = await conversationFor(c, { orgId: patient.organizationId, clinicId: clinic, contact, channel });
+  const channel =
+    contact.phoneBidx && account?.status === 'connected'
+      ? account.mode === 'own'
+        ? 'whatsapp_own'
+        : 'whatsapp_platform'
+      : 'portal';
+  const { conversation } = await conversationFor(c, {
+    orgId: patient.organizationId,
+    clinicId: clinic,
+    contact,
+    channel,
+  });
   // An existing conversation keeps its channel; the message itself is marked as from the portal.
-  const row = await appendMessage(c, conversation, { direction: 'inbound', kind, authorType: 'contact', channel: 'portal', body: text, mediaObjectId, mediaKind: mediaObjectId ? 'image' : null, mediaStatus: mediaObjectId ? 'available' : null, status: 'received' });
+  const row = await appendMessage(c, conversation, {
+    direction: 'inbound',
+    kind,
+    authorType: 'contact',
+    channel: 'portal',
+    body: text,
+    mediaObjectId,
+    mediaKind: mediaObjectId ? 'image' : null,
+    mediaStatus: mediaObjectId ? 'available' : null,
+    status: 'received',
+  });
   await afterInbound(c, conversation, row!, contact, text);
   return { conversation, message: row! };
 }
@@ -163,7 +230,10 @@ export const portalSend = defineAction({
   output: z.object({ messageId: zId() }),
   handler: async (ctx, input) => {
     const link = await enterPatientTenant(ctx, input.patientId);
-    const [p] = await ctx.tx.select().from(patients).where(and(eq(patients.id, link.patientId), isNull(patients.deletedAt)));
+    const [p] = await ctx.tx
+      .select()
+      .from(patients)
+      .where(and(eq(patients.id, link.patientId), isNull(patients.deletedAt)));
     if (!p) throw new AppError('not_found', { details: { resource: 'patient' } });
     const out = await portalInbound(dbCtx(ctx), p, input.clinicId ?? null, input.text, null);
     return { messageId: out.message.id };

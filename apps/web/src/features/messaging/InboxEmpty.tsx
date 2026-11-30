@@ -9,7 +9,12 @@ export function InboxEmpty() {
   const { t } = useApp();
   return (
     <div className="conv conv--empty">
-      <EmptyState size="roomy" icon={<Icon icon={ChatCircle} />} title={t('messaging.empty.title')} description={t('messaging.empty.body')} />
+      <EmptyState
+        size="roomy"
+        icon={<Icon icon={ChatCircle} />}
+        title={t('messaging.empty.title')}
+        description={t('messaging.empty.body')}
+      />
     </div>
   );
 }

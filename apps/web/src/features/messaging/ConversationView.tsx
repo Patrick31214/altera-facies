@@ -1,7 +1,22 @@
 'use client';
 
 import { ApiError } from '@af/sdk';
-import { Avatar, Button, ChatBubble, EmptyState, Eyebrow, Field, Icon, Pill, SegmentedControl, Select, Skeleton, Textarea, TextInput, useToast } from '@af/ui';
+import {
+  Avatar,
+  Button,
+  ChatBubble,
+  EmptyState,
+  Eyebrow,
+  Field,
+  Icon,
+  Pill,
+  SegmentedControl,
+  Select,
+  Skeleton,
+  Textarea,
+  TextInput,
+  useToast,
+} from '@af/ui';
 import { ArrowLeft, Sparkle, Warning } from '@phosphor-icons/react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -9,7 +24,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
 import { useChannel } from '@/lib/realtime';
-import { displayName, type ConversationDetail, type MessageItem, type QuickReply, type Suggestion, type Template } from './types';
+import {
+  displayName,
+  type ConversationDetail,
+  type MessageItem,
+  type QuickReply,
+  type Suggestion,
+  type Template,
+} from './types';
 import { useRelativeTime, useWaited } from './useRelativeTime';
 
 type Mode = 'reply' | 'note';
@@ -37,40 +59,74 @@ export function ConversationView({ conversationId }: { conversationId: string })
   const when = useRelativeTime();
   const waited = useWaited();
 
-  const fail = useCallback((e: unknown) => toast.error(e instanceof ApiError ? e.message : t('messaging.error.generic')), [toast, t]);
+  const fail = useCallback(
+    (e: unknown) => toast.error(e instanceof ApiError ? e.message : t('messaging.error.generic')),
+    [toast, t],
+  );
 
-  const load = useCallback(async () => {
-    try {
-      const [d, m] = await Promise.all([
-        call((api) => api.GET('/messaging/conversations/{conversationId}', { params: { path: { conversationId } } })),
-        call((api) => api.GET('/messaging/conversations/{conversationId}/messages', { params: { path: { conversationId }, query: { limit: 60 } } })),
-      ]);
-      setDetail(d);
-      setMessages([...m.items].reverse());
-      setOlder(m.nextCursor);
-      if (d.can.suggest) setSuggestion((await call((api) => api.GET('/messaging/conversations/{conversationId}/suggestion', { params: { path: { conversationId } } }))).suggestion);
-      if (d.unreadCount > 0) await call((api) => api.POST('/messaging/conversations/{conversationId}/read', { params: { path: { conversationId } }, body: {} })).catch(() => undefined);
-    } catch (e) {
-      if (e instanceof ApiError && (e.status === 404 || e.status === 403)) setMissing(true);
-      else fail(e);
-    }
-  }, [call, conversationId, fail]);
+  const load = useCallback(
+    () =>
+      Promise.all([
+        call((api) =>
+          api.GET('/messaging/conversations/{conversationId}', { params: { path: { conversationId } } }),
+        ),
+        call((api) =>
+          api.GET('/messaging/conversations/{conversationId}/messages', {
+            params: { path: { conversationId }, query: { limit: 60 } },
+          }),
+        ),
+      ])
+        .then(async ([d, m]) => {
+          const s = d.can.suggest
+            ? (
+                await call((api) =>
+                  api.GET('/messaging/conversations/{conversationId}/suggestion', {
+                    params: { path: { conversationId } },
+                  }),
+                )
+              ).suggestion
+            : null;
+          if (d.unreadCount > 0)
+            await call((api) =>
+              api.POST('/messaging/conversations/{conversationId}/read', {
+                params: { path: { conversationId } },
+                body: {},
+              }),
+            ).catch(() => undefined);
+          return { d, m, s };
+        })
+        .then(
+          ({ d, m, s }) => {
+            setDetail(d);
+            setMessages([...m.items].reverse());
+            setOlder(m.nextCursor);
+            setSuggestion(s);
+          },
+          (e: unknown) => {
+            if (e instanceof ApiError && (e.status === 404 || e.status === 403)) setMissing(true);
+            else fail(e);
+          },
+        ),
+    [call, conversationId, fail],
+  );
 
   useEffect(() => {
-    setDetail(null);
-    setMessages(null);
-    setSuggestion(null);
-    setMissing(false);
     void load();
   }, [load]);
 
   useEffect(() => {
-    call((api) => api.GET('/messaging/quick-replies', { params: { query: {} } })).then((r) => setQuick(r.items), () => setQuick([]));
+    call((api) => api.GET('/messaging/quick-replies', { params: { query: {} } })).then(
+      (r) => setQuick(r.items),
+      () => setQuick([]),
+    );
   }, [call]);
 
   useEffect(() => {
     if (detail && !detail.window.open && detail.channel !== 'portal') {
-      call((api) => api.GET('/messaging/templates', { params: { query: { status: 'approved' } } })).then((r) => setTemplates(r.items), () => setTemplates([]));
+      call((api) => api.GET('/messaging/templates', { params: { query: { status: 'approved' } } })).then(
+        (r) => setTemplates(r.items),
+        () => setTemplates([]),
+      );
     }
   }, [call, detail]);
 
@@ -78,7 +134,12 @@ export function ConversationView({ conversationId }: { conversationId: string })
     endRef.current?.scrollIntoView({ block: 'end' });
   }, [messages?.length]);
 
-  useChannel(selection.orgId && detail ? `record:${selection.orgId}:${detail.clinicId}:conversation:${conversationId}` : null, () => void load());
+  useChannel(
+    selection.orgId && detail
+      ? `record:${selection.orgId}:${detail.clinicId}:conversation:${conversationId}`
+      : null,
+    () => void load(),
+  );
 
   const send = async () => {
     const body = text.trim();
@@ -86,15 +147,35 @@ export function ConversationView({ conversationId }: { conversationId: string })
     setBusy('send');
     try {
       if (mode === 'note') {
-        await call((api) => api.POST('/messaging/conversations/{conversationId}/notes', { params: { path: { conversationId } }, body: { text: body } }));
+        await call((api) =>
+          api.POST('/messaging/conversations/{conversationId}/notes', {
+            params: { path: { conversationId } },
+            body: { text: body },
+          }),
+        );
       } else if (editing) {
-        await call((api) => api.POST('/messaging/suggestions/{suggestionId}/send', { params: { path: { suggestionId: editing } }, body: { text: body } }));
+        await call((api) =>
+          api.POST('/messaging/suggestions/{suggestionId}/send', {
+            params: { path: { suggestionId: editing } },
+            body: { text: body },
+          }),
+        );
         setEditing(null);
       } else if (template) {
-        await call((api) => api.POST('/messaging/conversations/{conversationId}/messages', { params: { path: { conversationId } }, body: { template } }));
+        await call((api) =>
+          api.POST('/messaging/conversations/{conversationId}/messages', {
+            params: { path: { conversationId } },
+            body: { template },
+          }),
+        );
         setTemplate(null);
       } else {
-        await call((api) => api.POST('/messaging/conversations/{conversationId}/messages', { params: { path: { conversationId } }, body: { text: body } }));
+        await call((api) =>
+          api.POST('/messaging/conversations/{conversationId}/messages', {
+            params: { path: { conversationId } },
+            body: { text: body },
+          }),
+        );
       }
       setText('');
       await load();
@@ -118,12 +199,19 @@ export function ConversationView({ conversationId }: { conversationId: string })
     }
   };
 
-  const chosenTemplate = useMemo(() => templates.find((x) => x.key === template?.key) ?? null, [templates, template]);
+  const chosenTemplate = useMemo(
+    () => templates.find((x) => x.key === template?.key) ?? null,
+    [templates, template],
+  );
 
   if (missing) {
     return (
       <div className="conv conv--empty">
-        <EmptyState size="roomy" title={t('messaging.conversation.notFound')} action={<Button href={back}>{t('messaging.conversation.backToList')}</Button>} />
+        <EmptyState
+          size="roomy"
+          title={t('messaging.conversation.notFound')}
+          action={<Button href={back}>{t('messaging.conversation.backToList')}</Button>}
+        />
       </div>
     );
   }
@@ -136,13 +224,23 @@ export function ConversationView({ conversationId }: { conversationId: string })
     );
   }
   const name = displayName(detail);
-  const channelLabel = detail.channel === 'whatsapp_own' ? t('messaging.channel.own') : detail.channel === 'whatsapp_platform' ? t('messaging.channel.platform') : t('messaging.channel.portal');
+  const channelLabel =
+    detail.channel === 'whatsapp_own'
+      ? t('messaging.channel.own')
+      : detail.channel === 'whatsapp_platform'
+        ? t('messaging.channel.platform')
+        : t('messaging.channel.portal');
   const closedWindow = !detail.window.open && detail.channel !== 'portal';
 
   return (
     <div className="conv">
       <header className="conv-head">
-        <Link href={back} scroll={false} className="af-btn af-btn--quiet af-btn--sm conv-back" aria-label={t('messaging.conversation.backToList')}>
+        <Link
+          href={back}
+          scroll={false}
+          className="af-btn af-btn--quiet af-btn--sm conv-back"
+          aria-label={t('messaging.conversation.backToList')}
+        >
           <Icon icon={ArrowLeft} />
         </Link>
         <Avatar name={name} size="md" />
@@ -150,16 +248,30 @@ export function ConversationView({ conversationId }: { conversationId: string })
           <h2 className="conv-head__name">{name}</h2>
           <p className="conv-head__meta">
             {channelLabel}
-            {detail.contactPhone ? ` · ${detail.contactPhone}` : detail.contact.phoneHint ? ` · ${detail.contact.phoneHint}` : ''}
+            {detail.contactPhone
+              ? ` · ${detail.contactPhone}`
+              : detail.contact.phoneHint
+                ? ` · ${detail.contact.phoneHint}`
+                : ''}
           </p>
         </div>
         <div className="conv-head__actions">
           <Pill tone={detail.channelInfo.billedByPlatform ? 'line' : 'ink'} size="sm">
-            {detail.channelInfo.billedByPlatform ? t('messaging.channel.viaPlatform') : detail.channelInfo.mode === 'own' ? t('messaging.channel.ownMeta') : t('messaging.channel.portalShort')}
+            {detail.channelInfo.billedByPlatform
+              ? t('messaging.channel.viaPlatform')
+              : detail.channelInfo.mode === 'own'
+                ? t('messaging.channel.ownMeta')
+                : t('messaging.channel.portalShort')}
           </Pill>
           {(detail.can.assign || detail.can.reply) && (
-            <Button href={`/mensagens/${conversationId}/atribuir${params.toString() ? `?${params.toString()}` : ''}`} variant="ghost" size="sm">
-              {detail.assignedTo ? t('messaging.assign.change', { name: detail.assignedTo.name }) : t('messaging.assign.open')}
+            <Button
+              href={`/mensagens/${conversationId}/atribuir${params.toString() ? `?${params.toString()}` : ''}`}
+              variant="ghost"
+              size="sm"
+            >
+              {detail.assignedTo
+                ? t('messaging.assign.change', { name: detail.assignedTo.name })
+                : t('messaging.assign.open')}
             </Button>
           )}
           {detail.can.manage && detail.status === 'open' && (
@@ -170,14 +282,38 @@ export function ConversationView({ conversationId }: { conversationId: string })
               onClick={() => {
                 const reason = detail.awaitingSince ? window.prompt(t('messaging.close.reasonPrompt')) : null;
                 if (detail.awaitingSince && !reason) return;
-                void act('close', () => call((api) => api.POST('/messaging/conversations/{conversationId}/close', { params: { path: { conversationId } }, body: reason ? { reason } : {} })), t('messaging.close.done'));
+                void act(
+                  'close',
+                  () =>
+                    call((api) =>
+                      api.POST('/messaging/conversations/{conversationId}/close', {
+                        params: { path: { conversationId } },
+                        body: reason ? { reason } : {},
+                      }),
+                    ),
+                  t('messaging.close.done'),
+                );
               }}
             >
               {t('messaging.close.action')}
             </Button>
           )}
           {detail.can.manage && detail.status === 'closed' && (
-            <Button variant="quiet" size="sm" loading={busy === 'reopen'} onClick={() => void act('reopen', () => call((api) => api.POST('/messaging/conversations/{conversationId}/reopen', { params: { path: { conversationId } }, body: {} })))}>
+            <Button
+              variant="quiet"
+              size="sm"
+              loading={busy === 'reopen'}
+              onClick={() =>
+                void act('reopen', () =>
+                  call((api) =>
+                    api.POST('/messaging/conversations/{conversationId}/reopen', {
+                      params: { path: { conversationId } },
+                      body: {},
+                    }),
+                  ),
+                )
+              }
+            >
               {t('messaging.reopen.action')}
             </Button>
           )}
@@ -191,7 +327,11 @@ export function ConversationView({ conversationId }: { conversationId: string })
               variant="ghost"
               size="sm"
               onClick={() =>
-                void call((api) => api.GET('/messaging/conversations/{conversationId}/messages', { params: { path: { conversationId }, query: { limit: 60, cursor: older } } })).then((r) => {
+                void call((api) =>
+                  api.GET('/messaging/conversations/{conversationId}/messages', {
+                    params: { path: { conversationId }, query: { limit: 60, cursor: older } },
+                  }),
+                ).then((r) => {
                   setMessages((m) => [...[...r.items].reverse(), ...(m ?? [])]);
                   setOlder(r.nextCursor);
                 }, fail)
@@ -219,19 +359,53 @@ export function ConversationView({ conversationId }: { conversationId: string })
                   {suggestion.proposals.map((p) => (
                     <li key={p.id} className="conv-proposal" data-status={p.status}>
                       <span className="conv-proposal__summary">{p.summary}</span>
-                      {p.effects.length > 0 && <span className="conv-proposal__effects">{p.effects.join(' · ')}</span>}
+                      {p.effects.length > 0 && (
+                        <span className="conv-proposal__effects">{p.effects.join(' · ')}</span>
+                      )}
                       <span className="conv-proposal__why">{p.rationale}</span>
                       {p.status === 'pending' ? (
                         <span className="conv-proposal__actions">
-                          <Button size="sm" loading={busy === `p:${p.id}`} onClick={() => void act(`p:${p.id}`, () => call((api) => api.POST('/messaging/suggestions/{suggestionId}/proposals/{proposalId}', { params: { path: { suggestionId: suggestion.id, proposalId: p.id } }, body: { decision: 'confirm' } })), t('messaging.proposal.confirmed'))}>
+                          <Button
+                            size="sm"
+                            loading={busy === `p:${p.id}`}
+                            onClick={() =>
+                              void act(
+                                `p:${p.id}`,
+                                () =>
+                                  call((api) =>
+                                    api.POST('/messaging/suggestions/{suggestionId}/proposals/{proposalId}', {
+                                      params: { path: { suggestionId: suggestion.id, proposalId: p.id } },
+                                      body: { decision: 'confirm' },
+                                    }),
+                                  ),
+                                t('messaging.proposal.confirmed'),
+                              )
+                            }
+                          >
                             {t('messaging.proposal.confirm')}
                           </Button>
-                          <Button size="sm" variant="quiet" onClick={() => void act(`p:${p.id}`, () => call((api) => api.POST('/messaging/suggestions/{suggestionId}/proposals/{proposalId}', { params: { path: { suggestionId: suggestion.id, proposalId: p.id } }, body: { decision: 'reject' } })))}>
+                          <Button
+                            size="sm"
+                            variant="quiet"
+                            onClick={() =>
+                              void act(`p:${p.id}`, () =>
+                                call((api) =>
+                                  api.POST('/messaging/suggestions/{suggestionId}/proposals/{proposalId}', {
+                                    params: { path: { suggestionId: suggestion.id, proposalId: p.id } },
+                                    body: { decision: 'reject' },
+                                  }),
+                                ),
+                              )
+                            }
+                          >
                             {t('messaging.proposal.reject')}
                           </Button>
                         </span>
                       ) : (
-                        <Pill size="sm" tone={p.status === 'executed' ? 'ok' : p.status === 'failed' ? 'err' : 'line'}>
+                        <Pill
+                          size="sm"
+                          tone={p.status === 'executed' ? 'ok' : p.status === 'failed' ? 'err' : 'line'}
+                        >
                           {t(`messaging.proposal.status.${p.status}`)}
                         </Pill>
                       )}
@@ -241,7 +415,23 @@ export function ConversationView({ conversationId }: { conversationId: string })
               )}
               <div className="conv-suggestion__actions">
                 {detail.can.reply && (
-                  <Button size="sm" loading={busy === 'sugsend'} onClick={() => void act('sugsend', () => call((api) => api.POST('/messaging/suggestions/{suggestionId}/send', { params: { path: { suggestionId: suggestion.id } }, body: {} })), t('messaging.sent'))}>
+                  <Button
+                    size="sm"
+                    loading={busy === 'sugsend'}
+                    onClick={() =>
+                      void act(
+                        'sugsend',
+                        () =>
+                          call((api) =>
+                            api.POST('/messaging/suggestions/{suggestionId}/send', {
+                              params: { path: { suggestionId: suggestion.id } },
+                              body: {},
+                            }),
+                          ),
+                        t('messaging.sent'),
+                      )
+                    }
+                  >
                     {t('messaging.suggestion.send')}
                   </Button>
                 )}
@@ -258,10 +448,37 @@ export function ConversationView({ conversationId }: { conversationId: string })
                     {t('messaging.suggestion.edit')}
                   </Button>
                 )}
-                <Button size="sm" variant="ghost" loading={busy === 'again'} onClick={() => void act('again', () => call((api) => api.POST('/messaging/conversations/{conversationId}/suggestions', { params: { path: { conversationId } }, body: {} })))}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  loading={busy === 'again'}
+                  onClick={() =>
+                    void act('again', () =>
+                      call((api) =>
+                        api.POST('/messaging/conversations/{conversationId}/suggestions', {
+                          params: { path: { conversationId } },
+                          body: {},
+                        }),
+                      ),
+                    )
+                  }
+                >
                   {t('messaging.suggestion.another')}
                 </Button>
-                <Button size="sm" variant="quiet" onClick={() => void act('dismiss', () => call((api) => api.POST('/messaging/suggestions/{suggestionId}/dismiss', { params: { path: { suggestionId: suggestion.id } }, body: {} })))}>
+                <Button
+                  size="sm"
+                  variant="quiet"
+                  onClick={() =>
+                    void act('dismiss', () =>
+                      call((api) =>
+                        api.POST('/messaging/suggestions/{suggestionId}/dismiss', {
+                          params: { path: { suggestionId: suggestion.id } },
+                          body: {},
+                        }),
+                      ),
+                    )
+                  }
+                >
                   {t('messaging.suggestion.dismiss')}
                 </Button>
                 <span className="conv-suggestion__note">{t('messaging.suggestion.approve')}</span>
@@ -276,7 +493,7 @@ export function ConversationView({ conversationId }: { conversationId: string })
           {detail.care && (
             <div className="conv-card">
               <Eyebrow>{t('messaging.side.care')}</Eyebrow>
-              <p>{t('messaging.side.careDay', { day: detail.care.day })}</p>
+              <p>{t('messaging.side.careDay', { day: detail.care.day ?? 0 })}</p>
               <Button href={`/cuidados/${detail.care.planId}`} size="sm" variant="ghost">
                 {t('messaging.side.careOpen')}
               </Button>
@@ -286,7 +503,9 @@ export function ConversationView({ conversationId }: { conversationId: string })
             <div className="conv-card conv-card--warn">
               <Eyebrow>{t('messaging.side.waiting')}</Eyebrow>
               <p>{t('messaging.side.waitingFor', { since: waited(detail.awaitingSince) })}</p>
-              {detail.escalationLevel > 0 && <p>{t('messaging.side.escalated', { level: detail.escalationLevel })}</p>}
+              {detail.escalationLevel > 0 && (
+                <p>{t('messaging.side.escalated', { level: detail.escalationLevel })}</p>
+              )}
             </div>
           )}
           <div className="conv-card">
@@ -332,7 +551,15 @@ export function ConversationView({ conversationId }: { conversationId: string })
               <p className="conv-card__muted">{chosenTemplate.bodyText}</p>
               {template.params.map((v, i) => (
                 <Field key={i} label={t('messaging.window.param', { n: i + 1 })}>
-                  <TextInput value={v} onChange={(e) => setTemplate({ key: template.key, params: template.params.map((x, j) => (j === i ? e.target.value : x)) })} />
+                  <TextInput
+                    value={v}
+                    onChange={(e) =>
+                      setTemplate({
+                        key: template.key,
+                        params: template.params.map((x, j) => (j === i ? e.target.value : x)),
+                      })
+                    }
+                  />
                 </Field>
               ))}
             </div>
@@ -353,7 +580,12 @@ export function ConversationView({ conversationId }: { conversationId: string })
             {mode === 'reply' && quick.length > 0 && !closedWindow && (
               <div className="conv-quick" role="group" aria-label={t('messaging.quick.label')}>
                 {quick.map((q) => (
-                  <button key={q.id} type="button" className="inbox-chip" onClick={() => setText((x) => (x ? `${x}\n${q.body}` : q.body))}>
+                  <button
+                    key={q.id}
+                    type="button"
+                    className="inbox-chip"
+                    onClick={() => setText((x) => (x ? `${x}\n${q.body}` : q.body))}
+                  >
                     {q.title}
                   </button>
                 ))}
@@ -362,8 +594,12 @@ export function ConversationView({ conversationId }: { conversationId: string })
           </div>
           <div className="conv-compose__row conv-compose__input">
             <Textarea
-              aria-label={mode === 'note' ? t('messaging.compose.notePlaceholder') : t('messaging.compose.placeholder')}
-              placeholder={mode === 'note' ? t('messaging.compose.notePlaceholder') : t('messaging.compose.placeholder')}
+              aria-label={
+                mode === 'note' ? t('messaging.compose.notePlaceholder') : t('messaging.compose.placeholder')
+              }
+              placeholder={
+                mode === 'note' ? t('messaging.compose.notePlaceholder') : t('messaging.compose.placeholder')
+              }
               autoGrow
               maxRows={6}
               value={text}
@@ -373,13 +609,32 @@ export function ConversationView({ conversationId }: { conversationId: string })
                 if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) void send();
               }}
             />
-            <Button loading={busy === 'send'} disabled={!text.trim() && !template} onClick={() => void send()}>
+            <Button
+              loading={busy === 'send'}
+              disabled={!text.trim() && !template}
+              onClick={() => void send()}
+            >
               {mode === 'note' ? t('messaging.compose.saveNote') : t('messaging.compose.send')}
             </Button>
           </div>
           {editing && <p className="conv-card__muted">{t('messaging.suggestion.editing')}</p>}
           {!suggestion && detail.can.suggest && mode === 'reply' && (
-            <Button variant="quiet" size="sm" leadingIcon={<Icon icon={Sparkle} />} loading={busy === 'suggest'} onClick={() => void act('suggest', () => call((api) => api.POST('/messaging/conversations/{conversationId}/suggestions', { params: { path: { conversationId } }, body: {} })))}>
+            <Button
+              variant="quiet"
+              size="sm"
+              leadingIcon={<Icon icon={Sparkle} />}
+              loading={busy === 'suggest'}
+              onClick={() =>
+                void act('suggest', () =>
+                  call((api) =>
+                    api.POST('/messaging/conversations/{conversationId}/suggestions', {
+                      params: { path: { conversationId } },
+                      body: {},
+                    }),
+                  ),
+                )
+              }
+            >
               {t('messaging.suggestion.request')}
             </Button>
           )}
@@ -392,7 +647,10 @@ export function ConversationView({ conversationId }: { conversationId: string })
 function MessageRow({ m, when }: { m: MessageItem; when: (iso: string) => string }) {
   const { t } = useApp();
   if (m.kind === 'system') {
-    const p = Object.fromEntries(Object.entries(m.systemParams).map(([k, v]) => [k, v ?? ''])) as Record<string, string | number>;
+    const p = Object.fromEntries(Object.entries(m.systemParams).map(([k, v]) => [k, v ?? ''])) as Record<
+      string,
+      string | number
+    >;
     return (
       <p className="conv-system">
         {t(`messaging.system.${m.systemCode ?? 'unknown'}` as never, p)} · {when(m.createdAt)}
@@ -417,29 +675,46 @@ function MessageRow({ m, when }: { m: MessageItem; when: (iso: string) => string
         {t(`messaging.media.${m.media.kind ?? 'document'}` as never)}
       </a>
     ) : (
-      <span className="conv-card__muted">{t(`messaging.media.status.${m.media.status ?? 'pending'}` as never)}</span>
+      <span className="conv-card__muted">
+        {t(`messaging.media.status.${m.media.status ?? 'pending'}` as never)}
+      </span>
     )
   ) : undefined;
-  const status = m.status === 'read' || m.status === 'delivered' || m.status === 'sent' ? m.status : undefined;
+  const status =
+    m.status === 'read' || m.status === 'delivered' || m.status === 'sent' ? m.status : undefined;
   return (
     <div className="conv-msg" data-direction={m.direction}>
       <ChatBubble
         direction={m.direction === 'inbound' ? 'in' : auto ? 'ai' : 'out'}
-        aiLabel={auto ? (m.authorType === 'care_ai' ? t('messaging.auto.care') : m.authorType === 'auto_rule' ? t('messaging.auto.rule') : t('messaging.auto.system')) : undefined}
+        aiLabel={
+          auto
+            ? m.authorType === 'care_ai'
+              ? t('messaging.auto.care')
+              : m.authorType === 'auto_rule'
+                ? t('messaging.auto.rule')
+                : t('messaging.auto.system')
+            : undefined
+        }
         time={`${when(m.createdAt)}${m.channel !== 'whatsapp' && m.channel !== 'internal' ? ` · ${t(`messaging.via.${m.channel}` as never)}` : ''}`}
         status={status}
         media={media}
         author={m.direction === 'outbound' && m.author ? m.author.name : undefined}
       >
-        {m.kind === 'template' ? <span className="conv-card__muted">{t('messaging.preview.template')} </span> : null}
+        {m.kind === 'template' ? (
+          <span className="conv-card__muted">{t('messaging.preview.template')} </span>
+        ) : null}
         {m.text}
       </ChatBubble>
       {m.status === 'failed' && (
         <p className="conv-failed" role="status">
-          {t('messaging.failed', { reason: m.errorCode ? t(`messaging.reason.${m.errorCode}` as never) : '' })}
+          {t('messaging.failed', {
+            reason: m.errorCode ? t(`messaging.reason.${m.errorCode}` as never) : '',
+          })}
         </p>
       )}
-      {(m.status === 'queued' || m.status === 'sending') && <p className="conv-card__muted">{t('messaging.sending')}</p>}
+      {(m.status === 'queued' || m.status === 'sending') && (
+        <p className="conv-card__muted">{t('messaging.sending')}</p>
+      )}
     </div>
   );
 }
@@ -473,7 +748,12 @@ function PatientCard({ detail, onChanged }: { detail: ConversationDetail; onChan
               const v = e.target.value;
               setQ(v);
               if (v.trim().length >= 2) {
-                void call((api) => api.GET('/patients', { params: { query: { q: v.trim(), limit: 5 } } })).then((r) => setFound(r.items.map((p) => ({ id: p.id, name: p.displayName }))), () => setFound([]));
+                void call((api) =>
+                  api.GET('/patients', { params: { query: { q: v.trim(), limit: 5 } } }),
+                ).then(
+                  (r) => setFound(r.items.map((p) => ({ id: p.id, name: p.displayName }))),
+                  () => setFound([]),
+                );
               } else setFound([]);
             }}
           />
@@ -485,10 +765,19 @@ function PatientCard({ detail, onChanged }: { detail: ConversationDetail; onChan
                   size="sm"
                   variant="ghost"
                   onClick={() =>
-                    void call((api) => api.POST('/messaging/conversations/{conversationId}/patient', { params: { path: { conversationId: detail.id } }, body: { patientId: p.id } })).then(() => {
-                      toast.success(t('common.saved'));
-                      onChanged();
-                    }, (e: unknown) => toast.error(e instanceof ApiError ? e.message : t('messaging.error.generic')))
+                    void call((api) =>
+                      api.POST('/messaging/conversations/{conversationId}/patient', {
+                        params: { path: { conversationId: detail.id } },
+                        body: { patientId: p.id },
+                      }),
+                    ).then(
+                      () => {
+                        toast.success(t('common.saved'));
+                        onChanged();
+                      },
+                      (e: unknown) =>
+                        toast.error(e instanceof ApiError ? e.message : t('messaging.error.generic')),
+                    )
                   }
                 >
                   {t('messaging.link.action')}

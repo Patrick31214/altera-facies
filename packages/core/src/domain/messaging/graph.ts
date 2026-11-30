@@ -38,7 +38,15 @@ export function whatsAppConfigFromEnv(env: NodeJS.ProcessEnv): WhatsAppConfig {
     appSecret: clean(env.WHATSAPP_APP_SECRET),
     configId: clean(env.WHATSAPP_CONFIG_ID),
     verifyToken: clean(env.WHATSAPP_VERIFY_TOKEN),
-    platform: phoneNumberId && accessToken ? { phoneNumberId, accessToken, wabaId: clean(env.WHATSAPP_WABA_ID), displayPhoneNumber: clean(env.WHATSAPP_DISPLAY_PHONE_NUMBER) } : null,
+    platform:
+      phoneNumberId && accessToken
+        ? {
+            phoneNumberId,
+            accessToken,
+            wabaId: clean(env.WHATSAPP_WABA_ID),
+            displayPhoneNumber: clean(env.WHATSAPP_DISPLAY_PHONE_NUMBER),
+          }
+        : null,
     timeoutMs: Number(env.WHATSAPP_TIMEOUT_MS ?? 20_000) || 20_000,
   };
 }
@@ -57,7 +65,11 @@ export function whatsAppConfig(): WhatsAppConfig {
 
 // ── Webhook signatures ─────────────────────────────────────────────────────────────
 /** `X-Hub-Signature-256: sha256=<hex HMAC-SHA256(app secret, raw body)>`, compared in constant time. */
-export function verifyWebhookSignature(appSecret: string, rawBody: Buffer, header: string | null | undefined): boolean {
+export function verifyWebhookSignature(
+  appSecret: string,
+  rawBody: Buffer,
+  header: string | null | undefined,
+): boolean {
   if (!header || !header.startsWith('sha256=')) return false;
   const given = Buffer.from(header.slice(7), 'hex');
   const expected = createHmac('sha256', appSecret).update(rawBody).digest();
@@ -119,8 +131,18 @@ export class GraphApiError extends Error {
 // ── Payload shapes we use ─────────────────────────────────────────────────────────
 export type OutboundPayload =
   | { readonly type: 'text'; readonly text: string; readonly replyTo?: string | null }
-  | { readonly type: 'template'; readonly name: string; readonly language: string; readonly params: readonly string[] }
-  | { readonly type: 'image' | 'video' | 'audio' | 'document'; readonly mediaId: string; readonly caption?: string | null; readonly filename?: string | null };
+  | {
+      readonly type: 'template';
+      readonly name: string;
+      readonly language: string;
+      readonly params: readonly string[];
+    }
+  | {
+      readonly type: 'image' | 'video' | 'audio' | 'document';
+      readonly mediaId: string;
+      readonly caption?: string | null;
+      readonly filename?: string | null;
+    };
 
 export interface GraphTemplate {
   readonly id: string;
@@ -128,7 +150,12 @@ export interface GraphTemplate {
   readonly language: string;
   readonly status: string;
   readonly category: string;
-  readonly components?: { type: string; text?: string; format?: string; buttons?: { type: string; text: string; url?: string }[] }[];
+  readonly components?: {
+    type: string;
+    text?: string;
+    format?: string;
+    buttons?: { type: string; text: string; url?: string }[];
+  }[];
   readonly rejected_reason?: string;
   readonly quality_score?: { score?: string };
 }
@@ -154,7 +181,11 @@ export class GraphClient {
     return u.toString();
   }
 
-  private async request<T>(method: 'GET' | 'POST' | 'DELETE', path: string, opts: { query?: Record<string, string>; json?: unknown; form?: FormData; auth?: boolean } = {}): Promise<T> {
+  private async request<T>(
+    method: 'GET' | 'POST' | 'DELETE',
+    path: string,
+    opts: { query?: Record<string, string>; json?: unknown; form?: FormData; auth?: boolean } = {},
+  ): Promise<T> {
     const doFetch = this.config.fetch ?? fetch;
     const headers: Record<string, string> = {};
     if (opts.auth !== false && this.token) headers.authorization = `Bearer ${this.token}`;
@@ -165,7 +196,12 @@ export class GraphClient {
     } else if (opts.form) body = opts.form;
     let res: Response;
     try {
-      res = await doFetch(this.url(path, opts.query), { method, headers, body, signal: AbortSignal.timeout(this.config.timeoutMs) });
+      res = await doFetch(this.url(path, opts.query), {
+        method,
+        headers,
+        body,
+        signal: AbortSignal.timeout(this.config.timeoutMs),
+      });
     } catch (error) {
       throw new GraphApiError(0, null, null, `network: ${(error as Error).message}`, true);
     }
@@ -177,10 +213,18 @@ export class GraphClient {
       json = null;
     }
     if (!res.ok) {
-      const err = (json as { error?: { code?: number; error_subcode?: number; message?: string } } | null)?.error;
+      const err = (json as { error?: { code?: number; error_subcode?: number; message?: string } } | null)
+        ?.error;
       const code = typeof err?.code === 'number' ? err.code : null;
-      const transient = res.status === 429 || res.status >= 500 || (code !== null && TRANSIENT_CODES.has(code));
-      throw new GraphApiError(res.status, code, err?.error_subcode ?? null, (err?.message ?? text).slice(0, 500), transient);
+      const transient =
+        res.status === 429 || res.status >= 500 || (code !== null && TRANSIENT_CODES.has(code));
+      throw new GraphApiError(
+        res.status,
+        code,
+        err?.error_subcode ?? null,
+        (err?.message ?? text).slice(0, 500),
+        transient,
+      );
     }
     return json as T;
   }
@@ -191,7 +235,12 @@ export class GraphClient {
     let body: Record<string, unknown>;
     switch (payload.type) {
       case 'text':
-        body = { ...base, type: 'text', text: { body: payload.text, preview_url: false }, ...(payload.replyTo ? { context: { message_id: payload.replyTo } } : {}) };
+        body = {
+          ...base,
+          type: 'text',
+          text: { body: payload.text, preview_url: false },
+          ...(payload.replyTo ? { context: { message_id: payload.replyTo } } : {}),
+        };
         break;
       case 'template':
         body = {
@@ -200,7 +249,13 @@ export class GraphClient {
           template: {
             name: payload.name,
             language: { code: payload.language },
-            ...(payload.params.length ? { components: [{ type: 'body', parameters: payload.params.map((text) => ({ type: 'text', text })) }] } : {}),
+            ...(payload.params.length
+              ? {
+                  components: [
+                    { type: 'body', parameters: payload.params.map((text) => ({ type: 'text', text })) },
+                  ],
+                }
+              : {}),
           },
         };
         break;
@@ -215,17 +270,26 @@ export class GraphClient {
           },
         };
     }
-    const r = await this.request<{ messages?: { id: string }[] }>('POST', `${phoneNumberId}/messages`, { json: body });
+    const r = await this.request<{ messages?: { id: string }[] }>('POST', `${phoneNumberId}/messages`, {
+      json: body,
+    });
     const id = r.messages?.[0]?.id;
     if (!id) throw new GraphApiError(200, null, null, 'no message id in the response', false);
     return id;
   }
 
   async markRead(phoneNumberId: string, providerMessageId: string): Promise<void> {
-    await this.request('POST', `${phoneNumberId}/messages`, { json: { messaging_product: 'whatsapp', status: 'read', message_id: providerMessageId } });
+    await this.request('POST', `${phoneNumberId}/messages`, {
+      json: { messaging_product: 'whatsapp', status: 'read', message_id: providerMessageId },
+    });
   }
 
-  async uploadMedia(phoneNumberId: string, bytes: Buffer, contentType: string, filename: string): Promise<string> {
+  async uploadMedia(
+    phoneNumberId: string,
+    bytes: Buffer,
+    contentType: string,
+    filename: string,
+  ): Promise<string> {
     const form = new FormData();
     form.set('messaging_product', 'whatsapp');
     form.set('type', contentType);
@@ -235,7 +299,9 @@ export class GraphClient {
     return r.id;
   }
 
-  async mediaInfo(mediaId: string): Promise<{ url: string; mime_type: string; sha256?: string; file_size?: number }> {
+  async mediaInfo(
+    mediaId: string,
+  ): Promise<{ url: string; mime_type: string; sha256?: string; file_size?: number }> {
     return this.request('GET', mediaId);
   }
 
@@ -244,11 +310,21 @@ export class GraphClient {
     const doFetch = this.config.fetch ?? fetch;
     let res: Response;
     try {
-      res = await doFetch(url, { headers: this.token ? { authorization: `Bearer ${this.token}` } : {}, signal: AbortSignal.timeout(this.config.timeoutMs * 3) });
+      res = await doFetch(url, {
+        headers: this.token ? { authorization: `Bearer ${this.token}` } : {},
+        signal: AbortSignal.timeout(this.config.timeoutMs * 3),
+      });
     } catch (error) {
       throw new GraphApiError(0, null, null, `network: ${(error as Error).message}`, true);
     }
-    if (!res.ok) throw new GraphApiError(res.status, null, null, `media download failed`, res.status === 429 || res.status >= 500);
+    if (!res.ok)
+      throw new GraphApiError(
+        res.status,
+        null,
+        null,
+        `media download failed`,
+        res.status === 429 || res.status >= 500,
+      );
     const declared = Number(res.headers.get('content-length') ?? 0);
     if (declared > maxBytes) throw new GraphApiError(413, null, null, 'media too large', false);
     const buf = Buffer.from(await res.arrayBuffer());
@@ -260,9 +336,13 @@ export class GraphClient {
     const out: GraphTemplate[] = [];
     let after: string | null = null;
     for (let page = 0; page < 50; page++) {
-      const query: Record<string, string> = { fields: 'id,name,language,status,category,components,rejected_reason,quality_score', limit: '100' };
+      const query: Record<string, string> = {
+        fields: 'id,name,language,status,category,components,rejected_reason,quality_score',
+        limit: '100',
+      };
       if (after) query.after = after;
-      const r: { data?: GraphTemplate[]; paging?: { cursors?: { after?: string }; next?: string } } = await this.request('GET', `${wabaId}/message_templates`, { query });
+      const r: { data?: GraphTemplate[]; paging?: { cursors?: { after?: string }; next?: string } } =
+        await this.request('GET', `${wabaId}/message_templates`, { query });
       out.push(...(r.data ?? []));
       after = r.paging?.next ? (r.paging.cursors?.after ?? null) : null;
       if (!after) break;
@@ -270,32 +350,65 @@ export class GraphClient {
     return out;
   }
 
-  async createTemplate(wabaId: string, t: { name: string; language: string; category: string; components: unknown[] }): Promise<{ id: string; status: string; category: string }> {
-    return this.request('POST', `${wabaId}/message_templates`, { json: { name: t.name, language: t.language, category: t.category.toUpperCase(), components: t.components } });
+  async createTemplate(
+    wabaId: string,
+    t: { name: string; language: string; category: string; components: unknown[] },
+  ): Promise<{ id: string; status: string; category: string }> {
+    return this.request('POST', `${wabaId}/message_templates`, {
+      json: {
+        name: t.name,
+        language: t.language,
+        category: t.category.toUpperCase(),
+        components: t.components,
+      },
+    });
   }
 
   // ── Embedded Signup (the clinic's own number) ──────────────────────────────────
   /** Exchanges the OAuth code from Embedded Signup for a business integration token. */
-  async exchangeCode(code: string, redirectUri: string | null): Promise<{ access_token: string; expires_in?: number }> {
-    if (!this.config.appId || !this.config.appSecret) throw new GraphApiError(0, null, null, 'app not configured', false);
-    const query: Record<string, string> = { client_id: this.config.appId, client_secret: this.config.appSecret, code };
+  async exchangeCode(
+    code: string,
+    redirectUri: string | null,
+  ): Promise<{ access_token: string; expires_in?: number }> {
+    if (!this.config.appId || !this.config.appSecret)
+      throw new GraphApiError(0, null, null, 'app not configured', false);
+    const query: Record<string, string> = {
+      client_id: this.config.appId,
+      client_secret: this.config.appSecret,
+      code,
+    };
     if (redirectUri) query.redirect_uri = redirectUri;
     return this.request('GET', 'oauth/access_token', { query, auth: false });
   }
 
   /** The WhatsApp Business Accounts the token was granted (from the token's granular scopes). */
   async grantedWabaIds(userToken: string): Promise<string[]> {
-    if (!this.config.appId || !this.config.appSecret) throw new GraphApiError(0, null, null, 'app not configured', false);
-    const r = await this.request<{ data?: { granular_scopes?: { scope: string; target_ids?: string[] }[] } }>('GET', 'debug_token', {
-      query: { input_token: userToken, access_token: `${this.config.appId}|${this.config.appSecret}` },
-      auth: false,
-    });
+    if (!this.config.appId || !this.config.appSecret)
+      throw new GraphApiError(0, null, null, 'app not configured', false);
+    const r = await this.request<{ data?: { granular_scopes?: { scope: string; target_ids?: string[] }[] } }>(
+      'GET',
+      'debug_token',
+      {
+        query: { input_token: userToken, access_token: `${this.config.appId}|${this.config.appSecret}` },
+        auth: false,
+      },
+    );
     const scopes = r.data?.granular_scopes ?? [];
-    return [...new Set(scopes.filter((s) => s.scope === 'whatsapp_business_management' || s.scope === 'whatsapp_business_messaging').flatMap((s) => s.target_ids ?? []))];
+    return [
+      ...new Set(
+        scopes
+          .filter(
+            (s) => s.scope === 'whatsapp_business_management' || s.scope === 'whatsapp_business_messaging',
+          )
+          .flatMap((s) => s.target_ids ?? []),
+      ),
+    ];
   }
 
   async phoneNumbers(wabaId: string): Promise<GraphPhoneNumber[]> {
-    const r = await this.request<{ data?: GraphPhoneNumber[] }>('GET', `${wabaId}/phone_numbers`, { query: { fields: 'id,display_phone_number,verified_name,quality_rating,messaging_limit_tier' } });
+    const r = await this.request<{ data?: GraphPhoneNumber[] }>('GET', `${wabaId}/phone_numbers`, {
+      query: { fields: 'id,display_phone_number,verified_name,quality_rating,messaging_limit_tier' },
+    });
     return r.data ?? [];
   }
 

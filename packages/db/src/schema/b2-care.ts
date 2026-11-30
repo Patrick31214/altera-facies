@@ -3,8 +3,10 @@ import { bigint, boolean, integer, jsonb, pgTable, smallint, text, uuid } from '
 import { standardColumns, tstz } from './_common';
 
 export type CareStepKind = 'instructions' | 'checkin';
-export type CarePlanStatus = 'pending_signature' | 'starting' | 'active' | 'completed' | 'cancelled' | 'no_consent' | 'expired';
-export type CareCheckinStatus = 'scheduled' | 'sending' | 'sent' | 'answered' | 'skipped' | 'failed' | 'cancelled';
+export type CarePlanStatus =
+  'pending_signature' | 'starting' | 'active' | 'completed' | 'cancelled' | 'no_consent' | 'expired';
+export type CareCheckinStatus =
+  'scheduled' | 'sending' | 'sent' | 'answered' | 'skipped' | 'failed' | 'cancelled';
 export type CareLevel = 'ok' | 'attention' | 'urgent';
 export type CareAlertLevel = 'none' | 'attention' | 'urgent';
 export type CareAssessmentSource = 'ai' | 'rule' | 'photo' | 'fallback';

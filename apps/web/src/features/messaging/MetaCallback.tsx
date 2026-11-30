@@ -17,17 +17,15 @@ export function MetaCallback() {
   const router = useRouter();
   const toast = useToast();
   const params = useSearchParams();
-  const [error, setError] = useState<string | null>(null);
+  const code = params.get('code');
+  const state = params.get('state');
+  const [error, setError] = useState<string | null>(() =>
+    code && state ? null : (params.get('error_description') ?? t('messaging.meta.cancelled')),
+  );
   const started = useRef(false);
   useEffect(() => {
-    if (started.current) return;
+    if (started.current || !code || !state) return;
     started.current = true;
-    const code = params.get('code');
-    const state = params.get('state');
-    if (!code || !state) {
-      setError(params.get('error_description') ?? t('messaging.meta.cancelled'));
-      return;
-    }
     call((api) => api.POST('/messaging/channel/embedded-signup/complete', { body: { code, state } })).then(
       () => {
         toast.success(t('messaging.meta.connected'));
@@ -35,11 +33,16 @@ export function MetaCallback() {
       },
       (e: unknown) => setError(e instanceof ApiError ? e.message : t('messaging.error.generic')),
     );
-  }, [call, params, router, t, toast]);
+  }, [call, code, state, router, t, toast]);
   return (
     <div className="page">
       {error ? (
-        <EmptyState size="roomy" title={t('messaging.meta.failed')} description={error} action={<Button href="/mensagens/configuracoes?secao=canal">{t('messaging.meta.back')}</Button>} />
+        <EmptyState
+          size="roomy"
+          title={t('messaging.meta.failed')}
+          description={error}
+          action={<Button href="/mensagens/configuracoes?secao=canal">{t('messaging.meta.back')}</Button>}
+        />
       ) : (
         <div className="msg-center" role="status">
           <Spinner /> {t('messaging.meta.connecting')}

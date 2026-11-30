@@ -33,7 +33,8 @@ export interface StructuredResult {
 }
 
 export async function callStructured(services: Services, call: StructuredCall): Promise<StructuredResult> {
-  if (!services.ai.configured) throw new AppError('ai_unavailable', { details: { reason: 'not_configured' } });
+  if (!services.ai.configured)
+    throw new AppError('ai_unavailable', { details: { reason: 'not_configured' } });
   await services.spend.assertAllowed({ orgId: call.orgId, meter: AI_METERS.input });
   await services.spend.assertAllowed({ orgId: call.orgId, meter: AI_METERS.output });
   const response = await services.ai.create({
@@ -53,11 +54,28 @@ export async function callStructured(services: Services, call: StructuredCall): 
     ];
     for (const [meter, quantity] of entries) {
       if (quantity <= 0) continue;
-      const e = await services.spend.record(tx, { orgId: call.orgId, clinicId: call.clinicId, meter, quantity, idempotencyKey: `ai:${call.key}:${meter}`, sourceType: 'job', sourceId: null, actorUserId: call.actorUserId });
+      const e = await services.spend.record(tx, {
+        orgId: call.orgId,
+        clinicId: call.clinicId,
+        meter,
+        quantity,
+        idempotencyKey: `ai:${call.key}:${meter}`,
+        sourceType: 'job',
+        sourceId: null,
+        actorUserId: call.actorUserId,
+      });
       cost += e.amountCents;
     }
   });
   if (response.stopReason === 'refusal') throw new AppError('ai_refused');
-  const use = response.content.find((b): b is Anthropic.ToolUseBlock => b.type === 'tool_use' && b.name === call.tool.name);
-  return { input: use?.input ?? null, model: response.model, inputTokens: response.usage.inputTokens, outputTokens: response.usage.outputTokens, costCents: cost };
+  const use = response.content.find(
+    (b): b is Anthropic.ToolUseBlock => b.type === 'tool_use' && b.name === call.tool.name,
+  );
+  return {
+    input: use?.input ?? null,
+    model: response.model,
+    inputTokens: response.usage.inputTokens,
+    outputTokens: response.usage.outputTokens,
+    costCents: cost,
+  };
 }

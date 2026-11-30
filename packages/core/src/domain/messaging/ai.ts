@@ -1,7 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { conversations, messages, messagingContacts, messagingSuggestions, newId, patients, withContext, type FaqEntry } from '@af/db';
+import {
+  conversations,
+  messages,
+  messagingContacts,
+  messagingSuggestions,
+  newId,
+  patients,
+  withContext,
+  type FaqEntry,
+} from '@af/db';
 import { auditDetached } from '../../actions/executor';
 import type { AnyAction, Services } from '../../actions/types';
 import { maskText } from '../../ai/minimise';
@@ -10,7 +19,19 @@ import { AppError, isAppError } from '../../errors';
 import { fold } from '../clinical/crypto';
 import { callStructured } from './ai-call';
 import { queueOutbound } from './send';
-import { clinicInfo, isOpen, loadSettings, messageBody, open, publishConversation, runSystem, seal, type ConversationRow, type DbCtx, type SettingsRow } from './store';
+import {
+  clinicInfo,
+  isOpen,
+  loadSettings,
+  messageBody,
+  open,
+  publishConversation,
+  runSystem,
+  seal,
+  type ConversationRow,
+  type DbCtx,
+  type SettingsRow,
+} from './store';
 
 /**
  * Secretary AI (law 8: it reads, explains and proposes; people decide). For an inbound message
@@ -31,7 +52,18 @@ export interface StoredProposal {
 }
 
 /** Tags of the actions the Secretary AI may propose (the person still needs the action's permission). */
-const PROPOSABLE_TAGS = new Set(['agenda', 'appointments', 'messaging', 'beautyplan', 'plans', 'documents', 'consents', 'payments', 'patients', 'care']);
+const PROPOSABLE_TAGS = new Set([
+  'agenda',
+  'appointments',
+  'messaging',
+  'beautyplan',
+  'plans',
+  'documents',
+  'consents',
+  'payments',
+  'patients',
+  'care',
+]);
 
 async function registryRef() {
   return (await import('../../registry')).registry;
@@ -51,7 +83,11 @@ const zSuggest = z.object({
   confidence: z.number().min(0).max(1).default(0),
   actions: z.array(z.unknown()).max(8).default([]),
 });
-const zProposed = z.object({ actionId: z.string().max(120), input: z.record(z.string(), z.unknown()), rationale: z.string().trim().min(3).max(1000) });
+const zProposed = z.object({
+  actionId: z.string().max(120),
+  input: z.record(z.string(), z.unknown()),
+  rationale: z.string().trim().min(3).max(1000),
+});
 
 const SYSTEM = [
   'You are the Secretary AI of a facial-aesthetics clinic. You draft WhatsApp replies for a person at the clinic to review; you never send anything and never decide.',
@@ -70,38 +106,79 @@ const TOOL = {
 
 function hoursText(s: SettingsRow): string {
   const entries = Object.entries(s.openingHours).filter(([, r]) => (r?.length ?? 0) > 0);
-  return entries.length ? entries.map(([d, r]) => `${d}: ${r!.map(([a, b]) => `${a}-${b}`).join(', ')}`).join('; ') : 'not configured';
+  return entries.length
+    ? entries.map(([d, r]) => `${d}: ${r.map(([a, b]) => `${a}-${b}`).join(', ')}`).join('; ')
+    : 'not configured';
 }
 
 /** Drafts a suggestion for the conversation's latest inbound message (metered). */
-export async function draftSuggestion(services: Services, conversationId: string, opts: { requestedBy: string | null }) {
+export async function draftSuggestion(
+  services: Services,
+  conversationId: string,
+  opts: { requestedBy: string | null },
+) {
   const ctx = await withContext(services.db, { scope: 'system' }, async (tx) => {
     const [conv] = await tx.select().from(conversations).where(eq(conversations.id, conversationId));
     if (!conv || conv.deletedAt) throw new AppError('not_found', { details: { resource: 'conversation' } });
-    const recent = await tx.select().from(messages).where(and(eq(messages.conversationId, conv.id), isNull(messages.deletedAt), sql`${messages.kind} <> 'system'`)).orderBy(desc(messages.createdAt)).limit(20);
+    const recent = await tx
+      .select()
+      .from(messages)
+      .where(
+        and(
+          eq(messages.conversationId, conv.id),
+          isNull(messages.deletedAt),
+          sql`${messages.kind} <> 'system'`,
+        ),
+      )
+      .orderBy(desc(messages.createdAt))
+      .limit(20);
     const settings = await loadSettings(tx, conv.organizationId, conv.clinicId);
     const clinic = await clinicInfo({ tx, services }, conv.clinicId);
-    const [contact] = await tx.select().from(messagingContacts).where(eq(messagingContacts.id, conv.contactId));
-    const [patient] = conv.patientId ? await tx.select({ id: patients.id }).from(patients).where(eq(patients.id, conv.patientId)) : [];
-    return { conv, recent: recent.reverse(), settings, clinic, contact: contact!, patientId: patient?.id ?? null };
+    const [contact] = await tx
+      .select()
+      .from(messagingContacts)
+      .where(eq(messagingContacts.id, conv.contactId));
+    const [patient] = conv.patientId
+      ? await tx.select({ id: patients.id }).from(patients).where(eq(patients.id, conv.patientId))
+      : [];
+    return {
+      conv,
+      recent: recent.reverse(),
+      settings,
+      clinic,
+      contact: contact!,
+      patientId: patient?.id ?? null,
+    };
   });
   const { conv, recent, settings, clinic } = ctx;
   const lastInbound = [...recent].reverse().find((m) => m.direction === 'inbound') ?? null;
-  const profile = await open(services, 'messaging_contacts', 'profile_name', ctx.contact.id, ctx.contact.profileNameCiphertext).catch(() => null);
+  const profile = await open(
+    services,
+    'messaging_contacts',
+    'profile_name',
+    ctx.contact.id,
+    ctx.contact.profileNameCiphertext,
+  ).catch(() => null);
   const pseudonymise = (t: string) => {
     let out = maskText(t);
-    for (const n of [profile, ...(profile?.split(' ') ?? [])].filter((x): x is string => !!x && x.length > 2)) out = out.split(n).join('Paciente');
+    for (const n of [profile, ...(profile?.split(' ') ?? [])].filter((x): x is string => !!x && x.length > 2))
+      out = out.split(n).join('Paciente');
     return out;
   };
   const transcript: string[] = [];
   for (const m of recent) {
     if (m.direction === 'internal') continue;
     const body = await messageBody(services, m);
-    const who = m.direction === 'inbound' ? 'PATIENT' : m.authorType === 'user' ? 'CLINIC' : 'CLINIC (automatic)';
-    transcript.push(`${who} [${m.createdAt.toISOString()}]: ${m.kind === 'media' ? `[${m.mediaKind}] ` : ''}${body ? pseudonymise(body) : ''}`);
+    const who =
+      m.direction === 'inbound' ? 'PATIENT' : m.authorType === 'user' ? 'CLINIC' : 'CLINIC (automatic)';
+    transcript.push(
+      `${who} [${m.createdAt.toISOString()}]: ${m.kind === 'media' ? `[${m.mediaKind}] ` : ''}${body ? pseudonymise(body) : ''}`,
+    );
   }
   const actions = await proposableActions();
-  const schemas = new Map(buildAiTools(await registryRef(), (a) => actions.includes(a)).map((t) => [t.actionId, t.input_schema]));
+  const schemas = new Map(
+    buildAiTools(await registryRef(), (a) => actions.includes(a)).map((t) => [t.actionId, t.input_schema]),
+  );
   const tz = clinic?.timeZone ?? 'America/Sao_Paulo';
   const now = services.now();
   const context = [
@@ -111,7 +188,15 @@ export async function draftSuggestion(services: Services, conversationId: string
     `<actions>\n${actions.map((a) => `- ${a.id}: ${a.summary.en}. input schema: ${JSON.stringify(schemas.get(a.id) ?? {})}`).join('\n')}\n</actions>`,
   ].join('\n\n');
   const key = randomUUID();
-  const out = await callStructured(services, { orgId: conv.organizationId, clinicId: conv.clinicId, actorUserId: opts.requestedBy, key: `secretary:${conv.id}:${key}`, system: SYSTEM, user: context, tool: TOOL as never });
+  const out = await callStructured(services, {
+    orgId: conv.organizationId,
+    clinicId: conv.clinicId,
+    actorUserId: opts.requestedBy,
+    key: `secretary:${conv.id}:${key}`,
+    system: SYSTEM,
+    user: context,
+    tool: TOOL,
+  });
   const parsed = zSuggest.safeParse(out.input);
   if (!parsed.success) throw new AppError('ai_unavailable', { details: { reason: 'invalid_answer' } });
   const valid: StoredProposal[] = [];
@@ -122,10 +207,22 @@ export async function draftSuggestion(services: Services, conversationId: string
     const a = p.data;
     const action = actions.find((x) => x.id === a.actionId);
     if (!action || !action.input.safeParse(a.input).success) continue;
-    valid.push({ id: randomUUID(), actionId: a.actionId, input: a.input, rationale: a.rationale, status: 'pending', decidedBy: null, decidedAt: null, errorCode: null });
+    valid.push({
+      id: randomUUID(),
+      actionId: a.actionId,
+      input: a.input,
+      rationale: a.rationale,
+      status: 'pending',
+      decidedBy: null,
+      decidedAt: null,
+      errorCode: null,
+    });
   }
   const suggestion = await runSystem(services, async (c) => {
-    await c.tx.update(messagingSuggestions).set({ status: 'superseded' }).where(and(eq(messagingSuggestions.conversationId, conv.id), eq(messagingSuggestions.status, 'ready')));
+    await c.tx
+      .update(messagingSuggestions)
+      .set({ status: 'superseded' })
+      .where(and(eq(messagingSuggestions.conversationId, conv.id), eq(messagingSuggestions.status, 'ready')));
     const id = newId();
     const [row] = await c.tx
       .insert(messagingSuggestions)
@@ -149,11 +246,30 @@ export async function draftSuggestion(services: Services, conversationId: string
     publishConversation(c, conv, 'suggestion.ready', { suggestionId: id });
     return row!;
   });
-  await auditDetached(services, { action: 'messaging.suggestion.drafted', outcome: 'success', actorType: opts.requestedBy ? 'user' : 'ai', actorUserId: opts.requestedBy, organizationId: conv.organizationId, clinicId: conv.clinicId, targetType: 'messaging_suggestion', targetId: suggestion.id, metadata: { conversationId: conv.id, model: out.model, costCents: out.costCents, proposals: valid.map((p) => p.actionId), intent: parsed.data.intent ?? null } });
+  await auditDetached(services, {
+    action: 'messaging.suggestion.drafted',
+    outcome: 'success',
+    actorType: opts.requestedBy ? 'user' : 'ai',
+    actorUserId: opts.requestedBy,
+    organizationId: conv.organizationId,
+    clinicId: conv.clinicId,
+    targetType: 'messaging_suggestion',
+    targetId: suggestion.id,
+    metadata: {
+      conversationId: conv.id,
+      model: out.model,
+      costCents: out.costCents,
+      proposals: valid.map((p) => p.actionId),
+      intent: parsed.data.intent ?? null,
+    },
+  });
   return { suggestion, intent: parsed.data.intent ?? null, confidence: parsed.data.confidence };
 }
 
-export async function openProposals(services: Services, s: { id: string; proposalsCiphertext: string | null }): Promise<StoredProposal[]> {
+export async function openProposals(
+  services: Services,
+  s: { id: string; proposalsCiphertext: string | null },
+): Promise<StoredProposal[]> {
   const raw = await open(services, 'messaging_suggestions', 'proposals', s.id, s.proposalsCiphertext);
   return raw ? (JSON.parse(raw) as StoredProposal[]) : [];
 }
@@ -162,7 +278,11 @@ export async function openProposals(services: Services, s: { id: string; proposa
 export function faqByKeywords(faqs: readonly FaqEntry[], text: string): FaqEntry | null {
   const t = ` ${fold(text)} `;
   if (t.length > 220) return null;
-  return faqs.find((f) => f.autoAnswer && f.keywords.some((k) => fold(k).length >= 3 && t.includes(` ${fold(k)} `))) ?? null;
+  return (
+    faqs.find(
+      (f) => f.autoAnswer && f.keywords.some((k) => fold(k).length >= 3 && t.includes(` ${fold(k)} `)),
+    ) ?? null
+  );
 }
 
 const AUTO_CONFIDENCE = 0.85;
@@ -171,7 +291,10 @@ const AUTO_CONFIDENCE = 0.85;
  * The automations a human configured, run by the worker for one inbound message (job
  * `messaging.automation`): FAQ answers, the outside-hours acknowledgement and AI drafts.
  */
-export async function runAutomation(services: Services, messageId: string): Promise<{ answered: string | null; acknowledged: boolean; drafted: boolean }> {
+export async function runAutomation(
+  services: Services,
+  messageId: string,
+): Promise<{ answered: string | null; acknowledged: boolean; drafted: boolean }> {
   const loaded = await withContext(services.db, { scope: 'system' }, async (tx) => {
     const [m] = await tx.select().from(messages).where(eq(messages.id, messageId));
     if (!m || m.direction !== 'inbound') return null;
@@ -179,7 +302,17 @@ export async function runAutomation(services: Services, messageId: string): Prom
     const settings = await loadSettings(tx, conv!.organizationId, conv!.clinicId);
     const clinic = await clinicInfo({ tx, services }, conv!.clinicId);
     // Only the latest inbound gets automations (a burst of messages is answered once).
-    const [newer] = await tx.select({ id: messages.id }).from(messages).where(and(eq(messages.conversationId, m.conversationId), eq(messages.direction, 'inbound'), gt(messages.createdAt, m.createdAt))).limit(1);
+    const [newer] = await tx
+      .select({ id: messages.id })
+      .from(messages)
+      .where(
+        and(
+          eq(messages.conversationId, m.conversationId),
+          eq(messages.direction, 'inbound'),
+          gt(messages.createdAt, m.createdAt),
+        ),
+      )
+      .limit(1);
     return { m, conv: conv!, settings, tz: clinic?.timeZone ?? 'America/Sao_Paulo', superseded: !!newer };
   });
   const result = { answered: null as string | null, acknowledged: false, drafted: false };
@@ -209,12 +342,23 @@ export async function runAutomation(services: Services, messageId: string): Prom
     }
   }
   // 3. Outside opening hours: the acknowledgement a person wrote (once per 12 h).
-  if (auto && settings.outsideHoursAckEnabled && settings.outsideHoursAckText && !isOpen(settings.openingHours, tz, m.createdAt)) {
+  if (
+    auto &&
+    settings.outsideHoursAckEnabled &&
+    settings.outsideHoursAckText &&
+    !isOpen(settings.openingHours, tz, m.createdAt)
+  ) {
     const [recentAck] = await withContext(services.db, { scope: 'system' }, (tx) =>
       tx
         .select({ id: messages.id })
         .from(messages)
-        .where(and(eq(messages.conversationId, conv.id), eq(messages.autoRule, 'outside_hours'), gt(messages.createdAt, new Date(services.now().getTime() - 12 * 3_600_000))))
+        .where(
+          and(
+            eq(messages.conversationId, conv.id),
+            eq(messages.autoRule, 'outside_hours'),
+            gt(messages.createdAt, new Date(services.now().getTime() - 12 * 3_600_000)),
+          ),
+        )
         .limit(1),
     );
     if (!recentAck) {
@@ -225,21 +369,66 @@ export async function runAutomation(services: Services, messageId: string): Prom
   return result;
 }
 
-async function autoAnswer(services: Services, conv: ConversationRow, text: string, rule: string, answering: string, answers = true): Promise<string | null> {
+async function autoAnswer(
+  services: Services,
+  conv: ConversationRow,
+  text: string,
+  rule: string,
+  answering: string,
+  answers = true,
+): Promise<string | null> {
   try {
     const id = await runSystem(services, async (c: DbCtx) => {
-      const [fresh] = await c.tx.select().from(conversations).where(eq(conversations.id, conv.id)).for('update');
+      const [fresh] = await c.tx
+        .select()
+        .from(conversations)
+        .where(eq(conversations.id, conv.id))
+        .for('update');
       // A person already answered: nothing automatic.
       if (answers && !fresh?.awaitingSince) return null;
-      const [contact] = await c.tx.select().from(messagingContacts).where(eq(messagingContacts.id, conv.contactId));
-      const out = await queueOutbound(c, { conversation: fresh!, contact: contact!, text, authorType: 'auto_rule', authorUserId: null, purpose: 'secretary', autoRule: rule, strict: true, answers, source: { type: 'message', id: answering } });
+      const [contact] = await c.tx
+        .select()
+        .from(messagingContacts)
+        .where(eq(messagingContacts.id, conv.contactId));
+      const out = await queueOutbound(c, {
+        conversation: fresh!,
+        contact: contact!,
+        text,
+        authorType: 'auto_rule',
+        authorUserId: null,
+        purpose: 'secretary',
+        autoRule: rule,
+        strict: true,
+        answers,
+        source: { type: 'message', id: answering },
+      });
       return out.message.id;
     });
-    if (id) await auditDetached(services, { action: 'messaging.auto_answer', outcome: 'success', actorType: 'system', organizationId: conv.organizationId, clinicId: conv.clinicId, targetType: 'message', targetId: id, metadata: { rule, conversationId: conv.id, answering } });
+    if (id)
+      await auditDetached(services, {
+        action: 'messaging.auto_answer',
+        outcome: 'success',
+        actorType: 'system',
+        organizationId: conv.organizationId,
+        clinicId: conv.clinicId,
+        targetType: 'message',
+        targetId: id,
+        metadata: { rule, conversationId: conv.id, answering },
+      });
     return id;
   } catch (error) {
     if (!isAppError(error)) throw error;
-    await auditDetached(services, { action: 'messaging.auto_answer', outcome: 'failure', actorType: 'system', organizationId: conv.organizationId, clinicId: conv.clinicId, targetType: 'conversation', targetId: conv.id, reason: error.code, metadata: { rule } });
+    await auditDetached(services, {
+      action: 'messaging.auto_answer',
+      outcome: 'failure',
+      actorType: 'system',
+      organizationId: conv.organizationId,
+      clinicId: conv.clinicId,
+      targetType: 'conversation',
+      targetId: conv.id,
+      reason: error.code,
+      metadata: { rule },
+    });
     return null;
   }
 }

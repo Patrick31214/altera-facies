@@ -1,6 +1,14 @@
 import { and, desc, eq, isNotNull, isNull, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { conversations, encodeCursor, messages, messagingContacts, messagingSuggestions, newId, quickReplies } from '@af/db';
+import {
+  conversations,
+  encodeCursor,
+  messages,
+  messagingContacts,
+  messagingSuggestions,
+  newId,
+  quickReplies,
+} from '@af/db';
 import { defineAction } from '../../actions/define';
 import { executeAction } from '../../actions/executor';
 import type { ActionContext } from '../../actions/types';
@@ -15,8 +23,31 @@ import { draftSuggestion, openProposals, type StoredProposal } from './ai';
 import { GraphClient, whatsAppConfig } from './graph';
 import { ASSIGNED } from './notify';
 import { queueOutbound, senderFor } from './send';
-import { appendMessage, clinicAccount, contactForPatient, conversationFor, dbCtx, holders, open, publishConversation, seal, systemMessage, userNames } from './store';
-import { assertPatientFor, canOnConversation, conversationViews, loadConversation, messageViews, ownConversationsSql, windowState, zConversation, zMessage, zPerson } from './views';
+import {
+  appendMessage,
+  clinicAccount,
+  contactForPatient,
+  conversationFor,
+  dbCtx,
+  holders,
+  open,
+  publishConversation,
+  seal,
+  systemMessage,
+  userNames,
+} from './store';
+import {
+  assertPatientFor,
+  canOnConversation,
+  conversationViews,
+  loadConversation,
+  messageViews,
+  ownConversationsSql,
+  windowState,
+  zConversation,
+  zMessage,
+  zPerson,
+} from './views';
 
 /**
  * Secretary AI inbox (screen 10): conversations, messages, owners, internal notes, quick replies
@@ -84,16 +115,27 @@ export const listConversations = defineAction({
           filterSql(ctx, input.filter),
           wide(ctx, 'messaging.conversation.read') ? undefined : ownConversationsSql(actor.userId),
           terms.length
-            ? sql`${conversations.patientId} in (select t.patient_id from patient_search_terms t where t.organization_id = ${orgOf(ctx)} and t.term in (${sql.join(terms.map((t) => sql`${t}`), sql`, `)}) group by t.patient_id having count(distinct t.term) = ${terms.length})`
+            ? sql`${conversations.patientId} in (select t.patient_id from patient_search_terms t where t.organization_id = ${orgOf(ctx)} and t.term in (${sql.join(
+                terms.map((t) => sql`${t}`),
+                sql`, `,
+              )}) group by t.patient_id having count(distinct t.term) = ${terms.length})`
             : undefined,
-          cursor ? sql`(${sortKey}, ${conversations.id}) < (${cursor[0]}::timestamptz, ${cursor[1]}::uuid)` : undefined,
+          cursor
+            ? sql`(${sortKey}, ${conversations.id}) < (${cursor[0]}::timestamptz, ${cursor[1]}::uuid)`
+            : undefined,
         ),
       )
       .orderBy(desc(sortKey), desc(conversations.id))
       .limit(limit + 1);
     const page = rows.slice(0, limit);
     const last = page[page.length - 1];
-    return { items: await conversationViews(ctx, page), nextCursor: rows.length > limit && last ? encodeCursor([iso(last.lastMessageAt ?? last.createdAt), last.id]) : null };
+    return {
+      items: await conversationViews(ctx, page),
+      nextCursor:
+        rows.length > limit && last
+          ? encodeCursor([iso(last.lastMessageAt ?? last.createdAt), last.id])
+          : null,
+    };
   },
 });
 
@@ -110,7 +152,16 @@ export const inboxCounts = defineAction({
   audit: 'none',
   ai: 'read',
   input: z.object({}),
-  output: z.object({ all: z.number().int(), unassigned: z.number().int(), mine: z.number().int(), waiting: z.number().int(), aiHandled: z.number().int(), new: z.number().int(), care: z.number().int(), alerts: z.number().int() }),
+  output: z.object({
+    all: z.number().int(),
+    unassigned: z.number().int(),
+    mine: z.number().int(),
+    waiting: z.number().int(),
+    aiHandled: z.number().int(),
+    new: z.number().int(),
+    care: z.number().int(),
+    alerts: z.number().int(),
+  }),
   handler: async (ctx) => {
     const me = requireActor(ctx).userId;
     const r = await ctx.tx.execute<Record<string, number>>(sql`
@@ -126,15 +177,35 @@ export const inboxCounts = defineAction({
       where clinic_id = ${ctx.tenant.clinicId} and deleted_at is null and status = 'open'
         ${wide(ctx, 'messaging.conversation.read') ? sql`` : sql`and (assigned_to = ${me} or patient_id in (select id from patients where responsible_professional_id = ${me}))`}`);
     const row = r.rows[0]!;
-    return { all: row.all!, unassigned: row.unassigned!, mine: row.mine!, waiting: row.waiting!, aiHandled: row.aiHandled!, new: row.new!, care: row.care!, alerts: row.alerts! };
+    return {
+      all: row.all!,
+      unassigned: row.unassigned!,
+      mine: row.mine!,
+      waiting: row.waiting!,
+      aiHandled: row.aiHandled!,
+      new: row.new!,
+      care: row.care!,
+      alerts: row.alerts!,
+    };
   },
 });
 
 const zDetail = zConversation.extend({
   window: z.object({ open: z.boolean(), closesAt: zIso().nullable() }),
-  channelInfo: z.object({ mode: z.enum(['platform', 'own']).nullable(), status: z.string().nullable(), displayPhoneNumber: z.string().nullable(), billedByPlatform: z.boolean() }),
+  channelInfo: z.object({
+    mode: z.enum(['platform', 'own']).nullable(),
+    status: z.string().nullable(),
+    displayPhoneNumber: z.string().nullable(),
+    billedByPlatform: z.boolean(),
+  }),
   contactPhone: z.string().nullable(),
-  can: z.object({ reply: z.boolean(), assign: z.boolean(), manage: z.boolean(), note: z.boolean(), suggest: z.boolean() }),
+  can: z.object({
+    reply: z.boolean(),
+    assign: z.boolean(),
+    manage: z.boolean(),
+    note: z.boolean(),
+    suggest: z.boolean(),
+  }),
 });
 
 export const getConversation = defineAction({
@@ -154,16 +225,25 @@ export const getConversation = defineAction({
   handler: async (ctx, input) => {
     const conv = await loadConversation(ctx, input.conversationId, 'messaging.conversation.read');
     const [view] = await conversationViews(ctx, [conv]);
-    const [contact] = await ctx.tx.select().from(messagingContacts).where(eq(messagingContacts.id, conv.contactId));
+    const [contact] = await ctx.tx
+      .select()
+      .from(messagingContacts)
+      .where(eq(messagingContacts.id, conv.contactId));
     const account = await clinicAccount(ctx.tx, conv.clinicId);
-    const fullPhone = contact!.phoneCiphertext && (wide(ctx, 'patients.contact.read', conv.clinicId) || !contact!.patientId) ? await open(ctx.services, 'messaging_contacts', 'phone', contact!.id, contact!.phoneCiphertext) : null;
+    const fullPhone =
+      contact!.phoneCiphertext && (wide(ctx, 'patients.contact.read', conv.clinicId) || !contact!.patientId)
+        ? await open(ctx.services, 'messaging_contacts', 'phone', contact!.id, contact!.phoneCiphertext)
+        : null;
     return {
       ...view!,
       window: windowState(contact!.lastInboundAt, ctx.services.now()),
       channelInfo: {
         mode: account?.mode ?? null,
         status: account?.status ?? null,
-        displayPhoneNumber: account?.mode === 'own' ? account.displayPhoneNumber : (whatsAppConfig().platform?.displayPhoneNumber ?? null),
+        displayPhoneNumber:
+          account?.mode === 'own'
+            ? account.displayPhoneNumber
+            : (whatsAppConfig().platform?.displayPhoneNumber ?? null),
         billedByPlatform: account?.mode === 'platform',
       },
       contactPhone: fullPhone,
@@ -199,12 +279,23 @@ export const listMessages = defineAction({
     const rows = await ctx.tx
       .select()
       .from(messages)
-      .where(and(eq(messages.conversationId, conv.id), isNull(messages.deletedAt), cursor ? sql`(${messages.createdAt}, ${messages.id}) < (${cursor[0]}::timestamptz, ${cursor[1]}::uuid)` : undefined))
+      .where(
+        and(
+          eq(messages.conversationId, conv.id),
+          isNull(messages.deletedAt),
+          cursor
+            ? sql`(${messages.createdAt}, ${messages.id}) < (${cursor[0]}::timestamptz, ${cursor[1]}::uuid)`
+            : undefined,
+        ),
+      )
       .orderBy(desc(messages.createdAt), desc(messages.id))
       .limit(limit + 1);
     const page = rows.slice(0, limit);
     const last = page[page.length - 1];
-    return { items: await messageViews(ctx, page), nextCursor: rows.length > limit && last ? encodeCursor([iso(last.createdAt), last.id]) : null };
+    return {
+      items: await messageViews(ctx, page),
+      nextCursor: rows.length > limit && last ? encodeCursor([iso(last.createdAt), last.id]) : null,
+    };
   },
 });
 
@@ -212,7 +303,12 @@ const zSendInput = z.object({
   conversationId: zId(),
   text: z.string().trim().min(1).max(4096).optional(),
   mediaObjectId: zId().optional(),
-  template: z.object({ key: z.string().regex(/^[a-z][a-z0-9_]*$/), params: z.array(z.string().max(1024)).max(20).default([]) }).optional(),
+  template: z
+    .object({
+      key: z.string().regex(/^[a-z][a-z0-9_]*$/),
+      params: z.array(z.string().max(1024)).max(20).default([]),
+    })
+    .optional(),
   replyToMessageId: zId().optional(),
 });
 
@@ -230,12 +326,22 @@ export const sendMessage = defineAction({
   ai: 'propose',
   rateLimit: { max: 60, windowSeconds: 60, by: 'user' },
   input: zSendInput,
-  output: z.object({ messageId: zId(), channel: z.enum(['whatsapp', 'email', 'portal']), status: z.string() }),
+  output: z.object({
+    messageId: zId(),
+    channel: z.enum(['whatsapp', 'email', 'portal']),
+    status: z.string(),
+  }),
   handler: async (ctx, input) => {
     const actor = requireActor(ctx);
-    const conv = await loadConversation(ctx, input.conversationId, 'messaging.conversation.reply', { lock: true });
-    if (input.mediaObjectId && !(await canOnConversation(ctx, 'messaging.media.send', conv))) throw new AppError('permission_denied', { details: { permission: 'messaging.media.send' } });
-    const [contact] = await ctx.tx.select().from(messagingContacts).where(eq(messagingContacts.id, conv.contactId));
+    const conv = await loadConversation(ctx, input.conversationId, 'messaging.conversation.reply', {
+      lock: true,
+    });
+    if (input.mediaObjectId && !(await canOnConversation(ctx, 'messaging.media.send', conv)))
+      throw new AppError('permission_denied', { details: { permission: 'messaging.media.send' } });
+    const [contact] = await ctx.tx
+      .select()
+      .from(messagingContacts)
+      .where(eq(messagingContacts.id, conv.contactId));
     const out = await queueOutbound(dbCtx(ctx), {
       conversation: conv,
       contact: contact!,
@@ -249,15 +355,33 @@ export const sendMessage = defineAction({
       replyTo: input.replyToMessageId ?? null,
     });
     // Whoever answers an unowned conversation owns it from now on (a named human).
-    if (!conv.assignedTo) await ctx.tx.update(conversations).set({ assignedTo: actor.userId, assignedAt: ctx.services.now(), assignedBy: actor.userId }).where(eq(conversations.id, conv.id));
-    await ctx.audit({ action: 'messaging.messages.send', targetType: 'message', targetId: out.message.id, metadata: { conversationId: conv.id, channel: out.channel, template: input.template?.key ?? null, media: !!input.mediaObjectId } });
+    if (!conv.assignedTo)
+      await ctx.tx
+        .update(conversations)
+        .set({ assignedTo: actor.userId, assignedAt: ctx.services.now(), assignedBy: actor.userId })
+        .where(eq(conversations.id, conv.id));
+    await ctx.audit({
+      action: 'messaging.messages.send',
+      targetType: 'message',
+      targetId: out.message.id,
+      metadata: {
+        conversationId: conv.id,
+        channel: out.channel,
+        template: input.template?.key ?? null,
+        media: !!input.mediaObjectId,
+      },
+    });
     return { messageId: out.message.id, channel: out.channel, status: out.message.status };
   },
 });
 
 defineProposalEffects('messaging.messages.send', (input, locale: Locale) => {
   const text = typeof input.text === 'string' ? input.text : null;
-  const label = { 'pt-BR': 'Mensagem enviada ao paciente', en: 'Message sent to the patient', es: 'Mensaje enviado al paciente' }[locale];
+  const label = {
+    'pt-BR': 'Mensagem enviada ao paciente',
+    en: 'Message sent to the patient',
+    es: 'Mensaje enviado al paciente',
+  }[locale];
   return [text ? `${label}: “${text.slice(0, 80)}${text.length > 80 ? '…' : ''}”` : label];
 });
 
@@ -265,7 +389,11 @@ export const createNote = defineAction({
   id: 'messaging.notes.create',
   method: 'POST',
   path: '/messaging/conversations/{conversationId}/notes',
-  summary: S('Nota interna na conversa', 'Internal note in the conversation', 'Nota interna en la conversación'),
+  summary: S(
+    'Nota interna na conversa',
+    'Internal note in the conversation',
+    'Nota interna en la conversación',
+  ),
   tags: TAGS,
   auth: 'session',
   tenant: 'clinic',
@@ -278,8 +406,21 @@ export const createNote = defineAction({
   handler: async (ctx, input) => {
     const actor = requireActor(ctx);
     const conv = await loadConversation(ctx, input.conversationId, 'messaging.note.write');
-    const row = await appendMessage(dbCtx(ctx), conv, { direction: 'internal', kind: 'note', authorType: 'user', authorUserId: actor.userId, channel: 'internal', body: input.text, status: 'received' });
-    await ctx.audit({ action: 'messaging.notes.create', targetType: 'message', targetId: row!.id, metadata: { conversationId: conv.id } });
+    const row = await appendMessage(dbCtx(ctx), conv, {
+      direction: 'internal',
+      kind: 'note',
+      authorType: 'user',
+      authorUserId: actor.userId,
+      channel: 'internal',
+      body: input.text,
+      status: 'received',
+    });
+    await ctx.audit({
+      action: 'messaging.notes.create',
+      targetType: 'message',
+      targetId: row!.id,
+      metadata: { conversationId: conv.id },
+    });
     return (await messageViews(ctx, [row!]))[0]!;
   },
 });
@@ -288,7 +429,11 @@ export const listAssignees = defineAction({
   id: 'messaging.assignees.list',
   method: 'GET',
   path: '/messaging/assignees',
-  summary: S('Quem pode responder nesta unidade', 'Who can answer in this unit', 'Quién puede responder en esta unidad'),
+  summary: S(
+    'Quem pode responder nesta unidade',
+    'Who can answer in this unit',
+    'Quién puede responder en esta unidad',
+  ),
   tags: TAGS,
   auth: 'session',
   tenant: 'clinic',
@@ -301,7 +446,11 @@ export const listAssignees = defineAction({
   handler: async (ctx) => {
     const ids = await holders(ctx.services, 'messaging.conversation.reply', orgOf(ctx), ctx.tenant.clinicId);
     const names = await userNames(ctx.tx, ids);
-    return { items: ids.map((id) => ({ id, name: names.get(id) ?? '' })).sort((a, b) => a.name.localeCompare(b.name)) };
+    return {
+      items: ids
+        .map((id) => ({ id, name: names.get(id) ?? '' }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    };
   },
 });
 
@@ -309,7 +458,11 @@ export const assignConversation = defineAction({
   id: 'messaging.conversations.assign',
   method: 'POST',
   path: '/messaging/conversations/{conversationId}/assign',
-  summary: S('Atribuir a conversa a uma pessoa', 'Assign the conversation to a person', 'Asignar la conversación a una persona'),
+  summary: S(
+    'Atribuir a conversa a uma pessoa',
+    'Assign the conversation to a person',
+    'Asignar la conversación a una persona',
+  ),
   tags: TAGS,
   auth: 'session',
   tenant: 'clinic',
@@ -322,36 +475,77 @@ export const assignConversation = defineAction({
   output: zConversation,
   handler: async (ctx, input) => {
     const actor = requireActor(ctx);
-    const conv = await loadConversation(ctx, input.conversationId, 'messaging.conversation.read', { lock: true });
+    const conv = await loadConversation(ctx, input.conversationId, 'messaging.conversation.read', {
+      lock: true,
+    });
     // Taking a conversation needs reply rights on it; giving it to someone else (or unassigning) needs assign rights.
     if (input.userId === actor.userId) {
-      if (!wide(ctx, 'messaging.conversation.reply', conv.clinicId) && !(await canOnConversation(ctx, 'messaging.conversation.reply', conv))) throw new AppError('permission_denied', { details: { permission: 'messaging.conversation.reply' } });
+      if (
+        !wide(ctx, 'messaging.conversation.reply', conv.clinicId) &&
+        !(await canOnConversation(ctx, 'messaging.conversation.reply', conv))
+      )
+        throw new AppError('permission_denied', { details: { permission: 'messaging.conversation.reply' } });
     } else if (!wide(ctx, 'messaging.conversation.assign', conv.clinicId)) {
       throw new AppError('permission_denied', { details: { permission: 'messaging.conversation.assign' } });
     }
     if (input.userId) {
       const theirs = await ctx.services.permissions.forUser(input.userId);
-      if (!theirs.can('messaging.conversation.reply', { kind: 'clinic', orgId: conv.organizationId, clinicId: conv.clinicId })) throw new AppError('validation_failed', { details: { fields: { userId: 'cannot_reply_here' } } });
+      if (
+        !theirs.can('messaging.conversation.reply', {
+          kind: 'clinic',
+          orgId: conv.organizationId,
+          clinicId: conv.clinicId,
+        })
+      )
+        throw new AppError('validation_failed', { details: { fields: { userId: 'cannot_reply_here' } } });
     }
     if (conv.assignedTo === input.userId) return (await conversationViews(ctx, [conv]))[0]!;
-    const [row] = await ctx.tx.update(conversations).set({ assignedTo: input.userId, assignedAt: input.userId ? ctx.services.now() : null, assignedBy: actor.userId }).where(eq(conversations.id, conv.id)).returning();
+    const [row] = await ctx.tx
+      .update(conversations)
+      .set({
+        assignedTo: input.userId,
+        assignedAt: input.userId ? ctx.services.now() : null,
+        assignedBy: actor.userId,
+      })
+      .where(eq(conversations.id, conv.id))
+      .returning();
     const names = await userNames(ctx.tx, [input.userId ?? '', actor.userId].filter(Boolean));
     const c = dbCtx(ctx);
-    await systemMessage(c, row!, input.userId ? 'assigned' : 'unassigned', { user: input.userId ? (names.get(input.userId) ?? null) : null, userId: input.userId, by: names.get(actor.userId) ?? null }, actor.userId);
+    await systemMessage(
+      c,
+      row!,
+      input.userId ? 'assigned' : 'unassigned',
+      {
+        user: input.userId ? (names.get(input.userId) ?? null) : null,
+        userId: input.userId,
+        by: names.get(actor.userId) ?? null,
+      },
+      actor.userId,
+    );
     if (input.userId && input.userId !== actor.userId) {
       await notify(c, {
         userIds: [input.userId],
         category: ASSIGNED.key,
         orgId: conv.organizationId,
         clinicId: conv.clinicId,
-        title: L('{by} atribuiu uma conversa a você', '{by} assigned a conversation to you', '{by} le asignó una conversación'),
+        title: L(
+          '{by} atribuiu uma conversa a você',
+          '{by} assigned a conversation to you',
+          '{by} le asignó una conversación',
+        ),
         params: { by: names.get(actor.userId) ?? '' },
         link: `/mensagens/${conv.id}`,
         topic: `conversation:${conv.id}`,
         source: { type: 'conversation_assignment', id: `${conv.id}:${ctx.services.now().getTime()}` },
       });
     }
-    await ctx.audit({ action: 'messaging.conversations.assign', targetType: 'conversation', targetId: conv.id, before: { assignedTo: conv.assignedTo }, after: { assignedTo: input.userId } });
+    await ctx.audit({
+      action: 'messaging.conversations.assign',
+      targetType: 'conversation',
+      targetId: conv.id,
+      before: { assignedTo: conv.assignedTo },
+      after: { assignedTo: input.userId },
+    });
     return (await conversationViews(ctx, [row!]))[0]!;
   },
 });
@@ -360,7 +554,11 @@ export const markRead = defineAction({
   id: 'messaging.conversations.read',
   method: 'POST',
   path: '/messaging/conversations/{conversationId}/read',
-  summary: S('Marcar conversa como lida', 'Mark the conversation as read', 'Marcar la conversación como leída'),
+  summary: S(
+    'Marcar conversa como lida',
+    'Mark the conversation as read',
+    'Marcar la conversación como leída',
+  ),
   tags: TAGS,
   auth: 'session',
   tenant: 'clinic',
@@ -376,12 +574,27 @@ export const markRead = defineAction({
     if (conv.unreadCount === 0) return OK;
     await ctx.tx.update(conversations).set({ unreadCount: 0 }).where(eq(conversations.id, conv.id));
     // Blue ticks for the patient (no cost): the latest inbound WhatsApp message.
-    const [lastIn] = await ctx.tx.select({ p: messages.providerMessageId }).from(messages).where(and(eq(messages.conversationId, conv.id), eq(messages.direction, 'inbound'), eq(messages.channel, 'whatsapp'), isNotNull(messages.providerMessageId))).orderBy(desc(messages.createdAt)).limit(1);
+    const [lastIn] = await ctx.tx
+      .select({ p: messages.providerMessageId })
+      .from(messages)
+      .where(
+        and(
+          eq(messages.conversationId, conv.id),
+          eq(messages.direction, 'inbound'),
+          eq(messages.channel, 'whatsapp'),
+          isNotNull(messages.providerMessageId),
+        ),
+      )
+      .orderBy(desc(messages.createdAt))
+      .limit(1);
     const account = await clinicAccount(ctx.tx, conv.clinicId);
     if (lastIn?.p && conv.channel !== 'portal') {
       ctx.afterCommit(async () => {
         const sender = await senderFor(ctx.services, account);
-        if (sender) await new GraphClient(whatsAppConfig(), sender.token).markRead(sender.phoneNumberId, lastIn.p!).catch(() => undefined);
+        if (sender)
+          await new GraphClient(whatsAppConfig(), sender.token)
+            .markRead(sender.phoneNumberId, lastIn.p!)
+            .catch(() => undefined);
       });
     }
     publishConversation(dbCtx(ctx), conv, 'conversation.read');
@@ -405,12 +618,35 @@ export const closeConversation = defineAction({
   output: zConversation,
   handler: async (ctx, input) => {
     const actor = requireActor(ctx);
-    const conv = await loadConversation(ctx, input.conversationId, 'messaging.conversation.manage', { lock: true });
+    const conv = await loadConversation(ctx, input.conversationId, 'messaging.conversation.manage', {
+      lock: true,
+    });
     // An unanswered message can be closed only with a reason (a person decided no answer is needed).
-    if (conv.awaitingSince && !input.reason) throw new AppError('validation_failed', { details: { fields: { reason: 'required_when_unanswered' } } });
-    const [row] = await ctx.tx.update(conversations).set({ status: 'closed', closedAt: ctx.services.now(), closedBy: actor.userId, awaitingSince: null, slaDueAt: null, escalationLevel: 0, unreadCount: 0 }).where(eq(conversations.id, conv.id)).returning();
+    if (conv.awaitingSince && !input.reason)
+      throw new AppError('validation_failed', {
+        details: { fields: { reason: 'required_when_unanswered' } },
+      });
+    const [row] = await ctx.tx
+      .update(conversations)
+      .set({
+        status: 'closed',
+        closedAt: ctx.services.now(),
+        closedBy: actor.userId,
+        awaitingSince: null,
+        slaDueAt: null,
+        escalationLevel: 0,
+        unreadCount: 0,
+      })
+      .where(eq(conversations.id, conv.id))
+      .returning();
     await systemMessage(dbCtx(ctx), row!, 'closed', { reason: input.reason ?? null }, actor.userId);
-    await ctx.audit({ action: 'messaging.conversations.close', targetType: 'conversation', targetId: conv.id, reason: input.reason ?? null, before: { status: conv.status, awaitingSince: conv.awaitingSince } });
+    await ctx.audit({
+      action: 'messaging.conversations.close',
+      targetType: 'conversation',
+      targetId: conv.id,
+      reason: input.reason ?? null,
+      before: { status: conv.status, awaitingSince: conv.awaitingSince },
+    });
     return (await conversationViews(ctx, [row!]))[0]!;
   },
 });
@@ -431,8 +667,14 @@ export const reopenConversation = defineAction({
   output: zConversation,
   handler: async (ctx, input) => {
     const actor = requireActor(ctx);
-    const conv = await loadConversation(ctx, input.conversationId, 'messaging.conversation.manage', { lock: true });
-    const [row] = await ctx.tx.update(conversations).set({ status: 'open', closedAt: null, closedBy: null }).where(eq(conversations.id, conv.id)).returning();
+    const conv = await loadConversation(ctx, input.conversationId, 'messaging.conversation.manage', {
+      lock: true,
+    });
+    const [row] = await ctx.tx
+      .update(conversations)
+      .set({ status: 'open', closedAt: null, closedBy: null })
+      .where(eq(conversations.id, conv.id))
+      .returning();
     await systemMessage(dbCtx(ctx), row!, 'reopened', {}, actor.userId);
     return (await conversationViews(ctx, [row!]))[0]!;
   },
@@ -442,7 +684,11 @@ export const linkPatient = defineAction({
   id: 'messaging.conversations.link_patient',
   method: 'POST',
   path: '/messaging/conversations/{conversationId}/patient',
-  summary: S('Vincular o contato a um paciente', 'Link the contact to a patient', 'Vincular el contacto a un paciente'),
+  summary: S(
+    'Vincular o contato a um paciente',
+    'Link the contact to a patient',
+    'Vincular el contacto a un paciente',
+  ),
   tags: TAGS,
   auth: 'session',
   tenant: 'clinic',
@@ -454,13 +700,28 @@ export const linkPatient = defineAction({
   output: zConversation,
   handler: async (ctx, input) => {
     const actor = requireActor(ctx);
-    const conv = await loadConversation(ctx, input.conversationId, 'messaging.conversation.manage', { lock: true });
+    const conv = await loadConversation(ctx, input.conversationId, 'messaging.conversation.manage', {
+      lock: true,
+    });
     const p = await loadPatient(ctx, input.patientId);
     await assertPatientFor(ctx, 'patients.patient.read', p);
-    await ctx.tx.update(messagingContacts).set({ patientId: p.id }).where(eq(messagingContacts.id, conv.contactId));
-    const [row] = await ctx.tx.update(conversations).set({ patientId: p.id, firstContact: false }).where(eq(conversations.id, conv.id)).returning();
+    await ctx.tx
+      .update(messagingContacts)
+      .set({ patientId: p.id })
+      .where(eq(messagingContacts.id, conv.contactId));
+    const [row] = await ctx.tx
+      .update(conversations)
+      .set({ patientId: p.id, firstContact: false })
+      .where(eq(conversations.id, conv.id))
+      .returning();
     await systemMessage(dbCtx(ctx), row!, 'patient_linked', { patientId: p.id }, actor.userId);
-    await ctx.audit({ action: 'messaging.conversations.link_patient', targetType: 'conversation', targetId: conv.id, before: { patientId: conv.patientId }, after: { patientId: p.id } });
+    await ctx.audit({
+      action: 'messaging.conversations.link_patient',
+      targetType: 'conversation',
+      targetId: conv.id,
+      before: { patientId: conv.patientId },
+      after: { patientId: p.id },
+    });
     return (await conversationViews(ctx, [row!]))[0]!;
   },
 });
@@ -469,7 +730,11 @@ export const startConversation = defineAction({
   id: 'messaging.conversations.start',
   method: 'POST',
   path: '/messaging/conversations',
-  summary: S('Abrir conversa com um paciente', 'Open a conversation with a patient', 'Abrir conversación con un paciente'),
+  summary: S(
+    'Abrir conversa com um paciente',
+    'Open a conversation with a patient',
+    'Abrir conversación con un paciente',
+  ),
   tags: TAGS,
   auth: 'session',
   tenant: 'clinic',
@@ -485,15 +750,40 @@ export const startConversation = defineAction({
     const c = dbCtx(ctx);
     const contact = await contactForPatient(c, orgOf(ctx), ctx.tenant.clinicId!, p.id);
     const account = await clinicAccount(ctx.tx, ctx.tenant.clinicId!);
-    const channel = contact.phoneBidx && account?.status === 'connected' ? (account.mode === 'own' ? 'whatsapp_own' : 'whatsapp_platform') : 'portal';
-    const { conversation, created } = await conversationFor(c, { orgId: orgOf(ctx), clinicId: ctx.tenant.clinicId!, contact, channel });
-    if (created) await ctx.audit({ action: 'messaging.conversations.start', targetType: 'conversation', targetId: conversation.id, metadata: { patientId: p.id } });
+    const channel =
+      contact.phoneBidx && account?.status === 'connected'
+        ? account.mode === 'own'
+          ? 'whatsapp_own'
+          : 'whatsapp_platform'
+        : 'portal';
+    const { conversation, created } = await conversationFor(c, {
+      orgId: orgOf(ctx),
+      clinicId: ctx.tenant.clinicId!,
+      contact,
+      channel,
+    });
+    if (created)
+      await ctx.audit({
+        action: 'messaging.conversations.start',
+        targetType: 'conversation',
+        targetId: conversation.id,
+        metadata: { patientId: p.id },
+      });
     return (await conversationViews(ctx, [conversation]))[0]!;
   },
 });
 
 // ── Secretary AI suggestions ─────────────────────────────────────────────────────
-const zProposalOut = z.object({ id: z.string(), actionId: z.string(), summary: z.string(), effects: z.array(z.string()), input: z.unknown(), rationale: z.string(), status: z.enum(['pending', 'executed', 'rejected', 'failed']), errorCode: z.string().nullable() });
+const zProposalOut = z.object({
+  id: z.string(),
+  actionId: z.string(),
+  summary: z.string(),
+  effects: z.array(z.string()),
+  input: z.unknown(),
+  rationale: z.string(),
+  status: z.enum(['pending', 'executed', 'rejected', 'failed']),
+  errorCode: z.string().nullable(),
+});
 const zSuggestion = z.object({
   id: zId(),
   conversationId: zId(),
@@ -516,7 +806,16 @@ async function suggestionOut(ctx: ActionContext, s: typeof messagingSuggestions.
     status: s.status,
     text: await open(ctx.services, 'messaging_suggestions', 'draft', s.id, s.draftCiphertext),
     intent: s.intent,
-    proposals: proposals.map((p) => ({ id: p.id, actionId: p.actionId, summary: registry.get(p.actionId)?.summary[ctx.locale] ?? p.actionId, effects: proposalEffects(p.actionId, p.input, ctx.locale), input: p.input, rationale: p.rationale, status: p.status, errorCode: p.errorCode })),
+    proposals: proposals.map((p) => ({
+      id: p.id,
+      actionId: p.actionId,
+      summary: registry.get(p.actionId)?.summary[ctx.locale] ?? p.actionId,
+      effects: proposalEffects(p.actionId, p.input, ctx.locale),
+      input: p.input,
+      rationale: p.rationale,
+      status: p.status,
+      errorCode: p.errorCode,
+    })),
     requestedBy: s.requestedBy,
     cost: { amountCents: s.costCents, currency: s.currency },
     createdAt: iso(s.createdAt),
@@ -524,7 +823,17 @@ async function suggestionOut(ctx: ActionContext, s: typeof messagingSuggestions.
 }
 
 async function loadSuggestion(ctx: ActionContext, id: string) {
-  const [s] = await ctx.tx.select().from(messagingSuggestions).where(and(eq(messagingSuggestions.id, id), eq(messagingSuggestions.organizationId, orgOf(ctx)), isNull(messagingSuggestions.deletedAt))).for('update');
+  const [s] = await ctx.tx
+    .select()
+    .from(messagingSuggestions)
+    .where(
+      and(
+        eq(messagingSuggestions.id, id),
+        eq(messagingSuggestions.organizationId, orgOf(ctx)),
+        isNull(messagingSuggestions.deletedAt),
+      ),
+    )
+    .for('update');
   if (!s) throw new AppError('not_found', { details: { resource: 'suggestion' } });
   const conv = await loadConversation(ctx, s.conversationId, 'messaging.suggestion.use');
   return { s, conv };
@@ -534,7 +843,11 @@ export const latestSuggestion = defineAction({
   id: 'messaging.suggestions.latest',
   method: 'GET',
   path: '/messaging/conversations/{conversationId}/suggestion',
-  summary: S('Sugestão de resposta da Secretária IA', 'The Secretary AI’s suggested reply', 'Sugerencia de respuesta de la Secretaria IA'),
+  summary: S(
+    'Sugestão de resposta da Secretária IA',
+    'The Secretary AI’s suggested reply',
+    'Sugerencia de respuesta de la Secretaria IA',
+  ),
   tags: TAGS,
   auth: 'session',
   tenant: 'clinic',
@@ -546,7 +859,18 @@ export const latestSuggestion = defineAction({
   output: z.object({ suggestion: zSuggestion.nullable() }),
   handler: async (ctx, input) => {
     const conv = await loadConversation(ctx, input.conversationId, 'messaging.suggestion.use');
-    const [s] = await ctx.tx.select().from(messagingSuggestions).where(and(eq(messagingSuggestions.conversationId, conv.id), eq(messagingSuggestions.status, 'ready'), isNull(messagingSuggestions.deletedAt))).orderBy(desc(messagingSuggestions.createdAt)).limit(1);
+    const [s] = await ctx.tx
+      .select()
+      .from(messagingSuggestions)
+      .where(
+        and(
+          eq(messagingSuggestions.conversationId, conv.id),
+          eq(messagingSuggestions.status, 'ready'),
+          isNull(messagingSuggestions.deletedAt),
+        ),
+      )
+      .orderBy(desc(messagingSuggestions.createdAt))
+      .limit(1);
     return { suggestion: s ? await suggestionOut(ctx, s) : null };
   },
 });
@@ -555,7 +879,11 @@ export const requestSuggestion = defineAction({
   id: 'messaging.suggestions.create',
   method: 'POST',
   path: '/messaging/conversations/{conversationId}/suggestions',
-  summary: S('Pedir uma sugestão à Secretária IA', 'Ask the Secretary AI for a suggestion', 'Pedir una sugerencia a la Secretaria IA'),
+  summary: S(
+    'Pedir uma sugestão à Secretária IA',
+    'Ask the Secretary AI for a suggestion',
+    'Pedir una sugerencia a la Secretaria IA',
+  ),
   tags: TAGS,
   auth: 'session',
   tenant: 'clinic',
@@ -571,7 +899,10 @@ export const requestSuggestion = defineAction({
     const actor = requireActor(ctx);
     const conv = await loadConversation(ctx, input.conversationId, 'messaging.suggestion.use');
     const d = await draftSuggestion(ctx.services, conv.id, { requestedBy: actor.userId });
-    const [s] = await ctx.tx.select().from(messagingSuggestions).where(eq(messagingSuggestions.id, d.suggestion.id));
+    const [s] = await ctx.tx
+      .select()
+      .from(messagingSuggestions)
+      .where(eq(messagingSuggestions.id, d.suggestion.id));
     return suggestionOut(ctx, s ?? d.suggestion);
   },
 });
@@ -580,7 +911,11 @@ export const sendSuggestion = defineAction({
   id: 'messaging.suggestions.send',
   method: 'POST',
   path: '/messaging/suggestions/{suggestionId}/send',
-  summary: S('Enviar a resposta sugerida (você aprova)', 'Send the suggested reply (you approve)', 'Enviar la respuesta sugerida (usted aprueba)'),
+  summary: S(
+    'Enviar a resposta sugerida (você aprova)',
+    'Send the suggested reply (you approve)',
+    'Enviar la respuesta sugerida (usted aprueba)',
+  ),
   tags: TAGS,
   auth: 'session',
   tenant: 'clinic',
@@ -590,20 +925,54 @@ export const sendSuggestion = defineAction({
   ai: 'never',
   successStatus: 200,
   input: z.object({ suggestionId: zId(), text: z.string().trim().min(1).max(4096).optional() }),
-  output: z.object({ messageId: zId(), channel: z.enum(['whatsapp', 'email', 'portal']), edited: z.boolean() }),
+  output: z.object({
+    messageId: zId(),
+    channel: z.enum(['whatsapp', 'email', 'portal']),
+    edited: z.boolean(),
+  }),
   handler: async (ctx, input) => {
     const actor = requireActor(ctx);
     const { s, conv } = await loadSuggestion(ctx, input.suggestionId);
-    if (!(await canOnConversation(ctx, 'messaging.conversation.reply', conv))) throw new AppError('permission_denied', { details: { permission: 'messaging.conversation.reply' } });
+    if (!(await canOnConversation(ctx, 'messaging.conversation.reply', conv)))
+      throw new AppError('permission_denied', { details: { permission: 'messaging.conversation.reply' } });
     if (s.status !== 'ready') throw new AppError('invalid_state', { details: { status: s.status } });
     const draft = (await open(ctx.services, 'messaging_suggestions', 'draft', s.id, s.draftCiphertext)) ?? '';
     const text = input.text ?? draft;
-    const [contact] = await ctx.tx.select().from(messagingContacts).where(eq(messagingContacts.id, conv.contactId));
-    const out = await queueOutbound(dbCtx(ctx), { conversation: conv, contact: contact!, text, authorType: 'user', authorUserId: actor.userId, purpose: 'secretary', strict: true, source: { type: 'messaging_suggestion', id: s.id } });
-    await ctx.tx.update(messagingSuggestions).set({ status: 'sent', decidedBy: actor.userId, decidedAt: ctx.services.now(), sentMessageId: out.message.id }).where(eq(messagingSuggestions.id, s.id));
-    if (!conv.assignedTo) await ctx.tx.update(conversations).set({ assignedTo: actor.userId, assignedAt: ctx.services.now(), assignedBy: actor.userId }).where(eq(conversations.id, conv.id));
+    const [contact] = await ctx.tx
+      .select()
+      .from(messagingContacts)
+      .where(eq(messagingContacts.id, conv.contactId));
+    const out = await queueOutbound(dbCtx(ctx), {
+      conversation: conv,
+      contact: contact!,
+      text,
+      authorType: 'user',
+      authorUserId: actor.userId,
+      purpose: 'secretary',
+      strict: true,
+      source: { type: 'messaging_suggestion', id: s.id },
+    });
+    await ctx.tx
+      .update(messagingSuggestions)
+      .set({
+        status: 'sent',
+        decidedBy: actor.userId,
+        decidedAt: ctx.services.now(),
+        sentMessageId: out.message.id,
+      })
+      .where(eq(messagingSuggestions.id, s.id));
+    if (!conv.assignedTo)
+      await ctx.tx
+        .update(conversations)
+        .set({ assignedTo: actor.userId, assignedAt: ctx.services.now(), assignedBy: actor.userId })
+        .where(eq(conversations.id, conv.id));
     const edited = text !== draft;
-    await ctx.audit({ action: 'messaging.suggestions.send', targetType: 'messaging_suggestion', targetId: s.id, metadata: { conversationId: conv.id, messageId: out.message.id, edited } });
+    await ctx.audit({
+      action: 'messaging.suggestions.send',
+      targetType: 'messaging_suggestion',
+      targetId: s.id,
+      metadata: { conversationId: conv.id, messageId: out.message.id, edited },
+    });
     return { messageId: out.message.id, channel: out.channel, edited };
   },
 });
@@ -627,7 +996,10 @@ export const dismissSuggestion = defineAction({
     const actor = requireActor(ctx);
     const { s, conv } = await loadSuggestion(ctx, input.suggestionId);
     if (s.status !== 'ready') throw new AppError('invalid_state', { details: { status: s.status } });
-    await ctx.tx.update(messagingSuggestions).set({ status: 'dismissed', decidedBy: actor.userId, decidedAt: ctx.services.now() }).where(eq(messagingSuggestions.id, s.id));
+    await ctx.tx
+      .update(messagingSuggestions)
+      .set({ status: 'dismissed', decidedBy: actor.userId, decidedAt: ctx.services.now() })
+      .where(eq(messagingSuggestions.id, s.id));
     await ctx.tx.update(conversations).set({ suggestionReady: false }).where(eq(conversations.id, conv.id));
     publishConversation(dbCtx(ctx), conv, 'suggestion.dismissed', { suggestionId: s.id });
     return OK;
@@ -639,7 +1011,11 @@ export const decideProposal = defineAction({
   id: 'messaging.suggestions.decide',
   method: 'POST',
   path: '/messaging/suggestions/{suggestionId}/proposals/{proposalId}',
-  summary: S('Confirmar ou recusar uma ação proposta pela Secretária IA', 'Confirm or reject an action the Secretary AI proposed', 'Confirmar o rechazar una acción propuesta por la Secretaria IA'),
+  summary: S(
+    'Confirmar ou recusar uma ação proposta pela Secretária IA',
+    'Confirm or reject an action the Secretary AI proposed',
+    'Confirmar o rechazar una acción propuesta por la Secretaria IA',
+  ),
   tags: TAGS,
   auth: 'session',
   tenant: 'clinic',
@@ -649,7 +1025,11 @@ export const decideProposal = defineAction({
   ai: 'never',
   successStatus: 200,
   input: z.object({ suggestionId: zId(), proposalId: z.uuid(), decision: z.enum(['confirm', 'reject']) }),
-  output: z.object({ status: z.enum(['executed', 'rejected', 'failed']), errorCode: z.string().nullable(), result: z.unknown() }),
+  output: z.object({
+    status: z.enum(['executed', 'rejected', 'failed']),
+    errorCode: z.string().nullable(),
+    result: z.unknown(),
+  }),
   handler: async (ctx, input) => {
     const actor = requireActor(ctx);
     const { s } = await loadSuggestion(ctx, input.suggestionId);
@@ -662,9 +1042,18 @@ export const decideProposal = defineAction({
     if (input.decision === 'confirm') {
       const { registry } = await import('../../registry');
       const action = registry.get(p.actionId);
-      if (!action || action.ai !== 'propose') throw new AppError('ai_not_allowed', { details: { actionId: p.actionId } });
+      if (!action || action.ai !== 'propose')
+        throw new AppError('ai_not_allowed', { details: { actionId: p.actionId } });
       try {
-        result = (await executeAction(action, p.input, { services: ctx.services, actor, tenant: ctx.tenant, request: ctx.request, locale: ctx.locale })).output;
+        result = (
+          await executeAction(action, p.input, {
+            services: ctx.services,
+            actor,
+            tenant: ctx.tenant,
+            request: ctx.request,
+            locale: ctx.locale,
+          })
+        ).output;
       } catch (error) {
         if (!isAppError(error)) throw error;
         if (error.code === 'step_up_required' || error.code === 'permission_denied') throw error;
@@ -675,15 +1064,47 @@ export const decideProposal = defineAction({
     p.status = status;
     p.decidedBy = actor.userId;
     p.decidedAt = iso(ctx.services.now());
-    await ctx.tx.update(messagingSuggestions).set({ proposalsCiphertext: seal(ctx.services, 'messaging_suggestions', 'proposals', s.id, JSON.stringify(proposals)) }).where(eq(messagingSuggestions.id, s.id));
-    await ctx.audit({ action: `messaging.suggestions.${input.decision}`, targetType: 'messaging_suggestion', targetId: s.id, metadata: { proposalId: p.id, actionId: p.actionId, status, errorCode: p.errorCode } });
+    await ctx.tx
+      .update(messagingSuggestions)
+      .set({
+        proposalsCiphertext: seal(
+          ctx.services,
+          'messaging_suggestions',
+          'proposals',
+          s.id,
+          JSON.stringify(proposals),
+        ),
+      })
+      .where(eq(messagingSuggestions.id, s.id));
+    await ctx.audit({
+      action: `messaging.suggestions.${input.decision}`,
+      targetType: 'messaging_suggestion',
+      targetId: s.id,
+      metadata: { proposalId: p.id, actionId: p.actionId, status, errorCode: p.errorCode },
+    });
     return { status, errorCode: p.errorCode, result };
   },
 });
 
 // ── Quick replies ────────────────────────────────────────────────────────────────
-const zQuickReply = z.object({ id: zId(), clinicId: zId().nullable(), title: z.string(), body: z.string(), icon: z.string().nullable(), position: z.number().int(), archived: z.boolean() });
-const qrOut = (q: typeof quickReplies.$inferSelect) => ({ id: q.id, clinicId: q.clinicId, title: q.title, body: q.body, icon: q.icon, position: q.position, archived: !!q.deletedAt });
+const zQuickReply = z.object({
+  id: zId(),
+  clinicId: zId().nullable(),
+  title: z.string(),
+  body: z.string(),
+  icon: z.string().nullable(),
+  position: z.number().int(),
+  archived: z.boolean(),
+});
+const qrOut = (q: typeof quickReplies.$inferSelect) => ({
+  id: q.id,
+  clinicId: q.clinicId,
+  title: q.title,
+  body: q.body,
+  icon: q.icon,
+  position: q.position,
+  archived: !!q.deletedAt,
+});
 
 export const listQuickReplies = defineAction({
   id: 'messaging.quick_replies.list',
@@ -703,13 +1124,25 @@ export const listQuickReplies = defineAction({
     const rows = await ctx.tx
       .select()
       .from(quickReplies)
-      .where(and(eq(quickReplies.organizationId, orgOf(ctx)), or(isNull(quickReplies.clinicId), eq(quickReplies.clinicId, ctx.tenant.clinicId!)), input.includeArchived ? undefined : isNull(quickReplies.deletedAt)))
+      .where(
+        and(
+          eq(quickReplies.organizationId, orgOf(ctx)),
+          or(isNull(quickReplies.clinicId), eq(quickReplies.clinicId, ctx.tenant.clinicId!)),
+          input.includeArchived ? undefined : isNull(quickReplies.deletedAt),
+        ),
+      )
       .orderBy(quickReplies.position, quickReplies.title);
     return { items: rows.map(qrOut) };
   },
 });
 
-const zQrIn = { title: z.string().trim().min(1).max(60), body: z.string().trim().min(1).max(4000), icon: z.string().max(40).nullish(), position: z.number().int().min(0).max(1000).default(0), allUnits: z.boolean().default(false) };
+const zQrIn = {
+  title: z.string().trim().min(1).max(60),
+  body: z.string().trim().min(1).max(4000),
+  icon: z.string().max(40).nullish(),
+  position: z.number().int().min(0).max(1000).default(0),
+  allUnits: z.boolean().default(false),
+};
 
 export const createQuickReply = defineAction({
   id: 'messaging.quick_replies.create',
@@ -725,16 +1158,39 @@ export const createQuickReply = defineAction({
   input: z.object(zQrIn),
   output: zQuickReply,
   handler: async (ctx, input) => {
-    if (input.allUnits && !ctx.perms!.can('messaging.quick_reply.manage', { kind: 'organization', orgId: orgOf(ctx) })) throw new AppError('permission_denied', { details: { permission: 'messaging.quick_reply.manage' } });
-    const [row] = await ctx.tx.insert(quickReplies).values({ organizationId: orgOf(ctx), clinicId: input.allUnits ? null : ctx.tenant.clinicId, title: input.title, body: input.body, icon: input.icon ?? null, position: input.position, id: newId() }).returning();
+    if (
+      input.allUnits &&
+      !ctx.perms!.can('messaging.quick_reply.manage', { kind: 'organization', orgId: orgOf(ctx) })
+    )
+      throw new AppError('permission_denied', { details: { permission: 'messaging.quick_reply.manage' } });
+    const [row] = await ctx.tx
+      .insert(quickReplies)
+      .values({
+        organizationId: orgOf(ctx),
+        clinicId: input.allUnits ? null : ctx.tenant.clinicId,
+        title: input.title,
+        body: input.body,
+        icon: input.icon ?? null,
+        position: input.position,
+        id: newId(),
+      })
+      .returning();
     return qrOut(row!);
   },
 });
 
 async function loadQr(ctx: ActionContext, id: string) {
-  const [q] = await ctx.tx.select().from(quickReplies).where(and(eq(quickReplies.id, id), eq(quickReplies.organizationId, orgOf(ctx))));
-  if (!q || (q.clinicId && q.clinicId !== ctx.tenant.clinicId)) throw new AppError('not_found', { details: { resource: 'quick_reply' } });
-  if (!q.clinicId && !ctx.perms!.can('messaging.quick_reply.manage', { kind: 'organization', orgId: orgOf(ctx) })) throw new AppError('permission_denied', { details: { permission: 'messaging.quick_reply.manage' } });
+  const [q] = await ctx.tx
+    .select()
+    .from(quickReplies)
+    .where(and(eq(quickReplies.id, id), eq(quickReplies.organizationId, orgOf(ctx))));
+  if (!q || (q.clinicId && q.clinicId !== ctx.tenant.clinicId))
+    throw new AppError('not_found', { details: { resource: 'quick_reply' } });
+  if (
+    !q.clinicId &&
+    !ctx.perms!.can('messaging.quick_reply.manage', { kind: 'organization', orgId: orgOf(ctx) })
+  )
+    throw new AppError('permission_denied', { details: { permission: 'messaging.quick_reply.manage' } });
   return q;
 }
 
@@ -749,16 +1205,33 @@ export const updateQuickReply = defineAction({
   permission: 'messaging.quick_reply.manage',
   audit: 'mutation',
   ai: 'propose',
-  input: z.object({ quickReplyId: zId(), title: zQrIn.title.optional(), body: zQrIn.body.optional(), icon: zQrIn.icon, position: z.number().int().min(0).max(1000).optional() }),
+  input: z.object({
+    quickReplyId: zId(),
+    title: zQrIn.title.optional(),
+    body: zQrIn.body.optional(),
+    icon: zQrIn.icon,
+    position: z.number().int().min(0).max(1000).optional(),
+  }),
   output: zQuickReply,
   handler: async (ctx, input) => {
     const q = await loadQr(ctx, input.quickReplyId);
     const [row] = await ctx.tx
       .update(quickReplies)
-      .set({ ...(input.title !== undefined ? { title: input.title } : {}), ...(input.body !== undefined ? { body: input.body } : {}), ...(input.icon !== undefined ? { icon: input.icon ?? null } : {}), ...(input.position !== undefined ? { position: input.position } : {}) })
+      .set({
+        ...(input.title !== undefined ? { title: input.title } : {}),
+        ...(input.body !== undefined ? { body: input.body } : {}),
+        ...(input.icon !== undefined ? { icon: input.icon ?? null } : {}),
+        ...(input.position !== undefined ? { position: input.position } : {}),
+      })
       .where(eq(quickReplies.id, q.id))
       .returning();
-    await ctx.audit({ action: 'messaging.quick_replies.update', targetType: 'quick_reply', targetId: q.id, before: qrOut(q), after: qrOut(row!) });
+    await ctx.audit({
+      action: 'messaging.quick_replies.update',
+      targetType: 'quick_reply',
+      targetId: q.id,
+      before: qrOut(q),
+      after: qrOut(row!),
+    });
     return qrOut(row!);
   },
 });
@@ -767,7 +1240,11 @@ export const archiveQuickReply = defineAction({
   id: 'messaging.quick_replies.archive',
   method: 'POST',
   path: '/messaging/quick-replies/{quickReplyId}/archive',
-  summary: S('Arquivar ou restaurar resposta rápida', 'Archive or restore a quick reply', 'Archivar o restaurar respuesta rápida'),
+  summary: S(
+    'Arquivar ou restaurar resposta rápida',
+    'Archive or restore a quick reply',
+    'Archivar o restaurar respuesta rápida',
+  ),
   tags: TAGS,
   auth: 'session',
   tenant: 'clinic',
@@ -781,10 +1258,11 @@ export const archiveQuickReply = defineAction({
     const q = await loadQr(ctx, input.quickReplyId);
     const [row] = await ctx.tx
       .update(quickReplies)
-      .set(input.archived ? { deletedAt: ctx.services.now(), deletionReason: 'archived' } : { deletedAt: null })
+      .set(
+        input.archived ? { deletedAt: ctx.services.now(), deletionReason: 'archived' } : { deletedAt: null },
+      )
       .where(eq(quickReplies.id, q.id))
       .returning();
     return qrOut(row!);
   },
 });
-

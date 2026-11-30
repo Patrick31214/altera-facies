@@ -194,6 +194,36 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 | `plans.plan.read` | Ver Beauty Plans | platform, organization, unit (clinic), own records |  |  |
 | `plans.plan.write` | Criar e editar Beauty Plans | platform, organization, unit (clinic), own records |  |  |
 
+## messaging
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `messaging.conversation.read` | Ver conversas da caixa de mensagens | platform, organization, unit (clinic), own records |  |  |
+| `messaging.conversation.reply` | Responder pacientes e contatos | platform, organization, unit (clinic), own records |  |  |
+| `messaging.conversation.assign` | Atribuir conversas a outra pessoa | platform, organization, unit (clinic) |  |  |
+| `messaging.conversation.manage` | Encerrar, reabrir e vincular conversas a pacientes | platform, organization, unit (clinic) |  |  |
+| `messaging.note.write` | Escrever notas internas nas conversas | platform, organization, unit (clinic), own records |  |  |
+| `messaging.suggestion.use` | Pedir e usar sugestões da Secretária IA | platform, organization, unit (clinic), own records |  |  |
+| `messaging.media.send` | Enviar fotos, vídeos e documentos ao paciente | platform, organization, unit (clinic), own records |  |  |
+| `messaging.quick_reply.manage` | Gerenciar respostas rápidas | platform, organization, unit (clinic) |  |  |
+| `messaging.template.manage` | Gerenciar modelos de mensagem do WhatsApp | platform, organization, unit (clinic) |  |  |
+| `messaging.settings.read` | Ver configurações de mensagens | platform, organization, unit (clinic) |  |  |
+| `messaging.settings.manage` | Configurar automações, horários e escalonamento das mensagens | platform, organization, unit (clinic) | yes |  |
+| `messaging.channel.manage` | Conectar e desconectar números de WhatsApp | platform, organization | yes |  |
+| `messaging.unrouted.manage` | Encaminhar mensagens do número da plataforma sem clínica | platform |  |  |
+| `messaging.portal.use` | Ler e responder às próprias mensagens no portal | own records |  | yes |
+
+## care
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `care.plan.read` | Ver acompanhamentos pós-procedimento (Care AI) | platform, organization, unit (clinic), own records |  |  |
+| `care.plan.manage` | Iniciar, encerrar e reenviar acompanhamentos | platform, organization, unit (clinic), own records |  |  |
+| `care.alert.manage` | Assumir e resolver alertas do Care AI | platform, organization, unit (clinic), own records |  |  |
+| `care.protocol.read` | Ver protocolos de cuidados | platform, organization, unit (clinic) |  |  |
+| `care.protocol.manage` | Criar e editar protocolos de cuidados | platform, organization | yes |  |
+| `care.portal.use` | Responder ao próprio acompanhamento no portal | own records |  | yes |
+
 ## reference
 
 | Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
@@ -315,6 +345,23 @@ Acesso completo à organização e a todas as unidades.
 - `stock.location.manage` — organization
 - `plans.plan.read` — organization
 - `plans.plan.write` — organization
+- `messaging.conversation.read` — organization
+- `messaging.conversation.reply` — organization
+- `messaging.conversation.assign` — organization
+- `messaging.conversation.manage` — organization
+- `messaging.note.write` — organization
+- `messaging.suggestion.use` — organization
+- `messaging.media.send` — organization
+- `messaging.quick_reply.manage` — organization
+- `messaging.template.manage` — organization
+- `messaging.settings.read` — organization
+- `messaging.settings.manage` — organization
+- `messaging.channel.manage` — organization
+- `care.plan.read` — organization
+- `care.plan.manage` — organization
+- `care.alert.manage` — organization
+- `care.protocol.read` — organization
+- `care.protocol.manage` — organization
 - `payments.account.read` — organization
 - `payments.account.manage` — organization
 - `payments.charge.read` — organization
@@ -365,6 +412,21 @@ Equipe e permissões da própria unidade.
 - `files.link.create` — unit (clinic)
 - `files.upload.start` — unit (clinic)
 - `files.clinic_asset.read` — unit (clinic)
+- `messaging.conversation.read` — unit (clinic)
+- `messaging.conversation.reply` — unit (clinic)
+- `messaging.conversation.assign` — unit (clinic)
+- `messaging.conversation.manage` — unit (clinic)
+- `messaging.note.write` — unit (clinic)
+- `messaging.suggestion.use` — unit (clinic)
+- `messaging.media.send` — unit (clinic)
+- `messaging.quick_reply.manage` — unit (clinic)
+- `messaging.template.manage` — unit (clinic)
+- `messaging.settings.read` — unit (clinic)
+- `messaging.settings.manage` — unit (clinic)
+- `care.plan.read` — unit (clinic)
+- `care.plan.manage` — unit (clinic)
+- `care.alert.manage` — unit (clinic)
+- `care.protocol.read` — unit (clinic)
 
 ### Profissional (`professional`, organization)
 
@@ -414,6 +476,15 @@ Dentistas, médicos, biomédicos e outros profissionais.
 - `files.voice_audio.upload` — unit (clinic)
 - `files.clinic_asset.read` — unit (clinic)
 - `files.message_attachment.read` — unit (clinic)
+- `messaging.conversation.read` — own records
+- `messaging.conversation.reply` — own records
+- `messaging.note.write` — own records
+- `messaging.suggestion.use` — own records
+- `messaging.media.send` — own records
+- `care.plan.read` — own records
+- `care.plan.manage` — own records
+- `care.alert.manage` — own records
+- `care.protocol.read` — unit (clinic)
 
 ### Recepção e secretaria (`reception`, organization)
 
@@ -443,6 +514,16 @@ Atendimento, agenda e mensagens da unidade.
 - `files.message_attachment.upload` — unit (clinic)
 - `files.message_attachment.read` — unit (clinic)
 - `files.clinic_asset.read` — unit (clinic)
+- `messaging.conversation.read` — unit (clinic)
+- `messaging.conversation.reply` — unit (clinic)
+- `messaging.conversation.assign` — unit (clinic)
+- `messaging.conversation.manage` — unit (clinic)
+- `messaging.note.write` — unit (clinic)
+- `messaging.suggestion.use` — unit (clinic)
+- `messaging.media.send` — unit (clinic)
+- `messaging.quick_reply.manage` — unit (clinic)
+- `messaging.settings.read` — unit (clinic)
+- `care.plan.read` — unit (clinic)
 
 ### Financeiro (`finance`, organization)
 
@@ -545,6 +626,24 @@ Opera clínicas, planos e a equipe da plataforma.
 - `stock.location.manage` — platform
 - `plans.plan.read` — platform
 - `plans.plan.write` — platform
+- `messaging.conversation.read` — platform
+- `messaging.conversation.reply` — platform
+- `messaging.conversation.assign` — platform
+- `messaging.conversation.manage` — platform
+- `messaging.note.write` — platform
+- `messaging.suggestion.use` — platform
+- `messaging.media.send` — platform
+- `messaging.quick_reply.manage` — platform
+- `messaging.template.manage` — platform
+- `messaging.settings.read` — platform
+- `messaging.settings.manage` — platform
+- `messaging.channel.manage` — platform
+- `messaging.unrouted.manage` — platform
+- `care.plan.read` — platform
+- `care.plan.manage` — platform
+- `care.alert.manage` — platform
+- `care.protocol.read` — platform
+- `care.protocol.manage` — platform
 - `platform.country.read` — platform
 - `platform.country.manage` — platform
 - `platform.payment_provider.read` — platform
@@ -600,6 +699,7 @@ Atende clínicas: vê contas, assinaturas e auditoria.
 - `team.member.read` — platform
 - `org.organization.read` — platform
 - `org.clinic.read` — platform
+- `messaging.unrouted.manage` — platform
 
 ### Agente de vendas (`platform_sales`, platform)
 

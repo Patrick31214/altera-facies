@@ -28,6 +28,8 @@ export function useWaited(): (iso: string) => string {
   const { t } = useApp();
   return (iso: string) => {
     const min = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
-    return min < 60 ? t('messaging.time.minutes', { n: min }) : t('messaging.time.hours', { n: Math.round(min / 60) });
+    return min < 60
+      ? t('messaging.time.minutes', { n: min })
+      : t('messaging.time.hours', { n: Math.round(min / 60) });
   };
 }

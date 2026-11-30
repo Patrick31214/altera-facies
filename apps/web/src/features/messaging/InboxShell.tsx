@@ -41,8 +41,10 @@ export function InboxShell({ children }: { children: ReactNode }) {
   const qs = useCallback(
     (next: { filtro?: InboxFilter; q?: string }) => {
       const p = new URLSearchParams(params.toString());
-      if (next.filtro !== undefined) (next.filtro === 'all' ? p.delete('filtro') : p.set('filtro', next.filtro));
-      if (next.q !== undefined) (next.q ? p.set('q', next.q) : p.delete('q'));
+      if (next.filtro === 'all') p.delete('filtro');
+      else if (next.filtro !== undefined) p.set('filtro', next.filtro);
+      if (next.q === '') p.delete('q');
+      else if (next.q !== undefined) p.set('q', next.q);
       const s = p.toString();
       return s ? `?${s}` : '';
     },
@@ -50,41 +52,72 @@ export function InboxShell({ children }: { children: ReactNode }) {
   );
 
   const load = useCallback(
-    async (after?: string) => {
-      const query = { filter, limit: 40, ...(q.length >= 2 ? { q } : {}), ...(after ? { cursor: after } : {}) };
-      const [list, c] = await Promise.all([call((api) => api.GET('/messaging/conversations', { params: { query } })), after ? Promise.resolve(null) : call((api) => api.GET('/messaging/inbox/counts'))]);
-      setItems((prev) => [...(after ? (prev ?? []) : []), ...list.items]);
-      setCursor(list.nextCursor);
-      if (c) setCounts(c);
-      setError(null);
+    (after?: string) => {
+      const query = {
+        filter,
+        limit: 40,
+        ...(q.length >= 2 ? { q } : {}),
+        ...(after ? { cursor: after } : {}),
+      };
+      return Promise.all([
+        call((api) => api.GET('/messaging/conversations', { params: { query } })),
+        after ? Promise.resolve(null) : call((api) => api.GET('/messaging/inbox/counts')),
+      ]).then(
+        ([list, c]) => {
+          setItems((prev) => [...(after ? (prev ?? []) : []), ...list.items]);
+          setCursor(list.nextCursor);
+          if (c) setCounts(c);
+          setError(null);
+        },
+        (e: Error) => setError(e.message),
+      );
     },
     [call, filter, q],
   );
 
   useEffect(() => {
     if (!selection.clinicId) return;
-    load().catch((e: Error) => setError(e.message));
+    void load();
   }, [load, selection.clinicId]);
 
   // Realtime: any change in the unit's inbox refreshes the list (debounced).
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useChannel(selection.orgId && selection.clinicId ? `clinic:${selection.orgId}:${selection.clinicId}:inbox` : null, () => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => void load().catch(() => undefined), 400);
-  });
+  useChannel(
+    selection.orgId && selection.clinicId ? `clinic:${selection.orgId}:${selection.clinicId}:inbox` : null,
+    () => {
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(() => void load(), 400);
+    },
+  );
 
   const tabCount = (f: InboxFilter) => {
     if (!counts) return undefined;
-    const map: Record<InboxFilter, number> = { all: counts.all, new: counts.new, care: counts.care, alerts: counts.alerts, unassigned: counts.unassigned, mine: counts.mine, waiting: counts.waiting, ai_handled: counts.aiHandled };
+    const map: Record<InboxFilter, number> = {
+      all: counts.all,
+      new: counts.new,
+      care: counts.care,
+      alerts: counts.alerts,
+      unassigned: counts.unassigned,
+      mine: counts.mine,
+      waiting: counts.waiting,
+      ai_handled: counts.aiHandled,
+    };
     return map[f] > 0 ? map[f] : undefined;
   };
 
-  const tabs = useMemo(() => TABS.map((f) => ({ value: f, label: t(`messaging.filter.${f}`), count: tabCount(f) })), [t, counts]); // eslint-disable-line react-hooks/exhaustive-deps
+  const tabs = useMemo(
+    () => TABS.map((f) => ({ value: f, label: t(`messaging.filter.${f}`), count: tabCount(f) })),
+    [t, counts],
+  ); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!selection.clinicId) {
     return (
       <div className="page">
-        <EmptyState size="roomy" title={t('messaging.pickUnit.title')} description={t('messaging.pickUnit.body')} />
+        <EmptyState
+          size="roomy"
+          title={t('messaging.pickUnit.title')}
+          description={t('messaging.pickUnit.body')}
+        />
       </div>
     );
   }
@@ -98,12 +131,22 @@ export function InboxShell({ children }: { children: ReactNode }) {
           </Title>
           <div className="inbox-list__actions">
             {can('messaging.settings.read') && (
-              <Link className="af-btn af-btn--ghost af-btn--sm inbox-iconlink" href={`/mensagens/configuracoes${qs({})}`} scroll={false} aria-label={t('messaging.settings.open')}>
+              <Link
+                className="af-btn af-btn--ghost af-btn--sm inbox-iconlink"
+                href={`/mensagens/configuracoes${qs({})}`}
+                scroll={false}
+                aria-label={t('messaging.settings.open')}
+              >
                 <Icon icon={GearSix} />
               </Link>
             )}
             {can('messaging.conversation.reply') && (
-              <Link className="af-btn af-btn--ghost af-btn--sm inbox-iconlink" href={`/mensagens/nova${qs({})}`} scroll={false} aria-label={t('messaging.new.open')}>
+              <Link
+                className="af-btn af-btn--ghost af-btn--sm inbox-iconlink"
+                href={`/mensagens/nova${qs({})}`}
+                scroll={false}
+                aria-label={t('messaging.new.open')}
+              >
                 <Icon icon={Plus} />
               </Link>
             )}
@@ -114,11 +157,21 @@ export function InboxShell({ children }: { children: ReactNode }) {
           size="sm"
           items={tabs}
           value={(TABS as string[]).includes(filter) ? filter : ''}
-          onValueChange={(v) => router.replace(`${pathname}${qs({ filtro: v as InboxFilter })}`, { scroll: false })}
+          onValueChange={(v) =>
+            router.replace(`${pathname}${qs({ filtro: v as InboxFilter })}`, { scroll: false })
+          }
         />
         <div className="inbox-chips" role="group" aria-label={t('messaging.filter.more')}>
           {CHIPS.map((f) => (
-            <button key={f} type="button" className="inbox-chip" aria-pressed={filter === f} onClick={() => router.replace(`${pathname}${qs({ filtro: filter === f ? 'all' : f })}`, { scroll: false })}>
+            <button
+              key={f}
+              type="button"
+              className="inbox-chip"
+              aria-pressed={filter === f}
+              onClick={() =>
+                router.replace(`${pathname}${qs({ filtro: filter === f ? 'all' : f })}`, { scroll: false })
+              }
+            >
               {t(`messaging.filter.${f}`)}
               {tabCount(f) !== undefined && <span className="inbox-chip__count">{tabCount(f)}</span>}
             </button>
@@ -129,9 +182,15 @@ export function InboxShell({ children }: { children: ReactNode }) {
           placeholder={t('messaging.search.placeholder')}
           value={search}
           onValueChange={setSearch}
-          onSearch={(v) => router.replace(`${pathname}${qs({ q: v.trim().length >= 2 ? v.trim() : '' })}`, { scroll: false })}
+          onSearch={(v) =>
+            router.replace(`${pathname}${qs({ q: v.trim().length >= 2 ? v.trim() : '' })}`, { scroll: false })
+          }
         />
-        {error && <p className="inbox-error" role="alert">{error}</p>}
+        {error && (
+          <p className="inbox-error" role="alert">
+            {error}
+          </p>
+        )}
         {items === null && !error && (
           <div className="inbox-skeletons" aria-hidden>
             {[0, 1, 2, 3].map((i) => (
@@ -139,31 +198,79 @@ export function InboxShell({ children }: { children: ReactNode }) {
             ))}
           </div>
         )}
-        {items?.length === 0 && <EmptyState title={t('messaging.list.empty')} description={filter === 'all' ? t('messaging.list.emptyAll') : t('messaging.list.emptyFilter')} />}
+        {items?.length === 0 && (
+          <EmptyState
+            title={t('messaging.list.empty')}
+            description={filter === 'all' ? t('messaging.list.emptyAll') : t('messaging.list.emptyFilter')}
+          />
+        )}
         <ul className="inbox-items">
           {(items ?? []).map((c) => (
             <li key={c.id}>
-              <Link href={`/mensagens/${c.id}${qs({})}`} scroll={false} className={cx('inbox-item', selected === c.id && 'inbox-item--active')} aria-current={selected === c.id ? 'page' : undefined} data-unread={c.unreadCount > 0 || undefined}>
+              <Link
+                href={`/mensagens/${c.id}${qs({})}`}
+                scroll={false}
+                className={cx('inbox-item', selected === c.id && 'inbox-item--active')}
+                aria-current={selected === c.id ? 'page' : undefined}
+                data-unread={c.unreadCount > 0 || undefined}
+              >
                 <Avatar name={displayName(c)} size="md" />
                 <span className="inbox-item__main">
                   <span className="inbox-item__top">
-                    <span className="inbox-item__name">{c.patient?.name ?? (c.contact.name ? c.contact.name : (c.contact.phoneHint ?? '—'))}</span>
+                    <span className="inbox-item__name">
+                      {c.patient?.name ?? (c.contact.name ? c.contact.name : (c.contact.phoneHint ?? '—'))}
+                    </span>
                     {c.lastMessageAt && <time dateTime={c.lastMessageAt}>{when(c.lastMessageAt)}</time>}
                   </span>
                   <span className="inbox-item__preview">{previewText(c, t)}</span>
                   <span className="inbox-item__pills">
-                    {c.suggestionReady && <Pill tone="toxin" size="sm">{t('messaging.pill.suggestion')}</Pill>}
-                    {c.firstContact && <Pill tone="warn" size="sm">{t('messaging.pill.firstContact')}</Pill>}
-                    {c.care && <Pill tone={c.care.alertLevel === 'urgent' ? 'err' : 'filler'} size="sm">{t('messaging.pill.care', { day: c.care.day })}</Pill>}
-                    {c.escalationLevel > 0 && <Pill tone="err" size="sm">{t('messaging.pill.escalated')}</Pill>}
-                    {c.alert && !c.escalationLevel && <Pill tone="err" size="sm">{t('messaging.pill.alert')}</Pill>}
-                    {c.awaitingSince && !c.escalationLevel && !c.firstContact && <Pill tone="line" size="sm">{t('messaging.pill.waiting', { since: waited(c.awaitingSince) })}</Pill>}
-                    {c.aiHandled && <Pill tone="ok" size="sm">{t('messaging.pill.aiHandled')}</Pill>}
-                    {c.assignedTo && <Pill tone="neutral" size="sm">{c.assignedTo.name}</Pill>}
+                    {c.suggestionReady && (
+                      <Pill tone="toxin" size="sm">
+                        {t('messaging.pill.suggestion')}
+                      </Pill>
+                    )}
+                    {c.firstContact && (
+                      <Pill tone="warn" size="sm">
+                        {t('messaging.pill.firstContact')}
+                      </Pill>
+                    )}
+                    {c.care && (
+                      <Pill tone={c.care.alertLevel === 'urgent' ? 'err' : 'filler'} size="sm">
+                        {t('messaging.pill.care', { day: c.care.day ?? 0 })}
+                      </Pill>
+                    )}
+                    {c.escalationLevel > 0 && (
+                      <Pill tone="err" size="sm">
+                        {t('messaging.pill.escalated')}
+                      </Pill>
+                    )}
+                    {c.alert && !c.escalationLevel && (
+                      <Pill tone="err" size="sm">
+                        {t('messaging.pill.alert')}
+                      </Pill>
+                    )}
+                    {c.awaitingSince && !c.escalationLevel && !c.firstContact && (
+                      <Pill tone="line" size="sm">
+                        {t('messaging.pill.waiting', { since: waited(c.awaitingSince) })}
+                      </Pill>
+                    )}
+                    {c.aiHandled && (
+                      <Pill tone="ok" size="sm">
+                        {t('messaging.pill.aiHandled')}
+                      </Pill>
+                    )}
+                    {c.assignedTo && (
+                      <Pill tone="neutral" size="sm">
+                        {c.assignedTo.name}
+                      </Pill>
+                    )}
                   </span>
                 </span>
                 {c.unreadCount > 0 && (
-                  <span className="inbox-item__unread" aria-label={t('messaging.unread', { count: c.unreadCount })}>
+                  <span
+                    className="inbox-item__unread"
+                    aria-label={t('messaging.unread', { count: c.unreadCount })}
+                  >
                     {c.unreadCount}
                   </span>
                 )}

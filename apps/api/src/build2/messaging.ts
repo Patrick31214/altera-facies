@@ -1,4 +1,11 @@
-import { WEBHOOK_JOB, configureWhatsApp, receiveWhatsAppWebhook, registerMediaPipeline, verifyWebhookSubscription, whatsAppConfigFromEnv } from '@af/core';
+import {
+  WEBHOOK_JOB,
+  configureWhatsApp,
+  receiveWhatsAppWebhook,
+  registerMediaPipeline,
+  verifyWebhookSubscription,
+  whatsAppConfigFromEnv,
+} from '@af/core';
 import { ClamdScanner, DevelopmentScanner, processImage } from '@af/platform';
 import type { FastifyInstance } from 'fastify';
 import type { Build2RouteOptions } from './types';
@@ -19,18 +26,32 @@ export async function register(app: FastifyInstance, opts: Build2RouteOptions): 
 
   await app.register((scope, _o, done) => {
     scope.removeAllContentTypeParsers();
-    scope.addContentTypeParser('*', { parseAs: 'buffer', bodyLimit: 3 * 1024 * 1024 }, (_req, body, next) => next(null, body));
-    scope.get('/v1/webhooks/whatsapp', { config: { rateLimit: { max: 60, timeWindow: 60_000 } } }, async (req, reply) => {
-      const challenge = verifyWebhookSubscription(req.query as Record<string, unknown>);
-      return reply.status(200).type('text/plain').send(challenge);
-    });
-    scope.post('/v1/webhooks/whatsapp', { config: { rateLimit: { max: 3000, timeWindow: 60_000 } } }, async (req, reply) => {
-      const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
-      const signature = req.headers['x-hub-signature-256'];
-      const { eventId, duplicate } = await receiveWhatsAppWebhook(services, raw, typeof signature === 'string' ? signature : null);
-      if (!duplicate) await services.jobs.enqueue(WEBHOOK_JOB, { eventId });
-      return reply.status(200).send({ received: true, duplicate });
-    });
+    scope.addContentTypeParser('*', { parseAs: 'buffer', bodyLimit: 3 * 1024 * 1024 }, (_req, body, next) =>
+      next(null, body),
+    );
+    scope.get(
+      '/v1/webhooks/whatsapp',
+      { config: { rateLimit: { max: 60, timeWindow: 60_000 } } },
+      async (req, reply) => {
+        const challenge = verifyWebhookSubscription(req.query as Record<string, unknown>);
+        return reply.status(200).type('text/plain').send(challenge);
+      },
+    );
+    scope.post(
+      '/v1/webhooks/whatsapp',
+      { config: { rateLimit: { max: 3000, timeWindow: 60_000 } } },
+      async (req, reply) => {
+        const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+        const signature = req.headers['x-hub-signature-256'];
+        const { eventId, duplicate } = await receiveWhatsAppWebhook(
+          services,
+          raw,
+          typeof signature === 'string' ? signature : null,
+        );
+        if (!duplicate) await services.jobs.enqueue(WEBHOOK_JOB, { eventId });
+        return reply.status(200).send({ received: true, duplicate });
+      },
+    );
     done();
   });
 }

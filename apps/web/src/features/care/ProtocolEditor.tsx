@@ -1,7 +1,17 @@
 'use client';
 
 import { ApiError } from '@af/sdk';
-import { Button, Eyebrow, Field, NumberInput, Skeleton, Textarea, TextInput, ToggleRow, useToast } from '@af/ui';
+import {
+  Button,
+  Eyebrow,
+  Field,
+  NumberInput,
+  Skeleton,
+  Textarea,
+  TextInput,
+  ToggleRow,
+  useToast,
+} from '@af/ui';
 import { useEffect, useState } from 'react';
 import { RouteSheet, useOverlay } from '@/components/overlay/RouteOverlay';
 import { useApi } from '@/lib/api/client';
@@ -16,7 +26,13 @@ import type { Protocol } from './types';
 export function ProtocolEditor({ mode, protocolId }: { mode: 'intercepted' | 'page'; protocolId: string }) {
   const { t } = useApp();
   return (
-    <RouteSheet mode={mode} parentHref="/cuidados/protocolos" size="xl" title={t('care.protocol.title')} description={t('care.protocol.placeholders')}>
+    <RouteSheet
+      mode={mode}
+      parentHref="/cuidados/protocolos"
+      size="xl"
+      title={t('care.protocol.title')}
+      description={t('care.protocol.placeholders')}
+    >
       <EditorBody protocolId={protocolId} />
     </RouteSheet>
   );
@@ -50,7 +66,18 @@ function EditorBody({ protocolId }: { protocolId: string }) {
       await call((api) =>
         api.PATCH('/care/protocols/{protocolId}', {
           params: { path: { protocolId } },
-          body: { name: p.name, active: p.active, steps: p.steps, redFlagRules: p.redFlagRules, holdingMessage: p.holdingMessage, okReply: p.okReply, attentionReply: p.attentionReply, photoReply: p.photoReply, ackMinutes: p.ackMinutes, aiTriage: p.aiTriage },
+          body: {
+            name: p.name,
+            active: p.active,
+            steps: p.steps,
+            redFlagRules: p.redFlagRules,
+            holdingMessage: p.holdingMessage,
+            okReply: p.okReply,
+            attentionReply: p.attentionReply,
+            photoReply: p.photoReply,
+            ackMinutes: p.ackMinutes,
+            aiTriage: p.aiTriage,
+          },
         }),
       );
       overlay.closeAfterSave();
@@ -64,30 +91,97 @@ function EditorBody({ protocolId }: { protocolId: string }) {
       <Field label={t('care.protocol.name')}>
         <TextInput value={p.name} onChange={(e) => set('name', e.target.value)} />
       </Field>
-      <ToggleRow label={t('care.protocol.active')} description={t('care.protocol.activeHint')} checked={p.active} onCheckedChange={(v) => set('active', v)} />
-      <ToggleRow label={t('care.protocol.aiTriage')} description={t('care.protocol.aiTriageHint')} checked={p.aiTriage} onCheckedChange={(v) => set('aiTriage', v)} />
+      <ToggleRow
+        label={t('care.protocol.active')}
+        description={t('care.protocol.activeHint')}
+        checked={p.active}
+        onCheckedChange={(v) => set('active', v)}
+      />
+      <ToggleRow
+        label={t('care.protocol.aiTriage')}
+        description={t('care.protocol.aiTriageHint')}
+        checked={p.aiTriage}
+        onCheckedChange={(v) => set('aiTriage', v)}
+      />
       <Field label={t('care.protocol.ackMinutes')} hint={t('care.protocol.ackMinutesHint')}>
-        <NumberInput value={p.ackMinutes} min={1} max={240} onValueChange={(v) => set('ackMinutes', v ?? 10)} />
+        <NumberInput
+          value={p.ackMinutes}
+          min={1}
+          max={240}
+          onValueChange={(v) => set('ackMinutes', v ?? 10)}
+        />
       </Field>
       <Eyebrow>{t('care.protocol.steps')}</Eyebrow>
       {p.steps.map((s, i) => (
         <div key={s.id} className="conv-card">
           <p className="conv-card__title">
-            {t('care.alert.day', { day: s.day })} · {s.time === 'start' ? t('care.protocol.atSignature') : s.time} · {t(`care.step.${s.kind}`)}
+            {t('care.alert.day', { day: s.day })} ·{' '}
+            {s.time === 'start' ? t('care.protocol.atSignature') : s.time} · {t(`care.step.${s.kind}`)}
           </p>
           <Field label={t('care.protocol.stepText')}>
-            <Textarea autoGrow value={s.text} onChange={(e) => set('steps', p.steps.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))} />
+            <Textarea
+              autoGrow
+              value={s.text}
+              onChange={(e) =>
+                set(
+                  'steps',
+                  p.steps.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)),
+                )
+              }
+            />
           </Field>
           <Field label={t('care.protocol.quickReplies')} hint={t('care.protocol.commaHint')}>
-            <TextInput value={s.quickReplies.join(', ')} onChange={(e) => set('steps', p.steps.map((x, j) => (j === i ? { ...x, quickReplies: e.target.value.split(',').map((q) => q.trim()).filter(Boolean).slice(0, 3) } : x)))} />
+            <TextInput
+              value={s.quickReplies.join(', ')}
+              onChange={(e) =>
+                set(
+                  'steps',
+                  p.steps.map((x, j) =>
+                    j === i
+                      ? {
+                          ...x,
+                          quickReplies: e.target.value
+                            .split(',')
+                            .map((q) => q.trim())
+                            .filter(Boolean)
+                            .slice(0, 3),
+                        }
+                      : x,
+                  ),
+                )
+              }
+            />
           </Field>
         </div>
       ))}
       <Eyebrow>{t('care.protocol.redFlags')}</Eyebrow>
       <p className="conv-card__muted">{t('care.protocol.redFlagsHint')}</p>
       {p.redFlagRules.map((r, i) => (
-        <Field key={r.category} label={t(`care.category.${r.category}` as never)} hint={t('care.protocol.commaHint')}>
-          <Textarea autoGrow value={r.keywords.join(', ')} onChange={(e) => set('redFlagRules', p.redFlagRules.map((x, j) => (j === i ? { ...x, keywords: e.target.value.split(',').map((k) => k.trim()).filter(Boolean) } : x)))} />
+        <Field
+          key={r.category}
+          label={t(`care.category.${r.category}` as never)}
+          hint={t('care.protocol.commaHint')}
+        >
+          <Textarea
+            autoGrow
+            value={r.keywords.join(', ')}
+            onChange={(e) =>
+              set(
+                'redFlagRules',
+                p.redFlagRules.map((x, j) =>
+                  j === i
+                    ? {
+                        ...x,
+                        keywords: e.target.value
+                          .split(',')
+                          .map((k) => k.trim())
+                          .filter(Boolean),
+                      }
+                    : x,
+                ),
+              )
+            }
+          />
         </Field>
       ))}
       <Eyebrow>{t('care.protocol.replies')}</Eyebrow>

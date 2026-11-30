@@ -8,10 +8,12 @@ export type TemplateCategory = 'marketing' | 'utility' | 'authentication';
 export type TemplateStatus = 'draft' | 'pending' | 'approved' | 'rejected' | 'paused' | 'disabled';
 export type ConversationChannel = 'whatsapp_own' | 'whatsapp_platform' | 'portal';
 export type MessageDirection = 'inbound' | 'outbound' | 'internal';
-export type MessageKind = 'text' | 'media' | 'template' | 'interactive' | 'reaction' | 'location' | 'note' | 'system' | 'unsupported';
+export type MessageKind =
+  'text' | 'media' | 'template' | 'interactive' | 'reaction' | 'location' | 'note' | 'system' | 'unsupported';
 export type MessageAuthor = 'contact' | 'user' | 'auto_rule' | 'care_ai' | 'system';
 export type MessageChannel = 'whatsapp' | 'email' | 'portal' | 'internal';
-export type MessageStatus = 'received' | 'queued' | 'sending' | 'sent' | 'delivered' | 'read' | 'failed' | 'cancelled';
+export type MessageStatus =
+  'received' | 'queued' | 'sending' | 'sent' | 'delivered' | 'read' | 'failed' | 'cancelled';
 export type MediaKind = 'image' | 'video' | 'audio' | 'document' | 'sticker';
 export type AssignmentMode = 'manual' | 'round_robin' | 'default_user';
 
@@ -30,7 +32,9 @@ export interface FaqEntry {
 }
 
 /** {"mon": [["08:00","18:00"]], …} in the clinic's time zone. */
-export type OpeningHours = Partial<Record<'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun', [string, string][]>>;
+export type OpeningHours = Partial<
+  Record<'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun', [string, string][]>
+>;
 
 export const whatsappAccounts = pgTable('whatsapp_accounts', {
   ...standardColumns(),
@@ -70,7 +74,10 @@ export const whatsappTemplates = pgTable('whatsapp_templates', {
   bodyText: text('body_text').notNull(),
   headerText: text('header_text'),
   footerText: text('footer_text'),
-  buttons: jsonb('buttons').$type<{ type: 'QUICK_REPLY' | 'URL'; text: string; url?: string }[]>().notNull().default([]),
+  buttons: jsonb('buttons')
+    .$type<{ type: 'QUICK_REPLY' | 'URL'; text: string; url?: string }[]>()
+    .notNull()
+    .default([]),
   paramCount: integer('param_count').notNull().default(0),
   status: text('status').$type<TemplateStatus>().notNull().default('draft'),
   metaTemplateId: text('meta_template_id'),
