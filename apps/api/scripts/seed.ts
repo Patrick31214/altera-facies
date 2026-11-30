@@ -24,6 +24,7 @@ import {
 import { mfaTotpFactors, newId, users, withContext } from '@af/db';
 import { eq } from 'drizzle-orm';
 import { cliRuntime } from './runtime-lite';
+import { seedGrowth } from './seed-growth';
 
 if (process.env.NODE_ENV === 'production' || process.env.APP_ENV === 'production') {
   console.error('Refusing to seed: this is a production environment. Seeds are for development only.');
@@ -207,6 +208,7 @@ if (already.rows.length) {
     name: 'Sorriso Vivo', clinics: [{ name: 'Sorriso Vivo Moema', city: 'São Paulo', region: 'SP' }], owner: { email: 'dono@sorriso.local', displayName: 'Dr. Paulo Souza' },
   });
   await run('platform.subscription.create', { organizationId: sorriso.organizationId, planId: solo.id, billingCycle: 'annual' });
+  await seedGrowth({ run, accept, mailer, enroll: async (email) => { const id = await withContext(rt.db, { scope: 'system' }, (tx) => findUserIdByEmail(tx, rt.crypto, email)); if (id) await enrollDevTotp(id); return id; } });
   console.log('Development data created.');
 }
 

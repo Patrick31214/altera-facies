@@ -37,7 +37,10 @@ async function grant(userId: string, key: string) {
 
 beforeAll(async () => {
   h = await createHarness('growth');
-  bindNetworkNotifier(async (_tx, _s, n) => void notes.push(n));
+  bindNetworkNotifier((_tx, _s, n) => {
+    notes.push(n);
+    return Promise.resolve();
+  });
   founder = await makeFounder(h);
   agentUserId = await makeUser(h, 'agente@altera.local', 'Lucas Agente');
   managerUserId = await makeUser(h, 'gerente@altera.local', 'Gina Gerente');
