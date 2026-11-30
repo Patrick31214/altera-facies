@@ -180,6 +180,21 @@ services:
       api: { condition: service_healthy }
     networks: [internal]
 
+  # Build 2 · Voice Clinic: speech-to-text (Whisper on CPU). Only the worker calls it (HMAC, contracts §4);
+  # the model is baked into the image; read-only root filesystem, audio kept in memory only.
+  speech:
+    build: { context: ../services/speech }
+    image: altera/speech:${APP_VERSION:-latest}
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    environment:
+      SPEECH_ENV: production
+      SPEECH_HMAC_KEY: ${SPEECH_HMAC_KEY}
+      SPEECH_MAX_CONCURRENCY: ${SPEECH_MAX_CONCURRENCY:-1}
+      SPEECH_CPU_THREADS: ${SPEECH_CPU_THREADS:-0}
+    networks: [internal]
+
   caddy:
     image: caddy:2.10-alpine
     restart: unless-stopped

@@ -2272,6 +2272,438 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/emergency/contacts/{contactId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar contato de referência
+     * @description Archive a referral contact
+     */
+    post: operations['emergencyContactsArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/contacts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Contatos de referência (gestão)
+     * @description Referral contacts (management)
+     */
+    get: operations['emergencyContactsManageList'];
+    put?: never;
+    /**
+     * Adicionar contato de referência
+     * @description Add a referral contact
+     */
+    post: operations['emergencyContactsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/clinics/{clinicId}/referral-contacts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Contatos de referência da unidade
+     * @description The unit’s referral contacts
+     */
+    get: operations['emergencyContactsList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/contacts/{contactId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar contato de referência
+     * @description Restore a referral contact
+     */
+    post: operations['emergencyContactsRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/contacts/{contactId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Editar contato de referência
+     * @description Edit a referral contact
+     */
+    patch: operations['emergencyContactsUpdate'];
+    trace?: never;
+  };
+  '/emergency/incidents/{incidentId}/acknowledge': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Assumir o atendimento da intercorrência
+     * @description Take over the incident
+     */
+    post: operations['emergencyIncidentsAcknowledge'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/incidents/{incidentId}/close': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Encerrar a intercorrência
+     * @description Close the incident
+     */
+    post: operations['emergencyIncidentsClose'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/incidents/{incidentId}/events': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Registrar eventos da intercorrência
+     * @description Record incident events
+     */
+    post: operations['emergencyIncidentsEventsAppend'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/incidents/{incidentId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Intercorrência e linha do tempo
+     * @description Incident and timeline
+     */
+    get: operations['emergencyIncidentsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/incidents': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Intercorrências da unidade
+     * @description The unit’s incidents
+     */
+    get: operations['emergencyIncidentsList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/incidents/{incidentId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Registrar o início de uma intercorrência
+     * @description Record the start of an incident
+     */
+    put: operations['emergencyIncidentsOpen'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/protocols/{protocolId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar protocolo de emergência
+     * @description Archive emergency protocol
+     */
+    post: operations['emergencyProtocolsArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/protocols': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Protocolos de emergência (versões e rascunhos)
+     * @description Emergency protocols (versions and drafts)
+     */
+    get: operations['emergencyProtocolsManageList'];
+    put?: never;
+    /**
+     * Escrever um protocolo de emergência da clínica
+     * @description Write a clinic emergency protocol
+     */
+    post: operations['emergencyProtocolsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/protocols/{protocolId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Protocolo de emergência
+     * @description Emergency protocol
+     */
+    get: operations['emergencyProtocolsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/clinics/{clinicId}/emergency-protocols': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Protocolos de emergência aprovados da unidade
+     * @description The unit’s approved emergency protocols
+     */
+    get: operations['emergencyProtocolsList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/protocols/{protocolId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar protocolo de emergência
+     * @description Restore emergency protocol
+     */
+    post: operations['emergencyProtocolsRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/protocols/{protocolId}/versions/{versionId}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Aprovar a versão do protocolo (responsável técnico)
+     * @description Approve the protocol version (medical lead)
+     */
+    post: operations['emergencyProtocolsVersionsApprove'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/protocols/{protocolId}/versions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Editar o protocolo (nova versão para aprovação)
+     * @description Edit the protocol (a new version for approval)
+     */
+    post: operations['emergencyProtocolsVersionsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Quem é acionado em uma intercorrência
+     * @description Who is called on an incident
+     */
+    get: operations['emergencySettingsGet'];
+    /**
+     * Definir quem é acionado e a escalada
+     * @description Set who is called and the escalation
+     */
+    put: operations['emergencySettingsUpdate'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/templates/install': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Instalar protocolos de referência (como rascunhos para aprovação)
+     * @description Install reference protocols (as drafts for approval)
+     */
+    post: operations['emergencyTemplatesInstall'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/templates': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Protocolos de referência para instalar
+     * @description Reference protocols to install
+     */
+    get: operations['emergencyTemplatesList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/files/{objectId}/link': {
     parameters: {
       query?: never;
@@ -5080,6 +5512,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/records/drafts/structure': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Estruturar o ditado em um rascunho de prontuário (IA)
+     * @description Structure the dictation into a draft record (AI)
+     */
+    post: operations['recordsDraftsStructure'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/records/{recordId}': {
     parameters: {
       query?: never;
@@ -5948,6 +6400,134 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/voice/dictations/{dictationId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar ditado
+     * @description Archive dictation
+     */
+    post: operations['voiceDictationsArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/voice/dictations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Meus ditados
+     * @description My dictations
+     */
+    get: operations['voiceDictationsList'];
+    put?: never;
+    /**
+     * Começar um ditado (Voice Clinic)
+     * @description Start a dictation (Voice Clinic)
+     */
+    post: operations['voiceDictationsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/voice/dictations/{dictationId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Ditado
+     * @description Dictation
+     */
+    get: operations['voiceDictationsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Corrigir o ditado
+     * @description Correct the dictation
+     */
+    patch: operations['voiceDictationsUpdate'];
+    trace?: never;
+  };
+  '/voice/dictations/{dictationId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar ditado
+     * @description Restore dictation
+     */
+    post: operations['voiceDictationsRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/voice/dictations/{dictationId}/segments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Enviar uma gravação do ditado para transcrição
+     * @description Send a dictation recording for transcription
+     */
+    post: operations['voiceDictationsSegmentsAdd'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/voice/dictations/{dictationId}/segments/{segmentId}/retry': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Tentar transcrever de novo
+     * @description Try the transcription again
+     */
+    post: operations['voiceDictationsSegmentsRetry'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -6016,6 +6596,7 @@ export interface components {
           | 'messaging_window_closed'
           | 'signature_failed'
           | 'provider_error'
+          | 'protocol_not_approved'
           | 'country_not_ready'
           | 'country_not_for_sale'
           | 'currency_mismatch'
@@ -13203,6 +13784,1822 @@ export interface operations {
               amountCents: number;
               currency: string;
             } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyContactsArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        contactId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            role: string;
+            phone: string;
+            isPrimary: boolean;
+            /** @enum {string} */
+            kind: 'emergency_service' | 'hospital' | 'specialist' | 'other';
+            notes: string | null;
+            position: number;
+            archived: boolean;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyContactsManageList: {
+    parameters: {
+      query?: {
+        archived?: 'true' | 'false';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              role: string;
+              phone: string;
+              isPrimary: boolean;
+              /** @enum {string} */
+              kind: 'emergency_service' | 'hospital' | 'specialist' | 'other';
+              notes: string | null;
+              position: number;
+              archived: boolean;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+            suggestions: {
+              name: string;
+              role: string;
+              phone: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyContactsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          kind: 'emergency_service' | 'hospital' | 'specialist' | 'other';
+          name: string;
+          role: string;
+          phone: string;
+          /** @default false */
+          isPrimary?: boolean;
+          notes?: string | null;
+          position?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            role: string;
+            phone: string;
+            isPrimary: boolean;
+            /** @enum {string} */
+            kind: 'emergency_service' | 'hospital' | 'specialist' | 'other';
+            notes: string | null;
+            position: number;
+            archived: boolean;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyContactsList: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        clinicId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            role: string;
+            phone: string;
+            isPrimary: boolean;
+            /** @enum {string} */
+            kind: 'emergency_service' | 'hospital' | 'specialist' | 'other';
+            notes: string | null;
+          }[];
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyContactsRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        contactId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            role: string;
+            phone: string;
+            isPrimary: boolean;
+            /** @enum {string} */
+            kind: 'emergency_service' | 'hospital' | 'specialist' | 'other';
+            notes: string | null;
+            position: number;
+            archived: boolean;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyContactsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        contactId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          kind?: 'emergency_service' | 'hospital' | 'specialist' | 'other';
+          name?: string;
+          role?: string;
+          phone?: string;
+          /** @default false */
+          isPrimary?: boolean;
+          notes?: string | null;
+          position?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            role: string;
+            phone: string;
+            isPrimary: boolean;
+            /** @enum {string} */
+            kind: 'emergency_service' | 'hospital' | 'specialist' | 'other';
+            notes: string | null;
+            position: number;
+            archived: boolean;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyIncidentsAcknowledge: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        incidentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          eventId?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            sessionId: string | null;
+            patientId: string | null;
+            /** Format: uuid */
+            protocolId: string;
+            protocolVersion: string;
+            /** Format: date-time */
+            startedAt: string;
+            context: string | null;
+            /** Format: uuid */
+            clinicId: string;
+            /** @enum {string} */
+            status: 'open' | 'closed';
+            protocol: {
+              title: string;
+              /** Format: uuid */
+              versionId: string;
+              steps: {
+                id: string;
+                /** @enum {string} */
+                kind: 'action' | 'assessment' | 'protocol_review' | 'stock_check' | 'referral_call';
+                title: string;
+                detail: string | null;
+                instructions: string[];
+                records: {
+                  /** @constant */
+                  kind: 'dose';
+                  productKind: string;
+                } | null;
+                critical: boolean;
+                repeatEverySeconds: number | null;
+              }[];
+            };
+            patientName: string | null;
+            /** Format: uuid */
+            startedBy: string;
+            startedByName: string | null;
+            acknowledgedAt: string | null;
+            acknowledgedBy: string | null;
+            acknowledgedByName: string | null;
+            escalationLevel: number;
+            closedAt: string | null;
+            outcome: ('resolved' | 'referred' | 'transferred' | 'other') | null;
+            outcomeNote: string | null;
+            eventCount: number;
+            events: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              incidentId: string;
+              /** @enum {string} */
+              kind:
+                | 'started'
+                | 'step_completed'
+                | 'step_reopened'
+                | 'note'
+                | 'photo_attached'
+                | 'call_started'
+                | 'dose_given'
+                | 'acknowledged'
+                | 'escalated'
+                | 'ended';
+              stepId: string | null;
+              /** Format: date-time */
+              occurredAt: string;
+              elapsedSeconds: number;
+              note: string | null;
+              recordedBy: string | null;
+              recordedByName: string | null;
+              dose: {
+                productId: string | null;
+                productName: string | null;
+                lotId: string | null;
+                lotCode: string | null;
+                quantity: number;
+                /** @enum {string} */
+                unit: 'U' | 'ml' | 'vial';
+                /** @enum {string} */
+                stock: 'deducted' | 'not_deducted';
+                reason: string | null;
+              } | null;
+              photo: {
+                /** Format: uuid */
+                objectId: string;
+                url: string | null;
+                expiresAt: string | null;
+              } | null;
+              contact: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                phone: string;
+              } | null;
+              /** @enum {string} */
+              source: 'web' | 'ios' | 'system';
+              /** Format: date-time */
+              receivedAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyIncidentsClose: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        incidentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          outcome: 'resolved' | 'referred' | 'transferred' | 'other';
+          note?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            sessionId: string | null;
+            patientId: string | null;
+            /** Format: uuid */
+            protocolId: string;
+            protocolVersion: string;
+            /** Format: date-time */
+            startedAt: string;
+            context: string | null;
+            /** Format: uuid */
+            clinicId: string;
+            /** @enum {string} */
+            status: 'open' | 'closed';
+            protocol: {
+              title: string;
+              /** Format: uuid */
+              versionId: string;
+              steps: {
+                id: string;
+                /** @enum {string} */
+                kind: 'action' | 'assessment' | 'protocol_review' | 'stock_check' | 'referral_call';
+                title: string;
+                detail: string | null;
+                instructions: string[];
+                records: {
+                  /** @constant */
+                  kind: 'dose';
+                  productKind: string;
+                } | null;
+                critical: boolean;
+                repeatEverySeconds: number | null;
+              }[];
+            };
+            patientName: string | null;
+            /** Format: uuid */
+            startedBy: string;
+            startedByName: string | null;
+            acknowledgedAt: string | null;
+            acknowledgedBy: string | null;
+            acknowledgedByName: string | null;
+            escalationLevel: number;
+            closedAt: string | null;
+            outcome: ('resolved' | 'referred' | 'transferred' | 'other') | null;
+            outcomeNote: string | null;
+            eventCount: number;
+            events: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              incidentId: string;
+              /** @enum {string} */
+              kind:
+                | 'started'
+                | 'step_completed'
+                | 'step_reopened'
+                | 'note'
+                | 'photo_attached'
+                | 'call_started'
+                | 'dose_given'
+                | 'acknowledged'
+                | 'escalated'
+                | 'ended';
+              stepId: string | null;
+              /** Format: date-time */
+              occurredAt: string;
+              elapsedSeconds: number;
+              note: string | null;
+              recordedBy: string | null;
+              recordedByName: string | null;
+              dose: {
+                productId: string | null;
+                productName: string | null;
+                lotId: string | null;
+                lotCode: string | null;
+                quantity: number;
+                /** @enum {string} */
+                unit: 'U' | 'ml' | 'vial';
+                /** @enum {string} */
+                stock: 'deducted' | 'not_deducted';
+                reason: string | null;
+              } | null;
+              photo: {
+                /** Format: uuid */
+                objectId: string;
+                url: string | null;
+                expiresAt: string | null;
+              } | null;
+              contact: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                phone: string;
+              } | null;
+              /** @enum {string} */
+              source: 'web' | 'ios' | 'system';
+              /** Format: date-time */
+              receivedAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyIncidentsEventsAppend: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        incidentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          events: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            incidentId: string;
+            /** @enum {string} */
+            kind:
+              | 'started'
+              | 'step_completed'
+              | 'step_reopened'
+              | 'note'
+              | 'photo_attached'
+              | 'call_started'
+              | 'dose_given'
+              | 'ended';
+            stepId?: string | null;
+            /** Format: date-time */
+            occurredAt: string;
+            elapsedSeconds: number;
+            note?: string | null;
+            recordedBy?: string | null;
+            dose?: {
+              productId?: string | null;
+              productName?: string | null;
+              lotId?: string | null;
+              lotCode?: string | null;
+              quantity: number;
+              /** @enum {string} */
+              unit: 'U' | 'ml' | 'vial';
+            } | null;
+            objectId?: string | null;
+            contactId?: string | null;
+          }[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            accepted: string[];
+            rejected: {
+              /** Format: uuid */
+              id: string;
+              code: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyIncidentsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        incidentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            sessionId: string | null;
+            patientId: string | null;
+            /** Format: uuid */
+            protocolId: string;
+            protocolVersion: string;
+            /** Format: date-time */
+            startedAt: string;
+            context: string | null;
+            /** Format: uuid */
+            clinicId: string;
+            /** @enum {string} */
+            status: 'open' | 'closed';
+            protocol: {
+              title: string;
+              /** Format: uuid */
+              versionId: string;
+              steps: {
+                id: string;
+                /** @enum {string} */
+                kind: 'action' | 'assessment' | 'protocol_review' | 'stock_check' | 'referral_call';
+                title: string;
+                detail: string | null;
+                instructions: string[];
+                records: {
+                  /** @constant */
+                  kind: 'dose';
+                  productKind: string;
+                } | null;
+                critical: boolean;
+                repeatEverySeconds: number | null;
+              }[];
+            };
+            patientName: string | null;
+            /** Format: uuid */
+            startedBy: string;
+            startedByName: string | null;
+            acknowledgedAt: string | null;
+            acknowledgedBy: string | null;
+            acknowledgedByName: string | null;
+            escalationLevel: number;
+            closedAt: string | null;
+            outcome: ('resolved' | 'referred' | 'transferred' | 'other') | null;
+            outcomeNote: string | null;
+            eventCount: number;
+            events: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              incidentId: string;
+              /** @enum {string} */
+              kind:
+                | 'started'
+                | 'step_completed'
+                | 'step_reopened'
+                | 'note'
+                | 'photo_attached'
+                | 'call_started'
+                | 'dose_given'
+                | 'acknowledged'
+                | 'escalated'
+                | 'ended';
+              stepId: string | null;
+              /** Format: date-time */
+              occurredAt: string;
+              elapsedSeconds: number;
+              note: string | null;
+              recordedBy: string | null;
+              recordedByName: string | null;
+              dose: {
+                productId: string | null;
+                productName: string | null;
+                lotId: string | null;
+                lotCode: string | null;
+                quantity: number;
+                /** @enum {string} */
+                unit: 'U' | 'ml' | 'vial';
+                /** @enum {string} */
+                stock: 'deducted' | 'not_deducted';
+                reason: string | null;
+              } | null;
+              photo: {
+                /** Format: uuid */
+                objectId: string;
+                url: string | null;
+                expiresAt: string | null;
+              } | null;
+              contact: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                phone: string;
+              } | null;
+              /** @enum {string} */
+              source: 'web' | 'ios' | 'system';
+              /** Format: date-time */
+              receivedAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyIncidentsList: {
+    parameters: {
+      query?: {
+        status?: 'open' | 'closed';
+        patientId?: string;
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'open' | 'closed';
+              protocolTitle: string;
+              /** Format: date-time */
+              startedAt: string;
+              startedByName: string | null;
+              patientId: string | null;
+              acknowledgedAt: string | null;
+              closedAt: string | null;
+              outcome: string | null;
+              eventCount: number;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyIncidentsOpen: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        incidentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          id: string;
+          sessionId?: string | null;
+          patientId?: string | null;
+          /** Format: uuid */
+          protocolId: string;
+          protocolVersion: string;
+          /** Format: date-time */
+          startedAt: string;
+          context?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            sessionId: string | null;
+            patientId: string | null;
+            /** Format: uuid */
+            protocolId: string;
+            protocolVersion: string;
+            /** Format: date-time */
+            startedAt: string;
+            context: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyProtocolsArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        protocolId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            templateKey: string | null;
+            position: number;
+            title: string;
+            approved: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              approvedAt: string | null;
+              approvedByName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            } | null;
+            latest: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              approvedAt: string | null;
+              approvedByName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            };
+            needsApproval: boolean;
+            archived: boolean;
+            versions: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              summary: string | null;
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              steps: {
+                id: string;
+                /** @enum {string} */
+                kind: 'action' | 'assessment' | 'protocol_review' | 'stock_check' | 'referral_call';
+                title: string;
+                detail: string | null;
+                instructions: string[];
+                records: {
+                  /** @constant */
+                  kind: 'dose';
+                  productKind: string;
+                } | null;
+                critical: boolean;
+                repeatEverySeconds: number | null;
+              }[];
+              references: string | null;
+              contentHash: string;
+              templateKey: string | null;
+              templateVersion: number | null;
+              approvedAt: string | null;
+              approvedBy: string | null;
+              approvedByName: string | null;
+              approvalNote: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              createdBy: string | null;
+              createdByName: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyProtocolsManageList: {
+    parameters: {
+      query?: {
+        archived?: 'true' | 'false';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              clinicId: string;
+              templateKey: string | null;
+              position: number;
+              title: string;
+              approved: {
+                /** Format: uuid */
+                id: string;
+                number: number;
+                /** @enum {string} */
+                status: 'draft' | 'approved' | 'superseded' | 'discarded';
+                title: string;
+                approvedAt: string | null;
+                approvedByName: string | null;
+                /** Format: date-time */
+                createdAt: string;
+              } | null;
+              latest: {
+                /** Format: uuid */
+                id: string;
+                number: number;
+                /** @enum {string} */
+                status: 'draft' | 'approved' | 'superseded' | 'discarded';
+                title: string;
+                approvedAt: string | null;
+                approvedByName: string | null;
+                /** Format: date-time */
+                createdAt: string;
+              };
+              needsApproval: boolean;
+              archived: boolean;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyProtocolsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          title: string;
+          summary?: string | null;
+          steps: {
+            id: string;
+            /** @enum {string} */
+            kind: 'action' | 'assessment' | 'protocol_review' | 'stock_check' | 'referral_call';
+            title: string;
+            detail: string | null;
+            instructions: string[];
+            records?: {
+              /** @constant */
+              kind: 'dose';
+              productKind: string;
+            } | null;
+            critical?: boolean;
+            repeatEverySeconds?: number | null;
+          }[];
+          references?: string | null;
+          /** @enum {string} */
+          locale?: 'pt-BR' | 'en' | 'es';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            templateKey: string | null;
+            position: number;
+            title: string;
+            approved: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              approvedAt: string | null;
+              approvedByName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            } | null;
+            latest: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              approvedAt: string | null;
+              approvedByName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            };
+            needsApproval: boolean;
+            archived: boolean;
+            versions: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              summary: string | null;
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              steps: {
+                id: string;
+                /** @enum {string} */
+                kind: 'action' | 'assessment' | 'protocol_review' | 'stock_check' | 'referral_call';
+                title: string;
+                detail: string | null;
+                instructions: string[];
+                records: {
+                  /** @constant */
+                  kind: 'dose';
+                  productKind: string;
+                } | null;
+                critical: boolean;
+                repeatEverySeconds: number | null;
+              }[];
+              references: string | null;
+              contentHash: string;
+              templateKey: string | null;
+              templateVersion: number | null;
+              approvedAt: string | null;
+              approvedBy: string | null;
+              approvedByName: string | null;
+              approvalNote: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              createdBy: string | null;
+              createdByName: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyProtocolsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        protocolId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            templateKey: string | null;
+            position: number;
+            title: string;
+            approved: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              approvedAt: string | null;
+              approvedByName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            } | null;
+            latest: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              approvedAt: string | null;
+              approvedByName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            };
+            needsApproval: boolean;
+            archived: boolean;
+            versions: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              summary: string | null;
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              steps: {
+                id: string;
+                /** @enum {string} */
+                kind: 'action' | 'assessment' | 'protocol_review' | 'stock_check' | 'referral_call';
+                title: string;
+                detail: string | null;
+                instructions: string[];
+                records: {
+                  /** @constant */
+                  kind: 'dose';
+                  productKind: string;
+                } | null;
+                critical: boolean;
+                repeatEverySeconds: number | null;
+              }[];
+              references: string | null;
+              contentHash: string;
+              templateKey: string | null;
+              templateVersion: number | null;
+              approvedAt: string | null;
+              approvedBy: string | null;
+              approvedByName: string | null;
+              approvalNote: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              createdBy: string | null;
+              createdByName: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyProtocolsList: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        clinicId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            version: string;
+            approvedBy: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            steps: {
+              id: string;
+              /** @enum {string} */
+              kind: 'action' | 'assessment' | 'protocol_review' | 'stock_check' | 'referral_call';
+              title: string;
+              detail: string | null;
+              instructions: string[];
+              records: {
+                /** @constant */
+                kind: 'dose';
+                productKind: string;
+              } | null;
+              critical: boolean;
+              repeatEverySeconds: number | null;
+            }[];
+            /** Format: uuid */
+            versionId: string;
+            summary: string | null;
+            references: string | null;
+            templateKey: string | null;
+            contentHash: string;
+          }[];
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyProtocolsRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        protocolId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            templateKey: string | null;
+            position: number;
+            title: string;
+            approved: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              approvedAt: string | null;
+              approvedByName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            } | null;
+            latest: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              approvedAt: string | null;
+              approvedByName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            };
+            needsApproval: boolean;
+            archived: boolean;
+            versions: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              summary: string | null;
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              steps: {
+                id: string;
+                /** @enum {string} */
+                kind: 'action' | 'assessment' | 'protocol_review' | 'stock_check' | 'referral_call';
+                title: string;
+                detail: string | null;
+                instructions: string[];
+                records: {
+                  /** @constant */
+                  kind: 'dose';
+                  productKind: string;
+                } | null;
+                critical: boolean;
+                repeatEverySeconds: number | null;
+              }[];
+              references: string | null;
+              contentHash: string;
+              templateKey: string | null;
+              templateVersion: number | null;
+              approvedAt: string | null;
+              approvedBy: string | null;
+              approvedByName: string | null;
+              approvalNote: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              createdBy: string | null;
+              createdByName: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyProtocolsVersionsApprove: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        protocolId: string;
+        versionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          contentHash: string;
+          note?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            templateKey: string | null;
+            position: number;
+            title: string;
+            approved: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              approvedAt: string | null;
+              approvedByName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            } | null;
+            latest: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              approvedAt: string | null;
+              approvedByName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            };
+            needsApproval: boolean;
+            archived: boolean;
+            versions: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              summary: string | null;
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              steps: {
+                id: string;
+                /** @enum {string} */
+                kind: 'action' | 'assessment' | 'protocol_review' | 'stock_check' | 'referral_call';
+                title: string;
+                detail: string | null;
+                instructions: string[];
+                records: {
+                  /** @constant */
+                  kind: 'dose';
+                  productKind: string;
+                } | null;
+                critical: boolean;
+                repeatEverySeconds: number | null;
+              }[];
+              references: string | null;
+              contentHash: string;
+              templateKey: string | null;
+              templateVersion: number | null;
+              approvedAt: string | null;
+              approvedBy: string | null;
+              approvedByName: string | null;
+              approvalNote: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              createdBy: string | null;
+              createdByName: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyProtocolsVersionsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        protocolId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          title: string;
+          summary?: string | null;
+          steps: {
+            id: string;
+            /** @enum {string} */
+            kind: 'action' | 'assessment' | 'protocol_review' | 'stock_check' | 'referral_call';
+            title: string;
+            detail: string | null;
+            instructions: string[];
+            records?: {
+              /** @constant */
+              kind: 'dose';
+              productKind: string;
+            } | null;
+            critical?: boolean;
+            repeatEverySeconds?: number | null;
+          }[];
+          references?: string | null;
+          /** @enum {string} */
+          locale?: 'pt-BR' | 'en' | 'es';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            templateKey: string | null;
+            position: number;
+            title: string;
+            approved: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              approvedAt: string | null;
+              approvedByName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            } | null;
+            latest: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              approvedAt: string | null;
+              approvedByName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            };
+            needsApproval: boolean;
+            archived: boolean;
+            versions: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              summary: string | null;
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              steps: {
+                id: string;
+                /** @enum {string} */
+                kind: 'action' | 'assessment' | 'protocol_review' | 'stock_check' | 'referral_call';
+                title: string;
+                detail: string | null;
+                instructions: string[];
+                records: {
+                  /** @constant */
+                  kind: 'dose';
+                  productKind: string;
+                } | null;
+                critical: boolean;
+                repeatEverySeconds: number | null;
+              }[];
+              references: string | null;
+              contentHash: string;
+              templateKey: string | null;
+              templateVersion: number | null;
+              approvedAt: string | null;
+              approvedBy: string | null;
+              approvedByName: string | null;
+              approvalNote: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              createdBy: string | null;
+              createdByName: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencySettingsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            clinicId: string;
+            responders: {
+              /** Format: uuid */
+              userId: string;
+              displayName: string;
+              canRespond: boolean;
+            }[];
+            escalationMinutes: number;
+            candidates: {
+              /** Format: uuid */
+              userId: string;
+              displayName: string;
+            }[];
+            updatedAt: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencySettingsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          responderUserIds: string[];
+          escalationMinutes: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            clinicId: string;
+            responders: {
+              /** Format: uuid */
+              userId: string;
+              displayName: string;
+              canRespond: boolean;
+            }[];
+            escalationMinutes: number;
+            candidates: {
+              /** Format: uuid */
+              userId: string;
+              displayName: string;
+            }[];
+            updatedAt: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyTemplatesInstall: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          templateKeys: string[];
+          /** @enum {string} */
+          locale?: 'pt-BR' | 'en' | 'es';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            installed: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              clinicId: string;
+              templateKey: string | null;
+              position: number;
+              title: string;
+              approved: {
+                /** Format: uuid */
+                id: string;
+                number: number;
+                /** @enum {string} */
+                status: 'draft' | 'approved' | 'superseded' | 'discarded';
+                title: string;
+                approvedAt: string | null;
+                approvedByName: string | null;
+                /** Format: date-time */
+                createdAt: string;
+              } | null;
+              latest: {
+                /** Format: uuid */
+                id: string;
+                number: number;
+                /** @enum {string} */
+                status: 'draft' | 'approved' | 'superseded' | 'discarded';
+                title: string;
+                approvedAt: string | null;
+                approvedByName: string | null;
+                /** Format: date-time */
+                createdAt: string;
+              };
+              needsApproval: boolean;
+              archived: boolean;
+            }[];
+            alreadyInstalled: string[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyTemplatesList: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            packVersion: number;
+            items: {
+              key: string;
+              version: number;
+              title: string;
+              summary: string;
+              references: string;
+              stepCount: number;
+              installedProtocolId: string | null;
+            }[];
           };
         };
       };
@@ -22914,6 +25311,93 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  recordsDraftsStructure: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          sessionId?: string | null;
+          transcript: string;
+          /** @enum {string} */
+          locale?: 'pt-BR' | 'en' | 'es';
+          dictationId?: string | null;
+          patientId?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            patientId?: string | null;
+            sessionId?: string | null;
+            /** @default  */
+            transcript: string;
+            /** @default [] */
+            applications: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              productKind: 'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other';
+              productName?: string | null;
+              region: {
+                id: string;
+                /** @enum {string} */
+                side: 'left' | 'right' | 'bilateral' | 'midline';
+              };
+              quantity: {
+                value: number;
+                /** @enum {string} */
+                unit: 'U' | 'ml' | 'vial';
+              };
+              lot?: {
+                code: string;
+                productId?: string | null;
+                productName?: string | null;
+                productKind?: ('toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other') | null;
+              } | null;
+              depth?: string | null;
+              technique?: string | null;
+            }[];
+            intercurrences?: string[] | null;
+            returnDate?: string | null;
+            returnInDays?: number | null;
+            notes?: string | null;
+            /** @default [] */
+            unparsedFragments: string[];
+            /** @default [] */
+            warnings: {
+              /** @enum {string} */
+              code:
+                | 'lot_missing'
+                | 'lot_not_in_stock'
+                | 'lot_expired'
+                | 'quantity_missing'
+                | 'region_unknown'
+                | 'product_unknown'
+                | 'return_date_missing';
+              applicationId?: string | null;
+              detail?: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   recordsGet: {
     parameters: {
       query?: never;
@@ -25588,6 +28072,965 @@ export interface operations {
             partNumber: number;
             etag: string;
             sha256: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  voiceDictationsArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        dictationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            patientId: string | null;
+            sessionId: string | null;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            /** @enum {string} */
+            status: 'empty' | 'transcribing' | 'ready' | 'failed';
+            transcript: string;
+            transcriptEdited: boolean;
+            audioSeconds: number;
+            segments: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              /** @enum {string} */
+              status: 'queued' | 'transcribing' | 'transcribed' | 'failed';
+              failureCode: string | null;
+              text: string | null;
+              language: string | null;
+              durationSeconds: number | null;
+              timings: {
+                start: number;
+                end: number;
+                text: string;
+              }[];
+              transcribedAt: string | null;
+              audio: {
+                sha256: string | null;
+                byteSize: number | null;
+                contentType: string | null;
+                deletedAt: string | null;
+              };
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            draft: {
+              patientId?: string | null;
+              sessionId?: string | null;
+              /** @default  */
+              transcript: string;
+              /** @default [] */
+              applications: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                productKind: 'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other';
+                productName?: string | null;
+                region: {
+                  id: string;
+                  /** @enum {string} */
+                  side: 'left' | 'right' | 'bilateral' | 'midline';
+                };
+                quantity: {
+                  value: number;
+                  /** @enum {string} */
+                  unit: 'U' | 'ml' | 'vial';
+                };
+                lot?: {
+                  code: string;
+                  productId?: string | null;
+                  productName?: string | null;
+                  productKind?: ('toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other') | null;
+                } | null;
+                depth?: string | null;
+                technique?: string | null;
+              }[];
+              intercurrences?: string[] | null;
+              returnDate?: string | null;
+              returnInDays?: number | null;
+              notes?: string | null;
+              /** @default [] */
+              unparsedFragments: string[];
+              /** @default [] */
+              warnings: {
+                /** @enum {string} */
+                code:
+                  | 'lot_missing'
+                  | 'lot_not_in_stock'
+                  | 'lot_expired'
+                  | 'quantity_missing'
+                  | 'region_unknown'
+                  | 'product_unknown'
+                  | 'return_date_missing';
+                applicationId?: string | null;
+                detail?: string | null;
+              }[];
+            } | null;
+            structuredAt: string | null;
+            recordId: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  voiceDictationsList: {
+    parameters: {
+      query?: {
+        sessionId?: string;
+        patientId?: string;
+        archived?: 'true' | 'false';
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              patientId: string | null;
+              sessionId: string | null;
+              /** @enum {string} */
+              status: 'empty' | 'transcribing' | 'ready' | 'failed';
+              preview: string;
+              audioSeconds: number;
+              segmentCount: number;
+              recordId: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  voiceDictationsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          patientId?: string | null;
+          sessionId?: string | null;
+          /** @enum {string} */
+          locale?: 'pt-BR' | 'en' | 'es';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            patientId: string | null;
+            sessionId: string | null;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            /** @enum {string} */
+            status: 'empty' | 'transcribing' | 'ready' | 'failed';
+            transcript: string;
+            transcriptEdited: boolean;
+            audioSeconds: number;
+            segments: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              /** @enum {string} */
+              status: 'queued' | 'transcribing' | 'transcribed' | 'failed';
+              failureCode: string | null;
+              text: string | null;
+              language: string | null;
+              durationSeconds: number | null;
+              timings: {
+                start: number;
+                end: number;
+                text: string;
+              }[];
+              transcribedAt: string | null;
+              audio: {
+                sha256: string | null;
+                byteSize: number | null;
+                contentType: string | null;
+                deletedAt: string | null;
+              };
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            draft: {
+              patientId?: string | null;
+              sessionId?: string | null;
+              /** @default  */
+              transcript: string;
+              /** @default [] */
+              applications: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                productKind: 'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other';
+                productName?: string | null;
+                region: {
+                  id: string;
+                  /** @enum {string} */
+                  side: 'left' | 'right' | 'bilateral' | 'midline';
+                };
+                quantity: {
+                  value: number;
+                  /** @enum {string} */
+                  unit: 'U' | 'ml' | 'vial';
+                };
+                lot?: {
+                  code: string;
+                  productId?: string | null;
+                  productName?: string | null;
+                  productKind?: ('toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other') | null;
+                } | null;
+                depth?: string | null;
+                technique?: string | null;
+              }[];
+              intercurrences?: string[] | null;
+              returnDate?: string | null;
+              returnInDays?: number | null;
+              notes?: string | null;
+              /** @default [] */
+              unparsedFragments: string[];
+              /** @default [] */
+              warnings: {
+                /** @enum {string} */
+                code:
+                  | 'lot_missing'
+                  | 'lot_not_in_stock'
+                  | 'lot_expired'
+                  | 'quantity_missing'
+                  | 'region_unknown'
+                  | 'product_unknown'
+                  | 'return_date_missing';
+                applicationId?: string | null;
+                detail?: string | null;
+              }[];
+            } | null;
+            structuredAt: string | null;
+            recordId: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  voiceDictationsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        dictationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            patientId: string | null;
+            sessionId: string | null;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            /** @enum {string} */
+            status: 'empty' | 'transcribing' | 'ready' | 'failed';
+            transcript: string;
+            transcriptEdited: boolean;
+            audioSeconds: number;
+            segments: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              /** @enum {string} */
+              status: 'queued' | 'transcribing' | 'transcribed' | 'failed';
+              failureCode: string | null;
+              text: string | null;
+              language: string | null;
+              durationSeconds: number | null;
+              timings: {
+                start: number;
+                end: number;
+                text: string;
+              }[];
+              transcribedAt: string | null;
+              audio: {
+                sha256: string | null;
+                byteSize: number | null;
+                contentType: string | null;
+                deletedAt: string | null;
+              };
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            draft: {
+              patientId?: string | null;
+              sessionId?: string | null;
+              /** @default  */
+              transcript: string;
+              /** @default [] */
+              applications: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                productKind: 'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other';
+                productName?: string | null;
+                region: {
+                  id: string;
+                  /** @enum {string} */
+                  side: 'left' | 'right' | 'bilateral' | 'midline';
+                };
+                quantity: {
+                  value: number;
+                  /** @enum {string} */
+                  unit: 'U' | 'ml' | 'vial';
+                };
+                lot?: {
+                  code: string;
+                  productId?: string | null;
+                  productName?: string | null;
+                  productKind?: ('toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other') | null;
+                } | null;
+                depth?: string | null;
+                technique?: string | null;
+              }[];
+              intercurrences?: string[] | null;
+              returnDate?: string | null;
+              returnInDays?: number | null;
+              notes?: string | null;
+              /** @default [] */
+              unparsedFragments: string[];
+              /** @default [] */
+              warnings: {
+                /** @enum {string} */
+                code:
+                  | 'lot_missing'
+                  | 'lot_not_in_stock'
+                  | 'lot_expired'
+                  | 'quantity_missing'
+                  | 'region_unknown'
+                  | 'product_unknown'
+                  | 'return_date_missing';
+                applicationId?: string | null;
+                detail?: string | null;
+              }[];
+            } | null;
+            structuredAt: string | null;
+            recordId: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  voiceDictationsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        dictationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          transcript?: string;
+          patientId?: string | null;
+          sessionId?: string | null;
+          /** Format: uuid */
+          recordId?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            patientId: string | null;
+            sessionId: string | null;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            /** @enum {string} */
+            status: 'empty' | 'transcribing' | 'ready' | 'failed';
+            transcript: string;
+            transcriptEdited: boolean;
+            audioSeconds: number;
+            segments: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              /** @enum {string} */
+              status: 'queued' | 'transcribing' | 'transcribed' | 'failed';
+              failureCode: string | null;
+              text: string | null;
+              language: string | null;
+              durationSeconds: number | null;
+              timings: {
+                start: number;
+                end: number;
+                text: string;
+              }[];
+              transcribedAt: string | null;
+              audio: {
+                sha256: string | null;
+                byteSize: number | null;
+                contentType: string | null;
+                deletedAt: string | null;
+              };
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            draft: {
+              patientId?: string | null;
+              sessionId?: string | null;
+              /** @default  */
+              transcript: string;
+              /** @default [] */
+              applications: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                productKind: 'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other';
+                productName?: string | null;
+                region: {
+                  id: string;
+                  /** @enum {string} */
+                  side: 'left' | 'right' | 'bilateral' | 'midline';
+                };
+                quantity: {
+                  value: number;
+                  /** @enum {string} */
+                  unit: 'U' | 'ml' | 'vial';
+                };
+                lot?: {
+                  code: string;
+                  productId?: string | null;
+                  productName?: string | null;
+                  productKind?: ('toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other') | null;
+                } | null;
+                depth?: string | null;
+                technique?: string | null;
+              }[];
+              intercurrences?: string[] | null;
+              returnDate?: string | null;
+              returnInDays?: number | null;
+              notes?: string | null;
+              /** @default [] */
+              unparsedFragments: string[];
+              /** @default [] */
+              warnings: {
+                /** @enum {string} */
+                code:
+                  | 'lot_missing'
+                  | 'lot_not_in_stock'
+                  | 'lot_expired'
+                  | 'quantity_missing'
+                  | 'region_unknown'
+                  | 'product_unknown'
+                  | 'return_date_missing';
+                applicationId?: string | null;
+                detail?: string | null;
+              }[];
+            } | null;
+            structuredAt: string | null;
+            recordId: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  voiceDictationsRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        dictationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            patientId: string | null;
+            sessionId: string | null;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            /** @enum {string} */
+            status: 'empty' | 'transcribing' | 'ready' | 'failed';
+            transcript: string;
+            transcriptEdited: boolean;
+            audioSeconds: number;
+            segments: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              /** @enum {string} */
+              status: 'queued' | 'transcribing' | 'transcribed' | 'failed';
+              failureCode: string | null;
+              text: string | null;
+              language: string | null;
+              durationSeconds: number | null;
+              timings: {
+                start: number;
+                end: number;
+                text: string;
+              }[];
+              transcribedAt: string | null;
+              audio: {
+                sha256: string | null;
+                byteSize: number | null;
+                contentType: string | null;
+                deletedAt: string | null;
+              };
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            draft: {
+              patientId?: string | null;
+              sessionId?: string | null;
+              /** @default  */
+              transcript: string;
+              /** @default [] */
+              applications: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                productKind: 'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other';
+                productName?: string | null;
+                region: {
+                  id: string;
+                  /** @enum {string} */
+                  side: 'left' | 'right' | 'bilateral' | 'midline';
+                };
+                quantity: {
+                  value: number;
+                  /** @enum {string} */
+                  unit: 'U' | 'ml' | 'vial';
+                };
+                lot?: {
+                  code: string;
+                  productId?: string | null;
+                  productName?: string | null;
+                  productKind?: ('toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other') | null;
+                } | null;
+                depth?: string | null;
+                technique?: string | null;
+              }[];
+              intercurrences?: string[] | null;
+              returnDate?: string | null;
+              returnInDays?: number | null;
+              notes?: string | null;
+              /** @default [] */
+              unparsedFragments: string[];
+              /** @default [] */
+              warnings: {
+                /** @enum {string} */
+                code:
+                  | 'lot_missing'
+                  | 'lot_not_in_stock'
+                  | 'lot_expired'
+                  | 'quantity_missing'
+                  | 'region_unknown'
+                  | 'product_unknown'
+                  | 'return_date_missing';
+                applicationId?: string | null;
+                detail?: string | null;
+              }[];
+            } | null;
+            structuredAt: string | null;
+            recordId: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  voiceDictationsSegmentsAdd: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        dictationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          objectId: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            patientId: string | null;
+            sessionId: string | null;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            /** @enum {string} */
+            status: 'empty' | 'transcribing' | 'ready' | 'failed';
+            transcript: string;
+            transcriptEdited: boolean;
+            audioSeconds: number;
+            segments: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              /** @enum {string} */
+              status: 'queued' | 'transcribing' | 'transcribed' | 'failed';
+              failureCode: string | null;
+              text: string | null;
+              language: string | null;
+              durationSeconds: number | null;
+              timings: {
+                start: number;
+                end: number;
+                text: string;
+              }[];
+              transcribedAt: string | null;
+              audio: {
+                sha256: string | null;
+                byteSize: number | null;
+                contentType: string | null;
+                deletedAt: string | null;
+              };
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            draft: {
+              patientId?: string | null;
+              sessionId?: string | null;
+              /** @default  */
+              transcript: string;
+              /** @default [] */
+              applications: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                productKind: 'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other';
+                productName?: string | null;
+                region: {
+                  id: string;
+                  /** @enum {string} */
+                  side: 'left' | 'right' | 'bilateral' | 'midline';
+                };
+                quantity: {
+                  value: number;
+                  /** @enum {string} */
+                  unit: 'U' | 'ml' | 'vial';
+                };
+                lot?: {
+                  code: string;
+                  productId?: string | null;
+                  productName?: string | null;
+                  productKind?: ('toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other') | null;
+                } | null;
+                depth?: string | null;
+                technique?: string | null;
+              }[];
+              intercurrences?: string[] | null;
+              returnDate?: string | null;
+              returnInDays?: number | null;
+              notes?: string | null;
+              /** @default [] */
+              unparsedFragments: string[];
+              /** @default [] */
+              warnings: {
+                /** @enum {string} */
+                code:
+                  | 'lot_missing'
+                  | 'lot_not_in_stock'
+                  | 'lot_expired'
+                  | 'quantity_missing'
+                  | 'region_unknown'
+                  | 'product_unknown'
+                  | 'return_date_missing';
+                applicationId?: string | null;
+                detail?: string | null;
+              }[];
+            } | null;
+            structuredAt: string | null;
+            recordId: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  voiceDictationsSegmentsRetry: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        dictationId: string;
+        segmentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            patientId: string | null;
+            sessionId: string | null;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            /** @enum {string} */
+            status: 'empty' | 'transcribing' | 'ready' | 'failed';
+            transcript: string;
+            transcriptEdited: boolean;
+            audioSeconds: number;
+            segments: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              /** @enum {string} */
+              status: 'queued' | 'transcribing' | 'transcribed' | 'failed';
+              failureCode: string | null;
+              text: string | null;
+              language: string | null;
+              durationSeconds: number | null;
+              timings: {
+                start: number;
+                end: number;
+                text: string;
+              }[];
+              transcribedAt: string | null;
+              audio: {
+                sha256: string | null;
+                byteSize: number | null;
+                contentType: string | null;
+                deletedAt: string | null;
+              };
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            draft: {
+              patientId?: string | null;
+              sessionId?: string | null;
+              /** @default  */
+              transcript: string;
+              /** @default [] */
+              applications: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                productKind: 'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other';
+                productName?: string | null;
+                region: {
+                  id: string;
+                  /** @enum {string} */
+                  side: 'left' | 'right' | 'bilateral' | 'midline';
+                };
+                quantity: {
+                  value: number;
+                  /** @enum {string} */
+                  unit: 'U' | 'ml' | 'vial';
+                };
+                lot?: {
+                  code: string;
+                  productId?: string | null;
+                  productName?: string | null;
+                  productKind?: ('toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other') | null;
+                } | null;
+                depth?: string | null;
+                technique?: string | null;
+              }[];
+              intercurrences?: string[] | null;
+              returnDate?: string | null;
+              returnInDays?: number | null;
+              notes?: string | null;
+              /** @default [] */
+              unparsedFragments: string[];
+              /** @default [] */
+              warnings: {
+                /** @enum {string} */
+                code:
+                  | 'lot_missing'
+                  | 'lot_not_in_stock'
+                  | 'lot_expired'
+                  | 'quantity_missing'
+                  | 'region_unknown'
+                  | 'product_unknown'
+                  | 'return_date_missing';
+                applicationId?: string | null;
+                detail?: string | null;
+              }[];
+            } | null;
+            structuredAt: string | null;
+            recordId: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
           };
         };
       };

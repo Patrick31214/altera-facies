@@ -31,6 +31,9 @@ export { resolveTenant } from './auth/tenant';
 export * from './platform/index';
 // Build 2 agenda: the reminder dispatcher (worker) and patient replies (messaging module)
 export { dispatchAppointmentReminders, applyPatientReply, sendAppointmentMessage, AGENDA_PERMISSIONS } from './domain/agenda/index';
+// Build 2 · Voice Clinic and Emergency Assist: the worker's entry points
+export * from './domain/voice/worker';
+export * from './domain/emergency/worker';
 // Build 4 — countries, payments, growth and network
 export * from './countries/index';
 export * from './payments/catalog';

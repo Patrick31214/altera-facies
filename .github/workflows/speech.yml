@@ -1,0 +1,118 @@
+name: speech
+
+on:
+  push:
+    paths:
+      - "services/speech/**"
+      - ".github/workflows/speech.yml"
+  pull_request:
+    paths:
+      - "services/speech/**"
+      - ".github/workflows/speech.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: speech-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: services/speech
+
+env:
+  UV_VERSION: "0.11.32"
+  PYTHON_VERSION: "3.12"
+  # The real-model tests run on the tiny conversion (same code path as production's small model).
+  TEST_MODEL_REPO: Systran/faster-whisper-tiny
+
+jobs:
+  checks:
+    name: lint, types, tests (with the real model)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: services/speech/uv.lock
+      - name: Install (locked)
+        run: uv sync --frozen
+      - name: Ruff lint
+        run: uv run ruff check src tests
+      - name: Ruff format
+        run: uv run ruff format --check src tests
+      - name: Type check (mypy --strict)
+        run: uv run mypy --strict
+      - name: OpenAPI is up to date
+        run: |
+          uv run speech openapi --output /tmp/openapi.json
+          diff -u openapi.json /tmp/openapi.json
+      - name: espeak-ng (synthesises the spoken test fixture)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends espeak-ng
+      - uses: actions/cache@v4
+        with:
+          path: services/speech/tests/models/whisper-tiny
+          key: whisper-tiny-${{ env.TEST_MODEL_REPO }}-v1
+      - name: Download the test model
+        run: |
+          if [ ! -f tests/models/whisper-tiny/model.bin ]; then
+            uv run speech fetch-model --repo "$TEST_MODEL_REPO" --dest tests/models/whisper-tiny
+          fi
+          test -f tests/models/whisper-tiny/model.bin
+      - name: Tests (the real-model tests must run, not skip)
+        env:
+          SPEECH_TEST_MODEL_DIR: ${{ github.workspace }}/services/speech/tests/models/whisper-tiny
+        run: |
+          uv run pytest -q --durations=10 -rs | tee /tmp/pytest.log
+          if grep -q "SKIPPED" /tmp/pytest.log; then echo "::error::tests were skipped"; exit 1; fi
+      - name: Dependency audit
+        run: |
+          uv export --frozen --no-dev --no-emit-project --format requirements-txt > /tmp/requirements.txt
+          uvx pip-audit==2.9.0 --disable-pip -r /tmp/requirements.txt
+
+  image:
+    name: container image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    needs: checks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build (bakes the tiny model to keep CI fast)
+        uses: docker/build-push-action@v6
+        with:
+          context: services/speech
+          push: false
+          load: true
+          tags: speech:ci
+          build-args: |
+            SPEECH_MODEL_REPO=Systran/faster-whisper-tiny
+            SPEECH_MODEL_NAME=whisper-tiny
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Runs as non-root, read-only, with no network, and becomes ready
+        working-directory: .
+        run: |
+          test "$(docker run --rm --entrypoint id speech:ci -u)" = "10001"
+          docker run -d --name speech --network none --read-only --tmpfs /tmp \
+            -e SPEECH_HMAC_KEY=ci-only-key-0123456789abcdef0123456789abcdef speech:ci
+          for i in $(seq 1 60); do
+            if docker exec speech python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8090/ready', timeout=2).status == 200 else 1)"; then ok=1; break; fi
+            sleep 2
+          done
+          docker logs speech | tail -5
+          test "${ok:-0}" = "1"
+          # Unsigned requests are refused.
+          code=$(docker exec speech python -c "import urllib.request,urllib.error
+          try:
+              urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8090/v1/transcriptions/pt-BR', data=b'x', method='POST'))
+          except urllib.error.HTTPError as e:
+              print(e.code)")
+          test "$code" = "401"
+          docker rm -f speech
