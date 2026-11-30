@@ -7,6 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./styles.css": "./src/styles/index.css",
+    "./tokens.css": "./src/styles/tokens.css",
+    "./format": "./src/lib/format.ts",
     "./tokens": "./src/tokens.ts",
     "./gallery": "./src/gallery/Gallery.tsx",
     "./assets/*": "./src/assets/*"
