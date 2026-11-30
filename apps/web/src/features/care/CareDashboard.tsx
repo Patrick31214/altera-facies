@@ -51,10 +51,14 @@ export function CareDashboard() {
     [call, filter],
   );
 
+  // Reload when the filter changes and when a follow-up or the protocols sheet closes.
+  const atDashboard = pathname === '/cuidados';
+  const loadedOnce = useRef(false);
   useEffect(() => {
-    if (!selection.clinicId) return;
+    if (!selection.clinicId || (!atDashboard && loadedOnce.current)) return;
+    loadedOnce.current = true;
     void load();
-  }, [load, selection.clinicId]);
+  }, [load, selection.clinicId, atDashboard]);
 
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useChannel(

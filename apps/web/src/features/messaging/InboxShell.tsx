@@ -4,7 +4,7 @@ import { Avatar, Button, EmptyState, Icon, Pill, PillTabs, SearchField, Skeleton
 import { GearSix, Plus } from '@phosphor-icons/react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
 import { useChannel } from '@/lib/realtime';
@@ -75,10 +75,14 @@ export function InboxShell({ children }: { children: ReactNode }) {
     [call, filter, q],
   );
 
+  // Reload when the filter changes and whenever an overlay or a conversation closes.
+  const atList = !/\/(atribuir|configuracoes|nova)$/.test(pathname);
+  const loadedOnce = useRef(false);
   useEffect(() => {
-    if (!selection.clinicId) return;
+    if (!selection.clinicId || (!atList && loadedOnce.current)) return;
+    loadedOnce.current = true;
     void load();
-  }, [load, selection.clinicId]);
+  }, [load, selection.clinicId, atList, selected]);
 
   // Realtime: any change in the unit's inbox refreshes the list (debounced).
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -105,10 +109,7 @@ export function InboxShell({ children }: { children: ReactNode }) {
     return map[f] > 0 ? map[f] : undefined;
   };
 
-  const tabs = useMemo(
-    () => TABS.map((f) => ({ value: f, label: t(`messaging.filter.${f}`), count: tabCount(f) })),
-    [t, counts],
-  ); // eslint-disable-line react-hooks/exhaustive-deps
+  const tabs = TABS.map((f) => ({ value: f, label: t(`messaging.filter.${f}`), count: tabCount(f) }));
 
   if (!selection.clinicId) {
     return (

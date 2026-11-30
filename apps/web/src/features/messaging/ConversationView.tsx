@@ -19,7 +19,7 @@ import {
 } from '@af/ui';
 import { ArrowLeft, Sparkle, Warning } from '@phosphor-icons/react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
@@ -110,9 +110,15 @@ export function ConversationView({ conversationId }: { conversationId: string })
     [call, conversationId, fail],
   );
 
+  // Also when an overlay over this conversation closes (assign…): show what it changed.
+  const pathname = usePathname();
+  const own = pathname === `/mensagens/${conversationId}`;
+  const loadedOnce = useRef(false);
   useEffect(() => {
+    if (!own && loadedOnce.current) return;
+    loadedOnce.current = true;
     void load();
-  }, [load]);
+  }, [load, own]);
 
   useEffect(() => {
     call((api) => api.GET('/messaging/quick-replies', { params: { query: {} } })).then(
