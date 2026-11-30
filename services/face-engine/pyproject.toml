@@ -11,8 +11,8 @@ dependencies = [
   "python-multipart>=0.0.18",
   "pydantic>=2.9,<3",
   "pydantic-settings>=2.6,<3",
-  # MediaPipe 0.10.21 is the last release that ships the face-mesh TFLite models inside the wheel.
-  "mediapipe==0.10.21",
+  # MediaPipe Tasks API; the Face Landmarker model bundle ships inside this package (data/mediapipe), pinned.
+  "mediapipe==1.2.3",
   "numpy>=1.26,<2",
   "scipy>=1.13,<2",
   "numba>=0.60,<1",
@@ -92,7 +92,7 @@ markers = [
   "flame: requires the licensed FLAME 2023 Open model file (FACE_ENGINE_FLAME_MODEL_PATH)",
   "slow: long-running end-to-end test",
 ]
-filterwarnings = ["ignore::DeprecationWarning:google.*", "ignore::DeprecationWarning:mediapipe.*"]
+filterwarnings = ["ignore::DeprecationWarning:mediapipe.*"]
 
 [tool.ruff.lint.pycodestyle]
 max-line-length = 120

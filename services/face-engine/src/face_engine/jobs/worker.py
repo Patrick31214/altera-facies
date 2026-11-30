@@ -46,9 +46,11 @@ def content_type(name: str) -> str:
 
 def worker_main(conn: Connection, env: dict[str, str]) -> None:  # pragma: no cover - runs in a child process
     os.environ.update(env)
-    threads = os.environ.get("FACE_ENGINE_THREADS_PER_WORKER", "2")
-    for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMBA_NUM_THREADS"):
-        os.environ[var] = threads
+    from face_engine.threads import pin_deterministic  # noqa: PLC0415
+
+    # BLAS/OpenMP stay on one thread whatever the operator set (deterministic results); the worker's thread budget
+    # goes to the Numba texel kernels, whose output does not depend on the thread count.
+    pin_deterministic(numba_threads=int(os.environ.get("FACE_ENGINE_THREADS_PER_WORKER", "2")))
     from face_engine.builtin.heads import BuiltinNotInstalledError  # noqa: PLC0415
     from face_engine.config import Settings  # noqa: PLC0415
     from face_engine.jobs.crypto import encrypt  # noqa: PLC0415

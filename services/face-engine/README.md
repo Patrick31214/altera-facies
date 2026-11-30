@@ -5,7 +5,7 @@ accuracy) become the patient's head on the fixed **FLAME 2023 Open** topology, w
 FLAME parameters, 3D landmarks, a measurement report, a quality report and the anatomy layers warped to the head.
 The two built-in reference heads produce exactly the same outputs.
 
-Python 3.12 · FastAPI · NumPy/SciPy/Numba (CPU first, optional CUDA via CuPy) · MediaPipe (Apache-2.0) ·
+Python 3.12 · FastAPI · NumPy/SciPy/Numba (CPU first, optional CUDA via CuPy) · MediaPipe 1.2 Tasks (Apache-2.0) ·
 `uv` with a committed lockfile · `mypy --strict` · `ruff`.
 
 - [Run it](#run-it) · [Install FLAME 2023 Open](#install-flame-2023-open) · [API](#api) · [Outputs](#outputs)
@@ -56,6 +56,9 @@ so it is installed by an operator and never committed:
 4. Optional: if the archive also contains the textured template OBJ, set `FACE_ENGINE_FLAME_UV_PATH` (and its
    SHA-256 in `FACE_ENGINE_FLAME_UV_SHA256`) to use the FLAME UV layout; otherwise the engine builds its own
    deterministic layout for the FLAME topology (`af-spherical-v1`).
+
+MediaPipe runs on its CPU delegate; its runtime library links `libEGL.so.1` and `libGLESv2.so.2` (Debian/Ubuntu
+packages `libegl1` and `libgles2`, installed in the image and in CI; no display or GPU is needed).
 
 Without the file the service does not start and says exactly which file is missing and where to get it.
 The pickle is read with a restricted unpickler (NumPy, SciPy sparse and inert stand-ins for legacy chumpy arrays
@@ -116,7 +119,10 @@ identical request (for example a status poll) within the same second; poll every
 
 Fidelity: `estimated` (photos, label "3D estimado · fotos"), `precise` (TrueDepth, with `accuracyMm`), `reference`
 (built-in model). Results are deterministic for the same input (tested byte for byte, `quality.json` aside, which
-holds the processing time).
+holds the processing time). Determinism is enforced by `face_engine.threads`: BLAS (OpenBLAS, MKL, BLIS,
+Accelerate) and OpenMP are pinned to one thread with dynamic adjustment off, whatever the operator sets; the
+worker's `FACE_ENGINE_THREADS_PER_WORKER` budget goes only to the Numba texel kernels, whose output does not depend
+on the thread count.
 
 ### Measurement report
 
@@ -211,7 +217,8 @@ power-of-two PNG in the model UV layout), optional `offsets` ((5023, 3) float32 
 - Results are encrypted at rest (AES-256-GCM, `FACE_ENGINE_RESULT_KEY`, job id and file name as associated data)
   and deleted after `FACE_ENGINE_RESULT_TTL_S` (the platform API keeps the permanent copy); job records hold no
   health data.
-- No network calls at runtime (MediaPipe models come from the wheel; nothing is downloaded).
+- No network calls at runtime: the MediaPipe Face Landmarker bundle (`face_engine/data/mediapipe/face_landmarker.task`)
+  ships inside the package, pinned by SHA-256 and verified before it is loaded; nothing is downloaded.
 - Per-organisation limits: `FACE_ENGINE_TENANT_MAX_RUNNING` (fair scheduling between organisations) and
   `FACE_ENGINE_TENANT_MAX_QUEUED` (429 beyond it); job timeout; 150 MB upload limit; zip-bomb and path checks on
   scan packages.
