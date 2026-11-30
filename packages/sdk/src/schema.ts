@@ -17871,9 +17871,13 @@ export interface operations {
             };
             diagnostics: string[];
             attachments: {
+              objectId: string | null;
               name: string;
               size: number;
               type: string;
+              /** @enum {string} */
+              status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+              url: string | null;
             }[];
             firstRespondedAt: string | null;
             resolvedAt: string | null;
@@ -17892,9 +17896,13 @@ export interface operations {
               visibility: 'public' | 'internal';
               body: string;
               attachments: {
+                objectId: string | null;
                 name: string;
                 size: number;
                 type: string;
+                /** @enum {string} */
+                status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+                url: string | null;
               }[];
               /** Format: date-time */
               createdAt: string;
@@ -18092,9 +18100,13 @@ export interface operations {
             };
             diagnostics: string[];
             attachments: {
+              objectId: string | null;
               name: string;
               size: number;
               type: string;
+              /** @enum {string} */
+              status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+              url: string | null;
             }[];
             firstRespondedAt: string | null;
             resolvedAt: string | null;
@@ -18113,9 +18125,13 @@ export interface operations {
               visibility: 'public' | 'internal';
               body: string;
               attachments: {
+                objectId: string | null;
                 name: string;
                 size: number;
                 type: string;
+                /** @enum {string} */
+                status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+                url: string | null;
               }[];
               /** Format: date-time */
               createdAt: string;
@@ -18228,9 +18244,13 @@ export interface operations {
             };
             diagnostics: string[];
             attachments: {
+              objectId: string | null;
               name: string;
               size: number;
               type: string;
+              /** @enum {string} */
+              status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+              url: string | null;
             }[];
             firstRespondedAt: string | null;
             resolvedAt: string | null;
@@ -18249,9 +18269,13 @@ export interface operations {
               visibility: 'public' | 'internal';
               body: string;
               attachments: {
+                objectId: string | null;
                 name: string;
                 size: number;
                 type: string;
+                /** @enum {string} */
+                status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+                url: string | null;
               }[];
               /** Format: date-time */
               createdAt: string;
@@ -18356,9 +18380,13 @@ export interface operations {
             };
             diagnostics: string[];
             attachments: {
+              objectId: string | null;
               name: string;
               size: number;
               type: string;
+              /** @enum {string} */
+              status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+              url: string | null;
             }[];
             firstRespondedAt: string | null;
             resolvedAt: string | null;
@@ -18377,9 +18405,13 @@ export interface operations {
               visibility: 'public' | 'internal';
               body: string;
               attachments: {
+                objectId: string | null;
                 name: string;
                 size: number;
                 type: string;
+                /** @enum {string} */
+                status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+                url: string | null;
               }[];
               /** Format: date-time */
               createdAt: string;
@@ -18496,9 +18528,13 @@ export interface operations {
             };
             diagnostics: string[];
             attachments: {
+              objectId: string | null;
               name: string;
               size: number;
               type: string;
+              /** @enum {string} */
+              status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+              url: string | null;
             }[];
             firstRespondedAt: string | null;
             resolvedAt: string | null;
@@ -18517,9 +18553,13 @@ export interface operations {
               visibility: 'public' | 'internal';
               body: string;
               attachments: {
+                objectId: string | null;
                 name: string;
                 size: number;
                 type: string;
+                /** @enum {string} */
+                status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+                url: string | null;
               }[];
               /** Format: date-time */
               createdAt: string;
@@ -18641,9 +18681,13 @@ export interface operations {
             };
             diagnostics: string[];
             attachments: {
+              objectId: string | null;
               name: string;
               size: number;
               type: string;
+              /** @enum {string} */
+              status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+              url: string | null;
             }[];
             firstRespondedAt: string | null;
             resolvedAt: string | null;
@@ -18662,9 +18706,13 @@ export interface operations {
               visibility: 'public' | 'internal';
               body: string;
               attachments: {
+                objectId: string | null;
                 name: string;
                 size: number;
                 type: string;
+                /** @enum {string} */
+                status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+                url: string | null;
               }[];
               /** Format: date-time */
               createdAt: string;
@@ -18775,9 +18823,13 @@ export interface operations {
             };
             diagnostics: string[];
             attachments: {
+              objectId: string | null;
               name: string;
               size: number;
               type: string;
+              /** @enum {string} */
+              status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+              url: string | null;
             }[];
             firstRespondedAt: string | null;
             resolvedAt: string | null;
@@ -18796,9 +18848,13 @@ export interface operations {
               visibility: 'public' | 'internal';
               body: string;
               attachments: {
+                objectId: string | null;
                 name: string;
                 size: number;
                 type: string;
+                /** @enum {string} */
+                status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+                url: string | null;
               }[];
               /** Format: date-time */
               createdAt: string;
@@ -18914,9 +18970,13 @@ export interface operations {
             };
             diagnostics: string[];
             attachments: {
+              objectId: string | null;
               name: string;
               size: number;
               type: string;
+              /** @enum {string} */
+              status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+              url: string | null;
             }[];
             firstRespondedAt: string | null;
             resolvedAt: string | null;
@@ -18935,9 +18995,13 @@ export interface operations {
               visibility: 'public' | 'internal';
               body: string;
               attachments: {
+                objectId: string | null;
                 name: string;
                 size: number;
                 type: string;
+                /** @enum {string} */
+                status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+                url: string | null;
               }[];
               /** Format: date-time */
               createdAt: string;
@@ -21642,9 +21706,8 @@ export interface operations {
           body: string;
           /** @default [] */
           attachments?: {
-            name: string;
-            size: number;
-            type: string;
+            /** Format: uuid */
+            objectId: string;
           }[];
         };
       };
@@ -21693,9 +21756,13 @@ export interface operations {
               authorName: string | null;
               body: string;
               attachments: {
+                objectId: string | null;
                 name: string;
                 size: number;
                 type: string;
+                /** @enum {string} */
+                status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+                url: string | null;
               }[];
               /** Format: date-time */
               createdAt: string;
@@ -21762,9 +21829,13 @@ export interface operations {
               authorName: string | null;
               body: string;
               attachments: {
+                objectId: string | null;
                 name: string;
                 size: number;
                 type: string;
+                /** @enum {string} */
+                status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+                url: string | null;
               }[];
               /** Format: date-time */
               createdAt: string;
@@ -21855,9 +21926,8 @@ export interface operations {
           body: string;
           /** @default [] */
           attachments?: {
-            name: string;
-            size: number;
-            type: string;
+            /** Format: uuid */
+            objectId: string;
           }[];
         };
       };
@@ -21906,9 +21976,13 @@ export interface operations {
               authorName: string | null;
               body: string;
               attachments: {
+                objectId: string | null;
                 name: string;
                 size: number;
                 type: string;
+                /** @enum {string} */
+                status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+                url: string | null;
               }[];
               /** Format: date-time */
               createdAt: string;

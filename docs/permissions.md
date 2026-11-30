@@ -144,6 +144,8 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 | `files.clinic_asset.read` | Ver logotipo e imagens da clínica | platform, organization, unit (clinic) |  |  |
 | `files.upload.start` | Enviar arquivos (o tipo de arquivo também é verificado) | platform, organization, unit (clinic), own records |  |  |
 | `files.link.create` | Gerar links temporários de arquivos (o tipo de arquivo também é verificado) | platform, organization, unit (clinic), own records |  |  |
+| `files.support_attachment.upload` | Anexar arquivos aos chamados de suporte | platform, organization, unit (clinic) |  |  |
+| `files.support_attachment.read` | Ver os anexos dos chamados de suporte | platform, organization, unit (clinic) |  |  |
 
 ## patients
 
@@ -329,6 +331,8 @@ Acesso completo à organização e a todas as unidades.
 - `billing.subscription.manage` — organization
 - `support.ticket.read` — organization
 - `support.ticket.create` — organization
+- `files.support_attachment.upload` — organization
+- `files.support_attachment.read` — organization
 
 ### Gerente da unidade (`unit_manager`, organization)
 
@@ -580,6 +584,8 @@ Opera clínicas, planos e a equipe da plataforma.
 - `platform.queue.manage` — platform
 - `support.ticket.read` — platform
 - `support.ticket.create` — platform
+- `files.support_attachment.upload` — platform
+- `files.support_attachment.read` — platform
 - `platform.ticket.read` — platform
 - `platform.ticket.reply` — platform
 - `platform.ticket.manage` — platform

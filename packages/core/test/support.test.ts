@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { withContext } from '@af/db';
@@ -89,7 +90,7 @@ describe('a clinic opens a ticket from the help page', () => {
   it('creates it with the category’s priority, context, diagnostics and a named owner', async () => {
     const cats = await call<{ items: { id: string; name: string }[] }>(h, 'support.category.list', {}, { session: owner, tenant: { orgId } });
     expect(cats.items.map((c) => c.name)).toContain('WhatsApp');
-    ticket = await call<Ticket>(h, 'support.ticket.create', { categoryId, subject: 'Conexão do WhatsApp pendente', body: 'Queremos usar nosso próprio número no WhatsApp, mas a conexão fica "pendente".', attachments: [{ name: 'print.png', size: 2048, type: 'image/png' }] }, { session: owner, tenant: { orgId } });
+    ticket = await call<Ticket>(h, 'support.ticket.create', { categoryId, subject: 'Conexão do WhatsApp pendente', body: 'Queremos usar nosso próprio número no WhatsApp, mas a conexão fica "pendente".' }, { session: owner, tenant: { orgId } });
     expect(ticket).toMatchObject({ status: 'open', priority: 'high', canReply: true, canRate: false });
     expect(ticket.assigneeName).not.toBeNull();
     const d = await call<Detail>(h, 'platform.ticket.get', { ticketId: ticket.id }, { session: carla });
@@ -357,5 +358,61 @@ describe('AI-suggested replies (a person decides)', () => {
     expect(s.sla.find((x) => x.priority === 'low')?.configured).toBe(false);
     expect(s.config.autoSuggestOnNewTicket).toBe(true);
     await expectCode(call(h, 'platform.support.settings_save', { sla: [] }, { session: tiago }), 'permission_denied');
+  });
+});
+
+describe('attachments are files of the platform storage', () => {
+  const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');
+  const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), randomBytes(2000)]);
+  type Att = { objectId: string | null; name: string; size: number; type: string; status: string; url: string | null };
+
+  async function upload(s: Session, org: string, kind = 'support_attachment', name = 'print.png'): Promise<string> {
+    const c = await call<{ uploadId: string }>(h, 'uploads.create', { kind, contentType: 'image/png', byteSize: PNG.length, sha256: sha(PNG), metadata: { name } }, { session: s, tenant: { orgId: org } });
+    const part = await call<{ partNumber: number; etag: string; sha256: string }>(h, 'uploads.parts.put', { uploadId: c.uploadId, partNumber: 1, sha256: sha(PNG) }, { session: s, tenant: { orgId: org }, rawBody: PNG });
+    const done = await call<{ objectId: string }>(h, 'uploads.complete', { uploadId: c.uploadId, parts: [part] }, { session: s, tenant: { orgId: org } });
+    return done.objectId;
+  }
+  const markAvailable = (objectId: string) =>
+    withContext(h.services.db, { scope: 'system' }, (tx) => tx.execute(sql`update stored_objects set status = 'available', content_type = 'image/png' where id = ${objectId}`));
+
+  it('attaches an uploaded file to a ticket and a reply; the clinic and the Founder get signed links once it is scanned', async () => {
+    const objectId = await upload(owner, orgId);
+    const t = await call<Ticket & { messages: { attachments: Att[] }[] }>(h, 'support.ticket.create', { subject: 'Erro ao salvar', body: 'Segue o print.', attachments: [{ objectId }] }, { session: owner, tenant: { orgId } });
+    expect(t.messages[0]!.attachments).toEqual([{ objectId, name: 'print.png', size: PNG.length, type: 'image/png', status: 'processing', url: null }]);
+    await markAvailable(objectId);
+    const again = await call<{ messages: { attachments: Att[] }[] }>(h, 'support.ticket.get', { ticketId: t.id }, { session: owner, tenant: { orgId } });
+    expect(again.messages[0]!.attachments[0]!.status).toBe('available');
+    expect(again.messages[0]!.attachments[0]!.url).toMatch(new RegExp(`^/v1/files/${objectId}/content\\?v=original&exp=\\d+&sig=[0-9a-f]{64}$`));
+    const d = await call<{ attachments: Att[]; messages: { attachments: Att[] }[] }>(h, 'platform.ticket.get', { ticketId: t.id }, { session: carla });
+    expect(d.attachments[0]).toMatchObject({ objectId, status: 'available' });
+    expect(d.messages[0]!.attachments[0]!.url).toMatch(/^\/v1\/files\//);
+    const second = await upload(owner, orgId, 'support_attachment', 'log.png');
+    const replied = await call<{ messages: { attachments: Att[] }[] }>(h, 'support.ticket.reply', { ticketId: t.id, body: 'Mais um print.', attachments: [{ objectId: second }] }, { session: owner, tenant: { orgId } });
+    expect(replied.messages.at(-1)!.attachments).toMatchObject([{ objectId: second, name: 'log.png', status: 'processing', url: null }]);
+  });
+
+  it('refuses another organization’s file, a file of another kind and another person’s file', async () => {
+    const foreign = await upload(otherOwner, otherOrgId);
+    await expectCode(call(h, 'support.ticket.create', { subject: 'Anexo alheio', body: 'x', attachments: [{ objectId: foreign }] }, { session: owner, tenant: { orgId } }), 'not_found');
+    const logo = await upload(owner, orgId, 'clinic_asset');
+    await expectCode(call(h, 'support.ticket.create', { subject: 'Tipo errado', body: 'x', attachments: [{ objectId: logo }] }, { session: owner, tenant: { orgId } }), 'validation_failed');
+    // A colleague in the same organization cannot attach the owner's upload.
+    const inv = await call<{ link: string }>(
+      h,
+      'team.invitation.create',
+      {
+        email: 'colega@aurora.com.br',
+        clinicIds: [],
+        grants: ['support.ticket.read', 'support.ticket.create', 'files.upload.start', 'files.support_attachment.upload'].map((permissionKey) => ({ permissionKey, scopeType: 'organization' })),
+      },
+      { session: owner, tenant: { orgId } },
+    );
+    await accept(inv.link, 'Colega Aurora');
+    const colleague = await signIn(h, 'colega@aurora.com.br');
+    const mine = await upload(owner, orgId);
+    await expectCode(call(h, 'support.ticket.create', { subject: 'Anexo de outra pessoa', body: 'x', attachments: [{ objectId: mine }] }, { session: colleague, tenant: { orgId } }), 'not_found');
+    const own = await upload(colleague, orgId);
+    const ok = await call<{ messages: { attachments: Att[] }[] }>(h, 'support.ticket.create', { subject: 'Meu anexo', body: 'x', attachments: [{ objectId: own }] }, { session: colleague, tenant: { orgId } });
+    expect(ok.messages[0]!.attachments[0]!.objectId).toBe(own);
   });
 });

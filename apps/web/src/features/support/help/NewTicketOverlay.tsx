@@ -8,6 +8,8 @@ import type { MessageKey } from '@/i18n';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
 import { ActionError, WithOverlay, fieldError } from '../../founder/shared';
+import type { UploadedFile } from '../../network/useUpload';
+import { AttachmentPicker } from '../AttachmentPicker';
 import { PRIORITIES, type HelpCategory } from '../types';
 
 /** The help page's query string, kept when an overlay closes (law 11). */
@@ -31,6 +33,7 @@ export function NewTicketOverlay({ mode, categories }: { mode: 'intercepted' | '
   const [priority, setPriority] = useState<string>('');
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
+  const [files, setFiles] = useState<UploadedFile[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const formId = 'support-new-ticket';
@@ -75,7 +78,7 @@ export function NewTicketOverlay({ mode, categories }: { mode: 'intercepted' | '
                       body: {
                         subject: subject.trim(),
                         body: body.trim(),
-                        attachments: [],
+                        attachments: files.map((f) => ({ objectId: f.objectId })),
                         ...(categoryId ? { categoryId } : {}),
                         ...(priority ? { priority: priority as 'low' | 'normal' | 'high' | 'urgent' } : {}),
                       },
@@ -104,7 +107,9 @@ export function NewTicketOverlay({ mode, categories }: { mode: 'intercepted' | '
             <Field label={t('support.new.message')} required error={fieldError(t, error, 'body')}>
               <Textarea value={body} rows={6} maxLength={20_000} onChange={(e) => setBody(e.target.value)} />
             </Field>
-            <p className="muted small">{t('support.new.attachmentsSoon')}</p>
+            <Field label={t('support.attach.label')} optional>
+              <AttachmentPicker files={files} onChange={setFiles} disabled={busy} />
+            </Field>
             <ActionError error={error} />
           </form>
         )}

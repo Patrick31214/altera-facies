@@ -6,6 +6,7 @@ import type { ActionContext } from '../actions/types';
 import { AppError } from '../errors';
 import type { Locale } from '../i18n/index';
 import { publishedArticle, publishedCount, searchArticles } from '../support/kb';
+import { resolveSupportAttachments, supportAttachmentsOut } from '../support/files';
 import { bodyAad, commentAad, createTicket, customerReply, userNames } from '../support/service';
 import { notifyNetwork } from '../network/notify';
 import { S, iso, isoOrNull, pageLimit, pageOutput, readCursor, requireActor, zId, zIso, zLocale, zPageInput } from './shared';
@@ -17,7 +18,17 @@ const orgScope = (ctx: { tenant: { orgId: string | null; clinicId: string | null
 
 export const zPriority = z.enum(['low', 'normal', 'high', 'urgent']);
 export const zTicketStatus = z.enum(['open', 'pending_customer', 'pending_internal', 'resolved', 'closed']);
-export const zAttachment = z.object({ name: z.string().trim().min(1).max(200), size: z.number().int().min(0).max(50 * 1024 * 1024), type: z.string().max(100) });
+/** An attachment as shown: the file's state and a short-lived signed URL (null until it is available). */
+export const zAttachment = z.object({
+  objectId: zId().nullable(),
+  name: z.string(),
+  size: z.number().int(),
+  type: z.string(),
+  status: z.enum(['processing', 'available', 'quarantined', 'rejected', 'missing']),
+  url: z.string().nullable(),
+});
+/** A file uploaded through the platform's uploads (kind `support_attachment`) by the same person. */
+export const zAttachmentRef = z.object({ objectId: zId() });
 const zBody = () => z.string().trim().min(1).max(20_000);
 
 const zCategory = z.object({ id: zId(), key: z.string(), name: z.string(), description: z.string().nullable(), defaultPriority: zPriority });
@@ -107,15 +118,16 @@ export async function publicMessages(ctx: Pick<ActionContext, 'tx' | 'services'>
     .where(and(eq(supportMessages.ticketId, ticketId), isNull(supportMessages.deletedAt), includeInternal ? undefined : eq(supportMessages.visibility, 'public')))
     .orderBy(asc(supportMessages.createdAt), asc(supportMessages.id));
   const names = await userNames(ctx.tx, rows.map((r) => r.authorUserId));
+  const files = await supportAttachmentsOut(ctx, rows.map((r) => r.attachments));
   return Promise.all(
-    rows.map(async (m) => ({
+    rows.map(async (m, i) => ({
       id: m.id,
       authorType: m.authorType,
       authorUserId: m.authorUserId,
       authorName: m.authorUserId ? (names.get(m.authorUserId) ?? null) : null,
       visibility: m.visibility,
       body: await ctx.services.crypto.decrypt(m.bodyCiphertext, bodyAad(m.id)),
-      attachments: m.attachments,
+      attachments: files[i]!,
       macroId: m.macroId,
       suggestionId: m.suggestionId,
       createdAt: iso(m.createdAt),
@@ -153,12 +165,13 @@ export const createClinicTicket = defineAction({
     priority: zPriority.optional(),
     subject: z.string().trim().min(3).max(200),
     body: zBody(),
-    /** Metadata of files the person will attach (the files go to the platform's object storage). */
-    attachments: z.array(zAttachment).max(10).default([]),
+    /** Files uploaded first through the platform's uploads (kind `support_attachment`). */
+    attachments: z.array(zAttachmentRef).max(10).default([]),
   }),
   output: zClinicTicket.extend({ messages: z.array(zPublicMessage) }),
   handler: async (ctx, input) => {
     const actor = requireActor(ctx);
+    const attachments = await resolveSupportAttachments(ctx.tx, ctx.tenant.orgId, actor.userId, input.attachments);
     const t = await createTicket(ctx.tx, ctx.services, {
       organizationId: ctx.tenant.orgId,
       clinicId: ctx.tenant.clinicId,
@@ -169,7 +182,7 @@ export const createClinicTicket = defineAction({
       subject: input.subject,
       body: input.body,
       locale: ctx.locale,
-      attachments: input.attachments,
+      attachments,
     });
     const [out] = await clinicTicketsOut(ctx, [t]);
     await ctx.audit({ action: 'support.ticket.create', targetType: 'support_ticket', targetId: t.id, after: { number: t.number, priority: t.priority, categoryId: t.categoryId } });
@@ -243,11 +256,13 @@ export const replyClinicTicket = defineAction({
   scope: (_i, ctx) => orgScope(ctx),
   audit: 'mutation',
   ai: 'propose',
-  input: z.object({ ticketId: zId(), body: zBody(), attachments: z.array(zAttachment).max(10).default([]) }),
+  input: z.object({ ticketId: zId(), body: zBody(), attachments: z.array(zAttachmentRef).max(10).default([]) }),
   output: zClinicTicket.extend({ messages: z.array(zPublicMessage) }),
   handler: async (ctx, input) => {
     const t = await clinicTicket(ctx, input.ticketId, true);
-    const after = await customerReply(ctx.tx, ctx.services, t, { body: input.body, authorUserId: requireActor(ctx).userId, attachments: input.attachments });
+    const actor = requireActor(ctx);
+    const attachments = await resolveSupportAttachments(ctx.tx, t.organizationId, actor.userId, input.attachments);
+    const after = await customerReply(ctx.tx, ctx.services, t, { body: input.body, authorUserId: actor.userId, attachments });
     await ctx.audit({ action: 'support.ticket.reply', targetType: 'support_ticket', targetId: t.id, before: { status: t.status }, after: { status: after.status } });
     const [out] = await clinicTicketsOut(ctx, [after]);
     return { ...out!, messages: (await publicMessages(ctx, t.id)).map(stripInternal) };

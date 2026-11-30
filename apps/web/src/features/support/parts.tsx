@@ -45,6 +45,55 @@ export function Paragraphs({ text }: { text: string }) {
   );
 }
 
+/** Sizes in the reader's locale ("1,2 MB"). */
+export function useBytes() {
+  const { locale } = useApp();
+  return (n: number) => {
+    const units = ['byte', 'kilobyte', 'megabyte'] as const;
+    let v = n;
+    let i = 0;
+    while (v >= 1024 && i < units.length - 1) {
+      v /= 1024;
+      i++;
+    }
+    return new Intl.NumberFormat(locale, { style: 'unit', unit: units[i], unitDisplay: 'short', maximumFractionDigits: i ? 1 : 0 }).format(v);
+  };
+}
+
+export interface ShownAttachment {
+  readonly objectId: string | null;
+  readonly name: string;
+  readonly size: number;
+  readonly status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+  readonly url: string | null;
+}
+
+/** A message's attachments: a link once the file was scanned, its state otherwise. */
+export function AttachmentList({ items }: { items: readonly ShownAttachment[] }) {
+  const { t } = useApp();
+  const bytes = useBytes();
+  if (!items.length) return null;
+  return (
+    <ul className="sp-attachments" aria-label={t('support.attach.list')}>
+      {items.map((a, i) => (
+        <li key={a.objectId ?? `${a.name}-${String(i)}`} className="sp-attachment">
+          {a.url ? (
+            <a href={a.url} target="_blank" rel="noopener noreferrer" download={a.name}>
+              {a.name}
+            </a>
+          ) : (
+            <span>{a.name}</span>
+          )}
+          <span className="muted small">
+            {bytes(a.size)}
+            {a.status !== 'available' && ` · ${t(`support.attach.status.${a.status}`)}`}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function durationLabel(seconds: number, locale: string): string {
   if (seconds < 3600) {
     const m = Math.floor(seconds / 60);

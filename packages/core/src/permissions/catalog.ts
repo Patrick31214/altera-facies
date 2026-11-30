@@ -129,6 +129,8 @@ const DEFS: Def[] = [
   // Support center and help
   ['support.ticket.read', [P, O, C], L('Ver os chamados de suporte da clínica', 'View the clinic’s support tickets', 'Ver las solicitudes de soporte de la clínica')],
   ['support.ticket.create', [P, O, C], L('Abrir chamados e responder ao suporte', 'Open tickets and reply to support', 'Abrir solicitudes y responder al soporte')],
+  ['files.support_attachment.upload', [P, O, C], L('Anexar arquivos aos chamados de suporte', 'Attach files to support tickets', 'Adjuntar archivos a las solicitudes de soporte')],
+  ['files.support_attachment.read', [P, O, C], L('Ver os anexos dos chamados de suporte', 'View support ticket attachments', 'Ver los adjuntos de las solicitudes de soporte')],
   ['help.article.read', [OWN], L('Ler a central de ajuda', 'Read the help center', 'Leer el centro de ayuda'), { selfService: true }],
   ['platform.ticket.read', [P], L('Ver a fila de atendimento', 'View the support queue', 'Ver la cola de atención')],
   ['platform.ticket.reply', [P], L('Responder chamados', 'Reply to tickets', 'Responder solicitudes')],

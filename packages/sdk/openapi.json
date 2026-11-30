@@ -48058,25 +48058,53 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "objectId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "name": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 200
+                            "type": "string"
                           },
                           "size": {
                             "type": "integer",
-                            "minimum": 0,
-                            "maximum": 52428800
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
                           },
                           "type": {
+                            "type": "string"
+                          },
+                          "status": {
                             "type": "string",
-                            "maxLength": 100
+                            "enum": [
+                              "processing",
+                              "available",
+                              "quarantined",
+                              "rejected",
+                              "missing"
+                            ]
+                          },
+                          "url": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
+                          "objectId",
                           "name",
                           "size",
-                          "type"
+                          "type",
+                          "status",
+                          "url"
                         ],
                         "additionalProperties": false
                       }
@@ -48185,25 +48213,53 @@
                             "items": {
                               "type": "object",
                               "properties": {
+                                "objectId": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
                                 "name": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 200
+                                  "type": "string"
                                 },
                                 "size": {
                                   "type": "integer",
-                                  "minimum": 0,
-                                  "maximum": 52428800
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
                                 },
                                 "type": {
+                                  "type": "string"
+                                },
+                                "status": {
                                   "type": "string",
-                                  "maxLength": 100
+                                  "enum": [
+                                    "processing",
+                                    "available",
+                                    "quarantined",
+                                    "rejected",
+                                    "missing"
+                                  ]
+                                },
+                                "url": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 }
                               },
                               "required": [
+                                "objectId",
                                 "name",
                                 "size",
-                                "type"
+                                "type",
+                                "status",
+                                "url"
                               ],
                               "additionalProperties": false
                             }
@@ -48754,25 +48810,53 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "objectId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "name": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 200
+                            "type": "string"
                           },
                           "size": {
                             "type": "integer",
-                            "minimum": 0,
-                            "maximum": 52428800
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
                           },
                           "type": {
+                            "type": "string"
+                          },
+                          "status": {
                             "type": "string",
-                            "maxLength": 100
+                            "enum": [
+                              "processing",
+                              "available",
+                              "quarantined",
+                              "rejected",
+                              "missing"
+                            ]
+                          },
+                          "url": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
+                          "objectId",
                           "name",
                           "size",
-                          "type"
+                          "type",
+                          "status",
+                          "url"
                         ],
                         "additionalProperties": false
                       }
@@ -48881,25 +48965,53 @@
                             "items": {
                               "type": "object",
                               "properties": {
+                                "objectId": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
                                 "name": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 200
+                                  "type": "string"
                                 },
                                 "size": {
                                   "type": "integer",
-                                  "minimum": 0,
-                                  "maximum": 52428800
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
                                 },
                                 "type": {
+                                  "type": "string"
+                                },
+                                "status": {
                                   "type": "string",
-                                  "maxLength": 100
+                                  "enum": [
+                                    "processing",
+                                    "available",
+                                    "quarantined",
+                                    "rejected",
+                                    "missing"
+                                  ]
+                                },
+                                "url": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 }
                               },
                               "required": [
+                                "objectId",
                                 "name",
                                 "size",
-                                "type"
+                                "type",
+                                "status",
+                                "url"
                               ],
                               "additionalProperties": false
                             }
@@ -49737,25 +49849,53 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "objectId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "name": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 200
+                            "type": "string"
                           },
                           "size": {
                             "type": "integer",
-                            "minimum": 0,
-                            "maximum": 52428800
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
                           },
                           "type": {
+                            "type": "string"
+                          },
+                          "status": {
                             "type": "string",
-                            "maxLength": 100
+                            "enum": [
+                              "processing",
+                              "available",
+                              "quarantined",
+                              "rejected",
+                              "missing"
+                            ]
+                          },
+                          "url": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
+                          "objectId",
                           "name",
                           "size",
-                          "type"
+                          "type",
+                          "status",
+                          "url"
                         ],
                         "additionalProperties": false
                       }
@@ -49864,25 +50004,53 @@
                             "items": {
                               "type": "object",
                               "properties": {
+                                "objectId": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
                                 "name": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 200
+                                  "type": "string"
                                 },
                                 "size": {
                                   "type": "integer",
-                                  "minimum": 0,
-                                  "maximum": 52428800
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
                                 },
                                 "type": {
+                                  "type": "string"
+                                },
+                                "status": {
                                   "type": "string",
-                                  "maxLength": 100
+                                  "enum": [
+                                    "processing",
+                                    "available",
+                                    "quarantined",
+                                    "rejected",
+                                    "missing"
+                                  ]
+                                },
+                                "url": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 }
                               },
                               "required": [
+                                "objectId",
                                 "name",
                                 "size",
-                                "type"
+                                "type",
+                                "status",
+                                "url"
                               ],
                               "additionalProperties": false
                             }
@@ -50358,25 +50526,53 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "objectId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "name": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 200
+                            "type": "string"
                           },
                           "size": {
                             "type": "integer",
-                            "minimum": 0,
-                            "maximum": 52428800
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
                           },
                           "type": {
+                            "type": "string"
+                          },
+                          "status": {
                             "type": "string",
-                            "maxLength": 100
+                            "enum": [
+                              "processing",
+                              "available",
+                              "quarantined",
+                              "rejected",
+                              "missing"
+                            ]
+                          },
+                          "url": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
+                          "objectId",
                           "name",
                           "size",
-                          "type"
+                          "type",
+                          "status",
+                          "url"
                         ],
                         "additionalProperties": false
                       }
@@ -50485,25 +50681,53 @@
                             "items": {
                               "type": "object",
                               "properties": {
+                                "objectId": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
                                 "name": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 200
+                                  "type": "string"
                                 },
                                 "size": {
                                   "type": "integer",
-                                  "minimum": 0,
-                                  "maximum": 52428800
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
                                 },
                                 "type": {
+                                  "type": "string"
+                                },
+                                "status": {
                                   "type": "string",
-                                  "maxLength": 100
+                                  "enum": [
+                                    "processing",
+                                    "available",
+                                    "quarantined",
+                                    "rejected",
+                                    "missing"
+                                  ]
+                                },
+                                "url": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 }
                               },
                               "required": [
+                                "objectId",
                                 "name",
                                 "size",
-                                "type"
+                                "type",
+                                "status",
+                                "url"
                               ],
                               "additionalProperties": false
                             }
@@ -51022,25 +51246,53 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "objectId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "name": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 200
+                            "type": "string"
                           },
                           "size": {
                             "type": "integer",
-                            "minimum": 0,
-                            "maximum": 52428800
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
                           },
                           "type": {
+                            "type": "string"
+                          },
+                          "status": {
                             "type": "string",
-                            "maxLength": 100
+                            "enum": [
+                              "processing",
+                              "available",
+                              "quarantined",
+                              "rejected",
+                              "missing"
+                            ]
+                          },
+                          "url": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
+                          "objectId",
                           "name",
                           "size",
-                          "type"
+                          "type",
+                          "status",
+                          "url"
                         ],
                         "additionalProperties": false
                       }
@@ -51149,25 +51401,53 @@
                             "items": {
                               "type": "object",
                               "properties": {
+                                "objectId": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
                                 "name": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 200
+                                  "type": "string"
                                 },
                                 "size": {
                                   "type": "integer",
-                                  "minimum": 0,
-                                  "maximum": 52428800
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
                                 },
                                 "type": {
+                                  "type": "string"
+                                },
+                                "status": {
                                   "type": "string",
-                                  "maxLength": 100
+                                  "enum": [
+                                    "processing",
+                                    "available",
+                                    "quarantined",
+                                    "rejected",
+                                    "missing"
+                                  ]
+                                },
+                                "url": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 }
                               },
                               "required": [
+                                "objectId",
                                 "name",
                                 "size",
-                                "type"
+                                "type",
+                                "status",
+                                "url"
                               ],
                               "additionalProperties": false
                             }
@@ -51684,25 +51964,53 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "objectId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "name": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 200
+                            "type": "string"
                           },
                           "size": {
                             "type": "integer",
-                            "minimum": 0,
-                            "maximum": 52428800
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
                           },
                           "type": {
+                            "type": "string"
+                          },
+                          "status": {
                             "type": "string",
-                            "maxLength": 100
+                            "enum": [
+                              "processing",
+                              "available",
+                              "quarantined",
+                              "rejected",
+                              "missing"
+                            ]
+                          },
+                          "url": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
+                          "objectId",
                           "name",
                           "size",
-                          "type"
+                          "type",
+                          "status",
+                          "url"
                         ],
                         "additionalProperties": false
                       }
@@ -51811,25 +52119,53 @@
                             "items": {
                               "type": "object",
                               "properties": {
+                                "objectId": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
                                 "name": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 200
+                                  "type": "string"
                                 },
                                 "size": {
                                   "type": "integer",
-                                  "minimum": 0,
-                                  "maximum": 52428800
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
                                 },
                                 "type": {
+                                  "type": "string"
+                                },
+                                "status": {
                                   "type": "string",
-                                  "maxLength": 100
+                                  "enum": [
+                                    "processing",
+                                    "available",
+                                    "quarantined",
+                                    "rejected",
+                                    "missing"
+                                  ]
+                                },
+                                "url": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 }
                               },
                               "required": [
+                                "objectId",
                                 "name",
                                 "size",
-                                "type"
+                                "type",
+                                "status",
+                                "url"
                               ],
                               "additionalProperties": false
                             }
@@ -52319,25 +52655,53 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "objectId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "name": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 200
+                            "type": "string"
                           },
                           "size": {
                             "type": "integer",
-                            "minimum": 0,
-                            "maximum": 52428800
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
                           },
                           "type": {
+                            "type": "string"
+                          },
+                          "status": {
                             "type": "string",
-                            "maxLength": 100
+                            "enum": [
+                              "processing",
+                              "available",
+                              "quarantined",
+                              "rejected",
+                              "missing"
+                            ]
+                          },
+                          "url": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
+                          "objectId",
                           "name",
                           "size",
-                          "type"
+                          "type",
+                          "status",
+                          "url"
                         ],
                         "additionalProperties": false
                       }
@@ -52446,25 +52810,53 @@
                             "items": {
                               "type": "object",
                               "properties": {
+                                "objectId": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
                                 "name": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 200
+                                  "type": "string"
                                 },
                                 "size": {
                                   "type": "integer",
-                                  "minimum": 0,
-                                  "maximum": 52428800
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
                                 },
                                 "type": {
+                                  "type": "string"
+                                },
+                                "status": {
                                   "type": "string",
-                                  "maxLength": 100
+                                  "enum": [
+                                    "processing",
+                                    "available",
+                                    "quarantined",
+                                    "rejected",
+                                    "missing"
+                                  ]
+                                },
+                                "url": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 }
                               },
                               "required": [
+                                "objectId",
                                 "name",
                                 "size",
-                                "type"
+                                "type",
+                                "status",
+                                "url"
                               ],
                               "additionalProperties": false
                             }
@@ -52981,25 +53373,53 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "objectId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "name": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 200
+                            "type": "string"
                           },
                           "size": {
                             "type": "integer",
-                            "minimum": 0,
-                            "maximum": 52428800
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
                           },
                           "type": {
+                            "type": "string"
+                          },
+                          "status": {
                             "type": "string",
-                            "maxLength": 100
+                            "enum": [
+                              "processing",
+                              "available",
+                              "quarantined",
+                              "rejected",
+                              "missing"
+                            ]
+                          },
+                          "url": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
+                          "objectId",
                           "name",
                           "size",
-                          "type"
+                          "type",
+                          "status",
+                          "url"
                         ],
                         "additionalProperties": false
                       }
@@ -53108,25 +53528,53 @@
                             "items": {
                               "type": "object",
                               "properties": {
+                                "objectId": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
                                 "name": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 200
+                                  "type": "string"
                                 },
                                 "size": {
                                   "type": "integer",
-                                  "minimum": 0,
-                                  "maximum": 52428800
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
                                 },
                                 "type": {
+                                  "type": "string"
+                                },
+                                "status": {
                                   "type": "string",
-                                  "maxLength": 100
+                                  "enum": [
+                                    "processing",
+                                    "available",
+                                    "quarantined",
+                                    "rejected",
+                                    "missing"
+                                  ]
+                                },
+                                "url": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 }
                               },
                               "required": [
+                                "objectId",
                                 "name",
                                 "size",
-                                "type"
+                                "type",
+                                "status",
+                                "url"
                               ],
                               "additionalProperties": false
                             }
@@ -63066,25 +63514,14 @@
                     "items": {
                       "type": "object",
                       "properties": {
-                        "name": {
+                        "objectId": {
                           "type": "string",
-                          "minLength": 1,
-                          "maxLength": 200
-                        },
-                        "size": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 52428800
-                        },
-                        "type": {
-                          "type": "string",
-                          "maxLength": 100
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         }
                       },
                       "required": [
-                        "name",
-                        "size",
-                        "type"
+                        "objectId"
                       ]
                     }
                   }
@@ -63281,25 +63718,53 @@
                             "items": {
                               "type": "object",
                               "properties": {
+                                "objectId": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
                                 "name": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 200
+                                  "type": "string"
                                 },
                                 "size": {
                                   "type": "integer",
-                                  "minimum": 0,
-                                  "maximum": 52428800
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
                                 },
                                 "type": {
+                                  "type": "string"
+                                },
+                                "status": {
                                   "type": "string",
-                                  "maxLength": 100
+                                  "enum": [
+                                    "processing",
+                                    "available",
+                                    "quarantined",
+                                    "rejected",
+                                    "missing"
+                                  ]
+                                },
+                                "url": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 }
                               },
                               "required": [
+                                "objectId",
                                 "name",
                                 "size",
-                                "type"
+                                "type",
+                                "status",
+                                "url"
                               ],
                               "additionalProperties": false
                             }
@@ -63839,25 +64304,53 @@
                             "items": {
                               "type": "object",
                               "properties": {
+                                "objectId": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
                                 "name": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 200
+                                  "type": "string"
                                 },
                                 "size": {
                                   "type": "integer",
-                                  "minimum": 0,
-                                  "maximum": 52428800
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
                                 },
                                 "type": {
+                                  "type": "string"
+                                },
+                                "status": {
                                   "type": "string",
-                                  "maxLength": 100
+                                  "enum": [
+                                    "processing",
+                                    "available",
+                                    "quarantined",
+                                    "rejected",
+                                    "missing"
+                                  ]
+                                },
+                                "url": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 }
                               },
                               "required": [
+                                "objectId",
                                 "name",
                                 "size",
-                                "type"
+                                "type",
+                                "status",
+                                "url"
                               ],
                               "additionalProperties": false
                             }
@@ -64223,25 +64716,14 @@
                     "items": {
                       "type": "object",
                       "properties": {
-                        "name": {
+                        "objectId": {
                           "type": "string",
-                          "minLength": 1,
-                          "maxLength": 200
-                        },
-                        "size": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 52428800
-                        },
-                        "type": {
-                          "type": "string",
-                          "maxLength": 100
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         }
                       },
                       "required": [
-                        "name",
-                        "size",
-                        "type"
+                        "objectId"
                       ]
                     }
                   }
@@ -64437,25 +64919,53 @@
                             "items": {
                               "type": "object",
                               "properties": {
+                                "objectId": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
                                 "name": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 200
+                                  "type": "string"
                                 },
                                 "size": {
                                   "type": "integer",
-                                  "minimum": 0,
-                                  "maximum": 52428800
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
                                 },
                                 "type": {
+                                  "type": "string"
+                                },
+                                "status": {
                                   "type": "string",
-                                  "maxLength": 100
+                                  "enum": [
+                                    "processing",
+                                    "available",
+                                    "quarantined",
+                                    "rejected",
+                                    "missing"
+                                  ]
+                                },
+                                "url": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
                                 }
                               },
                               "required": [
+                                "objectId",
                                 "name",
                                 "size",
-                                "type"
+                                "type",
+                                "status",
+                                "url"
                               ],
                               "additionalProperties": false
                             }

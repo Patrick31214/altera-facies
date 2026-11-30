@@ -17,7 +17,7 @@ const overviewHref = (country: string | null) => (country ? `/founder?pais=${cou
 export function CountryChips({ data }: { data: NetworkOverview }) {
   const { t } = useApp();
   if (data.countries.length < 2 && !data.country) return null;
-  const chips = [{ code: null as string | null, label: t('fnet.allCountries') }, ...data.countries.map((c) => ({ code: c.code as string | null, label: c.code }))];
+  const chips = [{ code: null as string | null, label: t('fnet.allCountries') }, ...data.countries.map((c) => ({ code: c.code, label: c.code }))];
   return (
     <nav className="fnet-chips" aria-label={t('fnet.countries')}>
       {chips.map((c) => {
