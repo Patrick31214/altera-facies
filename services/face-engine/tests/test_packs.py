@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import warnings
 import zipfile
 from pathlib import Path
 
@@ -23,8 +24,10 @@ def zip_dir(root: Path, *, prefix: str = "", extra: dict[str, bytes] | None = No
         for p in sorted(root.rglob("*")):
             if p.is_file():
                 zf.write(p, prefix + p.relative_to(root).as_posix())
-        for name, data in (extra or {}).items():
-            zf.writestr(name, data)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", UserWarning)  # some tests write a duplicate entry on purpose
+            for name, data in (extra or {}).items():
+                zf.writestr(name, data)
     return buf.getvalue()
 
 
