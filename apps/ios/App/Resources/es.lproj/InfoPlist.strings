@@ -1,0 +1,5 @@
+/* Permission texts (Spanish). */
+"NSCameraUsageDescription" = "La cámara (incluida la cámara TrueDepth) se usa solo en las funciones clínicas: escaneo 3D del rostro, fotos estandarizadas, espejo AR y fotos de complicaciones. Los datos faciales nunca se usan para publicidad y solo salen del dispositivo cuando usted los envía, con el consentimiento del paciente.";
+"NSMicrophoneUsageDescription" = "El micrófono se usa para dictar la historia clínica en Voice Clinic, para preguntar al Copilot por voz y para narrar videos explicativos que usted decide enviar al paciente.";
+"NSSpeechRecognitionUsageDescription" = "El reconocimiento de voz convierte su dictado en texto en el propio dispositivo, sin enviar el audio a servidores.";
+"NSFaceIDUsageDescription" = "Face ID protege el uso de sus passkeys para iniciar sesión de forma segura.";

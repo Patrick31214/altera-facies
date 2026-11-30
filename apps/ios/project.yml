@@ -1,0 +1,122 @@
+# XcodeGen spec. The .xcodeproj is generated (never committed):
+#   brew install xcodegen && xcodegen generate
+# The product name shown to users comes from Config/Brand.xcconfig (BRAND_NAME);
+# target and scheme names stay neutral so the brand can change without renames.
+name: ProfessionalApp
+
+options:
+  # Bundle identifiers come from Config/Signing.xcconfig (BUNDLE_ID_PREFIX).
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: pt-BR
+  createIntermediateGroups: true
+  groupSortPosition: top
+  generateEmptyDirectories: false
+  transitivelyLinkDependencies: false
+
+configFiles:
+  Debug: Config/Debug.xcconfig
+  Release: Config/Release.xcconfig
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: NO
+
+packages:
+  Core:
+    path: Packages/Core
+  DesignSystem:
+    path: Packages/DesignSystem
+  Networking:
+    path: Packages/Networking
+  Auth:
+    path: Packages/Auth
+  FaceScan:
+    path: Packages/FaceScan
+  ARMirror:
+    path: Packages/ARMirror
+  VoiceClinic:
+    path: Packages/VoiceClinic
+  EmergencyAssist:
+    path: Packages/EmergencyAssist
+  Copilot:
+    path: Packages/Copilot
+
+targets:
+  ProfessionalApp:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: App/Sources
+      - path: App/Resources
+    settings:
+      base:
+        INFOPLIST_FILE: App/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ""
+        PRODUCT_NAME: ProfessionalApp
+        CODE_SIGN_ENTITLEMENTS: ""
+    dependencies:
+      - package: Core
+      - package: DesignSystem
+      - package: Networking
+      - package: Auth
+      - package: FaceScan
+      - package: ARMirror
+      - package: VoiceClinic
+      - package: EmergencyAssist
+      - package: Copilot
+
+  ProfessionalAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: AppTests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).professional.tests
+    dependencies:
+      # Package modules are imported through the host app (no second copy).
+      - target: ProfessionalApp
+
+  ProfessionalAppUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: AppUITests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).professional.uitests
+        TEST_TARGET_NAME: ProfessionalApp
+    dependencies:
+      - target: ProfessionalApp
+
+schemes:
+  ProfessionalApp:
+    build:
+      targets:
+        ProfessionalApp: all
+        ProfessionalAppTests: [test]
+        ProfessionalAppUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: true
+      coverageTargets:
+        - ProfessionalApp
+      targets:
+        - name: ProfessionalAppTests
+        - name: ProfessionalAppUITests
+    archive:
+      config: Release

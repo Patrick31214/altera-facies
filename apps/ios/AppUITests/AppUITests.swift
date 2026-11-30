@@ -1,0 +1,177 @@
+import XCTest
+
+/// End-to-end UI tests on the Simulator (mock API, in-memory Keychain). The
+/// camera, TrueDepth and speech are unavailable in the Simulator, so those
+/// screens are checked for their honest "unavailable" state.
+final class AppUITests: XCTestCase {
+    override func setUp() {
+        continueAfterFailure = false
+    }
+
+    @MainActor
+    func launch(_ extra: [String] = []) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing"] + extra
+        app.launch()
+        return app
+    }
+
+    @MainActor
+    func screenshot(_ app: XCUIApplication, _ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    @MainActor
+    func testSignInRequiresSecondFactor() {
+        let app = launch()
+        let email = app.textFields["auth-email"]
+        XCTAssertTrue(email.waitForExistence(timeout: 10))
+        screenshot(app, "01-sign-in")
+        email.tap()
+        email.typeText("marina@aurora.dev")
+        let password = app.secureTextFields["auth-password"]
+        password.tap()
+        password.typeText("Aurora#2026")
+        app.buttons["auth-submit"].tap()
+        XCTAssertTrue(app.textFields["otp-field"].waitForExistence(timeout: 10), "2FA is mandatory")
+        screenshot(app, "02-two-factor")
+        app.textFields["otp-field"].typeText("000000")
+        XCTAssertTrue(app.descendants(matching: .any)["auth-error"].waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    func testTodayShowsSessionsAndOpensTheSessionSheet() {
+        let app = launch(["-ui-signed-in"])
+        let helena = app.buttons["session-Helena Duarte"]
+        XCTAssertTrue(helena.waitForExistence(timeout: 15))
+        XCTAssertTrue(app.descendants(matching: .any)["demo-badge"].exists, "the mock API is always labelled")
+        screenshot(app, "03-today")
+        helena.tap()
+        XCTAssertTrue(app.buttons["action-scan"].waitForExistence(timeout: 10))
+        screenshot(app, "04-session")
+    }
+
+    @MainActor
+    func testScanScreenIsHonestWithoutTrueDepth() {
+        let app = launch(["-ui-signed-in"])
+        let helena = app.buttons["session-Helena Duarte"]
+        XCTAssertTrue(helena.waitForExistence(timeout: 15))
+        helena.tap()
+        app.buttons["action-scan"].tap()
+        let record = app.buttons["scan-record"]
+        XCTAssertTrue(record.waitForExistence(timeout: 10))
+        screenshot(app, "05-scan")
+        record.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["scan-unavailable"].waitForExistence(timeout: 10))
+        screenshot(app, "06-scan-unavailable")
+    }
+
+    @MainActor
+    func testEmergencyRecordsStepsWithTimer() {
+        let app = launch(["-ui-signed-in"])
+        let open = app.buttons["open-emergency"]
+        XCTAssertTrue(open.waitForExistence(timeout: 15))
+        open.tap()
+        XCTAssertTrue(app.staticTexts["emergency-timer"].waitForExistence(timeout: 10))
+        let step = app.buttons["emergency-step-stop"]
+        XCTAssertTrue(step.waitForExistence(timeout: 10))
+        step.tap()
+        XCTAssertTrue(app.buttons["emergency-call"].exists)
+        screenshot(app, "07-emergency")
+    }
+
+    @MainActor
+    func testVoiceClinicScreen() {
+        let app = launch(["-ui-signed-in"])
+        let helena = app.buttons["session-Helena Duarte"]
+        XCTAssertTrue(helena.waitForExistence(timeout: 15))
+        helena.tap()
+        app.buttons["action-voice"].tap()
+        XCTAssertTrue(app.buttons["voice-mic"].waitForExistence(timeout: 10))
+        screenshot(app, "08-voice")
+    }
+
+    @MainActor
+    func testCopilotAnswersAndAsksForConfirmation() {
+        let app = launch(["-ui-signed-in"])
+        XCTAssertTrue(app.buttons["session-Helena Duarte"].waitForExistence(timeout: 15), "Today did not load")
+        if app.tabBars.firstMatch.exists {
+            // iPhone: the tab title is "Copilot" in every language.
+            app.tabBars.buttons["Copilot"].tap()
+        } else {
+            // iPad: the row's identifier also reaches its hidden icon, so tap the part that takes touches.
+            let row = app.descendants(matching: .any).matching(identifier: "sidebar-copilot")
+            XCTAssertTrue(row.firstMatch.waitForExistence(timeout: 10), "no Copilot row in the sidebar")
+            (row.allElementsBoundByIndex.first(where: { $0.isHittable }) ?? row.firstMatch).tap()
+        }
+        // A vertical TextField is exposed as a text view, so match the identifier on any element type.
+        let input = app.descendants(matching: .any).matching(identifier: "copilot-input").firstMatch
+        XCTAssertTrue(input.waitForExistence(timeout: 10), "the Copilot input is missing")
+        input.tap()
+        input.typeText("Tenho estoque para amanhã?")
+        let send = app.buttons["copilot-send"]
+        XCTAssertTrue(send.isEnabled, "the send button stays disabled after typing")
+        send.tap()
+        let proposal = app.buttons.matching(identifier: "copilot-proposal").firstMatch
+        XCTAssertTrue(proposal.waitForExistence(timeout: 10),
+                      "no proposal after asking about stock; buttons: \(app.buttons.allElementsBoundByIndex.map { $0.identifier.isEmpty ? $0.label : $0.identifier })")
+        screenshot(app, "09-copilot")
+        proposal.tap()
+        XCTAssertTrue(app.buttons["copilot-confirm"].waitForExistence(timeout: 10), "nothing runs without confirmation")
+        screenshot(app, "10-copilot-confirm")
+    }
+
+    @MainActor
+    func testDynamicTypeAccessibilitySizes() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing", "-ui-signed-in", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        XCTAssertTrue(app.buttons["session-Helena Duarte"].waitForExistence(timeout: 15))
+        screenshot(app, "11-today-ax-xxxl")
+    }
+
+    @MainActor
+    func testAccessibilityAudit() throws {
+        guard #available(iOS 17.0, *) else { return }
+        let app = launch(["-ui-signed-in"])
+        XCTAssertTrue(app.buttons["session-Helena Duarte"].waitForExistence(timeout: 15))
+        let tabBar = app.tabBars.firstMatch
+        let tabBarFrame = tabBar.exists ? tabBar.frame : .null
+        var issues: [String] = []
+        try app.performAccessibilityAudit(for: [.dynamicType, .sufficientElementDescription, .hitRegion]) { issue in
+            // System tab bar items don't grow with Dynamic Type (they show the Large Content Viewer
+            // instead): outside the app's control.
+            if let element = issue.element, element.elementType == .tabBar || (!tabBarFrame.isNull && tabBarFrame.contains(element.frame)) {
+                return true
+            }
+            issues.append(Self.describe(issue))
+            return true
+        }
+        // One failure that names every element, so the CI log shows what to fix.
+        XCTAssertTrue(issues.isEmpty, "accessibility audit: \(issues.joined(separator: " || "))")
+    }
+
+    @MainActor
+    func testEveryTextStylePassesTheDynamicTypeAudit() throws {
+        guard #available(iOS 17.0, *) else { return }
+        let app = launch(["-ui-type-specimen"])
+        XCTAssertTrue(app.staticTexts["specimen-body"].waitForExistence(timeout: 15), "the type specimen did not open")
+        var issues: [String] = []
+        try app.performAccessibilityAudit(for: .dynamicType) { issue in
+            issues.append(Self.describe(issue))
+            return true
+        }
+        XCTAssertTrue(issues.isEmpty, "text styles that fail the Dynamic Type audit: \(issues.joined(separator: " || "))")
+    }
+
+    @available(iOS 17.0, *)
+    @MainActor
+    private static func describe(_ issue: XCUIAccessibilityAuditIssue) -> String {
+        let what = "\(issue.compactDescription) (\(issue.detailedDescription))".replacingOccurrences(of: "\n", with: " ")
+        guard let element = issue.element else { return "\(what) [no element]" }
+        return "\(what) [type \(element.elementType.rawValue), id '\(element.identifier)', label '\(element.label)', frame \(element.frame)]"
+    }
+}

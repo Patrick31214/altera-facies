@@ -1,0 +1,123 @@
+name: iOS
+
+on:
+  push:
+    paths:
+      - "apps/ios/**"
+      - ".github/workflows/ios.yml"
+  pull_request:
+    paths:
+      - "apps/ios/**"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: apps/ios
+
+jobs:
+  logic-linux:
+    name: Logic tests (Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.2-noble
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift version
+        run: swift --version
+      - name: Package logic tests
+        run: ./scripts/test-linux.sh
+
+  packages:
+    name: Packages (iOS Simulator)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select the newest stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Tools
+        run: |
+          xcodebuild -version
+          command -v xcbeautify >/dev/null || brew install xcbeautify
+      - name: Pick simulator
+        id: sim
+        run: |
+          udid=$(./scripts/select-simulator.py iphone)
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+      - name: Build and test every package
+        run: ./scripts/test-packages.sh "${{ steps.sim.outputs.udid }}" "$PWD/build/results"
+      - name: Upload results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-results
+          path: apps/ios/build/results
+          retention-days: 7
+
+  app:
+    name: App (generate, build, unit + UI tests)
+    runs-on: macos-latest
+    timeout-minutes: 75
+    needs: packages
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [iphone, ipad]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select the newest stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Install XcodeGen
+        run: |
+          brew install xcodegen
+          command -v xcbeautify >/dev/null || brew install xcbeautify
+          xcodegen --version
+      - name: Generate the Xcode project
+        run: xcodegen generate --spec project.yml
+      - name: Pick simulator
+        id: sim
+        run: |
+          udid=$(./scripts/select-simulator.py ${{ matrix.family }})
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+      - name: Boot the simulator before the tests (a cold device times out the first app launch)
+        run: xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b
+      - name: Build for testing (no code signing)
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project ProfessionalApp.xcodeproj \
+            -scheme ProfessionalApp \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build/DerivedData \
+            -skipPackagePluginValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            | xcbeautify --renderer github-actions
+      - name: Unit and UI tests
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building \
+            -project ProfessionalApp.xcodeproj \
+            -scheme ProfessionalApp \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build/DerivedData \
+            -resultBundlePath build/AppTests-${{ matrix.family }}.xcresult \
+            | xcbeautify --renderer github-actions
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-results-${{ matrix.family }}
+          path: apps/ios/build/AppTests-${{ matrix.family }}.xcresult
+          retention-days: 7
