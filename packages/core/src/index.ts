@@ -52,3 +52,5 @@ export {
 export { chargeOut, zCharge } from './domain/payments';
 export * from './billing/hooks';
 export * from './network/notify';
+export * from './support/index';
+export { autoSuggestNewTickets } from './domain/support-platform';

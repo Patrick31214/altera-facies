@@ -24,6 +24,8 @@ import {
 import { mfaTotpFactors, newId, users, withContext } from '@af/db';
 import { eq } from 'drizzle-orm';
 import { cliRuntime } from './runtime-lite';
+// Build 4
+import { seedSupport } from './seed-support';
 
 if (process.env.NODE_ENV === 'production' || process.env.APP_ENV === 'production') {
   console.error('Refusing to seed: this is a production environment. Seeds are for development only.');
@@ -199,6 +201,9 @@ if (already.rows.length) {
     const id = await withContext(rt.db, { scope: 'system' }, (tx) => findUserIdByEmail(tx, rt.crypto, email));
     if (id) await enrollDevTotp(id);
   }
+
+  // Build 4: support center (categories, SLAs, macros, help articles, the support roster).
+  await seedSupport(run, await withContext(rt.db, { scope: 'system' }, (tx) => findUserIdByEmail(tx, rt.crypto, 'suporte@altera.local')));
 
   // ── Subscription with the founder promo ─────────────────────────────────────────
   await run('platform.subscription.create', { organizationId: orgId, planId: pro.id, billingCycle: 'monthly', promoCode: 'FUNDADOR30', startTrial: false });
