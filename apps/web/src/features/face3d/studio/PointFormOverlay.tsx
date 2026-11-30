@@ -7,6 +7,7 @@ import { useApp } from '@/lib/app-context';
 import {
   PRODUCT_LABEL_PREFIX,
   type PlannedPointView,
+  type PointSide,
   type ProductKind,
   type QuantityUnit,
   type SurfaceAnchor,
@@ -50,12 +51,30 @@ interface Draft {
   techniqueId: string;
   muscleId: string;
   depthMm: number | null;
+  /** Treatment region of the clinical record (when the mapping offers them), its side, and whether it was chosen. */
+  treatmentId: string;
+  side: PointSide;
+  treatmentChosen: boolean;
+}
+
+const SIDES: readonly PointSide[] = ['left', 'right', 'bilateral', 'midline'];
+
+/** The suggestion for a picked surface region, kept only when it names one of the mapping's regions. */
+function suggestion(
+  mapping: StudioMapping,
+  faceRegionId: string | null,
+  kind: ProductKind,
+): { treatmentId: string; side: PointSide } {
+  const s = mapping.suggestTreatmentRegion?.(faceRegionId, kind) ?? null;
+  if (!s || !mapping.treatmentRegions?.some((r) => r.id === s.regionId)) return { treatmentId: NONE, side: 'midline' };
+  return { treatmentId: s.regionId, side: s.side };
 }
 
 function initialDraft(
   point: PlannedPointView | null,
   anchor: SurfaceAnchor | null,
   mapping: StudioMapping,
+  faceRegionId: string | null,
 ): Draft {
   if (point) {
     const product = mapping.products.find(
@@ -72,6 +91,9 @@ function initialDraft(
       techniqueId: mapping.techniques.find((d) => d.label === point.technique)?.id ?? NONE,
       muscleId: point.targetMuscleId ?? NONE,
       depthMm: point.anchor.depthMm,
+      treatmentId: mapping.treatmentRegions?.some((r) => r.id === point.regionId) ? point.regionId : NONE,
+      side: point.side ?? 'midline',
+      treatmentChosen: true,
     };
   }
   const kind: ProductKind = 'toxin';
@@ -86,6 +108,8 @@ function initialDraft(
     techniqueId: NONE,
     muscleId: NONE,
     depthMm: anchor?.depthMm ?? 0,
+    ...suggestion(mapping, faceRegionId, kind),
+    treatmentChosen: false,
   };
 }
 
@@ -114,7 +138,11 @@ function PointForm({
   const { t } = useApp();
   const { intlLocale } = useUiText();
   const toast = useToast();
-  const [draft, setDraft] = useState<Draft>(() => initialDraft(point, anchor, mapping));
+  // For a new point `regionId` is the picked surface region; for an edited one it is the point's own region.
+  const [draft, setDraft] = useState<Draft>(() => initialDraft(point, anchor, mapping, mode === 'new' ? regionId : null));
+  const treatmentRegions = mapping.treatmentRegions ?? null;
+  const treatment = treatmentRegions?.find((r) => r.id === draft.treatmentId) ?? null;
+  const treatmentMissing = treatmentRegions !== null && treatment === null;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [attempted, setAttempted] = useState(false);
@@ -134,7 +162,7 @@ function PointForm({
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setAttempted(true);
-    if (!anchor || quantityInvalid || productMissing || busy) return;
+    if (!anchor || quantityInvalid || productMissing || treatmentMissing || busy) return;
     const depthMm = Math.max(0, draft.depthMm ?? 0);
     const lot = product?.lots.find((l) => l.id === draft.lotId) ?? null;
     const values: PointFormValues = {
@@ -149,6 +177,9 @@ function PointForm({
       targetMuscleId: draft.muscleId === NONE ? null : draft.muscleId,
       depthMm,
       regionId,
+      treatmentRegion: treatment
+        ? { regionId: treatment.id, side: treatment.lateralised ? (draft.side === 'midline' ? 'bilateral' : draft.side) : 'midline' }
+        : null,
     };
     setBusy(true);
     setError(null);
@@ -237,6 +268,8 @@ function PointForm({
                 productId: first?.id ?? NONE,
                 lotId: first?.lots[0]?.id ?? NONE,
                 unit: first?.unit ?? DEFAULT_UNIT[kind],
+                // The suggestion depends on the product (toxin around the eyes: crow's feet; filler: tear trough).
+                ...(draft.treatmentChosen || mode !== 'new' ? {} : suggestion(mapping, regionId, kind)),
               });
             }}
             options={PRODUCT_KIND_ORDER.map((k) => ({
@@ -245,6 +278,39 @@ function PointForm({
             }))}
           />
         </Field>
+        {treatmentRegions && (
+          <div className="studio-form__row">
+            <Field
+              label={t('face3dPages.point.treatmentRegion')}
+              error={attempted && treatmentMissing ? t('face3dPages.point.treatmentRegionRequired') : undefined}
+              hint={!draft.treatmentChosen && treatment ? t('face3dPages.point.suggested') : undefined}
+              required
+            >
+              <Select
+                value={treatment ? treatment.id : ''}
+                onValueChange={(id) => {
+                  const next = treatmentRegions.find((r) => r.id === id);
+                  set({
+                    treatmentId: id,
+                    treatmentChosen: true,
+                    side: next?.lateralised ? (draft.side === 'midline' ? 'bilateral' : draft.side) : 'midline',
+                  });
+                }}
+                options={treatmentRegions.map((r) => ({ value: r.id, label: r.label }))}
+              />
+            </Field>
+            <Field label={t('face3dPages.point.side')} disabled={!treatment?.lateralised}>
+              <Select<PointSide>
+                value={treatment?.lateralised ? draft.side : 'midline'}
+                onValueChange={(side) => set({ side, treatmentChosen: true })}
+                options={SIDES.filter((x) => (treatment?.lateralised ? x !== 'midline' : x === 'midline')).map((x) => ({
+                  value: x,
+                  label: t(`face3dPages.side.${x}`),
+                }))}
+              />
+            </Field>
+          </div>
+        )}
         <Field
           label={t('studio.form.product')}
           error={attempted && productMissing ? t('studio.form.productRequired') : undefined}

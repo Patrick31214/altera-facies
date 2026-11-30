@@ -1,0 +1,275 @@
+/*
+ * Pages of the 3D modules (Studio, Face AI, AR mirror, 3D from photos). Colours are --af-* variables only.
+ * The Studio and the mirror take the whole main area (no page padding); the search pages use the usual page grid.
+ */
+
+/* Full-bleed theatre inside the clinic shell (cancels the main area's padding). */
+.f3p-theatre {
+  --studio-height: 100dvh;
+  --studio-bottom-inset: env(safe-area-inset-bottom, 0px);
+  margin: -20px -28px -32px;
+  min-height: 100dvh;
+}
+
+@media (max-width: 899px) {
+  .f3p-theatre {
+    margin: -14px -16px -24px;
+  }
+}
+
+.f3p-mirror {
+  position: relative;
+  height: 100dvh;
+}
+
+/* The page's floating panels over the Studio viewport (processing, new 3D, record). */
+.f3p-aside {
+  position: absolute;
+  bottom: 16px;
+  left: 12px;
+  z-index: 3;
+  display: grid;
+  gap: 8px;
+  width: min(320px, calc(100% - 24px));
+  pointer-events: none;
+}
+
+.f3p-aside > * {
+  pointer-events: auto;
+}
+
+@media (max-width: 1199px) {
+  .f3p-aside {
+    top: 56px;
+    bottom: auto;
+  }
+}
+
+@media (max-width: 599px) {
+  .f3p-aside {
+    right: 8px;
+    left: 8px;
+    width: auto;
+  }
+}
+
+.f3p-aside__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.f3p-progress {
+  display: grid;
+  gap: 6px;
+  font-size: var(--af-fs-xs);
+}
+
+.f3p-progress__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.f3p-muted {
+  margin: 0;
+  color: var(--af-text-muted);
+  font-size: var(--af-fs-xs);
+}
+
+.f3p-cost {
+  margin: 0;
+  color: var(--af-text-muted);
+  font-size: var(--af-fs-2xs);
+}
+
+/* Patient search (sheet and pages). */
+.f3p-search {
+  display: grid;
+  gap: 12px;
+}
+
+.f3p-results {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.f3p-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 1px solid var(--af-border);
+  border-radius: var(--af-radius-md, 12px);
+  background: var(--af-surface);
+  color: inherit;
+  text-decoration: none;
+}
+
+.f3p-result:hover {
+  background: var(--af-surface-2);
+}
+
+.f3p-result:focus-visible {
+  outline: 2px solid var(--af-focus);
+  outline-offset: 2px;
+}
+
+.f3p-result__text {
+  display: grid;
+  min-width: 0;
+}
+
+.f3p-result__name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.f3p-result__meta {
+  color: var(--af-text-muted);
+  font-size: var(--af-fs-xs);
+}
+
+/* Forms in sheets (record review, plan draft, evolution choice). */
+.f3p-form {
+  display: grid;
+  gap: 14px;
+}
+
+.f3p-app {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--af-border);
+  border-radius: var(--af-radius-md, 12px);
+}
+
+.f3p-app__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.f3p-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.f3p-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 44px;
+  font-size: var(--af-fs-sm);
+}
+
+.f3p-check input {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+}
+
+.f3p-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.f3p-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--af-border);
+  border-radius: var(--af-radius-md, 12px);
+  cursor: pointer;
+}
+
+.f3p-choice input {
+  width: 18px;
+  height: 18px;
+}
+
+/* 3D from photos and standardized photos: the steps around the guided capture. */
+.f3p-flow {
+  display: grid;
+  gap: 14px;
+}
+
+.f3p-flow--page {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.f3p-step {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--af-border);
+  border-radius: var(--af-radius-md, 12px);
+  background: var(--af-surface);
+}
+
+.f3p-step__title {
+  margin: 0;
+  font-size: var(--af-fs-md, 1rem);
+  font-weight: 600;
+}
+
+.f3p-gate {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.f3p-gate li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Face AI page. */
+.f3p-faceai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.f3p-banner {
+  margin: 0 0 14px;
+}
+
+.f3p-plan-total {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+}
+
+/* The guided capture fills a page on its own; inside a sheet or under a page title it takes only its height. */
+.f3p-flow .fc {
+  min-height: 0;
+  border-radius: var(--af-radius-md, 12px);
+}
+
+/* Over the AR mirror: under its top bar, out of the face's way. */
+.f3p-aside--mirror {
+  top: 72px;
+  bottom: auto;
+  width: min(280px, calc(100% - 24px));
+}

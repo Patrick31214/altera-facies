@@ -61,6 +61,8 @@ export interface ArMirrorPlan {
   readonly points: readonly PlannedPointView[];
   /** The "Por que aqui?" note shown when no point is selected. */
   readonly whyNote?: string;
+  /** Label of a point's region that is not one of the head's surface regions (clinical treatment regions). */
+  readonly regionLabel?: (regionId: string) => string | null;
 }
 
 export interface ArMirrorConsent {
@@ -446,7 +448,10 @@ export function ArMirror({
                           {p.label}
                         </span>
                         <span>
-                          {isRegion(p.regionId) ? t(regionKey(p.regionId)) : p.regionId} · {quantity(p)}
+                          {isRegion(p.regionId)
+                            ? t(regionKey(p.regionId))
+                            : (plannedPoints.regionLabel?.(p.regionId) ?? p.regionId)}{' '}
+                          · {quantity(p)}
                         </span>
                       </button>
                     </li>

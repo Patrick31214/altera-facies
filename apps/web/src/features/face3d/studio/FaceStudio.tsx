@@ -254,10 +254,11 @@ export function FaceStudio(props: FaceStudioProps) {
     (id: string) =>
       regionLabel(t, id, (rid) => {
         const region = headInfo?.regions?.regions.find((r) => r.id === rid);
-        if (!region) return null;
-        return (region.label as Record<string, string | undefined>)[locale] ?? region.label['pt-BR'];
+        if (region) return (region.label as Record<string, string | undefined>)[locale] ?? region.label['pt-BR'];
+        // Points planned on the clinical record's treatment regions carry those ids.
+        return mapping.treatmentRegions?.find((r) => r.id === rid)?.label ?? null;
       }),
-    [t, headInfo, locale],
+    [t, headInfo, locale, mapping.treatmentRegions],
   );
   const muscleName = useCallback(
     (id: string) => mapping.muscles.find((m) => m.id === id)?.label ?? null,
@@ -699,6 +700,7 @@ export function FaceStudio(props: FaceStudioProps) {
             <div className="studio-bottom-float">
               <FaceSelector sources={sources} active={activeSource} onChange={onSourceChange} />
             </div>
+            {props.viewportAside}
             {simulating && <SimulationWatermark placement="tiled" className="studio-watermark" />}
             {simulating && <span className="studio-watermark-band">{ui.t.simulation.watermark}</span>}
             {shownStructure && (

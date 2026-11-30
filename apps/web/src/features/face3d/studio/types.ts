@@ -1,7 +1,9 @@
+import type { ReactNode } from 'react';
 import type {
   FaceSourceId,
   LayerId,
   PlannedPointView,
+  PointSide,
   ProductKind,
   QuantityUnit,
   StudioHead,
@@ -52,6 +54,14 @@ export interface StudioChoice {
   readonly label: string;
 }
 
+/** A treatment region of the clinical record ("glabella", "crows_feet"…), with its label. */
+export interface StudioTreatmentRegion {
+  readonly id: string;
+  readonly label: string;
+  /** Has a left and a right side (else always on the midline). */
+  readonly lateralised: boolean;
+}
+
 export interface StudioHistoryEntry {
   readonly id: string;
   /** ISO 8601 time. */
@@ -81,6 +91,16 @@ export interface StudioMapping {
   readonly depths: readonly StudioChoice[];
   readonly techniques: readonly StudioChoice[];
   readonly muscles: readonly StudioChoice[];
+  /**
+   * Treatment regions of the clinical record. When present, the point form asks for the region and side (suggested
+   * from the picked surface region) and the points' `regionId` is one of these ids.
+   */
+  readonly treatmentRegions?: readonly StudioTreatmentRegion[];
+  /** The suggested treatment region for a point picked on a surface region of the head. */
+  readonly suggestTreatmentRegion?: (
+    faceRegionId: string | null,
+    kind: ProductKind,
+  ) => { readonly regionId: string; readonly side: PointSide } | null;
 }
 
 export interface PointFormValues {
@@ -97,6 +117,8 @@ export interface PointFormValues {
   readonly depthMm: number;
   /** Face region of the anchor, when the head has a region map. */
   readonly regionId: string | null;
+  /** The treatment region and side chosen in the form (when the mapping has `treatmentRegions`). */
+  readonly treatmentRegion?: { readonly regionId: string; readonly side: PointSide } | null;
 }
 
 export interface StudioSafetyItem {
@@ -161,7 +183,8 @@ export interface FaceStudioProps {
   readonly onSaveMap?: () => Promise<void> | void;
   readonly onPresent?: () => void;
   readonly onCompareSessions?: () => void;
-  readonly safety: { readonly items: readonly StudioSafetyItem[]; readonly emergencyHref: string } | null;
+  /** `emergencyHref` null: no emergency protocol page on this surface (the button is not shown). */
+  readonly safety: { readonly items: readonly StudioSafetyItem[]; readonly emergencyHref: string | null } | null;
   /** Where the clinical checklist is completed (pill link when something is pending). */
   readonly checklistHref?: string;
   readonly timeline: readonly StudioTimelineItem[];
@@ -169,6 +192,8 @@ export interface FaceStudioProps {
   readonly permissions: StudioPermissions;
   /** The AR mirror for this patient (null when not available on this device). */
   readonly arHref: string | null;
+  /** The page's own floating content over the viewport (processing progress, "Novo 3D por fotos"). */
+  readonly viewportAside?: ReactNode;
 }
 
 export type { LayerId };

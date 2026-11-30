@@ -265,7 +265,7 @@ function Totals({
 
 export interface SafetyCardProps {
   readonly items: readonly StudioSafetyItem[];
-  readonly emergencyHref: string;
+  readonly emergencyHref: string | null;
 }
 
 /** "SEGURANÇA DESTA SESSÃO": the checklist items and the way into Emergency Assist. */
@@ -310,16 +310,18 @@ export function SafetyCard({ items, emergencyHref }: SafetyCardProps) {
           );
         })}
       </ul>
-      <Button
-        href={emergencyHref}
-        variant="danger"
-        size="sm"
-        fullWidth
-        className="studio-emergency"
-        leadingIcon={<Icon icon={Siren} size={16} />}
-      >
-        {t('studio.safety.emergency')}
-      </Button>
+      {emergencyHref && (
+        <Button
+          href={emergencyHref}
+          variant="danger"
+          size="sm"
+          fullWidth
+          className="studio-emergency"
+          leadingIcon={<Icon icon={Siren} size={16} />}
+        >
+          {t('studio.safety.emergency')}
+        </Button>
+      )}
     </GlassPanel>
   );
 }

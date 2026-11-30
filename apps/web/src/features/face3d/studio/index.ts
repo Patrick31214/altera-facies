@@ -18,6 +18,7 @@ export {
   type StudioSourceStatus,
   type StudioTab,
   type StudioTimelineItem,
+  type StudioTreatmentRegion,
 } from './types';
 export {
   SIMULATION_PROFILES,

@@ -89,6 +89,9 @@ export interface SurfaceAnchor {
   readonly depthMm: number;
 }
 
+/** Side of a treatment region (the subject's own left and right), as in the clinical record. */
+export type PointSide = 'left' | 'right' | 'bilateral' | 'midline';
+
 export interface PlannedPointView {
   readonly id: string;
   /** "T1", "F2"… (toxin points T, fillers F, biostimulator B, hyaluronidase H, other O). */
@@ -104,6 +107,8 @@ export interface PlannedPointView {
   /** Muscle this point treats (for "Por que aqui?"). */
   readonly targetMuscleId: string | null;
   readonly status: 'planned' | 'applied';
+  /** Side of the treatment region, when the point carries one (clinical records). */
+  readonly side?: PointSide;
 }
 
 /** Point colour per product family (clinical palette of the design system). */
