@@ -15,13 +15,16 @@ export interface ChargeRequest {
   readonly organizationId: string;
   readonly subscriptionId: string;
   readonly amountCents: number;
-  readonly currency: 'BRL';
+  /** ISO 4217 (Build 4: every currency). */
+  readonly currency: string;
   readonly description: string;
   readonly idempotencyKey: string;
 }
 
 export interface PaymentProvider {
   readonly id: string;
+  /** Build 4: the provider adapters of the payments layer (see packages/core/src/payments). */
+  gateway?(id: string): import('../payments/types').PaymentGateway | null;
   status(): Promise<PaymentProviderStatus>;
   /** Starts a charge; returns the provider reference. */
   charge(request: ChargeRequest): Promise<{ providerRef: string }>;

@@ -41,8 +41,9 @@ export const proposalsExpireHandler: JobHandler = async ({ services }) => ({ exp
 export const ENCRYPTED_COLUMNS: readonly [table: string, column: string, aadColumn: string][] = [
   ['users', 'email_ciphertext', 'email'],
   ['users', 'phone_ciphertext', 'phone'],
-  ['organizations', 'cnpj_ciphertext', 'cnpj'],
-  ['clinics', 'cnpj_ciphertext', 'cnpj'],
+  // Build 4 (migration 0100): the CNPJ columns became the generic tax-ID columns; the AAD label stays 'cnpj'.
+  ['organizations', 'tax_id_ciphertext', 'cnpj'],
+  ['clinics', 'tax_id_ciphertext', 'cnpj'],
   ['clinics', 'phone_ciphertext', 'phone'],
   ['invitations', 'email_ciphertext', 'email'],
   ['mfa_totp_factors', 'secret_ciphertext', 'secret'],

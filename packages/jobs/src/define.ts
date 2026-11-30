@@ -21,6 +21,8 @@ export const QUEUES = [
   'media',
   'clinical',
   'messaging',
+  /* Build 4 */ 'payments',
+  'network',
 ] as const;
 export type QueueName = (typeof QUEUES)[number];
 export const DEAD_LETTER_QUEUE = 'dead-letter';

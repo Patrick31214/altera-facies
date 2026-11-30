@@ -37,3 +37,8 @@ export type OrganizationDetail = Get<'/founder/organizations/{organizationId}'>;
 export type SubscriptionOverrides = Get<'/founder/subscriptions/{subscriptionId}/overrides'>;
 export type OrgClinics = Get<'/org/clinics'>;
 export type OrgEntitlements = Get<'/org/entitlements'>;
+
+// Build 4 — countries
+export type CountryList = Get<'/founder/countries'>;
+export type CountryRow = CountryList['items'][number];
+export type FounderCountry = Get<'/founder/countries/{countryCode}'>;

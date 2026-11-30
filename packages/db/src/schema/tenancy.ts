@@ -1,16 +1,17 @@
-import { boolean, char, jsonb, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import { boolean, jsonb, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import { countryColumns } from './countries';
 import { bytea, standardColumns, tstz, type Locale, type ScopeType } from './_common';
 
 export const organizations = pgTable('organizations', {
   ...standardColumns(),
   name: text('name').notNull(),
   legalName: text('legal_name'),
-  cnpjCiphertext: text('cnpj_ciphertext'),
-  cnpjBidx: bytea('cnpj_bidx'),
   slug: text('slug').notNull(),
   status: text('status').$type<'active' | 'suspended'>().notNull().default('active'),
   timeZone: text('time_zone').notNull().default('America/Sao_Paulo'),
   locale: text('locale').$type<Locale>().notNull().default('pt-BR'),
+  // Build 4 (countries): ISO 3166-1 country, generic tax ID and postal address (migration 0100).
+  ...countryColumns(),
 });
 
 export const clinics = pgTable('clinics', {
@@ -18,16 +19,12 @@ export const clinics = pgTable('clinics', {
   organizationId: uuid('organization_id').notNull(),
   name: text('name').notNull(),
   slug: text('slug').notNull(),
-  cnpjCiphertext: text('cnpj_ciphertext'),
-  cnpjBidx: bytea('cnpj_bidx'),
   phoneCiphertext: text('phone_ciphertext'),
   phoneBidx: bytea('phone_bidx'),
   timeZone: text('time_zone').notNull().default('America/Sao_Paulo'),
-  addressLine: text('address_line'),
-  city: text('city'),
-  state: char('state', { length: 2 }),
-  cep: char('cep', { length: 8 }),
   status: text('status').$type<'active' | 'suspended'>().notNull().default('active'),
+  // Build 4 (countries): ISO 3166-1 country, generic tax ID and postal address (migration 0100).
+  ...countryColumns(),
 });
 
 export const memberships = pgTable('memberships', {

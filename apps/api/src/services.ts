@@ -1,7 +1,8 @@
 import {
   FieldEncryption,
-  NotConnectedPaymentProvider,
+  PaymentsRouter,
   PermissionEngine,
+  paymentsConfigFromEnv,
   SpendGuard,
   defaultCoreConfig,
   syncPermissionCatalog,
@@ -62,7 +63,8 @@ export async function createRuntime(env: ApiEnv, log: (msg: string, err?: unknow
     }),
     spend: new SpendGuard(database.db),
     challenges: new RedisChallengeStore(redis),
-    payments: new NotConnectedPaymentProvider(),
+    // Build 4: the payments layer; provider credentials come from the environment only.
+    payments: new PaymentsRouter(paymentsConfigFromEnv(process.env)),
     now: () => new Date(),
     storage: platform.storage,
     jobs: new QueueJobEnqueuer(queues),

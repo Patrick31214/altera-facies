@@ -13,6 +13,9 @@ import { teamActions } from './domain/team';
 import type { AnyAction } from './actions/types';
 // Build 2
 import { BUILD2_ACTIONS, bindBuild2Registry } from './domain/build2';
+// Build 4 — countries, payments, growth and network
+import { countryActions } from './domain/countries';
+import { paymentActions } from './domain/payments';
 
 /** The single registry of every capability in the system (law 9). */
 export function buildRegistry(): ActionRegistry {
@@ -31,6 +34,9 @@ export function buildRegistry(): ActionRegistry {
     ...aiActions,
     // Build 2: platform layer and clinic modules
     ...BUILD2_ACTIONS,
+    // Build 4 — countries, payments, growth and network
+    ...countryActions,
+    ...paymentActions,
   ] as unknown as AnyAction[];
   registry.register(...all);
   bindAiRegistry(registry);
