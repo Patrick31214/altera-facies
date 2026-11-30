@@ -50,7 +50,7 @@ public enum NacreTextStyle: String, CaseIterable, Sendable {
     case caption
     /// Inter Medium 12.
     case captionEmphasis
-    /// Inter SemiBold 11, upper case, tracked — section labels ("TRANSCRIÇÃO AO VIVO").
+    /// Inter SemiBold 11, tracked — section labels ("TRANSCRIÇÃO AO VIVO"). Use `OverlineText`, which upper-cases the string.
     case overline
     /// Inter SemiBold 15 — buttons.
     case button
@@ -102,7 +102,7 @@ public enum NacreTextStyle: String, CaseIterable, Sendable {
         }
     }
 
-    /// Letter spacing in points.
+    /// Letter spacing in points at the default text size; it scales with the text.
     public var tracking: Double {
         switch self {
         case .overline: return 1.1
@@ -111,6 +111,4 @@ public enum NacreTextStyle: String, CaseIterable, Sendable {
         default: return 0
         }
     }
-
-    public var uppercased: Bool { self == .overline }
 }

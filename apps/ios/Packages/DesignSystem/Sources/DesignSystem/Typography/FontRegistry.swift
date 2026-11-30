@@ -95,10 +95,11 @@ private struct NacreFontModifier: ViewModifier {
     let style: NacreTextStyle
 
     func body(content: Content) -> some View {
-        content
-            .font(NacreFonts.font(style, dynamicTypeSize: dynamicTypeSize))
-            .tracking(style.tracking)
-            .textCase(style.uppercased ? .uppercase : nil)
+        let font = NacreFonts.uiFont(style, sizeCategory: UIContentSizeCategory(dynamicTypeSize))
+        // Letter spacing grows with the text (em-based), like the font itself.
+        return content
+            .font(Font(font as CTFont))
+            .tracking(CGFloat(style.tracking) * font.pointSize / CGFloat(style.pointSize))
     }
 }
 

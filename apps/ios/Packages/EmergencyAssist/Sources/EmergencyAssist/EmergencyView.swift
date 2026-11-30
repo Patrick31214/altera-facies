@@ -100,7 +100,7 @@ public struct EmergencyView: View {
 
     private var timer: some View {
         VStack(spacing: 4) {
-            Text(L10n.tr("emergency.elapsed")).nacreFont(.overline).foregroundStyle(Color(NacrePalette.emergency.textSecondary))
+            OverlineText(L10n.tr("emergency.elapsed")).foregroundStyle(Color(NacrePalette.emergency.textSecondary))
             TimelineView(.periodic(from: .now, by: 1)) { _ in
                 Text(Formatting.elapsed(model.elapsed))
                     .nacreFont(.timer)

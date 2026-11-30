@@ -256,9 +256,12 @@ struct CopilotHost: View {
     @State private var copilot: CopilotModel?
 
     var body: some View {
-        Group {
+        ZStack {
             if let copilot {
                 CopilotView(model: copilot, toasts: model.toasts) { model.openRelativeLink($0) }
+            } else {
+                // The theatre background until the model exists: an empty view would never run `.task`.
+                Color(NacreTokens.Theatre.d0).ignoresSafeArea()
             }
         }
         .toolbar(.hidden, for: .navigationBar)

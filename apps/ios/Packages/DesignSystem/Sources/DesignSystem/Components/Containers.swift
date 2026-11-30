@@ -61,10 +61,24 @@ public struct SectionLabel: View {
     public var body: some View {
         HStack(spacing: 6) {
             if let icon { IconView(icon, size: 13) }
-            Text(title).nacreFont(.overline)
+            OverlineText(title)
         }
         .foregroundStyle(palette.tertiaryTextColor)
         .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// A small uppercase label (the overline style). The string itself is uppercased in the
+/// interface language, so VoiceOver and the Dynamic Type audit read exactly what is shown.
+public struct OverlineText: View {
+    let text: String
+
+    public init(_ text: String) {
+        self.text = text
+    }
+
+    public var body: some View {
+        Text(text.uppercased(with: Locale(identifier: MessageCatalog.current.locale))).nacreFont(.overline)
     }
 }
 

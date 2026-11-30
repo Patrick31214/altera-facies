@@ -158,7 +158,7 @@ struct EnrollmentStep: View {
                     Link(L10n.tr("auth.enroll.open_app"), destination: URL(string: enrollment.otpauthURI)!)
                         .nacreFont(.captionEmphasis)
                     VStack(spacing: 4) {
-                        Text(L10n.tr("auth.enroll.secret")).nacreFont(.overline)
+                        OverlineText(L10n.tr("auth.enroll.secret"))
                         Text(enrollment.secret.chunked(4)).nacreFont(.bodyEmphasis).monospaced().textSelection(.enabled)
                     }
                     Button {
