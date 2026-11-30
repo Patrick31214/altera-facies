@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { fromDecimal, header, providerFailure, providerRequest, safeEqual, toDecimalNumber, webhookInvalid, type FetchLike } from './http';
+import { fromDecimal, header, providerFailure, providerRequest, safeEqual, text, toDecimalNumber, webhookInvalid, type FetchLike } from './http';
 import type {
   AccountContext,
   AccountResult,
@@ -90,7 +90,7 @@ export class MercadoPagoGateway implements PaymentGateway {
   private tokenResult(t: Obj, now: number): AccountResult {
     return {
       accountRef: String(t.user_id),
-      credentials: { accessToken: String(t.access_token), refreshToken: String(t.refresh_token ?? ''), publicKey: String(t.public_key ?? '') },
+      credentials: { accessToken: String(t.access_token), refreshToken: text(t.refresh_token), publicKey: text(t.public_key) },
       credentialsExpiresAt: num(t.expires_in) ? new Date(now + (t.expires_in as number) * 1000) : null,
       status: 'active',
     };
@@ -114,7 +114,7 @@ export class MercadoPagoGateway implements PaymentGateway {
 
   async getConnectedAccount(account: AccountContext): Promise<AccountSnapshot> {
     const me = await this.call<Obj>('GET', '/users/me', { account });
-    const active = String(obj(me.status).site_status ?? 'active') === 'active';
+    const active = text(obj(me.status).site_status, 'active') === 'active';
     return { status: active ? 'active' : 'restricted', chargesEnabled: active, payoutsEnabled: active, requirements: active ? [] : ['seller:inactive'] };
   }
 
@@ -211,7 +211,7 @@ export class MercadoPagoGateway implements PaymentGateway {
 }
 
 function paymentSnapshot(p: Obj): ChargeSnapshot {
-  const currency = String(p.currency_id ?? 'BRL');
+  const currency = text(p.currency_id, 'BRL');
   const amount = fromDecimal(p.transaction_amount as number, currency);
   const refunded = fromDecimal((p.transaction_amount_refunded as number | undefined) ?? 0, currency);
   let status: ChargeStatus;
@@ -239,7 +239,7 @@ function paymentSnapshot(p: Obj): ChargeSnapshot {
     default:
       status = 'pending';
   }
-  const type = String(p.payment_type_id ?? '');
+  const type = text(p.payment_type_id);
   const fees = ((p.fee_details as Obj[] | undefined) ?? []).reduce((n, f) => n + fromDecimal(f.amount as number, currency), 0);
   return {
     providerChargeRef: String(p.id),

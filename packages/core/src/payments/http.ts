@@ -44,7 +44,8 @@ export function formEncode(value: Record<string, unknown>, prefix = ''): string[
     } else if (typeof v === 'object') {
       out.push(...formEncode(v as Record<string, unknown>, key));
     } else {
-      out.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(v as string | number | boolean))}`);
+      const scalar = typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean' ? String(v) : '';
+      out.push(`${encodeURIComponent(key)}=${encodeURIComponent(scalar)}`);
     }
   }
   return out;
@@ -59,7 +60,7 @@ export async function providerRequest<T>(fetchFn: FetchLike, provider: string, r
   let body: string | undefined;
   if (req.form) {
     headers['content-type'] = 'application/x-www-form-urlencoded';
-    body = formEncode(req.form as Record<string, unknown>).join('&');
+    body = formEncode(req.form).join('&');
   } else if (req.json !== undefined) {
     headers['content-type'] = 'application/json';
     body = JSON.stringify(req.json);
@@ -124,6 +125,11 @@ export function fromDecimal(value: number | string | null | undefined, currency:
   let minor = Number(intPart) * 10 ** d + Number(frac.slice(0, d) || '0');
   if (Number(frac[d] ?? '0') >= 5) minor += 1;
   return sign * minor;
+}
+
+/** A provider JSON field as text: strings and numbers only (never "[object Object]"). */
+export function text(v: unknown, fallback = ''): string {
+  return typeof v === 'string' ? v : typeof v === 'number' ? String(v) : fallback;
 }
 
 /** Constant-time string comparison for shared webhook secrets. */

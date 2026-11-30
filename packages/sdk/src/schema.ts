@@ -792,6 +792,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/org/billing/checkout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Assinar um plano e pagar pelo provedor do país
+     * @description Subscribe to a plan and pay through the country’s provider
+     */
+    post: operations['billingCheckoutCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/billing/checkout/preview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Simular a assinatura: preço, desconto, teste grátis e primeira cobrança
+     * @description Preview the subscription: price, discount, free trial and first charge
+     */
+    post: operations['billingCheckoutPreview'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/org/entitlements': {
     parameters: {
       query?: never;
@@ -812,6 +852,126 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/org/billing/invoices/{invoiceId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Uma fatura com o recibo
+     * @description An invoice with its receipt
+     */
+    get: operations['billingInvoiceGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/billing/invoices': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Faturas e recibos da assinatura
+     * @description Subscription invoices and receipts
+     */
+    get: operations['billingInvoiceList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/billing/invoices/{invoiceId}/pay': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Pagar agora uma fatura em aberto
+     * @description Pay an open invoice now
+     */
+    post: operations['billingInvoicePay'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/billing/plans': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Planos disponíveis no país da clínica, com preços na moeda do país
+     * @description Plans available in the clinic’s country, priced in its currency
+     */
+    get: operations['billingPlanCatalog'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/billing/subscription/cancel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Cancelar a assinatura no fim do período pago
+     * @description Cancel the subscription at the end of the paid period
+     */
+    post: operations['billingSubscriptionCancel'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/billing/subscription/change-plan': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Trocar de plano (vale a partir do próximo ciclo)
+     * @description Change plan (from the next cycle)
+     */
+    post: operations['billingSubscriptionChangePlan'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/org/subscription': {
     parameters: {
       query?: never;
@@ -824,6 +984,66 @@ export interface paths {
      * @description The organization’s subscription
      */
     get: operations['billingSubscriptionGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/billing/subscription/payment-method': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Abrir a página segura do provedor para trocar o cartão
+     * @description Open the provider’s secure page to change the card
+     */
+    post: operations['billingSubscriptionPaymentMethod'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/billing/subscription/resume': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Desfazer o cancelamento agendado
+     * @description Undo the scheduled cancellation
+     */
+    post: operations['billingSubscriptionResume'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/billing/subscription': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Assinatura, próxima cobrança e faturas em aberto
+     * @description Subscription, next charge and open invoices
+     */
+    get: operations['billingSubscriptionStatus'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1412,6 +1632,50 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/founder/billing/dunning': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Regras de cobrança, carência, suspensão e reativação
+     * @description Dunning, grace, suspension and reactivation rules
+     */
+    get: operations['platformDunningList'];
+    /**
+     * Definir as regras de cobrança (padrão ou de um país)
+     * @description Set the dunning rules (default or for a country)
+     */
+    put: operations['platformDunningSet'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/billing/dunning/{countryCode}/remove': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Voltar um país às regras padrão de cobrança
+     * @description Return a country to the default dunning rules
+     */
+    post: operations['platformDunningRemove'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/founder/flags': {
     parameters: {
       query?: never;
@@ -1466,6 +1730,86 @@ export interface paths {
      */
     put: operations['platformFlagUpsert'];
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/invoices/{invoiceId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Uma fatura de uma clínica
+     * @description A clinic’s invoice
+     */
+    get: operations['platformInvoiceGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/invoices': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Faturas de todas as clínicas
+     * @description Every clinic’s invoices
+     */
+    get: operations['platformInvoiceList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/invoices/{invoiceId}/mark-paid': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Dar baixa manual em uma fatura paga fora do provedor
+     * @description Settle an invoice paid outside the provider
+     */
+    post: operations['platformInvoiceMarkPaid'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/invoices/{invoiceId}/void': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Anular uma fatura em aberto
+     * @description Void an open invoice
+     */
+    post: operations['platformInvoiceVoid'];
     delete?: never;
     options?: never;
     head?: never;
@@ -2134,6 +2478,26 @@ export interface paths {
      * @description Subscribe a clinic to a plan
      */
     post: operations['platformSubscriptionCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/subscriptions/{subscriptionId}/end-now': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Encerrar agora uma assinatura (também no provedor)
+     * @description End a subscription now (at the provider too)
+     */
+    post: operations['platformSubscriptionEndNow'];
     delete?: never;
     options?: never;
     head?: never;
@@ -4533,6 +4897,117 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  billingCheckoutCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          planId: string;
+          /** @enum {string} */
+          billingCycle: 'monthly' | 'annual';
+          promoCode?: string;
+          promoLinkSlug?: string;
+          referralCode?: string;
+          /** @enum {string} */
+          provider?: 'stripe' | 'asaas' | 'pagarme' | 'mercadopago';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            subscription: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              planId: string;
+              planName: string;
+              /** @enum {string} */
+              status: 'incomplete' | 'trialing' | 'active' | 'past_due' | 'suspended' | 'paused' | 'canceled';
+              /** @enum {string} */
+              billingCycle: 'monthly' | 'annual';
+              currency: string;
+              unitPriceCents: number;
+              nextChargeCents: number;
+              discountCyclesRemaining: number | null;
+              promoCode: string | null;
+              trialEndsAt: string | null;
+              /** Format: date-time */
+              currentPeriodStart: string;
+              /** Format: date-time */
+              currentPeriodEnd: string;
+              cancelAtPeriodEnd: boolean;
+              graceUntil: string | null;
+              suspendedAt: string | null;
+              provider: string | null;
+              checkoutUrl: string | null;
+              canManagePaymentMethod: boolean;
+            };
+            checkoutUrl: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  billingCheckoutPreview: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          planId: string;
+          /** @enum {string} */
+          billingCycle: 'monthly' | 'annual';
+          promoCode?: string;
+          promoLinkSlug?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            currency: string;
+            unitPriceCents: number;
+            discountCents: number;
+            firstChargeCents: number;
+            discountCycles: number | null;
+            trialDays: number;
+            /** Format: date-time */
+            firstChargeAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   billingEntitlementGet: {
     parameters: {
       query?: never;
@@ -4574,6 +5049,328 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  billingInvoiceGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        invoiceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** @enum {string} */
+            status: 'open' | 'paid' | 'void' | 'uncollectible' | 'refunded' | 'partially_refunded';
+            currency: string;
+            subtotalCents: number;
+            discountCents: number;
+            totalCents: number;
+            amountPaidCents: number;
+            amountRefundedCents: number;
+            /** Format: date-time */
+            periodStart: string;
+            /** Format: date-time */
+            periodEnd: string;
+            /** Format: date-time */
+            dueAt: string;
+            paidAt: string | null;
+            provider: string;
+            hostedUrl: string | null;
+            attemptCount: number;
+            nextAttemptAt: string | null;
+            lastFailureReason: string | null;
+            receiptNumber: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            lines: {
+              description: string;
+              quantity: number;
+              unitAmountCents: number;
+              amountCents: number;
+            }[];
+            customer: {
+              name: string;
+              taxId: string | null;
+              taxIdType: string | null;
+              addressLines: string[];
+              country: string;
+            };
+            planName: string;
+            dunning: {
+              kind: string;
+              result: string;
+              /** Format: date-time */
+              occurredAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  billingInvoiceList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              number: string;
+              /** @enum {string} */
+              status: 'open' | 'paid' | 'void' | 'uncollectible' | 'refunded' | 'partially_refunded';
+              currency: string;
+              subtotalCents: number;
+              discountCents: number;
+              totalCents: number;
+              amountPaidCents: number;
+              amountRefundedCents: number;
+              /** Format: date-time */
+              periodStart: string;
+              /** Format: date-time */
+              periodEnd: string;
+              /** Format: date-time */
+              dueAt: string;
+              paidAt: string | null;
+              provider: string;
+              hostedUrl: string | null;
+              attemptCount: number;
+              nextAttemptAt: string | null;
+              lastFailureReason: string | null;
+              receiptNumber: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  billingInvoicePay: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        invoiceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            status: 'paid' | 'open';
+            url: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  billingPlanCatalog: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            countryCode: string;
+            currency: string;
+            saleEnabled: boolean;
+            providers: string[];
+            items: {
+              /** Format: uuid */
+              planId: string;
+              code: string;
+              name: string;
+              description: string | null;
+              currency: string;
+              priceMonthlyCents: number;
+              priceAnnualCents: number;
+              trialDays: number;
+              promoLabel: string | null;
+              entitlements: {
+                key: string;
+                enabled: boolean;
+                limitValue: number | null;
+              }[];
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  billingSubscriptionCancel: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            planId: string;
+            planName: string;
+            /** @enum {string} */
+            status: 'incomplete' | 'trialing' | 'active' | 'past_due' | 'suspended' | 'paused' | 'canceled';
+            /** @enum {string} */
+            billingCycle: 'monthly' | 'annual';
+            currency: string;
+            unitPriceCents: number;
+            nextChargeCents: number;
+            discountCyclesRemaining: number | null;
+            promoCode: string | null;
+            trialEndsAt: string | null;
+            /** Format: date-time */
+            currentPeriodStart: string;
+            /** Format: date-time */
+            currentPeriodEnd: string;
+            cancelAtPeriodEnd: boolean;
+            graceUntil: string | null;
+            suspendedAt: string | null;
+            provider: string | null;
+            checkoutUrl: string | null;
+            canManagePaymentMethod: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  billingSubscriptionChangePlan: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          planId: string;
+          /** @enum {string} */
+          billingCycle?: 'monthly' | 'annual';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            planId: string;
+            planName: string;
+            /** @enum {string} */
+            status: 'incomplete' | 'trialing' | 'active' | 'past_due' | 'suspended' | 'paused' | 'canceled';
+            /** @enum {string} */
+            billingCycle: 'monthly' | 'annual';
+            currency: string;
+            unitPriceCents: number;
+            nextChargeCents: number;
+            discountCyclesRemaining: number | null;
+            promoCode: string | null;
+            trialEndsAt: string | null;
+            /** Format: date-time */
+            currentPeriodStart: string;
+            /** Format: date-time */
+            currentPeriodEnd: string;
+            cancelAtPeriodEnd: boolean;
+            graceUntil: string | null;
+            suspendedAt: string | null;
+            provider: string | null;
+            checkoutUrl: string | null;
+            canManagePaymentMethod: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   billingSubscriptionGet: {
     parameters: {
       query?: never;
@@ -4602,7 +5399,7 @@ export interface operations {
               planId: string;
               planName: string;
               /** @enum {string} */
-              status: 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled';
+              status: 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled' | 'incomplete' | 'suspended';
               /** @enum {string} */
               billingCycle: 'monthly' | 'annual';
               currency: string;
@@ -4620,6 +5417,175 @@ export interface operations {
             } | null;
             provider: {
               connected: boolean;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  billingSubscriptionPaymentMethod: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            url: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  billingSubscriptionResume: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            planId: string;
+            planName: string;
+            /** @enum {string} */
+            status: 'incomplete' | 'trialing' | 'active' | 'past_due' | 'suspended' | 'paused' | 'canceled';
+            /** @enum {string} */
+            billingCycle: 'monthly' | 'annual';
+            currency: string;
+            unitPriceCents: number;
+            nextChargeCents: number;
+            discountCyclesRemaining: number | null;
+            promoCode: string | null;
+            trialEndsAt: string | null;
+            /** Format: date-time */
+            currentPeriodStart: string;
+            /** Format: date-time */
+            currentPeriodEnd: string;
+            cancelAtPeriodEnd: boolean;
+            graceUntil: string | null;
+            suspendedAt: string | null;
+            provider: string | null;
+            checkoutUrl: string | null;
+            canManagePaymentMethod: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  billingSubscriptionStatus: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            subscription: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              planId: string;
+              planName: string;
+              /** @enum {string} */
+              status: 'incomplete' | 'trialing' | 'active' | 'past_due' | 'suspended' | 'paused' | 'canceled';
+              /** @enum {string} */
+              billingCycle: 'monthly' | 'annual';
+              currency: string;
+              unitPriceCents: number;
+              nextChargeCents: number;
+              discountCyclesRemaining: number | null;
+              promoCode: string | null;
+              trialEndsAt: string | null;
+              /** Format: date-time */
+              currentPeriodStart: string;
+              /** Format: date-time */
+              currentPeriodEnd: string;
+              cancelAtPeriodEnd: boolean;
+              graceUntil: string | null;
+              suspendedAt: string | null;
+              provider: string | null;
+              checkoutUrl: string | null;
+              canManagePaymentMethod: boolean;
+            } | null;
+            openInvoices: {
+              /** Format: uuid */
+              id: string;
+              number: string;
+              /** @enum {string} */
+              status: 'open' | 'paid' | 'void' | 'uncollectible' | 'refunded' | 'partially_refunded';
+              currency: string;
+              subtotalCents: number;
+              discountCents: number;
+              totalCents: number;
+              amountPaidCents: number;
+              amountRefundedCents: number;
+              /** Format: date-time */
+              periodStart: string;
+              /** Format: date-time */
+              periodEnd: string;
+              /** Format: date-time */
+              dueAt: string;
+              paidAt: string | null;
+              provider: string;
+              hostedUrl: string | null;
+              attemptCount: number;
+              nextAttemptAt: string | null;
+              lastFailureReason: string | null;
+              receiptNumber: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            countryCode: string;
+            saleEnabled: boolean;
+            dunning: {
+              graceDays: number;
+              cancelAfterDays: number;
             };
           };
         };
@@ -6997,6 +7963,142 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  platformDunningList: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            default: {
+              countryCode: string | null;
+              retryDays: number[];
+              reminderDaysBefore: number[];
+              graceDays: number;
+              cancelAfterDays: number;
+              reactivateOnPayment: boolean;
+              incompleteExpiryHours: number;
+              updatedAt: string | null;
+            };
+            countries: {
+              countryCode: string | null;
+              retryDays: number[];
+              reminderDaysBefore: number[];
+              graceDays: number;
+              cancelAfterDays: number;
+              reactivateOnPayment: boolean;
+              incompleteExpiryHours: number;
+              updatedAt: string | null;
+            }[];
+            builtIn: {
+              countryCode: string | null;
+              retryDays: number[];
+              reminderDaysBefore: number[];
+              graceDays: number;
+              cancelAfterDays: number;
+              reactivateOnPayment: boolean;
+              incompleteExpiryHours: number;
+              updatedAt: string | null;
+            };
+            pastDue: number;
+            suspended: number;
+            openOverdue: {
+              currency: string;
+              totalCents: number;
+              invoices: number;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformDunningSet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          countryCode: string | null;
+          retryDays: number[];
+          reminderDaysBefore: number[];
+          graceDays: number;
+          cancelAfterDays: number;
+          reactivateOnPayment: boolean;
+          /** @default 24 */
+          incompleteExpiryHours?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            countryCode: string | null;
+            retryDays: number[];
+            reminderDaysBefore: number[];
+            graceDays: number;
+            cancelAfterDays: number;
+            reactivateOnPayment: boolean;
+            incompleteExpiryHours: number;
+            updatedAt: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformDunningRemove: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        countryCode: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   platformFlagList: {
     parameters: {
       query?: never;
@@ -7098,6 +8200,253 @@ export interface operations {
           'application/json': {
             /** Format: uuid */
             id: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformInvoiceGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        invoiceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** @enum {string} */
+            status: 'open' | 'paid' | 'void' | 'uncollectible' | 'refunded' | 'partially_refunded';
+            currency: string;
+            subtotalCents: number;
+            discountCents: number;
+            totalCents: number;
+            amountPaidCents: number;
+            amountRefundedCents: number;
+            /** Format: date-time */
+            periodStart: string;
+            /** Format: date-time */
+            periodEnd: string;
+            /** Format: date-time */
+            dueAt: string;
+            paidAt: string | null;
+            provider: string;
+            hostedUrl: string | null;
+            attemptCount: number;
+            nextAttemptAt: string | null;
+            lastFailureReason: string | null;
+            receiptNumber: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            lines: {
+              description: string;
+              quantity: number;
+              unitAmountCents: number;
+              amountCents: number;
+            }[];
+            customer: {
+              name: string;
+              taxId: string | null;
+              taxIdType: string | null;
+              addressLines: string[];
+              country: string;
+            };
+            planName: string;
+            dunning: {
+              kind: string;
+              result: string;
+              /** Format: date-time */
+              occurredAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformInvoiceList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        status?: 'open' | 'paid' | 'void' | 'uncollectible' | 'refunded' | 'partially_refunded';
+        organizationId?: string;
+        overdue?: boolean;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              number: string;
+              /** @enum {string} */
+              status: 'open' | 'paid' | 'void' | 'uncollectible' | 'refunded' | 'partially_refunded';
+              currency: string;
+              subtotalCents: number;
+              discountCents: number;
+              totalCents: number;
+              amountPaidCents: number;
+              amountRefundedCents: number;
+              /** Format: date-time */
+              periodStart: string;
+              /** Format: date-time */
+              periodEnd: string;
+              /** Format: date-time */
+              dueAt: string;
+              paidAt: string | null;
+              provider: string;
+              hostedUrl: string | null;
+              attemptCount: number;
+              nextAttemptAt: string | null;
+              lastFailureReason: string | null;
+              receiptNumber: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: uuid */
+              organizationId: string;
+              organizationName: string;
+              countryCode: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformInvoiceMarkPaid: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        invoiceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** @enum {string} */
+            status: 'open' | 'paid' | 'void' | 'uncollectible' | 'refunded' | 'partially_refunded';
+            currency: string;
+            subtotalCents: number;
+            discountCents: number;
+            totalCents: number;
+            amountPaidCents: number;
+            amountRefundedCents: number;
+            /** Format: date-time */
+            periodStart: string;
+            /** Format: date-time */
+            periodEnd: string;
+            /** Format: date-time */
+            dueAt: string;
+            paidAt: string | null;
+            provider: string;
+            hostedUrl: string | null;
+            attemptCount: number;
+            nextAttemptAt: string | null;
+            lastFailureReason: string | null;
+            receiptNumber: string | null;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformInvoiceVoid: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        invoiceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** @enum {string} */
+            status: 'open' | 'paid' | 'void' | 'uncollectible' | 'refunded' | 'partially_refunded';
+            currency: string;
+            subtotalCents: number;
+            discountCents: number;
+            totalCents: number;
+            amountPaidCents: number;
+            amountRefundedCents: number;
+            /** Format: date-time */
+            periodStart: string;
+            /** Format: date-time */
+            periodEnd: string;
+            /** Format: date-time */
+            dueAt: string;
+            paidAt: string | null;
+            provider: string;
+            hostedUrl: string | null;
+            attemptCount: number;
+            nextAttemptAt: string | null;
+            lastFailureReason: string | null;
+            receiptNumber: string | null;
+            /** Format: date-time */
+            createdAt: string;
           };
         };
       };
@@ -9084,7 +10433,7 @@ export interface operations {
             planId: string;
             planName: string;
             /** @enum {string} */
-            status: 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled';
+            status: 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled' | 'incomplete' | 'suspended';
             /** @enum {string} */
             billingCycle: 'monthly' | 'annual';
             currency: string;
@@ -9110,7 +10459,7 @@ export interface operations {
       query?: {
         limit?: number;
         cursor?: string;
-        status?: 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled';
+        status?: 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled' | 'incomplete' | 'suspended';
         planId?: string;
         organizationId?: string;
       };
@@ -9137,7 +10486,7 @@ export interface operations {
               planId: string;
               planName: string;
               /** @enum {string} */
-              status: 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled';
+              status: 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled' | 'incomplete' | 'suspended';
               /** @enum {string} */
               billingCycle: 'monthly' | 'annual';
               currency: string;
@@ -9202,7 +10551,7 @@ export interface operations {
             planId: string;
             planName: string;
             /** @enum {string} */
-            status: 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled';
+            status: 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled' | 'incomplete' | 'suspended';
             /** @enum {string} */
             billingCycle: 'monthly' | 'annual';
             currency: string;
@@ -9217,6 +10566,40 @@ export interface operations {
             currentPeriodEnd: string;
             canceledAt: string | null;
             provider: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformSubscriptionEndNow: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        subscriptionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
           };
         };
       };
@@ -9330,7 +10713,7 @@ export interface operations {
             planId: string;
             planName: string;
             /** @enum {string} */
-            status: 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled';
+            status: 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled' | 'incomplete' | 'suspended';
             /** @enum {string} */
             billingCycle: 'monthly' | 'annual';
             currency: string;

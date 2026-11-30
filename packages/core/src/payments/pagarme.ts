@@ -1,5 +1,5 @@
 import { createHash, createHmac } from 'node:crypto';
-import { header, providerFailure, providerRequest, safeEqual, webhookInvalid, type FetchLike } from './http';
+import { header, providerFailure, providerRequest, safeEqual, text, webhookInvalid, type FetchLike } from './http';
 import type {
   AccountContext,
   AccountResult,
@@ -233,7 +233,7 @@ export class PagarmeGateway implements PaymentGateway {
   async getConnectedAccount(account: AccountContext): Promise<AccountSnapshot> {
     const r = await this.call<Obj>('GET', `/recipients/${encodeURIComponent(String(account.accountRef))}`);
     const s = String(r.status);
-    const kyc = String(obj(r.kyc_details).status ?? 'pending');
+    const kyc = text(obj(r.kyc_details).status, 'pending');
     const status = s === 'active' ? 'active' : s === 'refused' || kyc === 'denied' ? 'rejected' : s === 'suspended' || s === 'blocked' || s === 'inactive' ? 'restricted' : 'onboarding';
     return { status, chargesEnabled: s === 'active', payoutsEnabled: s === 'active', requirements: status === 'active' ? [] : [`recipient:${s}`, `kyc:${kyc}`] };
   }
@@ -305,7 +305,7 @@ function orderSnapshot(order: Obj): ChargeSnapshot {
     status,
     amountCents: amount,
     refundedCents: status === 'refunded' ? amount : canceled,
-    currency: String(order.currency ?? 'BRL').toUpperCase(),
+    currency: text(order.currency, 'BRL').toUpperCase(),
     paidAt: str(charge.paid_at) ? new Date(String(charge.paid_at)) : null,
     method: method === 'credit_card' ? 'card' : method === 'pix' ? 'pix' : method === 'boleto' ? 'boleto' : null,
     installments: num(tx.installments),

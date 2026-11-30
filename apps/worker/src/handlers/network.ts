@@ -1,5 +1,5 @@
-import { processPaymentEvent, reconcileCharges, retryPaymentEvents, syncPaymentAccounts } from '@af/core';
-import { paymentsAccountsSync, paymentsEventProcess, paymentsEventsRetry, paymentsReconcile } from '@af/jobs';
+import { processPaymentEvent, reconcileCharges, retryPaymentEvents, runDunning, syncPaymentAccounts } from '@af/core';
+import { billingDunningRun, paymentsAccountsSync, paymentsEventProcess, paymentsEventsRetry, paymentsReconcile } from '@af/jobs';
 import type { JobRuntime } from '../framework';
 
 /** Build 4 — payments, subscription charging, growth and network jobs. */
@@ -13,5 +13,6 @@ export function registerNetworkJobs(jobs: JobRuntime): void {
     })
     .register(paymentsEventsRetry, async ({ services }) => retryPaymentEvents(services))
     .register(paymentsReconcile, async ({ services }) => reconcileCharges(services))
-    .register(paymentsAccountsSync, async ({ services }) => syncPaymentAccounts(services));
+    .register(paymentsAccountsSync, async ({ services }) => syncPaymentAccounts(services))
+    .register(billingDunningRun, async ({ services }) => runDunning(services));
 }

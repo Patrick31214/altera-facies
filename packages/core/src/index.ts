@@ -51,4 +51,5 @@ export {
 } from './payments/service';
 export { chargeOut, zCharge } from './domain/payments';
 export * from './billing/hooks';
+export { runDunning, dunningPolicyFor, markInvoicePaid, applySubscriptionEvent, chargedAmount } from './billing/charging';
 export * from './network/notify';

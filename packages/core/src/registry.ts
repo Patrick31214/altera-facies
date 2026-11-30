@@ -14,6 +14,7 @@ import type { AnyAction } from './actions/types';
 // Build 4 — countries, payments, growth and network
 import { countryActions } from './domain/countries';
 import { paymentActions } from './domain/payments';
+import { billingChargingActions } from './domain/billing-charging';
 
 /** The single registry of every capability in the system (law 9). */
 export function buildRegistry(): ActionRegistry {
@@ -33,6 +34,7 @@ export function buildRegistry(): ActionRegistry {
     // Build 4 — countries, payments, growth and network
     ...countryActions,
     ...paymentActions,
+    ...billingChargingActions,
   ] as unknown as AnyAction[];
   registry.register(...all);
   bindAiRegistry(registry);

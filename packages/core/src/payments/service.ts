@@ -16,7 +16,7 @@ import type { Services } from '../actions/types';
 import { AppError } from '../errors';
 import { aadFor, type FieldEncryption } from '../crypto/fields';
 import { isProviderId, methodsOf, maxInstallmentsOf, type MethodKind, type ProviderId } from './catalog';
-import { PaymentsRouter, paymentsRouterOf } from './router';
+import { paymentsRouterOf, type PaymentsRouter } from './router';
 import type { AccountContext, AccountSnapshot, ChargeSnapshot, ChargeStatus, NormalizedEvent, PaymentGateway, VerifiedEvent } from './types';
 
 type ChargeRow = typeof paymentCharges.$inferSelect;

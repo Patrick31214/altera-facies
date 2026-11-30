@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { fromDecimal, header, providerFailure, providerRequest, safeEqual, toDecimalNumber, webhookInvalid, type FetchLike } from './http';
+import { fromDecimal, header, providerFailure, providerRequest, safeEqual, text, toDecimalNumber, webhookInvalid, type FetchLike } from './http';
 import type {
   AccountContext,
   AccountResult,
@@ -107,7 +107,7 @@ export class AsaasGateway implements PaymentGateway {
     if (payer.taxId) {
       const found = await this.call<{ data?: Obj[] }>(account, 'GET', `/customers?cpfCnpj=${encodeURIComponent(payer.taxId)}&limit=1`);
       const first = found.data?.[0];
-      if (first?.id) return String(first.id);
+      if (first?.id) return text(first.id);
     }
     const c = await this.call<Obj>(account, 'POST', '/customers', {
       name: payer.name,
@@ -274,8 +274,8 @@ export class AsaasGateway implements PaymentGateway {
   async getConnectedAccount(account: AccountContext): Promise<AccountSnapshot> {
     const s = await this.call<Obj>(account, 'GET', '/myAccount/status');
     const parts = ['commercialInfo', 'bankAccountInfo', 'documentation', 'general'] as const;
-    const requirements = parts.filter((p) => s[p] !== 'APPROVED').map((p) => `${p}:${String(s[p] ?? 'PENDING').toLowerCase()}`);
-    const general = String(s.general ?? 'PENDING');
+    const requirements = parts.filter((p) => s[p] !== 'APPROVED').map((p) => `${p}:${text(s[p], 'PENDING').toLowerCase()}`);
+    const general = text(s.general, 'PENDING');
     const status = general === 'APPROVED' ? 'active' : general === 'REJECTED' ? 'rejected' : general === 'AWAITING_APPROVAL' ? 'restricted' : 'onboarding';
     return { status, chargesEnabled: general === 'APPROVED', payoutsEnabled: general === 'APPROVED' && s.bankAccountInfo === 'APPROVED', requirements };
   }
@@ -401,7 +401,7 @@ function paymentSnapshot(p: Obj, eventType?: string): ChargeSnapshot {
   const amount = fromDecimal(p.value as number, BRL);
   const refunds = ((p.refunds as Obj[] | undefined) ?? []).filter((r) => r.status === 'DONE');
   const refunded = status === 'refunded' ? amount : refunds.reduce((n, r) => n + fromDecimal(r.value as number, BRL), 0);
-  const billing = String(p.billingType ?? '');
+  const billing = text(p.billingType);
   return {
     providerChargeRef: String(p.id),
     status: status === 'paid' && refunded > 0 ? 'partially_refunded' : status,

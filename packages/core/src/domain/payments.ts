@@ -8,7 +8,7 @@ import { AppError } from '../errors';
 import { aadFor } from '../crypto/fields';
 import { normalizeEmail } from '../validators/index';
 import { addressOf, checkTaxId, decodeTaxId, loadCountrySettings, normalizePhoneFor } from '../countries/index';
-import { PROVIDERS, isProviderId, providerDefinition, type MethodKind, type ProviderId } from '../payments/catalog';
+import { PROVIDERS, isProviderId, providerDefinition, type ProviderId } from '../payments/catalog';
 import {
   accountContext,
   chargeMethods,
@@ -481,7 +481,7 @@ export const createCharge = defineAction({
     const settings = await loadCountrySettings(ctx.tx, o.countryCode);
     const account = await receivingAccount(ctx.tx, orgId, settings.clinicProviders, input.accountId);
     const gateway = gatewayOf(ctx.services, account.provider);
-    const { methods, maxInstallments } = chargeMethods(account.provider, o.countryCode, settings.paymentMethods as MethodKind[], input.methods, settings.maxInstallments, input.maxInstallments);
+    const { methods, maxInstallments } = chargeMethods(account.provider, o.countryCode, settings.paymentMethods, input.methods, settings.maxInstallments, input.maxInstallments);
     const email = input.payer.email ? normalizeEmail(input.payer.email) : null;
     if (input.payer.email && !email) throw new AppError('validation_failed', { details: { fields: { 'payer.email': 'validation.email' } } });
     let taxId: string | null = null;

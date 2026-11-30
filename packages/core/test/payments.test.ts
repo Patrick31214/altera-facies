@@ -26,7 +26,7 @@ const webhook = async (provider: string, body: string, headers: Record<string, s
 beforeAll(async () => {
   h = await createHarness('payments');
   Object.assign(h.services, { payments: new PaymentsRouter({ ...SECRETS, publicUrl: 'https://app.test' }, fake.fetch) });
-  onChargeStatus('beauty_plan', async (_tx, _s, change) => void changes.push(change));
+  onChargeStatus('beauty_plan', (_tx, _s, change) => Promise.resolve(void changes.push(change)));
   founder = await makeFounder(h);
   const o = await call<{ organizationId: string; clinicIds: string[]; ownerInvitationLink: string }>(
     h,

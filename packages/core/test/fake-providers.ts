@@ -90,6 +90,7 @@ export class FakeProviders {
     this.on('GET', /^https:\/\/api\.stripe\.com\/v1\/subscriptions\/([^/?]+)$/, (_r, m) => ({ body: { id: m[1], items: { data: [{ id: 'si_1', price: { product: 'prod_1' } }] } } }));
     this.on('POST', /^https:\/\/api\.stripe\.com\/v1\/subscriptions\/([^/]+)$/, (_r, m) => ({ body: { id: m[1] } }));
     this.on('DELETE', /^https:\/\/api\.stripe\.com\/v1\/subscriptions\/([^/]+)$/, (_r, m) => ({ body: { id: m[1], status: 'canceled' } }));
+    this.on('POST', /^https:\/\/api\.stripe\.com\/v1\/billing_portal\/sessions$/, () => ({ body: { id: 'bps_1', url: 'https://billing.stripe.com/p/session/test_1' } }));
     this.on('POST', /^https:\/\/api\.stripe\.com\/v1\/invoices\/([^/]+)\/pay$/, (_r, m) => ({ body: { id: m[1], status: 'paid' } }));
     // ── Asaas ──
     const asaas = 'https:\\/\\/api-sandbox\\.asaas\\.com\\/v3';

@@ -69,8 +69,19 @@ Every capability is one action, defined once in packages/core with Zod input/out
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
 |---|---|---|---|---|---|---|---|---|---|
+| `billing.checkout.create` | `POST /v1/org/billing/checkout` | `billing.checkout.create` | session | organization | yes | never | mutation |  | Assinar um plano e pagar pelo provedor do país |
+| `billing.checkout.preview` | `POST /v1/org/billing/checkout/preview` | `billing.subscription.read` | session | organization |  | never | read |  | Simular a assinatura: preço, desconto, teste grátis e primeira cobrança |
 | `billing.entitlement.get` | `GET /v1/org/entitlements` | `billing.entitlement.read` | session | organization |  | read | none |  | Recursos do plano da organização |
+| `billing.invoice.get` | `GET /v1/org/billing/invoices/{invoiceId}` | `billing.invoice.read` | session | organization |  | read | read |  | Uma fatura com o recibo |
+| `billing.invoice.list` | `GET /v1/org/billing/invoices` | `billing.invoice.read` | session | organization |  | read | none |  | Faturas e recibos da assinatura |
+| `billing.invoice.pay` | `POST /v1/org/billing/invoices/{invoiceId}/pay` | `billing.checkout.create` | session | organization | yes | never | mutation |  | Pagar agora uma fatura em aberto |
+| `billing.plan.catalog` | `GET /v1/org/billing/plans` | `billing.subscription.read` | session | organization |  | read | none |  | Planos disponíveis no país da clínica, com preços na moeda do país |
+| `billing.subscription.cancel` | `POST /v1/org/billing/subscription/cancel` | `billing.subscription.manage` | session | organization | yes | never | mutation |  | Cancelar a assinatura no fim do período pago |
+| `billing.subscription.change_plan` | `POST /v1/org/billing/subscription/change-plan` | `billing.subscription.manage` | session | organization | yes | propose | mutation |  | Trocar de plano (vale a partir do próximo ciclo) |
 | `billing.subscription.get` | `GET /v1/org/subscription` | `billing.subscription.read` | session | organization |  | read | none |  | Assinatura da organização |
+| `billing.subscription.payment_method` | `POST /v1/org/billing/subscription/payment-method` | `billing.subscription.manage` | session | organization | yes | never | mutation |  | Abrir a página segura do provedor para trocar o cartão |
+| `billing.subscription.resume` | `POST /v1/org/billing/subscription/resume` | `billing.subscription.manage` | session | organization | yes | propose | mutation |  | Desfazer o cancelamento agendado |
+| `billing.subscription.status` | `GET /v1/org/billing/subscription` | `billing.subscription.read` | session | organization |  | read | none |  | Assinatura, próxima cobrança e faturas em aberto |
 
 ## countries
 
@@ -93,9 +104,16 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `platform.country.set_sale` | `POST /v1/founder/countries/{countryCode}/sale` | `platform.country.manage` | session | none | yes | propose | mutation |  | Ligar ou desligar as vendas em um país |
 | `platform.country.set_usage_price` | `POST /v1/founder/countries/{countryCode}/usage-prices` | `platform.country.manage` | session | none | yes | propose | mutation |  | Definir o preço de WhatsApp, IA ou 3D em um país |
 | `platform.country.update` | `PATCH /v1/founder/countries/{countryCode}` | `platform.country.manage` | session | none | yes | propose | mutation |  | Configurar um país (idiomas, moeda, fuso, provedores, meios de pagamento) |
+| `platform.dunning.list` | `GET /v1/founder/billing/dunning` | `platform.invoice.read` | session | none |  | read | none |  | Regras de cobrança, carência, suspensão e reativação |
+| `platform.dunning.remove` | `POST /v1/founder/billing/dunning/{countryCode}/remove` | `platform.dunning.manage` | session | none | yes | propose | mutation |  | Voltar um país às regras padrão de cobrança |
+| `platform.dunning.set` | `PUT /v1/founder/billing/dunning` | `platform.dunning.manage` | session | none | yes | propose | mutation |  | Definir as regras de cobrança (padrão ou de um país) |
 | `platform.flag.list` | `GET /v1/founder/flags` | `platform.flag.manage` | session | none |  | read | none |  | Feature flags |
 | `platform.flag.override` | `PUT /v1/founder/flags/{key}/overrides` | `platform.flag.manage` | session | none |  | propose | mutation |  | Ativar ou desativar uma flag para uma organização ou pessoa |
 | `platform.flag.upsert` | `PUT /v1/founder/flags/{key}` | `platform.flag.manage` | session | none |  | propose | mutation |  | Criar ou editar uma feature flag |
+| `platform.invoice.get` | `GET /v1/founder/invoices/{invoiceId}` | `platform.invoice.read` | session | none |  | read | read |  | Uma fatura de uma clínica |
+| `platform.invoice.list` | `GET /v1/founder/invoices` | `platform.invoice.read` | session | none |  | read | none |  | Faturas de todas as clínicas |
+| `platform.invoice.mark_paid` | `POST /v1/founder/invoices/{invoiceId}/mark-paid` | `platform.invoice.manage` | session | none | yes | never | mutation |  | Dar baixa manual em uma fatura paga fora do provedor |
+| `platform.invoice.void` | `POST /v1/founder/invoices/{invoiceId}/void` | `platform.invoice.manage` | session | none | yes | never | mutation |  | Anular uma fatura em aberto |
 | `platform.kill_switch.activate` | `POST /v1/founder/spend/kill-switch/activate` | `platform.kill_switch.manage` | session | none | yes | never | mutation |  | Pausar todos os gastos (kill switch) |
 | `platform.kill_switch.release` | `POST /v1/founder/spend/kill-switch/release` | `platform.kill_switch.manage` | session | none | yes | never | mutation |  | Retomar os gastos |
 | `platform.organization.create` | `POST /v1/founder/organizations` | `platform.organization.manage` | session | none |  | propose | mutation |  | Cadastrar uma organização com suas unidades e convidar o proprietário |
@@ -134,6 +152,7 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `platform.spend.summary` | `GET /v1/founder/spend/summary` | `platform.spend.read` | session | none |  | read | none |  | Resumo de gastos e limites |
 | `platform.subscription.change_plan` | `POST /v1/founder/subscriptions/{subscriptionId}/change-plan` | `platform.subscription.manage` | session | none | yes | propose | mutation |  | Trocar o plano de uma clínica |
 | `platform.subscription.create` | `POST /v1/founder/subscriptions` | `platform.subscription.manage` | session | none | yes | propose | mutation |  | Assinar um plano para uma clínica |
+| `platform.subscription.end_now` | `POST /v1/founder/subscriptions/{subscriptionId}/end-now` | `platform.subscription.manage` | session | none | yes | never | mutation |  | Encerrar agora uma assinatura (também no provedor) |
 | `platform.subscription.get_overrides` | `GET /v1/founder/subscriptions/{subscriptionId}/overrides` | `platform.subscription.read` | session | none |  | read | none |  | Ajustes de recursos de uma assinatura |
 | `platform.subscription.list` | `GET /v1/founder/subscriptions` | `platform.subscription.read` | session | none |  | read | none |  | Listar assinaturas das clínicas |
 | `platform.subscription.set_overrides` | `PUT /v1/founder/subscriptions/{subscriptionId}/overrides` | `platform.subscription.manage` | session | none | yes | propose | mutation |  | Ajustar recursos de uma assinatura |

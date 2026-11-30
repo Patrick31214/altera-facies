@@ -117,6 +117,17 @@ export const paymentsPayoutSend = defineJob({
   audit: 'all',
 });
 
-export const BUILD4_JOBS = [paymentsEventProcess, paymentsEventsRetry, paymentsReconcile, paymentsAccountsSync, paymentsPayoutSend];
+/** Dunning: reminders, retries, suspension, cancellation, trial notices and abandoned checkouts. */
+export const billingDunningRun = defineJob({
+  name: 'billing.dunning_run',
+  queue: 'payments',
+  schema: z.object({ runAt: z.string() }),
+  idempotencyKey: (d) => d.runAt,
+  repeat: { pattern: '41 * * * *' },
+  timeoutMs: 15 * 60_000,
+  audit: 'all',
+});
+
+export const BUILD4_JOBS = [paymentsEventProcess, paymentsEventsRetry, paymentsReconcile, paymentsAccountsSync, paymentsPayoutSend, billingDunningRun];
 
 export const ALL_JOBS = [emailSend, partitionsEnsure, authCleanup, proposalsExpire, reencrypt, spendAlerts, ...BUILD4_JOBS];

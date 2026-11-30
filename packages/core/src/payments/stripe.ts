@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import { header, providerFailure, providerRequest, safeEqual, webhookInvalid, type FetchLike } from './http';
+import { header, providerFailure, providerRequest, safeEqual, text, webhookInvalid, type FetchLike } from './http';
 import type {
   AccountContext,
   AccountResult,
@@ -114,7 +114,7 @@ export class StripeGateway implements PaymentGateway {
         status: s.status === 'expired' ? 'expired' : s.payment_status === 'paid' ? 'paid' : 'pending',
         amountCents: num(s.amount_total) ?? 0,
         refundedCents: 0,
-        currency: String(s.currency ?? '').toUpperCase(),
+        currency: text(s.currency).toUpperCase(),
         reference: str(s.client_reference_id),
       };
     }
@@ -187,13 +187,22 @@ export class StripeGateway implements PaymentGateway {
       account,
       form: {
         proration_behavior: 'none',
-        items: [{ id: String(item.id), price_data: { currency: currency.toLowerCase(), unit_amount: amountCents, recurring: { interval }, product } }],
+        items: [{ id: text(item.id), price_data: { currency: currency.toLowerCase(), unit_amount: amountCents, recurring: { interval }, product } }],
       },
     });
   }
 
   async cancelSubscription(account: AccountContext, ref: string): Promise<void> {
     await this.call('DELETE', `/v1/subscriptions/${encodeURIComponent(ref)}`, { account });
+  }
+
+  async setCancelAtPeriodEnd(account: AccountContext, ref: string, value: boolean): Promise<void> {
+    await this.call('POST', `/v1/subscriptions/${encodeURIComponent(ref)}`, { account, form: { cancel_at_period_end: value } });
+  }
+
+  async billingPortal(customerRef: string, returnUrl: string): Promise<{ url: string }> {
+    const s = await this.call<Obj>('POST', '/v1/billing_portal/sessions', { form: { customer: customerRef, return_url: returnUrl } });
+    return { url: String(s.url) };
   }
 
   async retryInvoice(account: AccountContext, ref: string): Promise<{ status: 'paid' | 'open' | 'failed' }> {
@@ -320,7 +329,7 @@ export class StripeGateway implements PaymentGateway {
           providerChargeRef: pi ?? String(o.id),
           providerCheckoutRef: String(o.id),
           reference: str(o.client_reference_id) ?? str(obj(o.metadata).af_reference),
-          snapshot: { providerChargeRef: pi ?? String(o.id), status, amountCents: num(o.amount_total) ?? 0, refundedCents: 0, currency: String(o.currency ?? '').toUpperCase(), paidAt: status === 'paid' ? fromUnix(obj(event.payload).created) : null },
+          snapshot: { providerChargeRef: pi ?? String(o.id), status, amountCents: num(o.amount_total) ?? 0, refundedCents: 0, currency: text(o.currency).toUpperCase(), paidAt: status === 'paid' ? fromUnix(obj(event.payload).created) : null },
         },
       ];
     }
@@ -345,7 +354,7 @@ export class StripeGateway implements PaymentGateway {
             status: o.refunded === true ? 'refunded' : 'partially_refunded',
             amountCents: num(o.amount) ?? 0,
             refundedCents: num(o.amount_refunded) ?? 0,
-            currency: String(o.currency ?? '').toUpperCase(),
+            currency: text(o.currency).toUpperCase(),
           },
         });
       }
@@ -402,7 +411,7 @@ export class StripeGateway implements PaymentGateway {
           providerInvoiceRef: String(o.id),
           status,
           amountCents: num(o.amount_due) ?? 0,
-          currency: String(o.currency ?? '').toUpperCase(),
+          currency: text(o.currency).toUpperCase(),
           dueAt: fromUnix(o.due_date) ?? fromUnix(o.next_payment_attempt) ?? fromUnix(o.created),
           paidAt: fromUnix(obj(o.status_transitions).paid_at),
           hostedUrl: str(o.hosted_invoice_url),
@@ -474,7 +483,7 @@ function snapshotFromPaymentIntent(pi: Obj): ChargeSnapshot {
     status,
     amountCents: amount,
     refundedCents: refunded,
-    currency: String(pi.currency ?? '').toUpperCase(),
+    currency: text(pi.currency).toUpperCase(),
     paidAt: status === 'paid' || status === 'partially_refunded' || status === 'refunded' ? fromUnix(charge.created) : null,
     method: kind === 'card' || kind === 'pix' || kind === 'boleto' ? kind : null,
     installments: num(obj(obj(pmd.card).installments).plan ? obj(obj(obj(pmd.card).installments).plan).count : null),

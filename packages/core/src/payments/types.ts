@@ -240,6 +240,10 @@ export interface PaymentGateway {
   createSubscription?(input: CreateSubscriptionInput): Promise<SubscriptionResult>;
   updateSubscriptionAmount?(account: AccountContext, providerSubscriptionRef: string, amountCents: number, currency: string, interval: 'month' | 'year'): Promise<void>;
   cancelSubscription?(account: AccountContext, providerSubscriptionRef: string): Promise<void>;
+  /** Stops (or resumes) renewal at the end of the current period, where the provider supports it. */
+  setCancelAtPeriodEnd?(account: AccountContext, providerSubscriptionRef: string, value: boolean): Promise<void>;
+  /** A provider-hosted page where the customer manages the payment method (Stripe customer portal). */
+  billingPortal?(providerCustomerRef: string, returnUrl: string): Promise<{ url: string }>;
   /** Retries the payment of an open subscription invoice (dunning). */
   retryInvoice?(account: AccountContext, providerInvoiceRef: string): Promise<{ status: 'paid' | 'open' | 'failed' }>;
   createConnectedAccount?(input: CreateAccountInput): Promise<AccountResult>;
