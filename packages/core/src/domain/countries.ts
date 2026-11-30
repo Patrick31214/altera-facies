@@ -32,7 +32,7 @@ import {
   zCurrency,
   type CountrySettings,
 } from '../countries/index';
-import { PROVIDERS, isProviderId, providerDefinition, providerOperatesIn, providersFor, type ProviderId, type ProviderPurpose } from '../payments/catalog';
+import { PROVIDERS, isProviderId, methodsListed, providerDefinition, providerOperatesIn, providersFor, type ProviderId, type ProviderPurpose } from '../payments/catalog';
 import { S, iso, isoOrNull, zIso, zReason } from './shared';
 
 const TAGS = ['countries'];
@@ -350,7 +350,7 @@ async function founderCountry(ctx: ActionContext, code: string): Promise<z.input
       id: p.id,
       name: p.name,
       purposes: [...p.purposes],
-      methods: [...(p.methods[code] ?? p.methods['*'] ?? [])],
+      methods: [...methodsListed(p, code)],
       maxInstallments: p.installments[code] ?? 1,
       clinicOnboarding: p.clinicOnboarding,
     })),

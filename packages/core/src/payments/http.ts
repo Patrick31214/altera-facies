@@ -123,7 +123,8 @@ export function fromDecimal(value: number | string | null | undefined, currency:
   const intPart = m[2] || '0';
   const frac = (m[3] ?? '').padEnd(d + 1, '0');
   let minor = Number(intPart) * 10 ** d + Number(frac.slice(0, d) || '0');
-  if (Number(frac[d] ?? '0') >= 5) minor += 1;
+  // `frac` is padded to d + 1 digits, so the rounding digit always exists.
+  if (Number(frac[d]) >= 5) minor += 1;
   return sign * minor;
 }
 
