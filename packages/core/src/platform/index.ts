@@ -11,3 +11,5 @@ export * from '../ai/engine';
 export * from '../ai/minimise';
 export * from '../ai/effects';
 export { PART_SIZE, PROCESS_JOB, fileUrl } from '../domain/uploads';
+// Build 2 clinical core (used by other builds: 3B planned points, 4 payments)
+export * from '../domain/clinical/index';

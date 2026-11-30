@@ -30,6 +30,20 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `account.session.revoke` | `POST /v1/account/sessions/{sessionId}/revoke` | `account.session.manage` | session | none |  | never | mutation |  | Encerrar uma sessão |
 | `account.session.revoke_others` | `POST /v1/account/sessions/revoke-others` | `account.session.manage` | session | none |  | never | mutation |  | Encerrar todas as outras sessões |
 
+## agenda
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `agenda.sessions.list` | `GET /v1/clinics/{clinicId}/sessions` | `clinical.session.read` | session | clinic |  | read | none |  | Sessões do dia |
+| `procedures.create` | `POST /v1/procedures` | `clinical.procedure.manage` | session | organization |  | propose | mutation |  | Criar procedimento |
+| `procedures.list` | `GET /v1/procedures` | `clinical.procedure.read` | session | organization |  | read | none |  | Procedimentos |
+| `procedures.update` | `PATCH /v1/procedures/{procedureId}` | `clinical.procedure.manage` | session | organization |  | propose | mutation |  | Editar procedimento |
+| `sessions.by_patient` | `GET /v1/patients/{patientId}/sessions` | `clinical.session.read` | session | organization |  | read | none |  | Sessões do paciente |
+| `sessions.checklist.update` | `PUT /v1/sessions/{sessionId}/checklist` | `clinical.session.manage` | session | organization |  | never | mutation |  | Atualizar o Checklist Clínico |
+| `sessions.create` | `POST /v1/sessions` | `clinical.session.manage` | session | clinic |  | propose | mutation |  | Abrir sessão de atendimento |
+| `sessions.get` | `GET /v1/sessions/{sessionId}` | `clinical.session.read` | session | organization |  | read | read |  | Sessão |
+| `sessions.status` | `POST /v1/sessions/{sessionId}/status` | `clinical.session.manage` | session | organization |  | propose | mutation |  | Iniciar, concluir ou cancelar a sessão |
+
 ## ai
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
@@ -64,6 +78,16 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `auth.step_up` | `POST /v1/auth/step-up` | `account.security.manage` | session | none |  | never | mutation |  | Reconfirmar identidade para uma ação sensível |
 | `auth.step_up.passkey_options` | `POST /v1/auth/step-up/passkey/options` | `account.security.manage` | session | none |  | never | none |  | Opções para reconfirmar com passkey |
 | `auth.token.refresh` | `POST /v1/auth/token/refresh` | — | public | none |  | never | none |  | Renovar o token do aplicativo |
+
+## beauty_plans
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `beauty_plans.by_patient` | `GET /v1/patients/{patientId}/beauty-plans` | `plans.plan.read` | session | organization |  | read | none |  | Beauty Plans do paciente |
+| `beauty_plans.cancel` | `POST /v1/beauty-plans/{planId}/cancel` | `plans.plan.write` | session | organization |  | propose | mutation |  | Cancelar Beauty Plan |
+| `beauty_plans.create` | `POST /v1/beauty-plans` | `plans.plan.write` | session | clinic |  | propose | mutation |  | Criar Beauty Plan (rascunho) |
+| `beauty_plans.get` | `GET /v1/beauty-plans/{planId}` | `plans.plan.read` | session | organization |  | read | none |  | Beauty Plan |
+| `beauty_plans.update` | `PUT /v1/beauty-plans/{planId}` | `plans.plan.write` | session | organization |  | propose | mutation |  | Editar Beauty Plan (rascunho) |
 
 ## billing
 
@@ -187,6 +211,27 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `org.organization.get` | `GET /v1/org` | `org.organization.read` | session | organization |  | read | none |  | Dados da organização |
 | `org.organization.update` | `PATCH /v1/org` | `org.organization.update` | session | organization |  | propose | mutation |  | Editar dados da organização |
 
+## patients
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `consents.list` | `GET /v1/patients/{patientId}/consents` | `patients.consent.read` | session | organization |  | read | none |  | Consentimentos do paciente |
+| `consents.record` | `POST /v1/patients/{patientId}/consents` | `patients.consent.record` | session | organization |  | never | mutation |  | Registrar o consentimento do paciente |
+| `consents.revoke` | `POST /v1/patients/{patientId}/consents/{consentId}/revoke` | `patients.consent.revoke` | session | organization |  | never | mutation |  | Registrar a revogação de um consentimento |
+| `patients.alerts.create` | `POST /v1/patients/{patientId}/alerts` | `patients.alert.manage` | session | organization |  | propose | mutation |  | Registrar alergia ou contraindicação |
+| `patients.alerts.list` | `GET /v1/patients/{patientId}/alerts` | `patients.alert.read` | session | organization |  | read | none |  | Alergias e contraindicações |
+| `patients.alerts.update` | `PATCH /v1/patients/{patientId}/alerts/{alertId}` | `patients.alert.manage` | session | organization |  | propose | mutation |  | Atualizar alergia ou contraindicação |
+| `patients.archive` | `POST /v1/patients/{patientId}/archive` | `patients.patient.archive` | session | organization | yes | never | mutation |  | Arquivar paciente |
+| `patients.contacts.add` | `POST /v1/patients/{patientId}/contacts` | `patients.patient.update` | session | organization |  | never | mutation |  | Adicionar telefone ou e-mail |
+| `patients.contacts.remove` | `POST /v1/patients/{patientId}/contacts/{contactId}/remove` | `patients.patient.update` | session | organization |  | never | mutation |  | Remover telefone ou e-mail |
+| `patients.create` | `POST /v1/patients` | `patients.patient.create` | session | organization |  | propose | mutation |  | Cadastrar paciente |
+| `patients.documents.add` | `POST /v1/patients/{patientId}/documents` | `patients.patient.update` | session | organization |  | never | mutation |  | Adicionar documento |
+| `patients.documents.remove` | `POST /v1/patients/{patientId}/documents/{documentId}/remove` | `patients.patient.update` | session | organization |  | never | mutation |  | Remover documento |
+| `patients.get` | `GET /v1/patients/{patientId}` | `patients.patient.read` | session | organization |  | read | read |  | Ficha do paciente |
+| `patients.list` | `GET /v1/patients` | `patients.patient.read` | session | organization |  | read | none |  | Pacientes |
+| `patients.restore` | `POST /v1/patients/{patientId}/restore` | `patients.patient.archive` | session | organization | yes | never | mutation |  | Restaurar paciente |
+| `patients.update` | `PATCH /v1/patients/{patientId}` | `patients.patient.update` | session | organization |  | propose | mutation |  | Corrigir dados do paciente |
+
 ## payments
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
@@ -208,6 +253,15 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `payments.dispute.respond` | `POST /v1/org/payments/disputes/{disputeId}/respond` | `payments.dispute.manage` | session | organization |  | propose | mutation |  | Responder a uma disputa (evidências enviadas ao provedor) |
 | `payments.payout.list` | `GET /v1/org/payments/payouts` | `payments.payout.read` | session | organization |  | read | none |  | Repasses recebidos pela clínica |
 
+## photos
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `patients.photos.archive` | `POST /v1/patients/{patientId}/photos/{photoId}/archive` | `patients.photo.archive` | session | organization |  | never | mutation |  | Arquivar foto |
+| `patients.photos.compare` | `GET /v1/patients/{patientId}/photos/comparison` | `patients.photo.read` | session | organization |  | never | read |  | Comparação antes e depois |
+| `patients.photos.create` | `POST /v1/patients/{patientId}/photos` | `patients.photo.create` | session | organization |  | never | mutation |  | Registrar foto padronizada |
+| `patients.photos.list` | `GET /v1/patients/{patientId}/photos` | `patients.photo.read` | session | organization |  | never | read |  | Fotos do paciente |
+
 ## public
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
@@ -217,11 +271,40 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `public.payment_link.get` | `GET /v1/public/pay/{token}` | — | public | none |  | never | none |  | Página pública de pagamento de uma cobrança |
 | `public.payment_link.refresh` | `POST /v1/public/pay/{token}/refresh` | — | public | none |  | never | none |  | Atualizar o estado do pagamento (o pagador acabou de pagar) |
 
+## records
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `records.amend` | `POST /v1/records/{recordId}/amendments` | `clinical.record.amend` | session | organization |  | propose | mutation |  | Adicionar adendo ao prontuário |
+| `records.by_patient` | `GET /v1/patients/{patientId}/records` | `clinical.record.read` | session | organization |  | read | read |  | Prontuários do paciente |
+| `records.create` | `POST /v1/records` | `clinical.record.write` | session | clinic |  | propose | mutation |  | Salvar prontuário da sessão |
+| `records.get` | `GET /v1/records/{recordId}` | `clinical.record.read` | session | organization |  | read | read |  | Prontuário |
+| `records.sign` | `POST /v1/records/{recordId}/sign` | `clinical.record.sign` | session | organization | yes | never | mutation |  | Assinar prontuário |
+| `records.update` | `PATCH /v1/records/{recordId}` | `clinical.record.write` | session | organization |  | propose | mutation |  | Editar rascunho de prontuário |
+
 ## spend
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
 |---|---|---|---|---|---|---|---|---|---|
 | `spend.usage.get` | `GET /v1/org/spend` | `spend.usage.read` | session | organization |  | read | none |  | Consumo e gastos da organização |
+
+## stock
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `stock.locations.archive` | `POST /v1/stock/locations/{locationId}/archive` | `stock.location.manage` | session | clinic |  | never | mutation |  | Arquivar local de estoque |
+| `stock.locations.create` | `POST /v1/stock/locations` | `stock.location.manage` | session | clinic |  | propose | mutation |  | Criar local de estoque |
+| `stock.locations.list` | `GET /v1/stock/locations` | `stock.lot.read` | session | clinic |  | read | none |  | Locais de estoque |
+| `stock.lots.adjust` | `POST /v1/stock/lots/{lotId}/adjust` | `stock.lot.adjust` | session | clinic | yes | propose | mutation |  | Ajustar ou descartar estoque de um lote |
+| `stock.lots.get` | `GET /v1/stock/lots/{lotId}` | `stock.lot.read` | session | clinic |  | read | none |  | Lote e movimentações |
+| `stock.lots.list` | `GET /v1/clinics/{clinicId}/stock/lots` | `stock.lot.read` | session | clinic |  | read | none |  | Lotes em estoque |
+| `stock.lots.receive` | `POST /v1/stock/lots` | `stock.lot.receive` | session | clinic |  | propose | mutation |  | Receber mercadoria (lote) |
+| `stock.lots.search` | `GET /v1/stock/lots` | `stock.lot.read` | session | clinic |  | read | none |  | Lotes |
+| `stock.lots.status` | `POST /v1/stock/lots/{lotId}/status` | `stock.lot.adjust` | session | clinic | yes | propose | mutation |  | Bloquear ou liberar um lote (quarentena, recall) |
+| `stock.lots.transfer` | `POST /v1/stock/lots/{lotId}/transfer` | `stock.lot.adjust` | session | clinic | yes | propose | mutation |  | Transferir estoque para outra unidade |
+| `stock.products.create` | `POST /v1/products` | `stock.product.manage` | session | organization |  | propose | mutation |  | Cadastrar produto |
+| `stock.products.list` | `GET /v1/products` | `stock.product.read` | session | organization |  | read | none |  | Produtos |
+| `stock.products.update` | `PATCH /v1/products/{productId}` | `stock.product.manage` | session | organization |  | propose | mutation |  | Editar produto |
 
 ## team
 

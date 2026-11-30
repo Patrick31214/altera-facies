@@ -308,6 +308,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/clinics/{clinicId}/sessions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Sessões do dia
+     * @description Sessions of the day
+     */
+    get: operations['agendaSessionsList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/ai/proposals/{proposalId}/confirm': {
     parameters: {
       query?: never;
@@ -792,6 +812,90 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/patients/{patientId}/beauty-plans': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Beauty Plans do paciente
+     * @description Patient Beauty Plans
+     */
+    get: operations['beautyPlansByPatient'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/beauty-plans/{planId}/cancel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Cancelar Beauty Plan
+     * @description Cancel a Beauty Plan
+     */
+    post: operations['beautyPlansCancel'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/beauty-plans': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Criar Beauty Plan (rascunho)
+     * @description Create a Beauty Plan (draft)
+     */
+    post: operations['beautyPlansCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/beauty-plans/{planId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Beauty Plan
+     * @description Beauty Plan
+     */
+    get: operations['beautyPlansGet'];
+    /**
+     * Editar Beauty Plan (rascunho)
+     * @description Edit a Beauty Plan (draft)
+     */
+    put: operations['beautyPlansUpdate'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/org/entitlements': {
     parameters: {
       query?: never;
@@ -826,6 +930,50 @@ export interface paths {
     get: operations['billingSubscriptionGet'];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/consents': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Consentimentos do paciente
+     * @description Patient consents
+     */
+    get: operations['consentsList'];
+    put?: never;
+    /**
+     * Registrar o consentimento do paciente
+     * @description Record the patient’s consent
+     */
+    post: operations['consentsRecord'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/consents/{consentId}/revoke': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Registrar a revogação de um consentimento
+     * @description Record a consent revocation
+     */
+    post: operations['consentsRevoke'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1226,6 +1374,282 @@ export interface paths {
      * @description Edit organization details
      */
     patch: operations['orgOrganizationUpdate'];
+    trace?: never;
+  };
+  '/patients/{patientId}/alerts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Alergias e contraindicações
+     * @description Allergies and contraindications
+     */
+    get: operations['patientsAlertsList'];
+    put?: never;
+    /**
+     * Registrar alergia ou contraindicação
+     * @description Record an allergy or contraindication
+     */
+    post: operations['patientsAlertsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/alerts/{alertId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Atualizar alergia ou contraindicação
+     * @description Update an allergy or contraindication
+     */
+    patch: operations['patientsAlertsUpdate'];
+    trace?: never;
+  };
+  '/patients/{patientId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar paciente
+     * @description Archive a patient
+     */
+    post: operations['patientsArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/contacts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Adicionar telefone ou e-mail
+     * @description Add a phone or e-mail
+     */
+    post: operations['patientsContactsAdd'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/contacts/{contactId}/remove': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Remover telefone ou e-mail
+     * @description Remove a phone or e-mail
+     */
+    post: operations['patientsContactsRemove'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Pacientes
+     * @description Patients
+     */
+    get: operations['patientsList'];
+    put?: never;
+    /**
+     * Cadastrar paciente
+     * @description Register a patient
+     */
+    post: operations['patientsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/documents': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Adicionar documento
+     * @description Add a document
+     */
+    post: operations['patientsDocumentsAdd'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/documents/{documentId}/remove': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Remover documento
+     * @description Remove a document
+     */
+    post: operations['patientsDocumentsRemove'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Ficha do paciente
+     * @description Patient record
+     */
+    get: operations['patientsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Corrigir dados do paciente
+     * @description Correct patient details
+     */
+    patch: operations['patientsUpdate'];
+    trace?: never;
+  };
+  '/patients/{patientId}/photos/{photoId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar foto
+     * @description Archive a photo
+     */
+    post: operations['patientsPhotosArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/photos/comparison': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Comparação antes e depois
+     * @description Before and after comparison
+     */
+    get: operations['patientsPhotosCompare'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/photos': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Fotos do paciente
+     * @description Patient photos
+     */
+    get: operations['patientsPhotosList'];
+    put?: never;
+    /**
+     * Registrar foto padronizada
+     * @description Record a standardized photo
+     */
+    post: operations['patientsPhotosCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar paciente
+     * @description Restore a patient
+     */
+    post: operations['patientsRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   '/org/payments/accounts': {
@@ -2536,6 +2960,50 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/procedures': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Procedimentos
+     * @description Procedures
+     */
+    get: operations['proceduresList'];
+    put?: never;
+    /**
+     * Criar procedimento
+     * @description Create a procedure
+     */
+    post: operations['proceduresCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/procedures/{procedureId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Editar procedimento
+     * @description Edit a procedure
+     */
+    patch: operations['proceduresUpdate'];
+    trace?: never;
+  };
   '/public/promo-links/{slug}/open': {
     parameters: {
       query?: never;
@@ -2616,6 +3084,110 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/records/{recordId}/amendments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Adicionar adendo ao prontuário
+     * @description Add an amendment to the record
+     */
+    post: operations['recordsAmend'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/records': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Prontuários do paciente
+     * @description Patient records
+     */
+    get: operations['recordsByPatient'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/records': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Salvar prontuário da sessão
+     * @description Save the session record
+     */
+    post: operations['recordsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/records/{recordId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Prontuário
+     * @description Clinical record
+     */
+    get: operations['recordsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Editar rascunho de prontuário
+     * @description Edit a draft record
+     */
+    patch: operations['recordsUpdate'];
+    trace?: never;
+  };
+  '/records/{recordId}/sign': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Assinar prontuário
+     * @description Sign the record
+     */
+    post: operations['recordsSign'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/countries/{countryCode}': {
     parameters: {
       query?: never;
@@ -2676,6 +3248,106 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/patients/{patientId}/sessions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Sessões do paciente
+     * @description Patient sessions
+     */
+    get: operations['sessionsByPatient'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/sessions/{sessionId}/checklist': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Atualizar o Checklist Clínico
+     * @description Update the Clinical Checklist
+     */
+    put: operations['sessionsChecklistUpdate'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/sessions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Abrir sessão de atendimento
+     * @description Open a treatment session
+     */
+    post: operations['sessionsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/sessions/{sessionId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Sessão
+     * @description Session
+     */
+    get: operations['sessionsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/sessions/{sessionId}/status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Iniciar, concluir ou cancelar a sessão
+     * @description Start, complete or cancel the session
+     */
+    post: operations['sessionsStatus'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/org/spend': {
     parameters: {
       query?: never;
@@ -2694,6 +3366,218 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
+    trace?: never;
+  };
+  '/stock/locations/{locationId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar local de estoque
+     * @description Archive a stock location
+     */
+    post: operations['stockLocationsArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/stock/locations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Locais de estoque
+     * @description Stock locations
+     */
+    get: operations['stockLocationsList'];
+    put?: never;
+    /**
+     * Criar local de estoque
+     * @description Create a stock location
+     */
+    post: operations['stockLocationsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/stock/lots/{lotId}/adjust': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Ajustar ou descartar estoque de um lote
+     * @description Adjust or discard stock of a lot
+     */
+    post: operations['stockLotsAdjust'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/stock/lots/{lotId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Lote e movimentações
+     * @description Lot and its movements
+     */
+    get: operations['stockLotsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/clinics/{clinicId}/stock/lots': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Lotes em estoque
+     * @description Lots in stock
+     */
+    get: operations['stockLotsList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/stock/lots': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Lotes
+     * @description Lots
+     */
+    get: operations['stockLotsSearch'];
+    put?: never;
+    /**
+     * Receber mercadoria (lote)
+     * @description Receive goods (lot)
+     */
+    post: operations['stockLotsReceive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/stock/lots/{lotId}/status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Bloquear ou liberar um lote (quarentena, recall)
+     * @description Block or release a lot (quarantine, recall)
+     */
+    post: operations['stockLotsStatus'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/stock/lots/{lotId}/transfer': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Transferir estoque para outra unidade
+     * @description Transfer stock to another unit
+     */
+    post: operations['stockLotsTransfer'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/products': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Produtos
+     * @description Products
+     */
+    get: operations['stockProductsList'];
+    put?: never;
+    /**
+     * Cadastrar produto
+     * @description Register a product
+     */
+    post: operations['stockProductsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/products/{productId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Editar produto
+     * @description Edit a product
+     */
+    patch: operations['stockProductsUpdate'];
     trace?: never;
   };
   '/team/grants': {
@@ -3784,6 +4668,75 @@ export interface operations {
         content: {
           'application/json': {
             revoked: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaSessionsList: {
+    parameters: {
+      query: {
+        date: string;
+        limit?: number;
+        cursor?: string;
+        professionalId?: string;
+        status?: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        clinicId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              patient: {
+                /** Format: uuid */
+                id: string;
+                displayName: string;
+                subjectRef: string;
+                consents: {
+                  purpose: string;
+                  /** Format: date-time */
+                  grantedAt: string;
+                  revokedAt: string | null;
+                  recordedBy: string | null;
+                }[];
+              };
+              /** Format: uuid */
+              clinicId: string;
+              professionalName: string | null;
+              /** Format: date-time */
+              startsAt: string;
+              procedureSummary: string | null;
+              /** @enum {string} */
+              status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+              endsAt: string | null;
+              professionalId: string | null;
+              procedureId: string | null;
+              appointmentId: string | null;
+              startedAt: string | null;
+              completedAt: string | null;
+              checklist: {
+                [key: string]: unknown;
+              };
+            }[];
+            nextCursor: string | null;
           };
         };
       };
@@ -4902,6 +5855,571 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  beautyPlansByPatient: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              patientId: string;
+              /** Format: uuid */
+              clinicId: string;
+              /** Format: uuid */
+              professionalId: string;
+              /** @enum {string} */
+              status: 'draft' | 'sent' | 'viewed' | 'accepted' | 'declined' | 'expired' | 'cancelled';
+              title: string;
+              intro: string | null;
+              goals: {
+                title: string;
+                description: string | null;
+              }[];
+              considerations: string | null;
+              closingNote: string | null;
+              items: {
+                /** Format: uuid */
+                id: string;
+                position: number;
+                title: string;
+                description: string | null;
+                procedureId: string | null;
+                productKind:
+                  | (
+                      | 'toxin'
+                      | 'filler'
+                      | 'biostimulator'
+                      | 'hyaluronidase'
+                      | 'skinbooster'
+                      | 'anesthetic'
+                      | 'other'
+                    )
+                  | null;
+                regionIds: string[];
+                quantity: number | null;
+                unit: ('U' | 'ml' | 'vial') | null;
+                plannedFor: string | null;
+                sessions: number;
+                price: {
+                  amountCents: number;
+                  currency: string;
+                };
+              }[];
+              total: {
+                amountCents: number;
+                currency: string;
+              };
+              discount: {
+                amountCents: number;
+                currency: string;
+              };
+              investment: {
+                amountCents: number;
+                currency: string;
+              };
+              validUntil: string | null;
+              version: number;
+              sentAt: string | null;
+              viewedAt: string | null;
+              decidedAt: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  beautyPlansCancel: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        planId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            patientId: string;
+            /** Format: uuid */
+            clinicId: string;
+            /** Format: uuid */
+            professionalId: string;
+            /** @enum {string} */
+            status: 'draft' | 'sent' | 'viewed' | 'accepted' | 'declined' | 'expired' | 'cancelled';
+            title: string;
+            intro: string | null;
+            goals: {
+              title: string;
+              description: string | null;
+            }[];
+            considerations: string | null;
+            closingNote: string | null;
+            items: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              title: string;
+              description: string | null;
+              procedureId: string | null;
+              productKind:
+                | (
+                    | 'toxin'
+                    | 'filler'
+                    | 'biostimulator'
+                    | 'hyaluronidase'
+                    | 'skinbooster'
+                    | 'anesthetic'
+                    | 'other'
+                  )
+                | null;
+              regionIds: string[];
+              quantity: number | null;
+              unit: ('U' | 'ml' | 'vial') | null;
+              plannedFor: string | null;
+              sessions: number;
+              price: {
+                amountCents: number;
+                currency: string;
+              };
+            }[];
+            total: {
+              amountCents: number;
+              currency: string;
+            };
+            discount: {
+              amountCents: number;
+              currency: string;
+            };
+            investment: {
+              amountCents: number;
+              currency: string;
+            };
+            validUntil: string | null;
+            version: number;
+            sentAt: string | null;
+            viewedAt: string | null;
+            decidedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  beautyPlansCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          patientId: string;
+          title: string;
+          intro?: string | null;
+          /** @default [] */
+          goals?: {
+            title: string;
+            description?: string | null;
+          }[];
+          considerations?: string | null;
+          closingNote?: string | null;
+          /** @default [] */
+          items?: {
+            title: string;
+            description?: string | null;
+            procedureId?: string | null;
+            productKind?:
+              | (
+                  | 'toxin'
+                  | 'filler'
+                  | 'biostimulator'
+                  | 'hyaluronidase'
+                  | 'skinbooster'
+                  | 'anesthetic'
+                  | 'other'
+                )
+              | null;
+            /** @default [] */
+            regionIds?: string[];
+            quantity?: number | null;
+            unit?: ('U' | 'ml' | 'vial') | null;
+            plannedFor?: string | null;
+            /** @default 1 */
+            sessions?: number;
+            priceCents: number;
+          }[];
+          /** @default 0 */
+          discountCents?: number;
+          validUntil?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            patientId: string;
+            /** Format: uuid */
+            clinicId: string;
+            /** Format: uuid */
+            professionalId: string;
+            /** @enum {string} */
+            status: 'draft' | 'sent' | 'viewed' | 'accepted' | 'declined' | 'expired' | 'cancelled';
+            title: string;
+            intro: string | null;
+            goals: {
+              title: string;
+              description: string | null;
+            }[];
+            considerations: string | null;
+            closingNote: string | null;
+            items: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              title: string;
+              description: string | null;
+              procedureId: string | null;
+              productKind:
+                | (
+                    | 'toxin'
+                    | 'filler'
+                    | 'biostimulator'
+                    | 'hyaluronidase'
+                    | 'skinbooster'
+                    | 'anesthetic'
+                    | 'other'
+                  )
+                | null;
+              regionIds: string[];
+              quantity: number | null;
+              unit: ('U' | 'ml' | 'vial') | null;
+              plannedFor: string | null;
+              sessions: number;
+              price: {
+                amountCents: number;
+                currency: string;
+              };
+            }[];
+            total: {
+              amountCents: number;
+              currency: string;
+            };
+            discount: {
+              amountCents: number;
+              currency: string;
+            };
+            investment: {
+              amountCents: number;
+              currency: string;
+            };
+            validUntil: string | null;
+            version: number;
+            sentAt: string | null;
+            viewedAt: string | null;
+            decidedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  beautyPlansGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        planId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            patientId: string;
+            /** Format: uuid */
+            clinicId: string;
+            /** Format: uuid */
+            professionalId: string;
+            /** @enum {string} */
+            status: 'draft' | 'sent' | 'viewed' | 'accepted' | 'declined' | 'expired' | 'cancelled';
+            title: string;
+            intro: string | null;
+            goals: {
+              title: string;
+              description: string | null;
+            }[];
+            considerations: string | null;
+            closingNote: string | null;
+            items: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              title: string;
+              description: string | null;
+              procedureId: string | null;
+              productKind:
+                | (
+                    | 'toxin'
+                    | 'filler'
+                    | 'biostimulator'
+                    | 'hyaluronidase'
+                    | 'skinbooster'
+                    | 'anesthetic'
+                    | 'other'
+                  )
+                | null;
+              regionIds: string[];
+              quantity: number | null;
+              unit: ('U' | 'ml' | 'vial') | null;
+              plannedFor: string | null;
+              sessions: number;
+              price: {
+                amountCents: number;
+                currency: string;
+              };
+            }[];
+            total: {
+              amountCents: number;
+              currency: string;
+            };
+            discount: {
+              amountCents: number;
+              currency: string;
+            };
+            investment: {
+              amountCents: number;
+              currency: string;
+            };
+            validUntil: string | null;
+            version: number;
+            sentAt: string | null;
+            viewedAt: string | null;
+            decidedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  beautyPlansUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        planId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          title: string;
+          intro?: string | null;
+          /** @default [] */
+          goals?: {
+            title: string;
+            description?: string | null;
+          }[];
+          considerations?: string | null;
+          closingNote?: string | null;
+          /** @default [] */
+          items?: {
+            title: string;
+            description?: string | null;
+            procedureId?: string | null;
+            productKind?:
+              | (
+                  | 'toxin'
+                  | 'filler'
+                  | 'biostimulator'
+                  | 'hyaluronidase'
+                  | 'skinbooster'
+                  | 'anesthetic'
+                  | 'other'
+                )
+              | null;
+            /** @default [] */
+            regionIds?: string[];
+            quantity?: number | null;
+            unit?: ('U' | 'ml' | 'vial') | null;
+            plannedFor?: string | null;
+            /** @default 1 */
+            sessions?: number;
+            priceCents: number;
+          }[];
+          /** @default 0 */
+          discountCents?: number;
+          validUntil?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            patientId: string;
+            /** Format: uuid */
+            clinicId: string;
+            /** Format: uuid */
+            professionalId: string;
+            /** @enum {string} */
+            status: 'draft' | 'sent' | 'viewed' | 'accepted' | 'declined' | 'expired' | 'cancelled';
+            title: string;
+            intro: string | null;
+            goals: {
+              title: string;
+              description: string | null;
+            }[];
+            considerations: string | null;
+            closingNote: string | null;
+            items: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              title: string;
+              description: string | null;
+              procedureId: string | null;
+              productKind:
+                | (
+                    | 'toxin'
+                    | 'filler'
+                    | 'biostimulator'
+                    | 'hyaluronidase'
+                    | 'skinbooster'
+                    | 'anesthetic'
+                    | 'other'
+                  )
+                | null;
+              regionIds: string[];
+              quantity: number | null;
+              unit: ('U' | 'ml' | 'vial') | null;
+              plannedFor: string | null;
+              sessions: number;
+              price: {
+                amountCents: number;
+                currency: string;
+              };
+            }[];
+            total: {
+              amountCents: number;
+              currency: string;
+            };
+            discount: {
+              amountCents: number;
+              currency: string;
+            };
+            investment: {
+              amountCents: number;
+              currency: string;
+            };
+            validUntil: string | null;
+            version: number;
+            sentAt: string | null;
+            viewedAt: string | null;
+            decidedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   billingEntitlementGet: {
     parameters: {
       query?: never;
@@ -4990,6 +6508,142 @@ export interface operations {
             provider: {
               connected: boolean;
             };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  consentsList: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              purpose: string;
+              /** Format: date-time */
+              grantedAt: string;
+              revokedAt: string | null;
+              recordedBy: string | null;
+              textVersion: string;
+              /** @enum {string} */
+              method: 'attested' | 'signed' | 'portal';
+              sessionId: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  consentsRecord: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          purpose: string;
+          sessionId?: string | null;
+          textVersion: string;
+          /**
+           * @default attested
+           * @enum {string}
+           */
+          method?: 'attested' | 'signed' | 'portal';
+          documentId?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            purpose: string;
+            /** Format: date-time */
+            grantedAt: string;
+            revokedAt: string | null;
+            recordedBy: string | null;
+            textVersion: string;
+            /** @enum {string} */
+            method: 'attested' | 'signed' | 'portal';
+            sessionId: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  consentsRevoke: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+        consentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            purpose: string;
+            /** Format: date-time */
+            grantedAt: string;
+            revokedAt: string | null;
+            recordedBy: string | null;
+            textVersion: string;
+            /** @enum {string} */
+            method: 'attested' | 'signed' | 'portal';
+            sessionId: string | null;
           };
         };
       };
@@ -6153,6 +7807,1471 @@ export interface operations {
               sortingCode: string | null;
             };
             addressLines: string[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  patientsAlertsList: {
+    parameters: {
+      query?: {
+        includeInactive?: boolean;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+              /** @enum {string} */
+              severity: 'low' | 'moderate' | 'high' | 'critical';
+              description: string;
+              blocks: string[];
+              /** @enum {string} */
+              source: 'manual' | 'anamnesis' | 'portal' | 'import';
+              active: boolean;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  patientsAlertsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+          /**
+           * @default moderate
+           * @enum {string}
+           */
+          severity?: 'low' | 'moderate' | 'high' | 'critical';
+          description: string;
+          /** @default [] */
+          blocks?: string[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+            /** @enum {string} */
+            severity: 'low' | 'moderate' | 'high' | 'critical';
+            description: string;
+            blocks: string[];
+            /** @enum {string} */
+            source: 'manual' | 'anamnesis' | 'portal' | 'import';
+            active: boolean;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  patientsAlertsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+        alertId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /**
+           * @default moderate
+           * @enum {string}
+           */
+          severity?: 'low' | 'moderate' | 'high' | 'critical';
+          description?: string;
+          /** @default [] */
+          blocks?: string[];
+          active?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+            /** @enum {string} */
+            severity: 'low' | 'moderate' | 'high' | 'critical';
+            description: string;
+            blocks: string[];
+            /** @enum {string} */
+            source: 'manual' | 'anamnesis' | 'portal' | 'import';
+            active: boolean;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  patientsArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  patientsContactsAdd: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          kind: 'phone' | 'email';
+          value: string;
+          label?: string | null;
+          /** @default false */
+          isPrimary?: boolean;
+          /** @default false */
+          whatsapp?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            recordNumber: number;
+            displayName: string;
+            socialName: string | null;
+            age: number | null;
+            /** @enum {string} */
+            status: 'active' | 'inactive' | 'deceased';
+            primaryClinicId: string | null;
+            lastVisitAt: string | null;
+            nextVisitAt: string | null;
+            alertCount: number;
+            criticalAlert: boolean;
+            archived: boolean;
+            subjectRef: string;
+            fullName: string;
+            birthDate: string | null;
+            sex: string | null;
+            gender: string | null;
+            occupation: string | null;
+            address: unknown | null;
+            emergencyContact: {
+              name: string;
+              relation?: string | null;
+              phone: string;
+            } | null;
+            notes: string | null;
+            country: string;
+            /** @enum {string} */
+            preferredLocale: 'pt-BR' | 'en' | 'es';
+            responsibleProfessionalId: string | null;
+            contacts: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'phone' | 'email';
+              value: string | null;
+              hint: string | null;
+              label: string | null;
+              isPrimary: boolean;
+              whatsapp: boolean;
+              verifiedAt: string | null;
+            }[];
+            documents: {
+              /** Format: uuid */
+              id: string;
+              country: string;
+              type: string;
+              value: string | null;
+              hint: string | null;
+            }[];
+            alerts: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+              /** @enum {string} */
+              severity: 'low' | 'moderate' | 'high' | 'critical';
+              description: string;
+              blocks: string[];
+              /** @enum {string} */
+              source: 'manual' | 'anamnesis' | 'portal' | 'import';
+              active: boolean;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            consents: {
+              /** Format: uuid */
+              id: string;
+              purpose: string;
+              /** Format: date-time */
+              grantedAt: string;
+              revokedAt: string | null;
+              recordedBy: string | null;
+              textVersion: string;
+              /** @enum {string} */
+              method: 'attested' | 'signed' | 'portal';
+              sessionId: string | null;
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  patientsContactsRemove: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+        contactId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            recordNumber: number;
+            displayName: string;
+            socialName: string | null;
+            age: number | null;
+            /** @enum {string} */
+            status: 'active' | 'inactive' | 'deceased';
+            primaryClinicId: string | null;
+            lastVisitAt: string | null;
+            nextVisitAt: string | null;
+            alertCount: number;
+            criticalAlert: boolean;
+            archived: boolean;
+            subjectRef: string;
+            fullName: string;
+            birthDate: string | null;
+            sex: string | null;
+            gender: string | null;
+            occupation: string | null;
+            address: unknown | null;
+            emergencyContact: {
+              name: string;
+              relation?: string | null;
+              phone: string;
+            } | null;
+            notes: string | null;
+            country: string;
+            /** @enum {string} */
+            preferredLocale: 'pt-BR' | 'en' | 'es';
+            responsibleProfessionalId: string | null;
+            contacts: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'phone' | 'email';
+              value: string | null;
+              hint: string | null;
+              label: string | null;
+              isPrimary: boolean;
+              whatsapp: boolean;
+              verifiedAt: string | null;
+            }[];
+            documents: {
+              /** Format: uuid */
+              id: string;
+              country: string;
+              type: string;
+              value: string | null;
+              hint: string | null;
+            }[];
+            alerts: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+              /** @enum {string} */
+              severity: 'low' | 'moderate' | 'high' | 'critical';
+              description: string;
+              blocks: string[];
+              /** @enum {string} */
+              source: 'manual' | 'anamnesis' | 'portal' | 'import';
+              active: boolean;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            consents: {
+              /** Format: uuid */
+              id: string;
+              purpose: string;
+              /** Format: date-time */
+              grantedAt: string;
+              revokedAt: string | null;
+              recordedBy: string | null;
+              textVersion: string;
+              /** @enum {string} */
+              method: 'attested' | 'signed' | 'portal';
+              sessionId: string | null;
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  patientsList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        q?: string;
+        phone?: string;
+        email?: string;
+        document?: string;
+        documentType?: string;
+        country?: string;
+        archived?: boolean;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              recordNumber: number;
+              displayName: string;
+              socialName: string | null;
+              age: number | null;
+              /** @enum {string} */
+              status: 'active' | 'inactive' | 'deceased';
+              primaryClinicId: string | null;
+              lastVisitAt: string | null;
+              nextVisitAt: string | null;
+              alertCount: number;
+              criticalAlert: boolean;
+              archived: boolean;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  patientsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          fullName: string;
+          birthDate?: string | null;
+          country?: string;
+          /**
+           * @default pt-BR
+           * @enum {string}
+           */
+          preferredLocale?: 'pt-BR' | 'en' | 'es';
+          primaryClinicId?: string | null;
+          responsibleProfessionalId?: string | null;
+          source?: string | null;
+          /** @default [] */
+          contacts?: {
+            /** @enum {string} */
+            kind: 'phone' | 'email';
+            value: string;
+            label?: string | null;
+            /** @default false */
+            isPrimary?: boolean;
+            /** @default false */
+            whatsapp?: boolean;
+          }[];
+          documents?: {
+            country: string;
+            type: string;
+            value: string;
+          }[];
+          socialName?: string | null;
+          sex?: ('female' | 'male' | 'intersex' | 'unknown') | null;
+          gender?: string | null;
+          occupation?: string | null;
+          address?: {
+            line1?: string | null;
+            line2?: string | null;
+            district?: string | null;
+            city?: string | null;
+            region?: string | null;
+            postalCode?: string | null;
+            sortingCode?: string | null;
+            country: string;
+          } | null;
+          emergencyContact?: {
+            name: string;
+            relation?: string | null;
+            phone: string;
+          } | null;
+          notes?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            recordNumber: number;
+            displayName: string;
+            socialName: string | null;
+            age: number | null;
+            /** @enum {string} */
+            status: 'active' | 'inactive' | 'deceased';
+            primaryClinicId: string | null;
+            lastVisitAt: string | null;
+            nextVisitAt: string | null;
+            alertCount: number;
+            criticalAlert: boolean;
+            archived: boolean;
+            subjectRef: string;
+            fullName: string;
+            birthDate: string | null;
+            sex: string | null;
+            gender: string | null;
+            occupation: string | null;
+            address: unknown | null;
+            emergencyContact: {
+              name: string;
+              relation?: string | null;
+              phone: string;
+            } | null;
+            notes: string | null;
+            country: string;
+            /** @enum {string} */
+            preferredLocale: 'pt-BR' | 'en' | 'es';
+            responsibleProfessionalId: string | null;
+            contacts: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'phone' | 'email';
+              value: string | null;
+              hint: string | null;
+              label: string | null;
+              isPrimary: boolean;
+              whatsapp: boolean;
+              verifiedAt: string | null;
+            }[];
+            documents: {
+              /** Format: uuid */
+              id: string;
+              country: string;
+              type: string;
+              value: string | null;
+              hint: string | null;
+            }[];
+            alerts: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+              /** @enum {string} */
+              severity: 'low' | 'moderate' | 'high' | 'critical';
+              description: string;
+              blocks: string[];
+              /** @enum {string} */
+              source: 'manual' | 'anamnesis' | 'portal' | 'import';
+              active: boolean;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            consents: {
+              /** Format: uuid */
+              id: string;
+              purpose: string;
+              /** Format: date-time */
+              grantedAt: string;
+              revokedAt: string | null;
+              recordedBy: string | null;
+              textVersion: string;
+              /** @enum {string} */
+              method: 'attested' | 'signed' | 'portal';
+              sessionId: string | null;
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  patientsDocumentsAdd: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          country: string;
+          type: string;
+          value: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            recordNumber: number;
+            displayName: string;
+            socialName: string | null;
+            age: number | null;
+            /** @enum {string} */
+            status: 'active' | 'inactive' | 'deceased';
+            primaryClinicId: string | null;
+            lastVisitAt: string | null;
+            nextVisitAt: string | null;
+            alertCount: number;
+            criticalAlert: boolean;
+            archived: boolean;
+            subjectRef: string;
+            fullName: string;
+            birthDate: string | null;
+            sex: string | null;
+            gender: string | null;
+            occupation: string | null;
+            address: unknown | null;
+            emergencyContact: {
+              name: string;
+              relation?: string | null;
+              phone: string;
+            } | null;
+            notes: string | null;
+            country: string;
+            /** @enum {string} */
+            preferredLocale: 'pt-BR' | 'en' | 'es';
+            responsibleProfessionalId: string | null;
+            contacts: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'phone' | 'email';
+              value: string | null;
+              hint: string | null;
+              label: string | null;
+              isPrimary: boolean;
+              whatsapp: boolean;
+              verifiedAt: string | null;
+            }[];
+            documents: {
+              /** Format: uuid */
+              id: string;
+              country: string;
+              type: string;
+              value: string | null;
+              hint: string | null;
+            }[];
+            alerts: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+              /** @enum {string} */
+              severity: 'low' | 'moderate' | 'high' | 'critical';
+              description: string;
+              blocks: string[];
+              /** @enum {string} */
+              source: 'manual' | 'anamnesis' | 'portal' | 'import';
+              active: boolean;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            consents: {
+              /** Format: uuid */
+              id: string;
+              purpose: string;
+              /** Format: date-time */
+              grantedAt: string;
+              revokedAt: string | null;
+              recordedBy: string | null;
+              textVersion: string;
+              /** @enum {string} */
+              method: 'attested' | 'signed' | 'portal';
+              sessionId: string | null;
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  patientsDocumentsRemove: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+        documentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            recordNumber: number;
+            displayName: string;
+            socialName: string | null;
+            age: number | null;
+            /** @enum {string} */
+            status: 'active' | 'inactive' | 'deceased';
+            primaryClinicId: string | null;
+            lastVisitAt: string | null;
+            nextVisitAt: string | null;
+            alertCount: number;
+            criticalAlert: boolean;
+            archived: boolean;
+            subjectRef: string;
+            fullName: string;
+            birthDate: string | null;
+            sex: string | null;
+            gender: string | null;
+            occupation: string | null;
+            address: unknown | null;
+            emergencyContact: {
+              name: string;
+              relation?: string | null;
+              phone: string;
+            } | null;
+            notes: string | null;
+            country: string;
+            /** @enum {string} */
+            preferredLocale: 'pt-BR' | 'en' | 'es';
+            responsibleProfessionalId: string | null;
+            contacts: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'phone' | 'email';
+              value: string | null;
+              hint: string | null;
+              label: string | null;
+              isPrimary: boolean;
+              whatsapp: boolean;
+              verifiedAt: string | null;
+            }[];
+            documents: {
+              /** Format: uuid */
+              id: string;
+              country: string;
+              type: string;
+              value: string | null;
+              hint: string | null;
+            }[];
+            alerts: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+              /** @enum {string} */
+              severity: 'low' | 'moderate' | 'high' | 'critical';
+              description: string;
+              blocks: string[];
+              /** @enum {string} */
+              source: 'manual' | 'anamnesis' | 'portal' | 'import';
+              active: boolean;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            consents: {
+              /** Format: uuid */
+              id: string;
+              purpose: string;
+              /** Format: date-time */
+              grantedAt: string;
+              revokedAt: string | null;
+              recordedBy: string | null;
+              textVersion: string;
+              /** @enum {string} */
+              method: 'attested' | 'signed' | 'portal';
+              sessionId: string | null;
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  patientsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            recordNumber: number;
+            displayName: string;
+            socialName: string | null;
+            age: number | null;
+            /** @enum {string} */
+            status: 'active' | 'inactive' | 'deceased';
+            primaryClinicId: string | null;
+            lastVisitAt: string | null;
+            nextVisitAt: string | null;
+            alertCount: number;
+            criticalAlert: boolean;
+            archived: boolean;
+            subjectRef: string;
+            fullName: string;
+            birthDate: string | null;
+            sex: string | null;
+            gender: string | null;
+            occupation: string | null;
+            address: unknown | null;
+            emergencyContact: {
+              name: string;
+              relation?: string | null;
+              phone: string;
+            } | null;
+            notes: string | null;
+            country: string;
+            /** @enum {string} */
+            preferredLocale: 'pt-BR' | 'en' | 'es';
+            responsibleProfessionalId: string | null;
+            contacts: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'phone' | 'email';
+              value: string | null;
+              hint: string | null;
+              label: string | null;
+              isPrimary: boolean;
+              whatsapp: boolean;
+              verifiedAt: string | null;
+            }[];
+            documents: {
+              /** Format: uuid */
+              id: string;
+              country: string;
+              type: string;
+              value: string | null;
+              hint: string | null;
+            }[];
+            alerts: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+              /** @enum {string} */
+              severity: 'low' | 'moderate' | 'high' | 'critical';
+              description: string;
+              blocks: string[];
+              /** @enum {string} */
+              source: 'manual' | 'anamnesis' | 'portal' | 'import';
+              active: boolean;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            consents: {
+              /** Format: uuid */
+              id: string;
+              purpose: string;
+              /** Format: date-time */
+              grantedAt: string;
+              revokedAt: string | null;
+              recordedBy: string | null;
+              textVersion: string;
+              /** @enum {string} */
+              method: 'attested' | 'signed' | 'portal';
+              sessionId: string | null;
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  patientsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          fullName?: string;
+          birthDate?: string | null;
+          country?: string;
+          /** @enum {string} */
+          preferredLocale?: 'pt-BR' | 'en' | 'es';
+          primaryClinicId?: string | null;
+          responsibleProfessionalId?: string | null;
+          /** @enum {string} */
+          status?: 'active' | 'inactive' | 'deceased';
+          socialName?: string | null;
+          sex?: ('female' | 'male' | 'intersex' | 'unknown') | null;
+          gender?: string | null;
+          occupation?: string | null;
+          address?: {
+            line1?: string | null;
+            line2?: string | null;
+            district?: string | null;
+            city?: string | null;
+            region?: string | null;
+            postalCode?: string | null;
+            sortingCode?: string | null;
+            country: string;
+          } | null;
+          emergencyContact?: {
+            name: string;
+            relation?: string | null;
+            phone: string;
+          } | null;
+          notes?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            recordNumber: number;
+            displayName: string;
+            socialName: string | null;
+            age: number | null;
+            /** @enum {string} */
+            status: 'active' | 'inactive' | 'deceased';
+            primaryClinicId: string | null;
+            lastVisitAt: string | null;
+            nextVisitAt: string | null;
+            alertCount: number;
+            criticalAlert: boolean;
+            archived: boolean;
+            subjectRef: string;
+            fullName: string;
+            birthDate: string | null;
+            sex: string | null;
+            gender: string | null;
+            occupation: string | null;
+            address: unknown | null;
+            emergencyContact: {
+              name: string;
+              relation?: string | null;
+              phone: string;
+            } | null;
+            notes: string | null;
+            country: string;
+            /** @enum {string} */
+            preferredLocale: 'pt-BR' | 'en' | 'es';
+            responsibleProfessionalId: string | null;
+            contacts: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'phone' | 'email';
+              value: string | null;
+              hint: string | null;
+              label: string | null;
+              isPrimary: boolean;
+              whatsapp: boolean;
+              verifiedAt: string | null;
+            }[];
+            documents: {
+              /** Format: uuid */
+              id: string;
+              country: string;
+              type: string;
+              value: string | null;
+              hint: string | null;
+            }[];
+            alerts: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+              /** @enum {string} */
+              severity: 'low' | 'moderate' | 'high' | 'critical';
+              description: string;
+              blocks: string[];
+              /** @enum {string} */
+              source: 'manual' | 'anamnesis' | 'portal' | 'import';
+              active: boolean;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            consents: {
+              /** Format: uuid */
+              id: string;
+              purpose: string;
+              /** Format: date-time */
+              grantedAt: string;
+              revokedAt: string | null;
+              recordedBy: string | null;
+              textVersion: string;
+              /** @enum {string} */
+              method: 'attested' | 'signed' | 'portal';
+              sessionId: string | null;
+            }[];
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  patientsPhotosArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+        photoId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  patientsPhotosCompare: {
+    parameters: {
+      query: {
+        beforeSessionId: string;
+        afterSessionId: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            pairs: {
+              /** @enum {string} */
+              angle:
+                | 'front'
+                | 'left_45'
+                | 'right_45'
+                | 'left_profile'
+                | 'right_profile'
+                | 'top'
+                | 'bottom'
+                | 'other';
+              /** @enum {string} */
+              expression:
+                | 'neutral'
+                | 'smile'
+                | 'frown'
+                | 'raised_brows'
+                | 'eyes_closed'
+                | 'pucker'
+                | 'squint'
+                | 'other';
+              before: {
+                /** Format: uuid */
+                id: string;
+                sessionId: string | null;
+                /** Format: date-time */
+                takenAt: string;
+                /** @enum {string} */
+                angle:
+                  | 'front'
+                  | 'left_45'
+                  | 'right_45'
+                  | 'left_profile'
+                  | 'right_profile'
+                  | 'top'
+                  | 'bottom'
+                  | 'other';
+                url: string;
+                /** Format: date-time */
+                urlExpiresAt: string;
+                /** @enum {string} */
+                expression:
+                  | 'neutral'
+                  | 'smile'
+                  | 'frown'
+                  | 'raised_brows'
+                  | 'eyes_closed'
+                  | 'pucker'
+                  | 'squint'
+                  | 'other';
+                /** @enum {string} */
+                kind: 'standardized' | 'clinical' | 'incident' | 'document';
+                /** @enum {string} */
+                status: 'processing' | 'available' | 'quarantined' | 'rejected';
+                thumbnailUrl: string | null;
+                width: number | null;
+                height: number | null;
+              } | null;
+              after: {
+                /** Format: uuid */
+                id: string;
+                sessionId: string | null;
+                /** Format: date-time */
+                takenAt: string;
+                /** @enum {string} */
+                angle:
+                  | 'front'
+                  | 'left_45'
+                  | 'right_45'
+                  | 'left_profile'
+                  | 'right_profile'
+                  | 'top'
+                  | 'bottom'
+                  | 'other';
+                url: string;
+                /** Format: date-time */
+                urlExpiresAt: string;
+                /** @enum {string} */
+                expression:
+                  | 'neutral'
+                  | 'smile'
+                  | 'frown'
+                  | 'raised_brows'
+                  | 'eyes_closed'
+                  | 'pucker'
+                  | 'squint'
+                  | 'other';
+                /** @enum {string} */
+                kind: 'standardized' | 'clinical' | 'incident' | 'document';
+                /** @enum {string} */
+                status: 'processing' | 'available' | 'quarantined' | 'rejected';
+                thumbnailUrl: string | null;
+                width: number | null;
+                height: number | null;
+              } | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  patientsPhotosList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        kind?: 'standardized' | 'clinical' | 'incident' | 'document';
+        sessionId?: string;
+        angle?:
+          'front' | 'left_45' | 'right_45' | 'left_profile' | 'right_profile' | 'top' | 'bottom' | 'other';
+        includeProcessing?: boolean;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              sessionId: string | null;
+              /** Format: date-time */
+              takenAt: string;
+              /** @enum {string} */
+              angle:
+                | 'front'
+                | 'left_45'
+                | 'right_45'
+                | 'left_profile'
+                | 'right_profile'
+                | 'top'
+                | 'bottom'
+                | 'other';
+              url: string;
+              /** Format: date-time */
+              urlExpiresAt: string;
+              /** @enum {string} */
+              expression:
+                | 'neutral'
+                | 'smile'
+                | 'frown'
+                | 'raised_brows'
+                | 'eyes_closed'
+                | 'pucker'
+                | 'squint'
+                | 'other';
+              /** @enum {string} */
+              kind: 'standardized' | 'clinical' | 'incident' | 'document';
+              /** @enum {string} */
+              status: 'processing' | 'available' | 'quarantined' | 'rejected';
+              thumbnailUrl: string | null;
+              width: number | null;
+              height: number | null;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  patientsPhotosCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          objectId: string;
+          /** @enum {string} */
+          angle:
+            'front' | 'left_45' | 'right_45' | 'left_profile' | 'right_profile' | 'top' | 'bottom' | 'other';
+          /**
+           * @default neutral
+           * @enum {string}
+           */
+          expression?:
+            'neutral' | 'smile' | 'frown' | 'raised_brows' | 'eyes_closed' | 'pucker' | 'squint' | 'other';
+          /**
+           * @default standardized
+           * @enum {string}
+           */
+          kind?: 'standardized' | 'clinical' | 'incident' | 'document';
+          sessionId?: string | null;
+          /** Format: date-time */
+          takenAt?: string;
+          /** @default {} */
+          capture?: {
+            device?: string;
+            guide?: boolean;
+            lighting?: string;
+            distanceCm?: number;
+          };
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            sessionId: string | null;
+            /** Format: date-time */
+            takenAt: string;
+            /** @enum {string} */
+            angle:
+              | 'front'
+              | 'left_45'
+              | 'right_45'
+              | 'left_profile'
+              | 'right_profile'
+              | 'top'
+              | 'bottom'
+              | 'other';
+            url: string;
+            /** Format: date-time */
+            urlExpiresAt: string;
+            /** @enum {string} */
+            expression:
+              'neutral' | 'smile' | 'frown' | 'raised_brows' | 'eyes_closed' | 'pucker' | 'squint' | 'other';
+            /** @enum {string} */
+            kind: 'standardized' | 'clinical' | 'incident' | 'document';
+            /** @enum {string} */
+            status: 'processing' | 'available' | 'quarantined' | 'rejected';
+            thumbnailUrl: string | null;
+            width: number | null;
+            height: number | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  patientsRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
           };
         };
       };
@@ -10630,6 +13749,194 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  proceduresList: {
+    parameters: {
+      query?: {
+        includeInactive?: boolean;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              category: string;
+              durationMinutes: number;
+              bufferMinutes: number;
+              price: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              consentTemplateKey: string | null;
+              careProtocolKey: string | null;
+              color: string | null;
+              active: boolean;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  proceduresCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name: string;
+          /**
+           * @default other
+           * @enum {string}
+           */
+          category?:
+            | 'toxin'
+            | 'filler'
+            | 'biostimulator'
+            | 'skin'
+            | 'thread'
+            | 'peel'
+            | 'laser'
+            | 'consultation'
+            | 'follow_up'
+            | 'other';
+          /** @default 60 */
+          durationMinutes?: number;
+          /** @default 0 */
+          bufferMinutes?: number;
+          price?: {
+            amountCents: number;
+            currency: string;
+          } | null;
+          consentTemplateKey?: string | null;
+          careProtocolKey?: string | null;
+          color?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            category: string;
+            durationMinutes: number;
+            bufferMinutes: number;
+            price: {
+              amountCents: number;
+              currency: string;
+            } | null;
+            consentTemplateKey: string | null;
+            careProtocolKey: string | null;
+            color: string | null;
+            active: boolean;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  proceduresUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        procedureId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name?: string;
+          /** @enum {string} */
+          category?:
+            | 'toxin'
+            | 'filler'
+            | 'biostimulator'
+            | 'skin'
+            | 'thread'
+            | 'peel'
+            | 'laser'
+            | 'consultation'
+            | 'follow_up'
+            | 'other';
+          durationMinutes?: number;
+          bufferMinutes?: number;
+          price?: {
+            amountCents: number;
+            currency: string;
+          } | null;
+          consentTemplateKey?: string | null;
+          careProtocolKey?: string | null;
+          color?: string | null;
+          active?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            category: string;
+            durationMinutes: number;
+            bufferMinutes: number;
+            price: {
+              amountCents: number;
+              currency: string;
+            } | null;
+            consentTemplateKey: string | null;
+            careProtocolKey: string | null;
+            color: string | null;
+            active: boolean;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   promoLinkOpen: {
     parameters: {
       query?: never;
@@ -10791,6 +14098,677 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  recordsAmend: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        recordId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+          text: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            recordId: string;
+            /** Format: uuid */
+            patientId: string;
+            sessionId: string | null;
+            /** Format: uuid */
+            clinicId: string;
+            /** Format: uuid */
+            professionalId: string;
+            professionalName: string | null;
+            /** @enum {string} */
+            status: 'draft' | 'signed';
+            transcript: string;
+            notes: string | null;
+            intercurrences: string[] | null;
+            intercurrence: boolean;
+            returnOn: string | null;
+            applications: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              productId: string | null;
+              /** @enum {string} */
+              productKind:
+                | 'toxin'
+                | 'filler'
+                | 'biostimulator'
+                | 'hyaluronidase'
+                | 'skinbooster'
+                | 'anesthetic'
+                | 'other';
+              productName: string | null;
+              lotId: string | null;
+              lotCode: string | null;
+              regionId: string;
+              /** @enum {string} */
+              side: 'left' | 'right' | 'bilateral' | 'midline';
+              quantity: number;
+              /** @enum {string} */
+              unit: 'U' | 'ml' | 'vial';
+              depth: string | null;
+              technique: string | null;
+              plannedPointId: string | null;
+            }[];
+            amendments: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              authorId: string;
+              reason: string;
+              text: string;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            /** @enum {string} */
+            source: 'manual' | 'dictation' | 'ai_proposal' | 'import';
+            signedAt: string | null;
+            signedBy: string | null;
+            contentHash: string | null;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  recordsByPatient: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              recordId: string;
+              /** Format: uuid */
+              patientId: string;
+              sessionId: string | null;
+              /** Format: uuid */
+              clinicId: string;
+              /** Format: uuid */
+              professionalId: string;
+              professionalName: string | null;
+              /** @enum {string} */
+              status: 'draft' | 'signed';
+              transcript: string;
+              notes: string | null;
+              intercurrences: string[] | null;
+              intercurrence: boolean;
+              returnOn: string | null;
+              applications: {
+                /** Format: uuid */
+                id: string;
+                position: number;
+                productId: string | null;
+                /** @enum {string} */
+                productKind:
+                  | 'toxin'
+                  | 'filler'
+                  | 'biostimulator'
+                  | 'hyaluronidase'
+                  | 'skinbooster'
+                  | 'anesthetic'
+                  | 'other';
+                productName: string | null;
+                lotId: string | null;
+                lotCode: string | null;
+                regionId: string;
+                /** @enum {string} */
+                side: 'left' | 'right' | 'bilateral' | 'midline';
+                quantity: number;
+                /** @enum {string} */
+                unit: 'U' | 'ml' | 'vial';
+                depth: string | null;
+                technique: string | null;
+                plannedPointId: string | null;
+              }[];
+              amendments: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                authorId: string;
+                reason: string;
+                text: string;
+                /** Format: date-time */
+                createdAt: string;
+              }[];
+              /** @enum {string} */
+              source: 'manual' | 'dictation' | 'ai_proposal' | 'import';
+              signedAt: string | null;
+              signedBy: string | null;
+              contentHash: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  recordsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          patientId?: string | null;
+          sessionId?: string | null;
+          /** @default  */
+          transcript?: string;
+          /** @default [] */
+          applications?: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            productKind:
+              'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'skinbooster' | 'anesthetic' | 'other';
+            productName?: string | null;
+            region: {
+              id: string;
+              /** @enum {string} */
+              side: 'left' | 'right' | 'bilateral' | 'midline';
+            };
+            quantity: {
+              value: number;
+              /** @enum {string} */
+              unit: 'U' | 'ml' | 'vial';
+            };
+            lot?: {
+              code: string;
+              productId?: string | null;
+              productName?: string | null;
+              productKind?:
+                | (
+                    | 'toxin'
+                    | 'filler'
+                    | 'biostimulator'
+                    | 'hyaluronidase'
+                    | 'skinbooster'
+                    | 'anesthetic'
+                    | 'other'
+                  )
+                | null;
+            } | null;
+            depth?: string | null;
+            technique?: string | null;
+          }[];
+          intercurrences?: string[] | null;
+          returnDate?: string | null;
+          returnInDays?: number | null;
+          notes?: string | null;
+          /** @default [] */
+          unparsedFragments?: string[];
+          /** @default [] */
+          warnings?: {
+            /** @enum {string} */
+            code:
+              | 'lot_missing'
+              | 'lot_not_in_stock'
+              | 'lot_expired'
+              | 'quantity_missing'
+              | 'region_unknown'
+              | 'product_unknown'
+              | 'return_date_missing';
+            applicationId?: string | null;
+            detail?: string | null;
+          }[];
+          /** @default [] */
+          acknowledgedAlertIds?: string[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            recordId: string;
+            /** Format: uuid */
+            patientId: string;
+            sessionId: string | null;
+            /** Format: uuid */
+            clinicId: string;
+            /** Format: uuid */
+            professionalId: string;
+            professionalName: string | null;
+            /** @enum {string} */
+            status: 'draft' | 'signed';
+            transcript: string;
+            notes: string | null;
+            intercurrences: string[] | null;
+            intercurrence: boolean;
+            returnOn: string | null;
+            applications: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              productId: string | null;
+              /** @enum {string} */
+              productKind:
+                | 'toxin'
+                | 'filler'
+                | 'biostimulator'
+                | 'hyaluronidase'
+                | 'skinbooster'
+                | 'anesthetic'
+                | 'other';
+              productName: string | null;
+              lotId: string | null;
+              lotCode: string | null;
+              regionId: string;
+              /** @enum {string} */
+              side: 'left' | 'right' | 'bilateral' | 'midline';
+              quantity: number;
+              /** @enum {string} */
+              unit: 'U' | 'ml' | 'vial';
+              depth: string | null;
+              technique: string | null;
+              plannedPointId: string | null;
+            }[];
+            amendments: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              authorId: string;
+              reason: string;
+              text: string;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            /** @enum {string} */
+            source: 'manual' | 'dictation' | 'ai_proposal' | 'import';
+            signedAt: string | null;
+            signedBy: string | null;
+            contentHash: string | null;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  recordsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        recordId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            recordId: string;
+            /** Format: uuid */
+            patientId: string;
+            sessionId: string | null;
+            /** Format: uuid */
+            clinicId: string;
+            /** Format: uuid */
+            professionalId: string;
+            professionalName: string | null;
+            /** @enum {string} */
+            status: 'draft' | 'signed';
+            transcript: string;
+            notes: string | null;
+            intercurrences: string[] | null;
+            intercurrence: boolean;
+            returnOn: string | null;
+            applications: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              productId: string | null;
+              /** @enum {string} */
+              productKind:
+                | 'toxin'
+                | 'filler'
+                | 'biostimulator'
+                | 'hyaluronidase'
+                | 'skinbooster'
+                | 'anesthetic'
+                | 'other';
+              productName: string | null;
+              lotId: string | null;
+              lotCode: string | null;
+              regionId: string;
+              /** @enum {string} */
+              side: 'left' | 'right' | 'bilateral' | 'midline';
+              quantity: number;
+              /** @enum {string} */
+              unit: 'U' | 'ml' | 'vial';
+              depth: string | null;
+              technique: string | null;
+              plannedPointId: string | null;
+            }[];
+            amendments: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              authorId: string;
+              reason: string;
+              text: string;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            /** @enum {string} */
+            source: 'manual' | 'dictation' | 'ai_proposal' | 'import';
+            signedAt: string | null;
+            signedBy: string | null;
+            contentHash: string | null;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  recordsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        recordId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          notes?: string | null;
+          intercurrences?: string[] | null;
+          returnDate?: string | null;
+          returnInDays?: number | null;
+          applications?: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            productKind:
+              'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'skinbooster' | 'anesthetic' | 'other';
+            productName?: string | null;
+            region: {
+              id: string;
+              /** @enum {string} */
+              side: 'left' | 'right' | 'bilateral' | 'midline';
+            };
+            quantity: {
+              value: number;
+              /** @enum {string} */
+              unit: 'U' | 'ml' | 'vial';
+            };
+            lot?: {
+              code: string;
+              productId?: string | null;
+              productName?: string | null;
+              productKind?:
+                | (
+                    | 'toxin'
+                    | 'filler'
+                    | 'biostimulator'
+                    | 'hyaluronidase'
+                    | 'skinbooster'
+                    | 'anesthetic'
+                    | 'other'
+                  )
+                | null;
+            } | null;
+            depth?: string | null;
+            technique?: string | null;
+          }[];
+          /** @default [] */
+          acknowledgedAlertIds?: string[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            recordId: string;
+            /** Format: uuid */
+            patientId: string;
+            sessionId: string | null;
+            /** Format: uuid */
+            clinicId: string;
+            /** Format: uuid */
+            professionalId: string;
+            professionalName: string | null;
+            /** @enum {string} */
+            status: 'draft' | 'signed';
+            transcript: string;
+            notes: string | null;
+            intercurrences: string[] | null;
+            intercurrence: boolean;
+            returnOn: string | null;
+            applications: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              productId: string | null;
+              /** @enum {string} */
+              productKind:
+                | 'toxin'
+                | 'filler'
+                | 'biostimulator'
+                | 'hyaluronidase'
+                | 'skinbooster'
+                | 'anesthetic'
+                | 'other';
+              productName: string | null;
+              lotId: string | null;
+              lotCode: string | null;
+              regionId: string;
+              /** @enum {string} */
+              side: 'left' | 'right' | 'bilateral' | 'midline';
+              quantity: number;
+              /** @enum {string} */
+              unit: 'U' | 'ml' | 'vial';
+              depth: string | null;
+              technique: string | null;
+              plannedPointId: string | null;
+            }[];
+            amendments: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              authorId: string;
+              reason: string;
+              text: string;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            /** @enum {string} */
+            source: 'manual' | 'dictation' | 'ai_proposal' | 'import';
+            signedAt: string | null;
+            signedBy: string | null;
+            contentHash: string | null;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  recordsSign: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        recordId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          signatureId?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            recordId: string;
+            /** Format: uuid */
+            patientId: string;
+            sessionId: string | null;
+            /** Format: uuid */
+            clinicId: string;
+            /** Format: uuid */
+            professionalId: string;
+            professionalName: string | null;
+            /** @enum {string} */
+            status: 'draft' | 'signed';
+            transcript: string;
+            notes: string | null;
+            intercurrences: string[] | null;
+            intercurrence: boolean;
+            returnOn: string | null;
+            applications: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              productId: string | null;
+              /** @enum {string} */
+              productKind:
+                | 'toxin'
+                | 'filler'
+                | 'biostimulator'
+                | 'hyaluronidase'
+                | 'skinbooster'
+                | 'anesthetic'
+                | 'other';
+              productName: string | null;
+              lotId: string | null;
+              lotCode: string | null;
+              regionId: string;
+              /** @enum {string} */
+              side: 'left' | 'right' | 'bilateral' | 'midline';
+              quantity: number;
+              /** @enum {string} */
+              unit: 'U' | 'ml' | 'vial';
+              depth: string | null;
+              technique: string | null;
+              plannedPointId: string | null;
+            }[];
+            amendments: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              authorId: string;
+              reason: string;
+              text: string;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            /** @enum {string} */
+            source: 'manual' | 'dictation' | 'ai_proposal' | 'import';
+            signedAt: string | null;
+            signedBy: string | null;
+            contentHash: string | null;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   referenceCountryGet: {
     parameters: {
       query?: never;
@@ -10945,6 +14923,342 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  sessionsByPatient: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              patient: {
+                /** Format: uuid */
+                id: string;
+                displayName: string;
+                subjectRef: string;
+                consents: {
+                  purpose: string;
+                  /** Format: date-time */
+                  grantedAt: string;
+                  revokedAt: string | null;
+                  recordedBy: string | null;
+                }[];
+              };
+              /** Format: uuid */
+              clinicId: string;
+              professionalName: string | null;
+              /** Format: date-time */
+              startsAt: string;
+              procedureSummary: string | null;
+              /** @enum {string} */
+              status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+              endsAt: string | null;
+              professionalId: string | null;
+              procedureId: string | null;
+              appointmentId: string | null;
+              startedAt: string | null;
+              completedAt: string | null;
+              checklist: {
+                [key: string]: unknown;
+              };
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  sessionsChecklistUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        sessionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          phase: 'before' | 'during' | 'after';
+          items: {
+            key: string;
+            done: boolean;
+            note?: string | null;
+          }[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+              subjectRef: string;
+              consents: {
+                purpose: string;
+                /** Format: date-time */
+                grantedAt: string;
+                revokedAt: string | null;
+                recordedBy: string | null;
+              }[];
+            };
+            /** Format: uuid */
+            clinicId: string;
+            professionalName: string | null;
+            /** Format: date-time */
+            startsAt: string;
+            procedureSummary: string | null;
+            /** @enum {string} */
+            status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+            endsAt: string | null;
+            professionalId: string | null;
+            procedureId: string | null;
+            appointmentId: string | null;
+            startedAt: string | null;
+            completedAt: string | null;
+            checklist: {
+              [key: string]: unknown;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  sessionsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          patientId: string;
+          professionalId?: string | null;
+          procedureId?: string | null;
+          /** Format: date-time */
+          startsAt: string;
+          endsAt?: string | null;
+          procedureSummary?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+              subjectRef: string;
+              consents: {
+                purpose: string;
+                /** Format: date-time */
+                grantedAt: string;
+                revokedAt: string | null;
+                recordedBy: string | null;
+              }[];
+            };
+            /** Format: uuid */
+            clinicId: string;
+            professionalName: string | null;
+            /** Format: date-time */
+            startsAt: string;
+            procedureSummary: string | null;
+            /** @enum {string} */
+            status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+            endsAt: string | null;
+            professionalId: string | null;
+            procedureId: string | null;
+            appointmentId: string | null;
+            startedAt: string | null;
+            completedAt: string | null;
+            checklist: {
+              [key: string]: unknown;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  sessionsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        sessionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+              subjectRef: string;
+              consents: {
+                purpose: string;
+                /** Format: date-time */
+                grantedAt: string;
+                revokedAt: string | null;
+                recordedBy: string | null;
+              }[];
+            };
+            /** Format: uuid */
+            clinicId: string;
+            professionalName: string | null;
+            /** Format: date-time */
+            startsAt: string;
+            procedureSummary: string | null;
+            /** @enum {string} */
+            status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+            endsAt: string | null;
+            professionalId: string | null;
+            procedureId: string | null;
+            appointmentId: string | null;
+            startedAt: string | null;
+            completedAt: string | null;
+            checklist: {
+              [key: string]: unknown;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  sessionsStatus: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        sessionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          status: 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+          reason?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+              subjectRef: string;
+              consents: {
+                purpose: string;
+                /** Format: date-time */
+                grantedAt: string;
+                revokedAt: string | null;
+                recordedBy: string | null;
+              }[];
+            };
+            /** Format: uuid */
+            clinicId: string;
+            professionalName: string | null;
+            /** Format: date-time */
+            startsAt: string;
+            procedureSummary: string | null;
+            /** @enum {string} */
+            status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+            endsAt: string | null;
+            professionalId: string | null;
+            procedureId: string | null;
+            appointmentId: string | null;
+            startedAt: string | null;
+            completedAt: string | null;
+            checklist: {
+              [key: string]: unknown;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   spendUsageGet: {
     parameters: {
       query?: {
@@ -11010,6 +15324,839 @@ export interface operations {
               }[];
               nextCursor: string | null;
             };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockLocationsArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        locationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockLocationsList: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              clinicId: string;
+              name: string;
+              refrigerated: boolean;
+              active: boolean;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockLocationsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name: string;
+          /** @default false */
+          refrigerated?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            name: string;
+            refrigerated: boolean;
+            active: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockLotsAdjust: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        lotId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          kind: 'adjustment' | 'discard' | 'expiry';
+          quantity: number;
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            /** Format: uuid */
+            productId: string;
+            productName: string;
+            /** @enum {string} */
+            productKind:
+              'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'skinbooster' | 'anesthetic' | 'other';
+            remaining: {
+              value: number;
+              /** @enum {string} */
+              unit: 'U' | 'ml' | 'vial';
+            };
+            packages: number;
+            location: string | null;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: uuid */
+            clinicId: string;
+            expiresOn: string;
+            /** @enum {string} */
+            status: 'active' | 'depleted' | 'quarantined' | 'recalled' | 'discarded';
+            expired: boolean;
+            expiringSoon: boolean;
+            quantityReceived: number;
+            packagesReceived: number;
+            locationId: string | null;
+            unitCost: {
+              amountCents: number;
+              currency: string;
+            } | null;
+            /** Format: date-time */
+            receivedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockLotsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        lotId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            /** Format: uuid */
+            productId: string;
+            productName: string;
+            /** @enum {string} */
+            productKind:
+              'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'skinbooster' | 'anesthetic' | 'other';
+            remaining: {
+              value: number;
+              /** @enum {string} */
+              unit: 'U' | 'ml' | 'vial';
+            };
+            packages: number;
+            location: string | null;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: uuid */
+            clinicId: string;
+            expiresOn: string;
+            /** @enum {string} */
+            status: 'active' | 'depleted' | 'quarantined' | 'recalled' | 'discarded';
+            expired: boolean;
+            expiringSoon: boolean;
+            quantityReceived: number;
+            packagesReceived: number;
+            locationId: string | null;
+            unitCost: {
+              amountCents: number;
+              currency: string;
+            } | null;
+            /** Format: date-time */
+            receivedAt: string;
+            movements: {
+              /** Format: uuid */
+              id: string;
+              kind: string;
+              quantity: number;
+              packages: number;
+              reason: string | null;
+              sourceType: string | null;
+              sourceId: string | null;
+              performedBy: string | null;
+              /** Format: date-time */
+              occurredAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockLotsList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        inStock?: boolean;
+        productKind?:
+          'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'skinbooster' | 'anesthetic' | 'other';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        clinicId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              /** Format: uuid */
+              productId: string;
+              productName: string;
+              /** @enum {string} */
+              productKind:
+                | 'toxin'
+                | 'filler'
+                | 'biostimulator'
+                | 'hyaluronidase'
+                | 'skinbooster'
+                | 'anesthetic'
+                | 'other';
+              remaining: {
+                value: number;
+                /** @enum {string} */
+                unit: 'U' | 'ml' | 'vial';
+              };
+              packages: number;
+              location: string | null;
+              /** Format: date-time */
+              expiresAt: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockLotsSearch: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        inStock?: boolean;
+        productKind?:
+          'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'skinbooster' | 'anesthetic' | 'other';
+        productId?: string;
+        status?: 'active' | 'depleted' | 'quarantined' | 'recalled' | 'discarded';
+        expiringBefore?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              /** Format: uuid */
+              productId: string;
+              productName: string;
+              /** @enum {string} */
+              productKind:
+                | 'toxin'
+                | 'filler'
+                | 'biostimulator'
+                | 'hyaluronidase'
+                | 'skinbooster'
+                | 'anesthetic'
+                | 'other';
+              remaining: {
+                value: number;
+                /** @enum {string} */
+                unit: 'U' | 'ml' | 'vial';
+              };
+              packages: number;
+              location: string | null;
+              /** Format: date-time */
+              expiresAt: string;
+              /** Format: uuid */
+              clinicId: string;
+              expiresOn: string;
+              /** @enum {string} */
+              status: 'active' | 'depleted' | 'quarantined' | 'recalled' | 'discarded';
+              expired: boolean;
+              expiringSoon: boolean;
+              quantityReceived: number;
+              packagesReceived: number;
+              locationId: string | null;
+              unitCost: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              /** Format: date-time */
+              receivedAt: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockLotsReceive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          productId: string;
+          code: string;
+          expiresOn: string;
+          packages: number;
+          quantity?: number | string;
+          locationId?: string | null;
+          unitCost?: {
+            amountCents: number;
+            currency: string;
+          } | null;
+          supplierId?: string | null;
+          purchaseOrderId?: string | null;
+          notes?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            /** Format: uuid */
+            productId: string;
+            productName: string;
+            /** @enum {string} */
+            productKind:
+              'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'skinbooster' | 'anesthetic' | 'other';
+            remaining: {
+              value: number;
+              /** @enum {string} */
+              unit: 'U' | 'ml' | 'vial';
+            };
+            packages: number;
+            location: string | null;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: uuid */
+            clinicId: string;
+            expiresOn: string;
+            /** @enum {string} */
+            status: 'active' | 'depleted' | 'quarantined' | 'recalled' | 'discarded';
+            expired: boolean;
+            expiringSoon: boolean;
+            quantityReceived: number;
+            packagesReceived: number;
+            locationId: string | null;
+            unitCost: {
+              amountCents: number;
+              currency: string;
+            } | null;
+            /** Format: date-time */
+            receivedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockLotsStatus: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        lotId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          status: 'active' | 'quarantined' | 'recalled';
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            /** Format: uuid */
+            productId: string;
+            productName: string;
+            /** @enum {string} */
+            productKind:
+              'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'skinbooster' | 'anesthetic' | 'other';
+            remaining: {
+              value: number;
+              /** @enum {string} */
+              unit: 'U' | 'ml' | 'vial';
+            };
+            packages: number;
+            location: string | null;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: uuid */
+            clinicId: string;
+            expiresOn: string;
+            /** @enum {string} */
+            status: 'active' | 'depleted' | 'quarantined' | 'recalled' | 'discarded';
+            expired: boolean;
+            expiringSoon: boolean;
+            quantityReceived: number;
+            packagesReceived: number;
+            locationId: string | null;
+            unitCost: {
+              amountCents: number;
+              currency: string;
+            } | null;
+            /** Format: date-time */
+            receivedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockLotsTransfer: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        lotId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          toClinicId: string;
+          packages: number;
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            from: {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              /** Format: uuid */
+              productId: string;
+              productName: string;
+              /** @enum {string} */
+              productKind:
+                | 'toxin'
+                | 'filler'
+                | 'biostimulator'
+                | 'hyaluronidase'
+                | 'skinbooster'
+                | 'anesthetic'
+                | 'other';
+              remaining: {
+                value: number;
+                /** @enum {string} */
+                unit: 'U' | 'ml' | 'vial';
+              };
+              packages: number;
+              location: string | null;
+              /** Format: date-time */
+              expiresAt: string;
+              /** Format: uuid */
+              clinicId: string;
+              expiresOn: string;
+              /** @enum {string} */
+              status: 'active' | 'depleted' | 'quarantined' | 'recalled' | 'discarded';
+              expired: boolean;
+              expiringSoon: boolean;
+              quantityReceived: number;
+              packagesReceived: number;
+              locationId: string | null;
+              unitCost: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              /** Format: date-time */
+              receivedAt: string;
+            };
+            to: {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              /** Format: uuid */
+              productId: string;
+              productName: string;
+              /** @enum {string} */
+              productKind:
+                | 'toxin'
+                | 'filler'
+                | 'biostimulator'
+                | 'hyaluronidase'
+                | 'skinbooster'
+                | 'anesthetic'
+                | 'other';
+              remaining: {
+                value: number;
+                /** @enum {string} */
+                unit: 'U' | 'ml' | 'vial';
+              };
+              packages: number;
+              location: string | null;
+              /** Format: date-time */
+              expiresAt: string;
+              /** Format: uuid */
+              clinicId: string;
+              expiresOn: string;
+              /** @enum {string} */
+              status: 'active' | 'depleted' | 'quarantined' | 'recalled' | 'discarded';
+              expired: boolean;
+              expiringSoon: boolean;
+              quantityReceived: number;
+              packagesReceived: number;
+              locationId: string | null;
+              unitCost: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              /** Format: date-time */
+              receivedAt: string;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockProductsList: {
+    parameters: {
+      query?: {
+        kind?:
+          'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'skinbooster' | 'anesthetic' | 'other';
+        includeInactive?: boolean;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind:
+                | 'toxin'
+                | 'filler'
+                | 'biostimulator'
+                | 'hyaluronidase'
+                | 'skinbooster'
+                | 'anesthetic'
+                | 'other';
+              name: string;
+              manufacturer: string | null;
+              registration: string | null;
+              /** @enum {string} */
+              stockUnit: 'U' | 'ml' | 'vial';
+              quantityPerPackage: number;
+              openedStabilityHours: number | null;
+              minStockPackages: number;
+              reorderPackages: number;
+              substances: string[];
+              active: boolean;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockProductsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          kind:
+            'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'skinbooster' | 'anesthetic' | 'other';
+          name: string;
+          manufacturer?: string | null;
+          registration?: string | null;
+          /** @enum {string} */
+          stockUnit: 'U' | 'ml' | 'vial';
+          quantityPerPackage: number | string;
+          openedStabilityHours?: number | null;
+          /** @default 0 */
+          minStockPackages?: number;
+          /** @default 0 */
+          reorderPackages?: number;
+          /** @default [] */
+          substances?: string[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind:
+              'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'skinbooster' | 'anesthetic' | 'other';
+            name: string;
+            manufacturer: string | null;
+            registration: string | null;
+            /** @enum {string} */
+            stockUnit: 'U' | 'ml' | 'vial';
+            quantityPerPackage: number;
+            openedStabilityHours: number | null;
+            minStockPackages: number;
+            reorderPackages: number;
+            substances: string[];
+            active: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockProductsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        productId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name?: string;
+          manufacturer?: string | null;
+          registration?: string | null;
+          openedStabilityHours?: number | null;
+          minStockPackages?: number;
+          reorderPackages?: number;
+          substances?: string[];
+          active?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind:
+              'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'skinbooster' | 'anesthetic' | 'other';
+            name: string;
+            manufacturer: string | null;
+            registration: string | null;
+            /** @enum {string} */
+            stockUnit: 'U' | 'ml' | 'vial';
+            quantityPerPackage: number;
+            openedStabilityHours: number | null;
+            minStockPackages: number;
+            reorderPackages: number;
+            substances: string[];
+            active: boolean;
           };
         };
       };
