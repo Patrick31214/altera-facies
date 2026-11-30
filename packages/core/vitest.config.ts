@@ -14,6 +14,16 @@ export default vitestConfig({
       // Authentication actions: every path is exercised (lines ≥ 99%); remaining branches are defaults.
       'src/domain/auth.ts': { branches: 85, lines: 98 },
       'src/domain/account.ts': { branches: 80, lines: 98 },
+      // Build 4 — money code (countries, currencies, payments, subscription charging, commissions): ≥ 95% branches.
+      'src/money/**': { branches: 95, lines: 98 },
+      'src/countries/**': { branches: 95, lines: 98 },
+      'src/payments/**': { branches: 95, lines: 98 },
+      'src/billing/charging.ts': { branches: 95, lines: 98 },
+      'src/partners/**': { branches: 95, lines: 98 },
+      'src/domain/payments.ts': { branches: 95, lines: 98 },
+      'src/domain/billing-charging.ts': { branches: 95, lines: 98 },
+      'src/domain/countries.ts': { branches: 95, lines: 98 },
+      'src/domain/partners.ts': { branches: 95, lines: 98 },
     },
   },
 });
