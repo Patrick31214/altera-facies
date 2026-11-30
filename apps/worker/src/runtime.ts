@@ -18,6 +18,7 @@ import { JobRuntime } from './framework';
 import { emailHandler } from './handlers/email';
 import { authCleanupHandler, partitionsHandler, proposalsExpireHandler, reencryptHandler } from './handlers/maintenance';
 import { spendAlertsHandler } from './handlers/spend';
+import { createFace3dServices, registerFace3dJobs } from './face3d';
 
 export interface WorkerRuntime {
   readonly services: Services;
@@ -52,6 +53,8 @@ export async function createWorkerRuntime(env: WorkerEnv, log: Logger, opts: { p
     challenges: noChallenges,
     payments: new NotConnectedPaymentProvider(),
     now: () => new Date(),
+    // Build 3B · 3D faces
+    face3d: createFace3dServices(env, queues, null),
   };
   const jobs = new JobRuntime(services, queues, connection, log, { concurrency: env.WORKER_CONCURRENCY, prefix: opts.prefix });
   jobs
@@ -66,6 +69,8 @@ export async function createWorkerRuntime(env: WorkerEnv, log: Logger, opts: { p
         await queues.enqueue(emailSend, { messageId: randomUUID(), to, subject, text, kind: 'spend_alert' });
       }),
     );
+  // Build 3B · 3D faces
+  registerFace3dJobs(jobs);
   return {
     services,
     database,

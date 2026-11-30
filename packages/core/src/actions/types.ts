@@ -10,6 +10,7 @@ import type { CoreConfig } from '../config';
 import type { SpendGuard } from '../spend/guard';
 import type { ChallengeStore } from '../auth/challenges';
 import type { PaymentProvider } from '../billing/provider';
+import type { Face3dServices } from '../face3d/ports';
 
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 
@@ -49,6 +50,8 @@ export interface Services {
   readonly challenges: ChallengeStore;
   readonly payments: PaymentProvider;
   readonly now: () => Date;
+  /** Build 3B · face engine, storage, jobs and events of the 3D modules (absent in processes that do not use them). */
+  readonly face3d?: Face3dServices;
 }
 
 /** Instructions for the transport layer (cookies, tokens) produced by auth actions. */

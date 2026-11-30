@@ -44,6 +44,15 @@ export const ERROR_CODES = {
   unsupported: 400,
   internal_error: 500,
   service_unavailable: 503,
+  // ── Build 3B · 3D faces ──
+  face_engine_not_configured: 503,
+  face_engine_unavailable: 503,
+  face_storage_unavailable: 503,
+  face_pack_invalid: 409,
+  face_pack_licence: 422,
+  face_pack_state: 409,
+  reconstruction_state: 409,
+  builtin_not_installed: 409,
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;

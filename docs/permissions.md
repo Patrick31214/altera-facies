@@ -84,6 +84,35 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 | `platform.kill_switch.manage` | Pausar e retomar gastos (kill switch) | platform | yes |  |
 | `platform.audit.read` | Ver a auditoria da plataforma | platform |  |  |
 | `platform.flag.manage` | Gerenciar feature flags e configurações | platform |  |  |
+| `platform.face_engine.read` | Ver o motor 3D (fila, limites, estado) | platform |  |  |
+| `platform.face_engine.manage` | Pausar o motor 3D e parar processamentos | platform | yes |  |
+| `platform.face_pack.read` | Ver pacotes de anatomia e modelos 3D | platform |  |  |
+| `platform.face_pack.manage` | Enviar, verificar, instalar e retirar pacotes licenciados | platform | yes |  |
+
+## face3d
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `face3d.reconstruction.read` | Ver rostos 3D e seus resultados | platform, organization, unit (clinic), own records |  |  |
+| `face3d.reconstruction.create` | Processar rostos 3D (fotos ou escaneamento; gera custo) | organization, unit (clinic), own records |  |  |
+| `face3d.reconstruction.cancel` | Cancelar o processamento 3D | organization, unit (clinic), own records |  |  |
+| `face3d.reconstruction.delete` | Excluir e restaurar rostos 3D (pedidos LGPD) | organization, unit (clinic) | yes |  |
+| `face3d.reconstruction.export` | Exportar dados biométricos 3D (LGPD) | organization, unit (clinic) | yes |  |
+| `face3d.scan.capture` | Escanear e enviar rostos 3D (iPhone e iPad) | organization, unit (clinic), own records |  |  |
+| `face3d.builtin.read` | Usar os modelos 3D de referência | platform, organization, unit (clinic), own records |  |  |
+| `face3d.map.read` | Ver o Smart Face Map (pontos planejados) | organization, unit (clinic), own records |  |  |
+| `face3d.map.manage` | Planejar pontos no Smart Face Map | organization, unit (clinic), own records |  |  |
+| `face3d.evolution.read` | Ver a Beauty Evolution (comparação 3D) | organization, unit (clinic), own records |  |  |
+| `face3d.ar_mirror.use` | Usar o espelho AR ao vivo | organization, unit (clinic), own records |  |  |
+| `face3d.ar_mirror.record` | Gravar explicações no espelho AR | organization, unit (clinic), own records |  |  |
+
+## face_ai
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `face_ai.analysis.read` | Ver análises da Face AI | organization, unit (clinic), own records |  |  |
+| `face_ai.analysis.create` | Rodar análises da Face AI (gera custo) | organization, unit (clinic), own records |  |  |
+| `face_ai.photo.check` | Verificar e alinhar fotos padronizadas (Photo AI) | organization, unit (clinic), own records |  |  |
 
 ## Role templates
 
@@ -114,6 +143,21 @@ Acesso completo à organização e a todas as unidades.
 - `spend.usage.read` — organization
 - `ai.proposal.create` — organization
 - `ai.proposal.read` — organization
+- `face3d.reconstruction.read` — organization
+- `face3d.reconstruction.create` — organization
+- `face3d.reconstruction.cancel` — organization
+- `face3d.reconstruction.delete` — organization
+- `face3d.reconstruction.export` — organization
+- `face3d.scan.capture` — organization
+- `face3d.builtin.read` — organization
+- `face3d.map.read` — organization
+- `face3d.map.manage` — organization
+- `face3d.evolution.read` — organization
+- `face3d.ar_mirror.use` — organization
+- `face3d.ar_mirror.record` — organization
+- `face_ai.analysis.read` — organization
+- `face_ai.analysis.create` — organization
+- `face_ai.photo.check` — organization
 
 ### Gerente da unidade (`unit_manager`, organization)
 
@@ -131,6 +175,11 @@ Equipe e permissões da própria unidade.
 - `billing.entitlement.read` — unit (clinic)
 - `ai.proposal.create` — unit (clinic)
 - `ai.proposal.read` — unit (clinic)
+- `face3d.reconstruction.read` — unit (clinic)
+- `face3d.builtin.read` — unit (clinic)
+- `face3d.map.read` — unit (clinic)
+- `face3d.evolution.read` — unit (clinic)
+- `face_ai.analysis.read` — unit (clinic)
 
 ### Profissional (`professional`, organization)
 
@@ -141,6 +190,19 @@ Dentistas, médicos, biomédicos e outros profissionais.
 - `billing.entitlement.read` — unit (clinic)
 - `ai.proposal.create` — own records
 - `ai.proposal.read` — own records
+- `face3d.reconstruction.read` — unit (clinic)
+- `face3d.reconstruction.create` — unit (clinic)
+- `face3d.reconstruction.cancel` — unit (clinic)
+- `face3d.scan.capture` — unit (clinic)
+- `face3d.builtin.read` — unit (clinic)
+- `face3d.map.read` — unit (clinic)
+- `face3d.map.manage` — unit (clinic)
+- `face3d.evolution.read` — unit (clinic)
+- `face3d.ar_mirror.use` — unit (clinic)
+- `face3d.ar_mirror.record` — unit (clinic)
+- `face_ai.analysis.read` — unit (clinic)
+- `face_ai.analysis.create` — unit (clinic)
+- `face_ai.photo.check` — unit (clinic)
 
 ### Recepção e secretaria (`reception`, organization)
 
@@ -202,6 +264,12 @@ Opera clínicas, planos e a equipe da plataforma.
 - `platform.spend.read` — platform
 - `platform.audit.read` — platform
 - `platform.flag.manage` — platform
+- `face3d.reconstruction.read` — platform
+- `face3d.builtin.read` — platform
+- `platform.face_engine.read` — platform
+- `platform.face_engine.manage` — platform
+- `platform.face_pack.read` — platform
+- `platform.face_pack.manage` — platform
 
 ### Suporte (`platform_support`, platform)
 

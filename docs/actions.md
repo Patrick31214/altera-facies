@@ -72,12 +72,35 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `billing.entitlement.get` | `GET /v1/org/entitlements` | `billing.entitlement.read` | session | organization |  | read | none |  | Recursos do plano da organização |
 | `billing.subscription.get` | `GET /v1/org/subscription` | `billing.subscription.read` | session | organization |  | read | none |  | Assinatura da organização |
 
+## face3d
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `anatomy.layer_packs.list` | `GET /v1/anatomy/layer-packs` | `face3d.ar_mirror.use` | session | clinic |  | read | none |  | Pacotes de camadas para o espelho AR |
+| `face3d.builtin.list` | `GET /v1/face3d/builtin-models` | `face3d.builtin.read` | session | optional |  | read | none |  | Modelos 3D de referência (feminino e masculino) |
+| `face3d.layer.list` | `GET /v1/anatomy/layers` | `face3d.builtin.read` | session | optional |  | read | none |  | Camadas anatômicas disponíveis |
+| `face3d.reconstruction.cancel` | `POST /v1/face3d/reconstructions/{reconstructionId}/cancel` | `face3d.reconstruction.cancel` | session | clinic |  | propose | mutation |  | Cancelar o processamento de um rosto 3D |
+| `face3d.reconstruction.delete` | `POST /v1/face3d/reconstructions/{reconstructionId}/delete` | `face3d.reconstruction.delete` | session | clinic | yes | propose | mutation |  | Excluir um rosto 3D (restaurável) |
+| `face3d.reconstruction.export` | `POST /v1/face3d/reconstructions/{reconstructionId}/export` | `face3d.reconstruction.export` | session | clinic | yes | never | mutation |  | Exportar os dados de um rosto 3D (LGPD) |
+| `face3d.reconstruction.get` | `GET /v1/face3d/reconstructions/{reconstructionId}` | `face3d.reconstruction.read` | session | clinic |  | read | read |  | Rosto 3D: estado, medidas e arquivos |
+| `face3d.reconstruction.list` | `GET /v1/face3d/reconstructions` | `face3d.reconstruction.read` | session | clinic |  | read | none |  | Rostos 3D da unidade |
+| `face3d.reconstruction.restore` | `POST /v1/face3d/reconstructions/{reconstructionId}/restore` | `face3d.reconstruction.delete` | session | clinic | yes | propose | mutation |  | Restaurar um rosto 3D excluído |
+
 ## founder
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
 |---|---|---|---|---|---|---|---|---|---|
 | `platform.audit.list` | `GET /v1/founder/audit` | `platform.audit.read` | session | none |  | read | read |  | Auditoria da plataforma |
 | `platform.billing.provider_status` | `GET /v1/founder/billing/provider` | `platform.subscription.read` | session | none |  | read | none |  | Estado do provedor de pagamentos |
+| `platform.face_builtin.process` | `POST /v1/founder/face-builtin/{modelId}/process` | `platform.face_pack.manage` | session | none | yes | never | mutation | face3d.reconstruction | Processar um modelo 3D de referência |
+| `platform.face_engine.cancel_all` | `POST /v1/founder/face-engine/cancel-all` | `platform.face_engine.manage` | session | none | yes | never | mutation |  | Parar todos os processamentos 3D agora |
+| `platform.face_engine.intake` | `POST /v1/founder/face-engine/intake` | `platform.face_engine.manage` | session | none | yes | never | mutation |  | Pausar ou retomar novos processamentos 3D |
+| `platform.face_engine.status` | `GET /v1/founder/face-engine` | `platform.face_engine.read` | session | none |  | read | none |  | Motor 3D: estado, fila e limites |
+| `platform.face_pack.get` | `GET /v1/founder/face-packs/{packId}` | `platform.face_pack.read` | session | none |  | read | none |  | Detalhes de um pacote licenciado |
+| `platform.face_pack.install` | `POST /v1/founder/face-packs/{packId}/install` | `platform.face_pack.manage` | session | none | yes | never | mutation |  | Instalar um pacote licenciado verificado |
+| `platform.face_pack.list` | `GET /v1/founder/face-packs` | `platform.face_pack.read` | session | none |  | read | none |  | Pacotes licenciados de anatomia e modelos 3D |
+| `platform.face_pack.retire` | `POST /v1/founder/face-packs/{packId}/retire` | `platform.face_pack.manage` | session | none | yes | never | mutation |  | Retirar um pacote instalado (restaurável) |
+| `platform.face_pack.verify` | `POST /v1/founder/face-packs/{packId}/verify` | `platform.face_pack.manage` | session | none | yes | never | mutation |  | Verificar um pacote licenciado |
 | `platform.flag.list` | `GET /v1/founder/flags` | `platform.flag.manage` | session | none |  | read | none |  | Feature flags |
 | `platform.flag.override` | `PUT /v1/founder/flags/{key}/overrides` | `platform.flag.manage` | session | none |  | propose | mutation |  | Ativar ou desativar uma flag para uma organização ou pessoa |
 | `platform.flag.upsert` | `PUT /v1/founder/flags/{key}` | `platform.flag.manage` | session | none |  | propose | mutation |  | Criar ou editar uma feature flag |

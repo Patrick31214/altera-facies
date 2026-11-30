@@ -111,6 +111,9 @@ services:
       TRUST_PROXY: 'true'
       METRICS_TOKEN: ${METRICS_TOKEN}
       APP_VERSION: ${APP_VERSION:-latest}
+      # Build 3B · face engine (HMAC service auth, contracts §4)
+      FACE_ENGINE_URL: http://face-engine:8080
+      FACE_ENGINE_HMAC_KEY: ${FACE_ENGINE_HMAC_KEY}
     depends_on:
       migrate: { condition: service_completed_successfully }
       valkey: { condition: service_healthy }
@@ -127,6 +130,9 @@ services:
       MAIL_TRANSPORT: smtp
       SMTP_URL: ${SMTP_URL}
       MAIL_FROM: ${MAIL_FROM}
+      # Build 3B · face engine (HMAC service auth, contracts §4)
+      FACE_ENGINE_URL: http://face-engine:8080
+      FACE_ENGINE_HMAC_KEY: ${FACE_ENGINE_HMAC_KEY}
     depends_on:
       migrate: { condition: service_completed_successfully }
       valkey: { condition: service_healthy }
@@ -140,6 +146,24 @@ services:
       API_INTERNAL_URL: http://api:4000
     depends_on:
       api: { condition: service_healthy }
+    networks: [internal]
+
+  # Build 3B · the 3D face engine (services/face-engine): internal only, never exposed by Caddy. The licensed
+  # FLAME 2023 Open file is mounted read-only from FACE_ENGINE_MODELS_DIR (see services/face-engine/README.md).
+  face-engine:
+    build: { context: ../services/face-engine }
+    image: altera/face-engine:${APP_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      FACE_ENGINE_ENV: production
+      FACE_ENGINE_HMAC_KEY: ${FACE_ENGINE_HMAC_KEY}
+      FACE_ENGINE_RESULT_KEY: ${FACE_ENGINE_RESULT_KEY}
+      FACE_ENGINE_FLAME_MODEL_SHA256: ${FACE_ENGINE_FLAME_MODEL_SHA256}
+      FACE_ENGINE_WORKERS: ${FACE_ENGINE_WORKERS:-2}
+      FACE_ENGINE_THREADS_PER_WORKER: ${FACE_ENGINE_THREADS_PER_WORKER:-2}
+    volumes:
+      - ${FACE_ENGINE_MODELS_DIR:-/srv/models}:/models:ro
+      - faceenginedata:/var/lib/face-engine
     networks: [internal]
 
   caddy:
@@ -166,6 +190,7 @@ volumes:
   miniodata:
   caddydata:
   caddyconfig:
+  faceenginedata:
 
 networks:
   internal:

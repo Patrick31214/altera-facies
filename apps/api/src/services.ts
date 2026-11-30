@@ -11,6 +11,7 @@ import { createDatabase, listen, type Database, type Listener } from '@af/db';
 import { JobQueues, redisConnection } from '@af/jobs';
 import { Redis } from 'ioredis';
 import { QueueMailer, RedisChallengeStore } from './adapters';
+import { createFace3dServices } from './face3d';
 import type { ApiEnv } from './env';
 
 export interface Runtime {
@@ -53,6 +54,8 @@ export async function createRuntime(env: ApiEnv, log: (msg: string, err?: unknow
     challenges: new RedisChallengeStore(redis),
     payments: new NotConnectedPaymentProvider(),
     now: () => new Date(),
+    // Build 3B · 3D faces
+    face3d: createFace3dServices(env, queues, null),
   };
   return {
     services,
