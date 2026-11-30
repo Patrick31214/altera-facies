@@ -60,6 +60,7 @@ import './network/notify-platform';
 // Binds support's suggested replies to the platform AI engine (Build 2).
 import './support/suggester-platform';
 export { platformReplySuggester } from './support/suggester-platform';
+export { bindWaitlistStats, zNetworkOverview, type NetworkOverview, type WaitlistStats } from './domain/founder-network-overview';
 export { partnersMaintenance, sendPartnerPayout, registerPartnerHooks } from './partners/program';
 export * from './support/index';
 export { autoSuggestNewTickets } from './domain/support-platform';

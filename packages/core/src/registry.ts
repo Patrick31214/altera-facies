@@ -21,6 +21,7 @@ import { supportPlatformActions } from './domain/support-platform';
 import { paymentActions } from './domain/payments';
 import { billingChargingActions } from './domain/billing-charging';
 import { partnerActions } from './domain/partners';
+import { networkOverviewActions } from './domain/founder-network-overview';
 
 /** The single registry of every capability in the system (law 9). */
 export function buildRegistry(): ActionRegistry {
@@ -47,6 +48,7 @@ export function buildRegistry(): ActionRegistry {
     ...paymentActions,
     ...billingChargingActions,
     ...partnerActions,
+    ...networkOverviewActions,
   ] as unknown as AnyAction[];
   registry.register(...all);
   bindAiRegistry(registry);
