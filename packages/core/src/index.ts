@@ -29,6 +29,8 @@ export { createPendingSession, upsertDevice, deviceNameFromUserAgent } from './a
 export { resolveTenant } from './auth/tenant';
 // Build 2 (platform layer)
 export * from './platform/index';
+// Build 2 agenda: the reminder dispatcher (worker) and patient replies (messaging module)
+export { dispatchAppointmentReminders, applyPatientReply, sendAppointmentMessage, AGENDA_PERMISSIONS } from './domain/agenda/index';
 // Build 4 — countries, payments, growth and network
 export * from './countries/index';
 export * from './payments/catalog';

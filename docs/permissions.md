@@ -194,6 +194,28 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 | `plans.plan.read` | Ver Beauty Plans | platform, organization, unit (clinic), own records |  |  |
 | `plans.plan.write` | Criar e editar Beauty Plans | platform, organization, unit (clinic), own records |  |  |
 
+## agenda
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `agenda.appointment.read` | Ver a agenda | platform, organization, unit (clinic), own records |  |  |
+| `agenda.appointment.book` | Agendar e remarcar consultas | platform, organization, unit (clinic), own records |  |  |
+| `agenda.appointment.cancel` | Cancelar e restaurar consultas | platform, organization, unit (clinic), own records |  |  |
+| `agenda.attendance.manage` | Registrar chegada e faltas | platform, organization, unit (clinic), own records |  |  |
+| `agenda.confirmation.send` | Pedir e registrar a confirmação do paciente | platform, organization, unit (clinic), own records |  |  |
+| `agenda.availability.manage` | Bloquear horários e liberar horários extras | platform, organization, unit (clinic), own records |  |  |
+| `agenda.resource.manage` | Gerenciar salas, profissionais e horários de atendimento | platform, organization, unit (clinic) |  |  |
+| `agenda.waitlist.read` | Ver a lista de espera | platform, organization, unit (clinic) |  |  |
+| `agenda.waitlist.manage` | Gerenciar a lista de espera e encaixes | platform, organization, unit (clinic) |  |  |
+| `agenda.reminder.manage` | Configurar lembretes e confirmações automáticas | platform, organization, unit (clinic) | yes |  |
+| `agenda.portal.respond` | Confirmar ou recusar as próprias consultas (paciente) | own records |  | yes |
+
+## briefing
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `briefing.daily.read` | Ver o resumo do dia (Início) | platform, organization, unit (clinic), own records |  |  |
+
 ## reference
 
 | Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
@@ -315,6 +337,17 @@ Acesso completo à organização e a todas as unidades.
 - `stock.location.manage` — organization
 - `plans.plan.read` — organization
 - `plans.plan.write` — organization
+- `agenda.appointment.read` — organization
+- `agenda.appointment.book` — organization
+- `agenda.appointment.cancel` — organization
+- `agenda.attendance.manage` — organization
+- `agenda.confirmation.send` — organization
+- `agenda.availability.manage` — organization
+- `agenda.resource.manage` — organization
+- `agenda.waitlist.read` — organization
+- `agenda.waitlist.manage` — organization
+- `agenda.reminder.manage` — organization
+- `briefing.daily.read` — organization
 - `payments.account.read` — organization
 - `payments.account.manage` — organization
 - `payments.charge.read` — organization
@@ -365,6 +398,17 @@ Equipe e permissões da própria unidade.
 - `files.link.create` — unit (clinic)
 - `files.upload.start` — unit (clinic)
 - `files.clinic_asset.read` — unit (clinic)
+- `agenda.appointment.read` — unit (clinic)
+- `agenda.appointment.book` — unit (clinic)
+- `agenda.appointment.cancel` — unit (clinic)
+- `agenda.attendance.manage` — unit (clinic)
+- `agenda.confirmation.send` — unit (clinic)
+- `agenda.availability.manage` — unit (clinic)
+- `agenda.waitlist.read` — unit (clinic)
+- `agenda.waitlist.manage` — unit (clinic)
+- `briefing.daily.read` — unit (clinic)
+- `agenda.resource.manage` — unit (clinic)
+- `agenda.reminder.manage` — unit (clinic)
 
 ### Profissional (`professional`, organization)
 
@@ -414,6 +458,13 @@ Dentistas, médicos, biomédicos e outros profissionais.
 - `files.voice_audio.upload` — unit (clinic)
 - `files.clinic_asset.read` — unit (clinic)
 - `files.message_attachment.read` — unit (clinic)
+- `agenda.appointment.read` — own records
+- `agenda.appointment.book` — own records
+- `agenda.appointment.cancel` — own records
+- `agenda.attendance.manage` — own records
+- `agenda.confirmation.send` — own records
+- `agenda.availability.manage` — own records
+- `briefing.daily.read` — own records
 
 ### Recepção e secretaria (`reception`, organization)
 
@@ -443,6 +494,15 @@ Atendimento, agenda e mensagens da unidade.
 - `files.message_attachment.upload` — unit (clinic)
 - `files.message_attachment.read` — unit (clinic)
 - `files.clinic_asset.read` — unit (clinic)
+- `agenda.appointment.read` — unit (clinic)
+- `agenda.appointment.book` — unit (clinic)
+- `agenda.appointment.cancel` — unit (clinic)
+- `agenda.attendance.manage` — unit (clinic)
+- `agenda.confirmation.send` — unit (clinic)
+- `agenda.availability.manage` — unit (clinic)
+- `agenda.waitlist.read` — unit (clinic)
+- `agenda.waitlist.manage` — unit (clinic)
+- `briefing.daily.read` — unit (clinic)
 
 ### Financeiro (`finance`, organization)
 
@@ -457,6 +517,7 @@ Assinatura, consumo e gastos da organização.
 - `stock.product.read` — organization
 - `stock.lot.read` — organization
 - `plans.plan.read` — organization
+- `briefing.daily.read` — organization
 
 ### Gerente da plataforma (`platform_admin`, platform)
 
@@ -545,6 +606,17 @@ Opera clínicas, planos e a equipe da plataforma.
 - `stock.location.manage` — platform
 - `plans.plan.read` — platform
 - `plans.plan.write` — platform
+- `agenda.appointment.read` — platform
+- `agenda.appointment.book` — platform
+- `agenda.appointment.cancel` — platform
+- `agenda.attendance.manage` — platform
+- `agenda.confirmation.send` — platform
+- `agenda.availability.manage` — platform
+- `agenda.resource.manage` — platform
+- `agenda.waitlist.read` — platform
+- `agenda.waitlist.manage` — platform
+- `agenda.reminder.manage` — platform
+- `briefing.daily.read` — platform
 - `platform.country.read` — platform
 - `platform.country.manage` — platform
 - `platform.payment_provider.read` — platform

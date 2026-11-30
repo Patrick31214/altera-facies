@@ -3,8 +3,8 @@ import { DEV, expect, signIn, test } from './fixtures';
 test('sign-in with TOTP lands on the home page; unbuilt modules say "Em breve"', async ({ page }) => {
   await signIn(page, DEV.owner);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Marina');
-  await page.getByRole('link', { name: /Agenda/ }).click();
-  await expect(page).toHaveURL(/\/agenda$/);
+  await page.getByRole('link', { name: /Estúdio 3D/ }).click();
+  await expect(page).toHaveURL(/\/estudio-3d$/);
   await expect(page.getByText('Em breve').first()).toBeVisible();
 });
 
