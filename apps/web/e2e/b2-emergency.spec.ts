@@ -105,7 +105,7 @@ test('runs a protocol offline and syncs the incident when back online', async ({
   await page.getByRole('button', { name: 'Encerrar intercorrência' }).click();
   const end = page.getByRole('dialog', { name: 'Encerrar intercorrência' });
   await end.getByRole('button', { name: 'Encerrar agora' }).click();
-  await expect(page.getByText('Intercorrência encerrada.')).toBeVisible();
+  await expect(page.getByText('Intercorrência encerrada.', { exact: true })).toBeVisible();
 });
 
 test('the medical lead sees the protocols, their versions and the approval', async ({ page }) => {

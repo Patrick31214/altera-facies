@@ -16,6 +16,7 @@ import {
   headersFor,
   isoNow,
   readIncident,
+  retryEarlyFailures,
   saveIncident,
   sendEvents,
   sendHeader,
@@ -54,7 +55,7 @@ interface ServerIncident {
 export function IncidentRunner({ tenant, incidentId, contacts, lots, protocols, onChanged }: { tenant: Tenant; incidentId: string; contacts: AppContact[]; lots: AppLot[]; protocols: AppProtocol[]; onChanged: () => void }) {
   const { t, locale, can } = useApp();
   const toast = useToast();
-  const { online, outbox } = usePwa();
+  const { online, outbox, flush } = usePwa();
   const params = useSearchParams();
   const panel = params.get('passo');
   const action = params.get('acao');
@@ -130,6 +131,15 @@ export function IncidentRunner({ tenant, incidentId, contacts, lots, protocols, 
 
   const pending = outbox.filter((e) => e.link === `/emergencia?intercorrencia=${incidentId}` && e.state === 'pending').length;
   const failed = outbox.filter((e) => e.link === `/emergencia?intercorrencia=${incidentId}` && e.state === 'failed').length;
+
+  // Entries that failed only because they arrived too early are sent again, in order.
+  useEffect(() => {
+    if (!online || failed === 0) return;
+    const timer = window.setTimeout(() => {
+      void retryEarlyFailures(incidentId).then((n) => (n > 0 ? flush() : undefined));
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [online, failed, incidentId, flush]);
 
   const record = useCallback(
     async (kind: EventKind, extra: { stepId?: string | null; note?: string | null; dose?: LocalDose | null; objectId?: string | null; contactId?: string | null } = {}) => {

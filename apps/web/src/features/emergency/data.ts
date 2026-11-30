@@ -1,6 +1,6 @@
 'use client';
 
-import { offlineDelete, offlineGet, offlineList, offlinePut, sendOrQueue, type SendResult } from '@af/pwa';
+import { offlineDelete, offlineGet, offlineList, offlinePut, openOutbox, outboxAll, outboxDelete, outboxPut, sendOrQueue, type SendResult } from '@af/pwa';
 import type { paths } from '@af/sdk';
 
 /**
@@ -184,4 +184,41 @@ export function formatElapsed(seconds: number): string {
   const m = Math.floor((s % 3600) / 60);
   const ss = String(s % 60).padStart(2, '0');
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${String(m).padStart(2, '0')}:${ss}`;
+}
+
+/** Failures that only mean "too early": the same request was in flight, or the incident not yet stored. */
+const TOO_EARLY = new Set(['idempotency_in_progress', 'not_found']);
+
+/**
+ * Re-sends, in order, this incident's outbox entries that failed only because they arrived too early
+ * (two replays — the page and the service worker's Background Sync — can overlap after reconnecting).
+ * Each carries its Idempotency-Key, so a request the server already applied is answered from its record.
+ */
+export async function retryEarlyFailures(incidentId: string): Promise<number> {
+  const db = await openOutbox();
+  let fixed = 0;
+  try {
+    for (const e of await outboxAll(db)) {
+      if (e.link !== `/emergencia?intercorrencia=${incidentId}` || e.state !== 'failed' || !TOO_EARLY.has(e.lastError ?? '')) continue;
+      let res: Response;
+      try {
+        res = await fetch(e.url, { method: e.method, headers: e.headers, body: e.body, credentials: 'same-origin' });
+      } catch {
+        break;
+      }
+      if (res.ok) {
+        await outboxDelete(db, e.id);
+        fixed++;
+        continue;
+      }
+      const code = ((await res.json().catch(() => null)) as { error?: { code?: string } } | null)?.error?.code ?? `http_${res.status}`;
+      e.attempts++;
+      e.lastError = code;
+      await outboxPut(db, e);
+      if (TOO_EARLY.has(code)) break;
+    }
+  } finally {
+    db.close();
+  }
+  return fixed;
 }

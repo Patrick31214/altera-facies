@@ -21,6 +21,8 @@ test.use({
   viewport: { width: 414, height: 900 },
   hasTouch: true,
   permissions: ['microphone'],
+  // The recording orb breathes; with reduced motion it stays still (and clickable).
+  reducedMotion: 'reduce',
   launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
 });
 
