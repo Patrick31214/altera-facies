@@ -132,6 +132,20 @@ def test_archive_verifies_and_warps_in_a_reconstruction(case, tmp_path: Path) ->
     )
 
 
+def test_conversion_is_deterministic(case, tmp_path: Path) -> None:
+    """The same inputs give byte-identical packs (and archives)."""
+    _, assets = model_and_assets()
+    root, _ = case
+    convert_anatomy(
+        root / "src" / "vendor.glb", root / "src" / "mapping.json", tmp_path / "pack", assets=assets,
+        zip_path=tmp_path / "pack.zip",
+    )  # fmt: skip
+    assert (tmp_path / "pack.zip").read_bytes() == (root / "pack.zip").read_bytes()
+    for f in sorted((root / "pack").rglob("*")):
+        if f.is_file():
+            assert (tmp_path / "pack" / f.relative_to(root / "pack")).read_bytes() == f.read_bytes(), f.name
+
+
 def _mapping_file(tmp_path: Path, doc: dict) -> Path:
     p = tmp_path / "mapping.json"
     p.write_text(json.dumps(doc))

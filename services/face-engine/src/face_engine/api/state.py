@@ -75,7 +75,7 @@ class EngineState:
             registry=self.registry,
         )
         self.sync_seconds = Counter(
-            "face_engine_sync_cpu_seconds_total",
+            "face_engine_sync_wall_seconds_total",
             "Wall seconds of synchronous analyses and AR bakes",
             ["kind"],
             registry=self.registry,
