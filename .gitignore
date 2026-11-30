@@ -16,3 +16,6 @@ infra/backups/
 *.log
 apps/web/AGENTS.md
 apps/web/next-env.d.ts
+
+# Local agent worktrees (never committed)
+.claude/worktrees/
