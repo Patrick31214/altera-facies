@@ -46,8 +46,8 @@ export function FounderShell({ children }: { children: ReactNode }) {
             <SideNavSection title={t('shell.founder.growth')}>
               <SideNavItem icon={<NamedIcon name="Handshake" />} label={t('shell.founder.partners')} href="/founder/parceiros" active={active('/founder/parceiros')} aside={soon} />
               <SideNavItem icon={<NamedIcon name="Users" />} label={t('shell.founder.affiliates')} href="/founder/afiliados" active={active('/founder/afiliados')} aside={soon} />
-              <SideNavItem icon={<NamedIcon name="UserCircle" />} label={t('shell.founder.agents')} href="/founder/agentes" active={active('/founder/agentes')} aside={soon} />
-              <SideNavItem icon={<NamedIcon name="RocketLaunch" />} label={t('shell.founder.prelaunch')} href="/founder/pre-lancamento" active={active('/founder/pre-lancamento')} aside={soon} />
+              {(p('platform.agent.read') || p('sales.lead.work')) && <SideNavItem icon={<NamedIcon name="UserCircle" />} label={t('shell.founder.agents')} href="/founder/agentes" active={active('/founder/agentes')} />}
+              {p('platform.site.read') && <SideNavItem icon={<NamedIcon name="RocketLaunch" />} label={t('shell.founder.prelaunch')} href="/founder/pre-lancamento" active={active('/founder/pre-lancamento')} />}
             </SideNavSection>
             <SideNavSection title={t('shell.founder.operation')}>
               {p('team.member.read') && <SideNavItem icon={<NamedIcon name="UsersThree" />} label={t('shell.founder.team')} href="/founder/equipe" active={active('/founder/equipe')} />}
