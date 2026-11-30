@@ -12,12 +12,14 @@ import numpy as np
 
 from face_engine.anatomy.pack import AnatomyPack, AnatomyPackIncompatibleError, layer_statuses, load_pack
 from face_engine.builtin.heads import BUILTIN_IDS, head_status, load_builtin, reconstruct_builtin
-from face_engine.config import ModelBackend, Settings
+from face_engine.config import ModelBackend, ModelSettings, Settings
 from face_engine.device import Device, detect_device
+from face_engine.i18n import t
 from face_engine.morphable.assets import ModelAssets, assets_for
 from face_engine.morphable.flame import load_flame
 from face_engine.morphable.model import MorphableModel
 from face_engine.morphable.synthetic import build_synthetic_model
+from face_engine.packs.store import PackLocation, PackStore
 from face_engine.pipeline.outputs import finalize
 from face_engine.pipeline.photos import PhotoInput, reconstruct_photos
 from face_engine.pipeline.scan import reconstruct_scan
@@ -37,6 +39,37 @@ class EngineContext:
     anatomy: AnatomyPack | None
     anatomy_incompatible: bool
     device: Device
+    store: PackStore
+    pack_digest: str
+    anatomy_location: PackLocation
+
+    def refresh_packs(self) -> bool:
+        """Reload the anatomy pack when an installed pack changed (cheap check); True when something changed."""
+        digest = self.store.digest()
+        if digest == self.pack_digest:
+            return False
+        anatomy, incompatible, location = _load_anatomy(self.store, self.model)
+        self.anatomy = anatomy
+        self.anatomy_incompatible = incompatible
+        self.anatomy_location = location
+        self.pack_digest = digest
+        log.info("installed packs changed; anatomy reloaded", extra={"source": location.source})
+        return True
+
+    def builtin_models(self, locale: str = "pt-BR") -> list[dict[str, Any]]:
+        out = []
+        for i in BUILTIN_IDS:
+            loc = self.store.builtin_location(i)
+            out.append(
+                {
+                    "id": i,
+                    "label": t(f"source.{i}", locale),
+                    "status": head_status(loc.root, i),
+                    "source": loc.source,
+                    "sha256": loc.sha256,
+                }
+            )
+        return out
 
     def info(self) -> dict[str, Any]:
         return {
@@ -53,15 +86,15 @@ class EngineContext:
             "anatomy": {
                 "pack": None if self.anatomy is None else self.anatomy.summary(),
                 "layers": layer_statuses(self.anatomy, incompatible=self.anatomy_incompatible),
+                "source": self.anatomy_location.source if self.anatomy is not None else "none",
+                "sha256": self.anatomy_location.sha256 if self.anatomy is not None else None,
             },
-            "builtinModels": [
-                {"id": i, "status": head_status(self.settings.builtin_dir, i)} for i in BUILTIN_IDS
-            ],
+            "builtinModels": [{k: v for k, v in m.items() if k != "label"} for m in self.builtin_models()],
             "textureSize": self.settings.texture_size,
         }
 
 
-def load_model(settings: Settings) -> MorphableModel:
+def load_model(settings: ModelSettings) -> MorphableModel:
     if settings.model_backend is ModelBackend.FLAME:
         return load_flame(
             settings.flame_model_path,
@@ -73,18 +106,31 @@ def load_model(settings: Settings) -> MorphableModel:
     return build_synthetic_model()
 
 
+def _load_anatomy(store: PackStore, model: MorphableModel) -> tuple[AnatomyPack | None, bool, PackLocation]:
+    with store.reading():
+        location = store.anatomy_location()
+        try:
+            anatomy = load_pack(location.root, model_name=model.name, model_sha256=model.sha256)
+        except AnatomyPackIncompatibleError:
+            log.exception(
+                "installed anatomy pack is incompatible with the head model; layers stay unavailable"
+            )
+            return None, True, location
+    return anatomy, False, location
+
+
+def pack_store(settings: Settings) -> PackStore:
+    return PackStore(settings.data_dir, settings.anatomy_dir, settings.builtin_dir)
+
+
 def load_context(settings: Settings) -> EngineContext:
     model = load_model(settings)
     assets = assets_for(model)
-    incompatible = False
-    try:
-        anatomy = load_pack(settings.anatomy_dir, model_name=model.name, model_sha256=model.sha256)
-    except AnatomyPackIncompatibleError:
-        log.exception("installed anatomy pack is incompatible with the head model; layers stay unavailable")
-        anatomy = None
-        incompatible = True
+    store = pack_store(settings)
+    digest = store.digest()
+    anatomy, incompatible, location = _load_anatomy(store, model)
     device = detect_device(settings.device.value)
-    return EngineContext(settings, model, assets, anatomy, incompatible, device)
+    return EngineContext(settings, model, assets, anatomy, incompatible, device, store, digest, location)
 
 
 def warm_up(ctx: EngineContext) -> None:
@@ -123,7 +169,8 @@ def run_job(
         )
     elif source in BUILTIN_IDS:
         progress("builtin", 0.2)
-        builtin = load_builtin(ctx.settings.builtin_dir, source, ctx.model)
+        with ctx.store.reading():
+            builtin = load_builtin(ctx.store.builtin_location(source).root, source, ctx.model)
         head = reconstruct_builtin(ctx.model, builtin, size, locale)
     else:  # pragma: no cover - validated by the API
         raise ValueError(f"unknown source {source}")

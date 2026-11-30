@@ -123,8 +123,14 @@ class LandmarkDetector:
     def close(self) -> None:
         with self._lock:
             if self._landmarker is not None:
-                self._landmarker.close()
-                self._landmarker = None
+                landmarker, self._landmarker = self._landmarker, None
+                try:
+                    landmarker.close()
+                except RuntimeError:
+                    # At interpreter exit MediaPipe's dispatcher pool may already be stopped (its exit hook can
+                    # run first, e.g. under pytest); the process is ending and the OS releases the graph. Forget
+                    # the native handle so the landmarker's finaliser does not try again on a torn-down runtime.
+                    landmarker._handle = None
 
 
 def _register_close_at_exit(fn: Callable[[], None]) -> None:

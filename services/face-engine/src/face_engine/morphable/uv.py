@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 
 from face_engine.morphable.model import UVLayout
+from face_engine.numerics import aligned_copy
 from face_engine.types import F64, I32, Arr
 
 LAYOUT_NAME = "af-spherical-v1"
@@ -20,12 +21,18 @@ _EYE_SQUARES = ((0.02, 0.005, 0.12), (0.155, 0.005, 0.12))  # (u0, v0, size) for
 
 
 def _sphere_uv(points: F64, centre: F64) -> tuple[F64, F64]:
-    """Azimuth around +y (0 towards +z, the face) and polar angle from +y."""
+    """Azimuth around +y (0 towards +z, the face) and polar angle from +y.
+
+    NumPy's SIMD arctan2/arccos process the elements before the first vector-aligned address on a different code
+    path, so their last bits depend on where the arrays happen to be allocated; evaluating them on 64-byte-aligned
+    buffers makes the layout identical in every run.
+    """
     d = points - centre
     d = d / np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-12)
-    phi = np.arctan2(d[:, 0], d[:, 2])
-    theta = np.arccos(np.clip(d[:, 1], -1.0, 1.0))
-    return phi, theta
+    x, y, z = aligned_copy(d[:, 0]), aligned_copy(np.clip(d[:, 1], -1.0, 1.0)), aligned_copy(d[:, 2])
+    phi = np.arctan2(x, z, out=aligned_copy(np.zeros(len(d))))
+    theta = np.arccos(y, out=aligned_copy(np.zeros(len(d))))
+    return np.array(phi), np.array(theta)
 
 
 def build_spherical_layout(vertices: F64, faces: I32, eyeball_mask: Arr, centre: F64) -> UVLayout:

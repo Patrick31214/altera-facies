@@ -6,6 +6,7 @@ import io
 import json
 import time
 import uuid
+import zipfile
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -77,6 +78,7 @@ def client(tmp_path_factory: pytest.TempPathFactory) -> Iterator[TestClient]:
         texture_size=512,
         tenant_max_queued=50,
         max_upload_mb=20,
+        max_photo_mb=2,
         job_timeout_s=240,
     )
     manager = JobManager(settings, worker_env={"FACE_ENGINE_TEXTURE_SIZE": "512"})
@@ -237,7 +239,15 @@ def test_photo_job_end_to_end(client: TestClient, photos) -> None:
     assert res.status_code == 200
     body = res.json()
     names = {f["name"] for f in body["files"]}
-    assert {"head.glb", "model_params.json", "landmarks.json", "measurements.json", "quality.json"} <= names
+    assert {
+        "head.glb",
+        "model_params.json",
+        "landmarks.json",
+        "measurements.json",
+        "quality.json",
+        "regions.json",
+        "regions.u8",
+    } <= names
     assert body["result"]["fidelity"] == "estimated"
     assert body["result"]["quality"]["processingMs"] > 0
     glb = get(client, f"/v1/reconstructions/{job['jobId']}/files/head.glb")
@@ -333,3 +343,192 @@ def test_founder_controls(client: TestClient) -> None:
     r = client.post("/v1/admin/cancel-all", headers=signed("POST", "/v1/admin/cancel-all"))
     assert r.status_code == 200
     assert "cancelled" in r.json()
+
+
+def _admin(
+    client: TestClient, method: str, path: str, body: bytes = b"", extra: dict[str, str] | None = None
+):
+    headers = signed(method, path, body, extra={"Content-Type": "application/zip", **(extra or {})})
+    return client.request(method, path, content=body, headers=headers)
+
+
+def test_pack_uploads_have_their_own_size_limit(client: TestClient) -> None:
+    # The fixture allows 20 MB uploads; pack archives may be up to 512 MB.
+    r = _admin(
+        client, "POST", "/v1/admin/packs/verify", b"\x00" * (21 * 1024 * 1024), {"X-Pack-Kind": "anatomy"}
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["ok"] is False
+    assert r.json()["problems"][0]["code"] == "zip_invalid"
+    bad_kind = _admin(client, "POST", "/v1/admin/packs/verify", b"x", {"X-Pack-Kind": "fonts"})
+    assert bad_kind.json()["error"]["code"] == "invalid_request"
+
+
+def test_install_packs_over_the_api_and_jobs_use_them(client: TestClient, tmp_path: Path) -> None:
+    import hashlib
+
+    from .test_packs import anatomy_zip, builtin_zip
+
+    anatomy = anatomy_zip(tmp_path)
+    r = _admin(client, "POST", "/v1/admin/packs/verify", anatomy, {"X-Pack-Kind": "anatomy"})
+    assert r.status_code == 200
+    assert r.json()["ok"] is True
+    rejected = _admin(client, "PUT", "/v1/admin/anatomy-pack", anatomy_zip(tmp_path / "nc", commercial=False))
+    assert rejected.status_code == 409
+    err = rejected.json()["error"]
+    assert err["code"] == "pack_invalid"
+    assert err["details"]["problems"][0]["code"] == "licence_not_commercial"
+
+    r = _admin(client, "PUT", "/v1/admin/anatomy-pack", anatomy)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["installed"] is True
+    assert body["sha256"] == hashlib.sha256(anatomy).hexdigest()
+    layers = client.get("/v1/anatomy/layers", headers=signed("GET", "/v1/anatomy/layers")).json()
+    assert {i["id"]: i["status"] for i in layers["items"]}["muscles"] == "installed"
+    assert layers["sha256"] == body["sha256"]
+    info = client.get("/v1/engine", headers=signed("GET", "/v1/engine")).json()
+    assert info["anatomy"]["sha256"] == body["sha256"]
+    assert info["anatomy"]["source"] == "installed"
+
+    wrong = _admin(client, "PUT", "/v1/admin/builtin-heads/model_male", builtin_zip(tmp_path, "model_female"))
+    assert wrong.status_code == 409
+    head = builtin_zip(tmp_path / "f", "model_female")
+    r = _admin(client, "PUT", "/v1/admin/builtin-heads/model_female", head)
+    assert r.status_code == 200, r.text
+    models = client.get("/v1/builtin-models", headers=signed("GET", "/v1/builtin-models")).json()
+    female = next(m for m in models["items"] if m["id"] == "model_female")
+    assert female["status"] == "installed"
+    assert female["sha256"] == hashlib.sha256(head).hexdigest()
+
+    # A job submitted afterwards runs on the new packs (the worker reloads them).
+    job = submit(client, {"orgId": ORG, "source": "model_female"}).json()
+    done = wait(client, job["jobId"])
+    assert done["status"] == "succeeded", done
+    names = {f["name"] for f in get(client, f"/v1/reconstructions/{job['jobId']}/result").json()["files"]}
+    assert {"anatomy/muscles.glb", "anatomy/anchors.json", "regions.u8"} <= names
+
+    # AR layer pack for the web mirror: a ZIP with an ETag, 404 for a layer the pack does not have.
+    ar_path = "/v1/anatomy/ar-packs/mediapipe_face_v1/muscles"
+    ar = client.get(ar_path, headers=signed("GET", ar_path))
+    assert ar.status_code == 200, ar.text
+    assert ar.headers["content-type"] == "application/zip"
+    assert ar.headers["etag"] == f'"{hashlib.sha256(ar.content).hexdigest()}"'
+    assert json.loads(zipfile.ZipFile(io.BytesIO(ar.content)).read("pack.json"))["layerId"] == "muscles"
+    cached = client.get(ar_path, headers=signed("GET", ar_path, extra={"If-None-Match": ar.headers["etag"]}))
+    assert cached.status_code == 304
+    veins = "/v1/anatomy/ar-packs/mediapipe_face_v1/veins"
+    missing = client.get(veins, headers=signed("GET", veins))
+    assert missing.status_code == 404
+    assert missing.json()["error"]["code"] == "layer_not_installed"
+
+    r = client.post("/v1/admin/anatomy-pack/retire", headers=signed("POST", "/v1/admin/anatomy-pack/retire"))
+    assert r.status_code == 200
+    assert r.json()["status"] == "not_installed"
+    again = client.post(
+        "/v1/admin/anatomy-pack/retire", headers=signed("POST", "/v1/admin/anatomy-pack/retire")
+    )
+    assert again.status_code == 404
+    assert again.json()["error"]["code"] == "pack_not_installed"
+    path = "/v1/admin/builtin-heads/model_female/retire"
+    r = client.post(path, headers=signed("POST", path))
+    assert r.json() == {
+        "kind": "builtin_head",
+        "headId": "model_female",
+        "retired": True,
+        "retiredAs": r.json()["retiredAs"],
+        "status": "not_installed",
+    }
+    layers = client.get("/v1/anatomy/layers", headers=signed("GET", "/v1/anatomy/layers")).json()
+    assert {i["id"]: i["status"] for i in layers["items"]}["muscles"] == "not_installed"
+    job = submit(client, {"orgId": ORG, "source": "model_female"}).json()
+    assert wait(client, job["jobId"])["error"]["code"] == "builtin_not_installed"
+
+
+def _post_multipart(
+    client: TestClient, path: str, fields: dict[str, str], files: dict, lang: str | None = None
+):
+    body, ctype = multipart(fields, files)
+    extra = {"Content-Type": ctype}
+    if lang:
+        extra["Accept-Language"] = lang
+    return client.post(path, content=body, headers=signed("POST", path, body, extra=extra))
+
+
+def test_photo_analysis_endpoint(client: TestClient) -> None:
+    from .helpers import jpeg, real_face_rgb
+
+    face = jpeg(real_face_rgb("man"))
+    r = _post_multipart(
+        client,
+        "/v1/photo-analysis",
+        {"orgId": ORG, "view": "front"},
+        {"photo": ("f.jpg", face, "image/jpeg")},
+        "en",
+    )
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["view"] == "front"
+    assert body["passed"] is True
+    assert len(body["checks"]) == 12
+    assert body["checks"][0]["message"] == "Good light."
+    assert len(body["landmarks"]) == 478
+    assert body["proportions"]["facialThirds"]["upperBoundary"] in ("hairline_detected", "forehead_landmark")
+    bad_view = _post_multipart(
+        client,
+        "/v1/photo-analysis",
+        {"orgId": ORG, "view": "selfie"},
+        {"photo": ("f.jpg", face, "image/jpeg")},
+    )
+    assert bad_view.status_code == 400
+    junk = _post_multipart(
+        client,
+        "/v1/photo-analysis",
+        {"orgId": ORG, "view": "front"},
+        {"photo": ("f.jpg", b"junk", "image/jpeg")},
+    )
+    assert junk.status_code == 400
+    assert junk.json()["error"]["code"] == "photo_unreadable"
+    big = _post_multipart(
+        client,
+        "/v1/photo-analysis",
+        {"orgId": ORG, "view": "front"},
+        {"photo": ("f.jpg", b"\xff" * (3 * 1024 * 1024), "image/jpeg")},
+    )
+    assert big.status_code == 413
+    assert big.json()["error"]["code"] == "photo_too_large"
+    assert big.json()["error"]["details"] == {"photo": "photo"}
+
+
+def test_wrinkle_analysis_endpoint(client: TestClient) -> None:
+    from .wrinkle_fixtures import wrinkle_case
+
+    photos, _ = wrinkle_case(0.8)
+    files = {k: (f"{k}.jpg", v, "image/jpeg") for k, v in photos.items()}
+    r = _post_multipart(client, "/v1/wrinkle-analysis", {"orgId": ORG}, files)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["method"] == "ridge-energy-v1"
+    assert {x["id"] for x in body["regions"]} == {
+        "glabella",
+        "forehead",
+        "periorbital_left",
+        "periorbital_right",
+    }
+    assert all(0 <= x["grade"] <= 4 for x in body["regions"])
+    assert body["label"].startswith("Estimativa")
+    only_neutral = _post_multipart(
+        client, "/v1/wrinkle-analysis", {"orgId": ORG}, {"neutral": files["neutral"]}
+    )
+    assert only_neutral.status_code == 400
+    blank = io.BytesIO()
+    Image.fromarray(np.full((1920, 1440, 3), 180, np.uint8)).save(blank, format="JPEG")
+    no_face = _post_multipart(
+        client,
+        "/v1/wrinkle-analysis",
+        {"orgId": ORG},
+        {"neutral": files["neutral"], "frown": ("b.jpg", blank.getvalue(), "image/jpeg")},
+    )
+    assert no_face.status_code == 422
+    assert no_face.json()["error"]["code"] == "face_not_found"
+    assert no_face.json()["error"]["details"] == {"photo": "frown"}

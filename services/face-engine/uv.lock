@@ -48,6 +48,32 @@ wheels = [
 ]
 
 [[package]]
+name = "assimp-py"
+version = "1.2.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/c4/c2/1a18f8784c196fa60efbf36893086a2125967d0a2439d95d6bf5e6289796/assimp_py-1.2.0.tar.gz", hash = "sha256:cab18a725c8538e4b65d30f9eb316e974eed019f58d6a119718e1ccc25a0d02c", size = 39443, upload-time = "2026-09-09T14:11:59.516Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ef/ea/79d8d68f0040804bd31444b60ebd1f17c49bec5630bbfe9375f2574b0cfd/assimp_py-1.2.0-cp312-cp312-macosx_10_13_universal2.whl", hash = "sha256:1196fa906912308838305431f6e1e095bb2facb60ddab6a32049b59e39cf2d4c", size = 5488979, upload-time = "2026-09-09T14:10:13.722Z" },
+    { url = "https://files.pythonhosted.org/packages/17/fb/1528051c7300854847ee36f3e296e90387ec01d9000f07d28fb89452b055/assimp_py-1.2.0-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:0a78fd15ece51c3ce910a082b54bb2bbd02379a7e4bc9ca482f89f98daca143f", size = 3806828, upload-time = "2026-09-09T14:10:15.597Z" },
+    { url = "https://files.pythonhosted.org/packages/a3/ea/7f9b2dc45c93ffb77e231e24bb3a04f48147acc2f65330ca1718227432d1/assimp_py-1.2.0-cp312-cp312-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:9d17dd812e66f1ff91a8cb30d7eb7f6f3023e3fc65a56125c3513a918ca887f6", size = 4031794, upload-time = "2026-09-09T14:10:17.031Z" },
+    { url = "https://files.pythonhosted.org/packages/f7/0a/a5d474143be1f77d6b99d0c358c31ffd21e6d66ed41d2080411f1dc42b05/assimp_py-1.2.0-cp312-cp312-manylinux2014_ppc64le.manylinux_2_17_ppc64le.whl", hash = "sha256:bcc1514119224b5d9f0527b5493d6c622347d3758e902a56693bd22a8422e878", size = 4237832, upload-time = "2026-09-09T14:10:18.897Z" },
+    { url = "https://files.pythonhosted.org/packages/ee/ae/b4cabc7260dad2644c130818a70f34fbfa4736f83eebc210d286bd1d15ff/assimp_py-1.2.0-cp312-cp312-manylinux2014_s390x.manylinux_2_17_s390x.whl", hash = "sha256:8f7bfae8344053bbb7493fa2b180faf3d8e5d8cfb85c135eae92cd847beccd36", size = 3907274, upload-time = "2026-09-09T14:10:20.864Z" },
+    { url = "https://files.pythonhosted.org/packages/7c/44/24b38cc31c92fb6bcde0b5785cf20257e1c24574aad4e2711b87f31fc88d/assimp_py-1.2.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:6eec1df92b833e1c9e2ff47b43b611327e8a9b371aa1042041fb23ecedcedd91", size = 3994575, upload-time = "2026-09-09T14:10:22.562Z" },
+    { url = "https://files.pythonhosted.org/packages/c7/ff/eb98d3a2e25016e9296088ea810fb3d00ef667490f52eb2a7f6e2c80465e/assimp_py-1.2.0-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:4abaeae3939020e093eb66a39b46dd9398f098e3d56e80658482c6db90dabbe8", size = 3848665, upload-time = "2026-09-09T14:10:24.025Z" },
+    { url = "https://files.pythonhosted.org/packages/d4/ec/d07b10581a9e12643dc67c029f5fe1726cac1c390b22696b3f372653f74d/assimp_py-1.2.0-cp312-cp312-manylinux_2_27_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:76dac3bc9f874e19f1c562cf79543a8b1aeed65caec4858b2cf7d3d391393390", size = 4336321, upload-time = "2026-09-09T14:10:25.679Z" },
+    { url = "https://files.pythonhosted.org/packages/8a/04/e99d17535b948cbba2491e73725e4063d6fdef32bf2c21a06474dbc7d863/assimp_py-1.2.0-cp312-cp312-manylinux_2_27_s390x.manylinux_2_28_s390x.whl", hash = "sha256:e619b92800cca03b6d38b72e914a9b4ccf07c1b781ef4c41e6d1dde3325f334a", size = 4664768, upload-time = "2026-09-09T14:10:27.627Z" },
+    { url = "https://files.pythonhosted.org/packages/f2/ad/c62e426281d4f5f2929c4c6eac5130411095e81cdda70a6749faa05e7a97/assimp_py-1.2.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:f7a22935690eb232555ecfe935be7a1951a1f3d91fac9bef8994397f654b253b", size = 4152991, upload-time = "2026-09-09T14:10:29.31Z" },
+    { url = "https://files.pythonhosted.org/packages/77/fa/9dc2ab78c4738dfc5535261ce4c3c8133e9584443242bda88733a1359ee6/assimp_py-1.2.0-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:6fd099eec36e087497086d52e18f7f8eab4974b1d9a8a6b2aae6ee2125643743", size = 4945126, upload-time = "2026-09-09T14:10:30.927Z" },
+    { url = "https://files.pythonhosted.org/packages/4f/a1/5c51e83863f9ba5814f5111eda0bd382a306e7dd76c9591f5c58736e39b3/assimp_py-1.2.0-cp312-cp312-musllinux_1_2_armv7l.whl", hash = "sha256:f823a45840e25c31c1f5975ab50a6c703aabdbaa39d2cce9eccad651778dbfcb", size = 4400513, upload-time = "2026-09-09T14:10:32.593Z" },
+    { url = "https://files.pythonhosted.org/packages/f3/d9/ca8da8e41f2268e3be8277eaaf406143119e4c784e5cf5613f89f9ea6d1a/assimp_py-1.2.0-cp312-cp312-musllinux_1_2_i686.whl", hash = "sha256:a43cb1ec2afa5db8a14836c45d284e957610524c43f4bbc9aa353837fec4770c", size = 5483105, upload-time = "2026-09-09T14:10:34.38Z" },
+    { url = "https://files.pythonhosted.org/packages/93/98/417fa2658db3527ddd09043f70040d16651b35921ffb580ad371b5c517ac/assimp_py-1.2.0-cp312-cp312-musllinux_1_2_ppc64le.whl", hash = "sha256:625cc2425ed928a794c915bda4a6e1f2f40ff2adf38fa293c34d9bd2e14dc847", size = 5513621, upload-time = "2026-09-09T14:10:36.287Z" },
+    { url = "https://files.pythonhosted.org/packages/c8/37/9df2608455af4e1dba2f05058cd0484899ed6b7f9de6bdf232c031a01fd5/assimp_py-1.2.0-cp312-cp312-musllinux_1_2_s390x.whl", hash = "sha256:a30216c48e8d5c76820736e6bc4b251904d99a85c69af5d3183b61b2adbca213", size = 5769074, upload-time = "2026-09-09T14:10:38.083Z" },
+    { url = "https://files.pythonhosted.org/packages/f5/b7/249e2d076ce9549ca994f92187bd339d8f389363a397b67a852876b0af68/assimp_py-1.2.0-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:890200146edc4f412ce382bc26f6b6983a4d6419264b8beaa76c11c805c33755", size = 5267902, upload-time = "2026-09-09T14:10:39.998Z" },
+    { url = "https://files.pythonhosted.org/packages/cb/87/e1929405ee71f0dd244d706d5a33a94347fc6334f18c9217b474ebf75c84/assimp_py-1.2.0-cp312-cp312-win_amd64.whl", hash = "sha256:0436e3eb9405729a3a9ea516492d4259a0df366607102e189102e151d37badc7", size = 2230394, upload-time = "2026-09-09T14:10:41.508Z" },
+    { url = "https://files.pythonhosted.org/packages/a8/e2/74bb821c60b66e9f5997290c5aa9a908db3c0eaa66ce3d5a1e9762ac03d3/assimp_py-1.2.0-cp312-cp312-win_arm64.whl", hash = "sha256:8f69adb9c6c5ab500b8f661952d25b76937d1d48cf36abe0a20471643a55a2de", size = 2134003, upload-time = "2026-09-09T14:10:42.925Z" },
+]
+
+[[package]]
 name = "ast-serialize"
 version = "0.13.1"
 source = { registry = "https://pypi.org/simple" }
@@ -265,6 +291,7 @@ name = "face-engine"
 version = "1.0.0"
 source = { editable = "." }
 dependencies = [
+    { name = "assimp-py" },
     { name = "cryptography" },
     { name = "fastapi" },
     { name = "mediapipe" },
@@ -299,6 +326,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "assimp-py", specifier = "==1.2.0" },
     { name = "cryptography", specifier = ">=43" },
     { name = "cupy-cuda12x", marker = "extra == 'gpu'", specifier = ">=13,<14" },
     { name = "fastapi", specifier = ">=0.115,<1" },
