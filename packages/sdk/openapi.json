@@ -35736,7 +35736,7 @@
         "x-step-up": true,
         "x-ai-policy": "never",
         "x-spend-meter": null,
-        "x-audit": "none"
+        "x-audit": "mutation"
       }
     },
     "/founder/face-packs/uploads": {
