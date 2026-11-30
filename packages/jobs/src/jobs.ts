@@ -1,5 +1,21 @@
 import { z } from 'zod';
 import { defineJob } from './define';
+// Build 2 scope modules (one file each)
+import { jobs as agendaJobs } from './build2/agenda';
+import { jobs as anamnesisJobs } from './build2/anamnesis';
+import { jobs as documentsJobs } from './build2/documents';
+import { jobs as beautyplanJobs } from './build2/beautyplan';
+import { jobs as purchasingJobs } from './build2/purchasing';
+import { jobs as financeJobs } from './build2/finance';
+import { jobs as marketingJobs } from './build2/marketing';
+import { jobs as messagingJobs } from './build2/messaging';
+import { jobs as careJobs } from './build2/care';
+import { jobs as portalJobs } from './build2/portal';
+import { jobs as passportJobs } from './build2/passport';
+import { jobs as voiceJobs } from './build2/voice';
+import { jobs as emergencyJobs } from './build2/emergency';
+
+const BUILD2_MODULE_JOBS = [...agendaJobs, ...anamnesisJobs, ...documentsJobs, ...beautyplanJobs, ...purchasingJobs, ...financeJobs, ...marketingJobs, ...messagingJobs, ...careJobs, ...portalJobs, ...passportJobs, ...voiceJobs, ...emergencyJobs];
 
 /** Transactional e-mail (invitations, password resets, security notices). */
 export const emailSend = defineJob({
@@ -97,7 +113,7 @@ export const uploadsExpire = defineJob({
   repeat: { pattern: '23 * * * *' },
 });
 
-export const BUILD2_JOBS = [mediaProcess, notificationsDeliver, uploadsExpire];
+export const BUILD2_JOBS = [mediaProcess, notificationsDeliver, uploadsExpire, ...BUILD2_MODULE_JOBS];
 
 // ── Build 4: payments, subscription charging, growth and network ──────────────────
 /** Applies one verified payment-provider notification (stored in the inbox by the API). */

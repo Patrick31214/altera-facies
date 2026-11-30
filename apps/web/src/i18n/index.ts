@@ -6,20 +6,33 @@ import * as shell from './areas/shell';
 import * as team from './areas/team';
 // Build 2
 import * as platform from './areas/platform';
+import * as b2Agenda from './areas/b2-agenda';
+import * as b2Anamnesis from './areas/b2-anamnesis';
+import * as b2Documents from './areas/b2-documents';
+import * as b2Beautyplan from './areas/b2-beautyplan';
+import * as b2Purchasing from './areas/b2-purchasing';
+import * as b2Finance from './areas/b2-finance';
+import * as b2Marketing from './areas/b2-marketing';
+import * as b2Messaging from './areas/b2-messaging';
+import * as b2Care from './areas/b2-care';
+import * as b2Portal from './areas/b2-portal';
+import * as b2Passport from './areas/b2-passport';
+import * as b2Voice from './areas/b2-voice';
+import * as b2Emergency from './areas/b2-emergency';
 // Build 4 — countries, payments, growth and network
 import * as countries from './areas/countries';
 import type { Locale } from './types';
 
 export * from './types';
 
-const ptBR = { ...common.ptBR, ...shell.ptBR, ...auth.ptBR, ...account.ptBR, ...team.ptBR, ...founder.ptBR, ...platform.ptBR, ...countries.ptBR };
+const ptBR = { ...common.ptBR, ...shell.ptBR, ...auth.ptBR, ...account.ptBR, ...team.ptBR, ...founder.ptBR, ...platform.ptBR, ...b2Agenda.ptBR, ...b2Anamnesis.ptBR, ...b2Documents.ptBR, ...b2Beautyplan.ptBR, ...b2Purchasing.ptBR, ...b2Finance.ptBR, ...b2Marketing.ptBR, ...b2Messaging.ptBR, ...b2Care.ptBR, ...b2Portal.ptBR, ...b2Passport.ptBR, ...b2Voice.ptBR, ...b2Emergency.ptBR, ...countries.ptBR };
 export type MessageKey = keyof typeof ptBR;
 export type Messages = Record<MessageKey, string>;
 
 export const catalogs: Record<Locale, Messages> = {
   'pt-BR': ptBR,
-  en: { ...common.en, ...shell.en, ...auth.en, ...account.en, ...team.en, ...founder.en, ...platform.en, ...countries.en },
-  es: { ...common.es, ...shell.es, ...auth.es, ...account.es, ...team.es, ...founder.es, ...platform.es, ...countries.es },
+  en: { ...common.en, ...shell.en, ...auth.en, ...account.en, ...team.en, ...founder.en, ...platform.en, ...b2Agenda.en, ...b2Anamnesis.en, ...b2Documents.en, ...b2Beautyplan.en, ...b2Purchasing.en, ...b2Finance.en, ...b2Marketing.en, ...b2Messaging.en, ...b2Care.en, ...b2Portal.en, ...b2Passport.en, ...b2Voice.en, ...b2Emergency.en, ...countries.en },
+  es: { ...common.es, ...shell.es, ...auth.es, ...account.es, ...team.es, ...founder.es, ...platform.es, ...b2Agenda.es, ...b2Anamnesis.es, ...b2Documents.es, ...b2Beautyplan.es, ...b2Purchasing.es, ...b2Finance.es, ...b2Marketing.es, ...b2Messaging.es, ...b2Care.es, ...b2Portal.es, ...b2Passport.es, ...b2Voice.es, ...b2Emergency.es, ...countries.es },
 };
 
 export type TParams = Record<string, string | number>;

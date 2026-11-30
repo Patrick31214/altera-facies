@@ -28,6 +28,8 @@ import {
 import { mfaTotpFactors, newId, users, withContext } from '@af/db';
 import { eq } from 'drizzle-orm';
 import { cliRuntime } from './runtime-lite';
+// Build 2
+import { seedActor, seedBuild2 } from './seed-build2/index';
 
 if (process.env.NODE_ENV === 'production' || process.env.APP_ENV === 'production') {
   console.error('Refusing to seed: this is a production environment. Seeds are for development only.');
@@ -216,6 +218,23 @@ if (already.rows.length) {
     name: 'Sorriso Vivo', clinics: [{ name: 'Sorriso Vivo Moema', city: 'São Paulo', region: 'SP' }], owner: { email: 'dono@sorriso.local', displayName: 'Dr. Paulo Souza' },
   });
   await run('platform.subscription.create', { organizationId: sorriso.organizationId, planId: solo.id, billingCycle: 'annual' });
+  // ── Build 2: clinical core and scope modules ─────────────────────────────────────
+  const idOf = async (email: string) => (await withContext(rt.db, { scope: 'system' }, (tx) => findUserIdByEmail(tx, rt.crypto, email)))!;
+  await seedBuild2({
+    services,
+    run: (id, input, tenant, actor) => run(id, input, tenant ?? {}, actor ?? founder),
+    orgId,
+    clinics: { centro, jardins },
+    actors: {
+      founder,
+      owner: seedActor(await idOf('marina@aurora.local')),
+      unitManager: seedActor(await idOf('carla@aurora.local')),
+      professional: seedActor(await idOf('rafael@aurora.local')),
+      reception: seedActor(await idOf('bianca@aurora.local')),
+      finance: seedActor(await idOf('lucas@aurora.local')),
+    },
+    data: {},
+  });
   console.log('Development data created.');
 }
 

@@ -19,6 +19,12 @@ export class ActionRegistry {
       if (action.permission === null && action.auth === 'session') {
         throw new Error(`action ${action.id}: session actions must be permission-gated (law 4)`);
       }
+      if (action.auth === 'patient') {
+        // Build 2: patient actions use a self-service portal permission and are never exposed to the AI.
+        const def = action.permission ? permissionDefinition(action.permission) : undefined;
+        if (!def?.selfService) throw new Error(`action ${action.id}: patient actions need a self-service permission`);
+        if (action.ai !== 'never') throw new Error(`action ${action.id}: patient actions are never exposed to the AI`);
+      }
       if (action.ai !== 'never' && action.auth !== 'session') {
         throw new Error(`action ${action.id}: only session actions can be exposed to the AI`);
       }

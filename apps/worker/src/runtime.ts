@@ -16,6 +16,7 @@ import { QueueJobEnqueuer, mediaProcess, notificationsDeliver, uploadsExpire } f
 import { createPlatformAdapters, checkPlatformEnv, type PlatformAdapters } from '@af/platform';
 import { Redis } from 'ioredis';
 import { mediaProcessHandler, notificationsDeliverHandler, uploadsExpireHandler } from './handlers/platform';
+import { registerBuild2Modules } from './handlers/build2/index';
 import type { ConnectionOptions } from 'bullmq';
 import type { Logger } from 'pino';
 import { randomUUID } from 'node:crypto';
@@ -89,6 +90,7 @@ export async function createWorkerRuntime(env: WorkerEnv, log: Logger, opts: { p
     .register(notificationsDeliver, notificationsDeliverHandler(platform.push))
     .register(uploadsExpire, uploadsExpireHandler);
   registerNetworkJobs(jobs);
+  registerBuild2Modules(jobs, platform);
   return {
     services,
     database,

@@ -157,7 +157,7 @@ export const idempotencyKeys = pgTable(
   (t) => [primaryKey({ columns: [t.principal, t.key] })],
 );
 
-export type AuditActorType = 'user' | 'founder' | 'system' | 'ai';
+export type AuditActorType = 'user' | 'founder' | 'system' | 'ai' | /* Build 2 */ 'patient';
 export type AuditOutcome = 'success' | 'denied' | 'failure';
 
 export const auditEvents = pgTable(

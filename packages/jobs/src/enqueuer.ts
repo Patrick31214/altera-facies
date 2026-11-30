@@ -4,7 +4,7 @@ import type { JobDefinition } from './define';
 
 /** Adapts JobQueues to the domain's JobEnqueuer (enqueue by job name, validated by its schema). */
 export class QueueJobEnqueuer {
-  private readonly byName = new Map<string, JobDefinition>(ALL_JOBS.map((j) => [j.name, j as JobDefinition]));
+  private readonly byName = new Map<string, JobDefinition>(ALL_JOBS.map((j) => [j.name, j]));
   constructor(private readonly queues: JobQueues, extra: readonly JobDefinition[] = []) {
     for (const j of extra) this.byName.set(j.name, j);
   }

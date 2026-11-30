@@ -23,6 +23,11 @@ import {
   type Locale,
   type Services,
   type Tenant,
+  // Build 2
+  portalCsrfFor,
+  resolvePatientSession,
+  verifyPortalCsrf,
+  type PatientPrincipal,
 } from '@af/core';
 import { isUuid, newId, withContext } from '@af/db';
 import { sql } from 'drizzle-orm';
@@ -33,6 +38,7 @@ import { Metrics } from './metrics';
 // Build 2
 import type { ValkeyRealtimeSubscriber } from '@af/platform';
 import { registerPlatformRoutes } from './platform';
+import { registerBuild2Routes } from './build2/index';
 
 export interface AppOptions {
   readonly services: Services;
@@ -57,6 +63,8 @@ export interface AppOptions {
 declare module 'fastify' {
   interface FastifyRequest {
     actor: Actor | null;
+    /** Build 2: a patient signed in to the portal. */
+    patient: PatientPrincipal | null;
     authMethod: 'cookie' | 'bearer' | null;
     deviceUuid: string | null;
     locale: Locale;
@@ -67,6 +75,9 @@ export const cookieNames = (secure: boolean) => ({
   session: secure ? '__Host-af_session' : 'af_session',
   csrf: secure ? '__Host-af_csrf' : 'af_csrf',
   device: secure ? '__Host-af_device' : 'af_device',
+  // Build 2: the patient portal (served on its own origin)
+  portal: secure ? '__Host-af_portal' : 'af_portal',
+  portalCsrf: secure ? '__Host-af_portal_csrf' : 'af_portal_csrf',
 });
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -95,6 +106,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   });
 
   app.decorateRequest('actor', null);
+  app.decorateRequest('patient', null);
   app.decorateRequest('authMethod', null);
   app.decorateRequest('deviceUuid', null);
   app.decorateRequest('locale', 'pt-BR');
@@ -162,7 +174,14 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
         req.locale = actor.locale;
       }
     }
+    // Build 2: the patient portal's session (only when no staff session is present).
+    const portalToken = req.actor ? undefined : req.cookies[names.portal];
+    if (portalToken) req.patient = await resolvePatientSession(services, portalToken);
     if (!SAFE_METHODS.has(req.method)) {
+      if (req.patient) {
+        const header = req.headers['x-csrf-token'];
+        if (!verifyPortalCsrf(services.config.secretKey, req.patient.sessionId, typeof header === 'string' ? header : null)) throw new AppError('csrf_invalid');
+      }
       // Browser requests must come from the web app (login CSRF and cross-site posts).
       const origin = req.headers.origin;
       if (typeof origin === 'string' && !opts.allowedOrigins.includes(origin)) throw new AppError('csrf_invalid', { details: { reason: 'origin' } });
@@ -223,6 +242,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
 
   // ── Build 2: binary bodies (upload parts), signed file content, realtime ─────────────
   app.addContentTypeParser('application/octet-stream', { parseAs: 'buffer', bodyLimit: 6 * 1024 * 1024 }, (_req, body, done) => done(null, body));
+  await registerBuild2Routes(app as unknown as FastifyInstance, { services });
   if (opts.realtimeSubscriber) {
     await registerPlatformRoutes(app as unknown as FastifyInstance, { services, subscriber: opts.realtimeSubscriber, allowedOrigins: opts.allowedOrigins, sessionCookieName: names.session });
   }
@@ -293,13 +313,17 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
         actor: req.actor,
         tenant,
         request: { requestId: req.id, ip: req.ip, userAgent: header('user-agent'), deviceUuid: req.deviceUuid },
-        locale: req.locale,
+        locale: req.patient?.locale ?? req.locale,
         rawBody,
+        patient: req.patient,
       });
     const idemKey = header('idempotency-key');
     const status = action.successStatus ?? (action.method === 'POST' ? 201 : 200);
     if (idemKey && action.method !== 'GET' && action.auth === 'session' && req.actor) {
       return idempotent(req, reply, idemKey, req.actor.userId, raw, status, run);
+    }
+    if (idemKey && action.method !== 'GET' && action.auth === 'patient' && req.patient) {
+      return idempotent(req, reply, idemKey, `portal:${req.patient.accountId}`, raw, status, run);
     }
     const result = await run();
     applyEffects(reply, result.effects);
@@ -362,6 +386,14 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
 
   function applyEffects(reply: FastifyReply, effects: Effects) {
     const base = { path: '/', sameSite: 'strict' as const, secure: opts.cookieSecure };
+    // Build 2: the patient portal session
+    if (effects.portalSession === 'clear') {
+      reply.clearCookie(names.portal, { ...base, httpOnly: true });
+      reply.clearCookie(names.portalCsrf, { ...base, httpOnly: false });
+    } else if (effects.portalSession) {
+      reply.setCookie(names.portal, effects.portalSession.token, { ...base, httpOnly: true, expires: effects.portalSession.expiresAt });
+      reply.setCookie(names.portalCsrf, portalCsrfFor(services.config.secretKey, effects.portalSession.sessionId), { ...base, httpOnly: false, expires: effects.portalSession.expiresAt });
+    }
     if (effects.deviceUuid) {
       reply.setCookie(names.device, effects.deviceUuid, { ...base, httpOnly: true, maxAge: 400 * 86_400 });
     }
