@@ -49,8 +49,9 @@ const zSuggest = z.object({
   reply: z.string().trim().min(1).max(1500),
   intent: z.string().max(80).nullish(),
   confidence: z.number().min(0).max(1).default(0),
-  actions: z.array(z.object({ actionId: z.string().max(120), input: z.record(z.string(), z.unknown()), rationale: z.string().trim().min(3).max(1000) })).max(4).default([]),
+  actions: z.array(z.unknown()).max(8).default([]),
 });
+const zProposed = z.object({ actionId: z.string().max(120), input: z.record(z.string(), z.unknown()), rationale: z.string().trim().min(3).max(1000) });
 
 const SYSTEM = [
   'You are the Secretary AI of a facial-aesthetics clinic. You draft WhatsApp replies for a person at the clinic to review; you never send anything and never decide.',
@@ -114,7 +115,11 @@ export async function draftSuggestion(services: Services, conversationId: string
   const parsed = zSuggest.safeParse(out.input);
   if (!parsed.success) throw new AppError('ai_unavailable', { details: { reason: 'invalid_answer' } });
   const valid: StoredProposal[] = [];
-  for (const a of parsed.data.actions) {
+  for (const raw of parsed.data.actions.slice(0, 4)) {
+    // Each proposal is checked on its own: an invalid one is dropped, never shown to a person.
+    const p = zProposed.safeParse(raw);
+    if (!p.success) continue;
+    const a = p.data;
     const action = actions.find((x) => x.id === a.actionId);
     if (!action || !action.input.safeParse(a.input).success) continue;
     valid.push({ id: randomUUID(), actionId: a.actionId, input: a.input, rationale: a.rationale, status: 'pending', decidedBy: null, decidedAt: null, errorCode: null });

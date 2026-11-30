@@ -8,11 +8,11 @@ import { AppError } from '../../errors';
 import { fileKind } from '../../platform/file-kinds';
 import { patientMessenger } from '../../platform/patient-messenger';
 import { hasConsent } from '../clinical/patients';
-import { assertPatientAccess, loadPatient, ownScope } from '../clinical/shared';
+import { loadPatient, ownScope } from '../clinical/shared';
 import { S, iso, pageLimit, readCursor, requireActor, zId, zIso, zPageInput } from '../shared';
 import { afterInbound } from './inbound';
 import { appendMessage, clinicAccount, contactForPatient, conversationFor, dbCtx, type DbCtx } from './store';
-import { messageViews } from './views';
+import { assertPatientFor, messageViews } from './views';
 
 /**
  * Patient-facing messaging: the iPhone/iPad app's "send to patient" (photos, explanation videos,
@@ -40,7 +40,7 @@ export const sendMediaToPatient = defineAction({
   handler: async (ctx, input) => {
     const actor = requireActor(ctx);
     const p = await loadPatient(ctx, input.patientId);
-    await assertPatientAccess(ctx, 'messaging.media.send', p);
+    await assertPatientFor(ctx, 'messaging.media.send', p);
     const [o] = await ctx.tx.select().from(storedObjects).where(and(eq(storedObjects.id, input.mediaId), eq(storedObjects.organizationId, p.organizationId), isNull(storedObjects.deletedAt)));
     if (!o || !SENDABLE_KINDS.has(o.kind) || (o.patientId && o.patientId !== p.id)) throw new AppError('not_found', { details: { resource: 'media' } });
     const kind = fileKind(o.kind)!;

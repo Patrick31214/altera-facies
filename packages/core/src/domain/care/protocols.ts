@@ -23,7 +23,7 @@ export const zStep = z.object({
   time: z.union([z.literal('start'), z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)]),
   kind: z.enum(['instructions', 'checkin']),
   text: z.string().trim().min(3).max(1000),
-  quickReplies: z.array(z.string().trim().min(1).max(20)).max(3).default([]),
+  quickReplies: z.array(z.string().trim().min(1).max(40)).max(3).default([]),
   askPhoto: z.boolean().default(false),
   templateKey: z.string().regex(/^[a-z][a-z0-9_]*$/).nullable().default(null),
 });

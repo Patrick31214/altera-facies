@@ -58,7 +58,7 @@ create table whatsapp_templates (
   whatsapp_account_id uuid references whatsapp_accounts (id),
   -- the application's stable key (care_checkin, appointment_reminder…) the modules send by
   key text not null check (key ~ '^[a-z][a-z0-9_]*$'),
-  name text not null check (name ~ '^[a-z0-9_]{1,512}$'),
+  name text not null check (name ~ '^[a-z0-9_]+$' and length(name) <= 512),
   language text not null check (language ~ '^[a-z]{2,3}(_[A-Z]{2})?$'),
   category text not null check (category in ('marketing', 'utility', 'authentication')),
   body_text text not null check (length(body_text) between 1 and 1024),

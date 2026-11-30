@@ -114,6 +114,8 @@ async function mediaRow(c: Pick<DbCtx, 'tx'>, orgId: string, objectId: string) {
 /** Stores an outbound message and schedules its delivery. Throws when nothing can carry it. */
 export async function queueOutbound(c: DbCtx, req: OutboundRequest): Promise<{ message: MessageRow; channel: 'whatsapp' | 'email' | 'portal' }> {
   const { conversation: conv, contact } = req;
+  // Portal conversations (patients without WhatsApp) are answered in the portal inbox.
+  if (!req.preferredChannel && conv.channel === 'portal' && contact.patientId) req = { ...req, preferredChannel: 'portal' };
   const now = c.services.now();
   if (!req.text?.trim() && !req.template && !req.mediaObjectId) throw new AppError('validation_failed', { details: { fields: { text: 'required' } } });
   const settings = await loadSettings(c.tx, conv.organizationId, conv.clinicId);

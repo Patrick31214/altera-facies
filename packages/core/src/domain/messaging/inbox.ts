@@ -8,7 +8,7 @@ import { defineProposalEffects } from '../../ai/effects';
 import { AppError, isAppError } from '../../errors';
 import { L, type Locale } from '../../i18n/index';
 import { notify } from '../../platform/notifications';
-import { ownScope, orgOf, wide, loadPatient, assertPatientAccess } from '../clinical/shared';
+import { ownScope, orgOf, wide, loadPatient } from '../clinical/shared';
 import { queryTerms } from '../clinical/crypto';
 import { OK, S, iso, okOutput, pageLimit, readCursor, requireActor, zId, zIso, zPageInput } from '../shared';
 import { draftSuggestion, openProposals, type StoredProposal } from './ai';
@@ -16,7 +16,7 @@ import { GraphClient, whatsAppConfig } from './graph';
 import { ASSIGNED } from './notify';
 import { queueOutbound, senderFor } from './send';
 import { appendMessage, clinicAccount, contactForPatient, conversationFor, dbCtx, holders, open, publishConversation, seal, systemMessage, userNames } from './store';
-import { canOnConversation, conversationViews, loadConversation, messageViews, ownConversationsSql, windowState, zConversation, zMessage, zPerson } from './views';
+import { assertPatientFor, canOnConversation, conversationViews, loadConversation, messageViews, ownConversationsSql, windowState, zConversation, zMessage, zPerson } from './views';
 
 /**
  * Secretary AI inbox (screen 10): conversations, messages, owners, internal notes, quick replies
@@ -456,7 +456,7 @@ export const linkPatient = defineAction({
     const actor = requireActor(ctx);
     const conv = await loadConversation(ctx, input.conversationId, 'messaging.conversation.manage', { lock: true });
     const p = await loadPatient(ctx, input.patientId);
-    await assertPatientAccess(ctx, 'patients.patient.read', p);
+    await assertPatientFor(ctx, 'patients.patient.read', p);
     await ctx.tx.update(messagingContacts).set({ patientId: p.id }).where(eq(messagingContacts.id, conv.contactId));
     const [row] = await ctx.tx.update(conversations).set({ patientId: p.id, firstContact: false }).where(eq(conversations.id, conv.id)).returning();
     await systemMessage(dbCtx(ctx), row!, 'patient_linked', { patientId: p.id }, actor.userId);
@@ -481,7 +481,7 @@ export const startConversation = defineAction({
   output: zConversation,
   handler: async (ctx, input) => {
     const p = await loadPatient(ctx, input.patientId);
-    await assertPatientAccess(ctx, 'messaging.conversation.reply', p);
+    await assertPatientFor(ctx, 'messaging.conversation.reply', p);
     const c = dbCtx(ctx);
     const contact = await contactForPatient(c, orgOf(ctx), ctx.tenant.clinicId!, p.id);
     const account = await clinicAccount(ctx.tx, ctx.tenant.clinicId!);

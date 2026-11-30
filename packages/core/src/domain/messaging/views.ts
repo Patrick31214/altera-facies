@@ -78,6 +78,20 @@ export async function loadConversation(ctx: ActionContext, id: string, key: stri
   return conv;
 }
 
+/**
+ * Whether the person may act with `key` for a patient: a unit/organization grant, or their own
+ * patient (responsible professional, or treated by them).
+ */
+export async function assertPatientFor(ctx: ActionContext, key: string, patient: typeof patients.$inferSelect): Promise<void> {
+  if (wide(ctx, key, null) || (patient.primaryClinicId && wide(ctx, key, patient.primaryClinicId)) || (ctx.tenant.clinicId && wide(ctx, key))) return;
+  const me = ctx.actor?.userId;
+  if (!me) throw new AppError('unauthenticated');
+  if (patient.responsibleProfessionalId === me && canOn(ctx, key, ctx.tenant.clinicId, me)) return;
+  const own = await ctx.tx.execute(sql`select 1 from treatment_sessions s where s.patient_id = ${patient.id} and s.professional_id = ${me} and s.deleted_at is null limit 1`);
+  if (own.rows.length > 0 && canOn(ctx, key, ctx.tenant.clinicId, me)) return;
+  throw new AppError('permission_denied', { details: { permission: key } });
+}
+
 /** SQL narrowing for people who only hold an "own" grant. */
 export function ownConversationsSql(userId: string) {
   return or(eq(conversations.assignedTo, userId), sql`${conversations.patientId} in (select id from patients where responsible_professional_id = ${userId})`)!;
