@@ -27,3 +27,6 @@ export { bootstrapFounder, FounderBootstrapError } from './domain/founder-bootst
 export { syncPermissionCatalog } from './permissions/sync';
 export { createPendingSession, upsertDevice, deviceNameFromUserAgent } from './auth/sessions';
 export { resolveTenant } from './auth/tenant';
+// Build 4 — countries, payments, growth and network
+export * from './countries/index';
+export * from './payments/catalog';

@@ -11,6 +11,8 @@ import { subscriptionActions } from './domain/founder-subscriptions';
 import { orgActions } from './domain/org';
 import { teamActions } from './domain/team';
 import type { AnyAction } from './actions/types';
+// Build 4 — countries, payments, growth and network
+import { countryActions } from './domain/countries';
 
 /** The single registry of every capability in the system (law 9). */
 export function buildRegistry(): ActionRegistry {
@@ -27,6 +29,8 @@ export function buildRegistry(): ActionRegistry {
     ...spendActions,
     ...flagActions,
     ...aiActions,
+    // Build 4 — countries, payments, growth and network
+    ...countryActions,
   ] as unknown as AnyAction[];
   registry.register(...all);
   bindAiRegistry(registry);

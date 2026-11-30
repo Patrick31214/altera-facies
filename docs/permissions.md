@@ -48,6 +48,9 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 |---|---|---|---|---|
 | `billing.subscription.read` | Ver a assinatura | platform, organization |  |  |
 | `billing.entitlement.read` | Ver os recursos do plano | platform, organization, unit (clinic) |  |  |
+| `billing.invoice.read` | Ver faturas e recibos da assinatura | platform, organization |  |  |
+| `billing.checkout.create` | Assinar e pagar o plano | platform, organization | yes |  |
+| `billing.subscription.manage` | Trocar ou cancelar o plano da organização | platform, organization | yes |  |
 
 ## spend
 
@@ -84,6 +87,79 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 | `platform.kill_switch.manage` | Pausar e retomar gastos (kill switch) | platform | yes |  |
 | `platform.audit.read` | Ver a auditoria da plataforma | platform |  |  |
 | `platform.flag.manage` | Gerenciar feature flags e configurações | platform |  |  |
+| `platform.country.read` | Ver países e suas configurações de venda | platform |  |  |
+| `platform.country.manage` | Configurar países, preços por país e ligar vendas | platform | yes |  |
+| `platform.payment_provider.read` | Ver provedores de pagamento | platform |  |  |
+| `platform.payment.read` | Ver pagamentos, estornos e disputas da plataforma | platform |  |  |
+| `platform.payment.manage` | Conciliar pagamentos e reprocessar notificações | platform | yes |  |
+| `platform.invoice.read` | Ver faturas de todas as clínicas | platform |  |  |
+| `platform.invoice.manage` | Anular, reemitir e baixar faturas manualmente | platform | yes |  |
+| `platform.dunning.manage` | Definir regras de cobrança, carência e suspensão | platform | yes |  |
+| `platform.partner.read` | Ver parceiros e afiliados | platform |  |  |
+| `platform.partner.manage` | Cadastrar e gerenciar parceiros e afiliados | platform |  |  |
+| `platform.commission.read` | Ver comissões | platform |  |  |
+| `platform.commission.manage` | Definir regras de comissão e ajustar o livro de comissões | platform | yes |  |
+| `platform.payout.read` | Ver repasses a parceiros, afiliados e agentes | platform |  |  |
+| `platform.payout.approve` | Aprovar e enviar repasses | platform | yes |  |
+| `platform.agent.read` | Ver agentes, trabalhadores e desempenho | platform |  |  |
+| `platform.agent.manage` | Gerenciar agentes, metas e acessos temporários | platform | yes |  |
+| `platform.lead.read` | Ver todos os leads e o funil | platform |  |  |
+| `platform.lead.manage` | Atribuir, importar e editar qualquer lead | platform |  |  |
+| `platform.queue.read` | Ver filas de trabalho e SLAs | platform |  |  |
+| `platform.queue.manage` | Configurar filas de trabalho e SLAs | platform |  |  |
+| `platform.ticket.read` | Ver a fila de atendimento | platform |  |  |
+| `platform.ticket.reply` | Responder chamados | platform |  |  |
+| `platform.ticket.manage` | Atribuir, escalar e encerrar chamados | platform |  |  |
+| `platform.macro.manage` | Gerenciar macros e categorias de suporte | platform |  |  |
+| `platform.kb.manage` | Escrever e publicar artigos de ajuda | platform |  |  |
+| `platform.site.read` | Ver a página de pré-lançamento e a lista de espera | platform |  |  |
+| `platform.site.manage` | Editar a página de pré-lançamento por país | platform |  |  |
+| `platform.waitlist.manage` | Gerenciar a lista de espera (convites, exportação, remoções) | platform | yes |  |
+
+## reference
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `reference.country.read` | Consultar países, formatos e validações | own records |  | yes |
+
+## payments
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `payments.account.read` | Ver a conta de recebimento da clínica | platform, organization |  |  |
+| `payments.account.manage` | Conectar e desconectar a conta de recebimento | platform, organization | yes |  |
+| `payments.charge.read` | Ver cobranças de pacientes | platform, organization, unit (clinic) |  |  |
+| `payments.charge.create` | Criar cobranças e links de pagamento | platform, organization, unit (clinic) |  |  |
+| `payments.charge.cancel` | Cancelar cobranças pendentes | platform, organization, unit (clinic) |  |  |
+| `payments.charge.refund` | Estornar pagamentos de pacientes | platform, organization, unit (clinic) | yes |  |
+| `payments.dispute.read` | Ver disputas e chargebacks | platform, organization |  |  |
+| `payments.dispute.manage` | Responder disputas e chargebacks | platform, organization |  |  |
+| `payments.payout.read` | Ver repasses recebidos pela clínica | platform, organization |  |  |
+
+## partner
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `partner.portal.use` | Usar o próprio portal de parceiro (links, ganhos, repasses, dados fiscais) | own records |  | yes |
+
+## sales
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `sales.lead.work` | Trabalhar os próprios leads (demos, testes, conversões) | platform |  |  |
+
+## support
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `support.ticket.read` | Ver os chamados de suporte da clínica | platform, organization, unit (clinic) |  |  |
+| `support.ticket.create` | Abrir chamados e responder ao suporte | platform, organization, unit (clinic) |  |  |
+
+## help
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `help.article.read` | Ler a central de ajuda | own records |  | yes |
 
 ## Role templates
 
@@ -114,6 +190,20 @@ Acesso completo à organização e a todas as unidades.
 - `spend.usage.read` — organization
 - `ai.proposal.create` — organization
 - `ai.proposal.read` — organization
+- `payments.account.read` — organization
+- `payments.account.manage` — organization
+- `payments.charge.read` — organization
+- `payments.charge.create` — organization
+- `payments.charge.cancel` — organization
+- `payments.charge.refund` — organization
+- `payments.dispute.read` — organization
+- `payments.dispute.manage` — organization
+- `payments.payout.read` — organization
+- `billing.invoice.read` — organization
+- `billing.checkout.create` — organization
+- `billing.subscription.manage` — organization
+- `support.ticket.read` — organization
+- `support.ticket.create` — organization
 
 ### Gerente da unidade (`unit_manager`, organization)
 
@@ -202,6 +292,49 @@ Opera clínicas, planos e a equipe da plataforma.
 - `platform.spend.read` — platform
 - `platform.audit.read` — platform
 - `platform.flag.manage` — platform
+- `platform.country.read` — platform
+- `platform.country.manage` — platform
+- `platform.payment_provider.read` — platform
+- `platform.payment.read` — platform
+- `platform.payment.manage` — platform
+- `payments.account.read` — platform
+- `payments.account.manage` — platform
+- `payments.charge.read` — platform
+- `payments.charge.create` — platform
+- `payments.charge.cancel` — platform
+- `payments.charge.refund` — platform
+- `payments.dispute.read` — platform
+- `payments.dispute.manage` — platform
+- `payments.payout.read` — platform
+- `billing.invoice.read` — platform
+- `billing.checkout.create` — platform
+- `billing.subscription.manage` — platform
+- `platform.invoice.read` — platform
+- `platform.invoice.manage` — platform
+- `platform.dunning.manage` — platform
+- `platform.partner.read` — platform
+- `platform.partner.manage` — platform
+- `platform.commission.read` — platform
+- `platform.commission.manage` — platform
+- `platform.payout.read` — platform
+- `platform.payout.approve` — platform
+- `platform.agent.read` — platform
+- `platform.agent.manage` — platform
+- `platform.lead.read` — platform
+- `platform.lead.manage` — platform
+- `sales.lead.work` — platform
+- `platform.queue.read` — platform
+- `platform.queue.manage` — platform
+- `support.ticket.read` — platform
+- `support.ticket.create` — platform
+- `platform.ticket.read` — platform
+- `platform.ticket.reply` — platform
+- `platform.ticket.manage` — platform
+- `platform.macro.manage` — platform
+- `platform.kb.manage` — platform
+- `platform.site.read` — platform
+- `platform.site.manage` — platform
+- `platform.waitlist.manage` — platform
 
 ### Suporte (`platform_support`, platform)
 

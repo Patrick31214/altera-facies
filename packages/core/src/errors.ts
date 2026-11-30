@@ -44,6 +44,18 @@ export const ERROR_CODES = {
   unsupported: 400,
   internal_error: 500,
   service_unavailable: 503,
+  // Build 4 — countries, payments, growth and network
+  country_not_ready: 409,
+  country_not_for_sale: 409,
+  currency_mismatch: 409,
+  provider_unavailable: 409,
+  payment_failed: 402,
+  payment_provider_error: 502,
+  webhook_invalid: 400,
+  receiving_account_required: 409,
+  refund_not_allowed: 409,
+  self_referral: 409,
+  invalid_state: 409,
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;

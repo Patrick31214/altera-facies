@@ -52,7 +52,7 @@ export const listUsagePrices = defineAction({
     meters: z.array(z.object({ key: z.string(), label: z.string(), unit: z.string(), current: zUsagePrice.nullable(), history: z.array(zUsagePrice) })),
   }),
   handler: async (ctx) => {
-    const rows = await ctx.tx.select().from(usagePrices).where(isNull(usagePrices.deletedAt)).orderBy(desc(usagePrices.effectiveFrom)).limit(1000);
+    const rows = await ctx.tx.select().from(usagePrices).where(and(isNull(usagePrices.deletedAt), isNull(usagePrices.countryCode))).orderBy(desc(usagePrices.effectiveFrom)).limit(1000);
     return {
       meters: METERS.map((m) => {
         const list = rows.filter((r) => r.meterKey === m.key);
@@ -87,7 +87,7 @@ export const setUsagePrice = defineAction({
     const [previous] = await ctx.tx
       .update(usagePrices)
       .set({ effectiveUntil: now })
-      .where(and(eq(usagePrices.meterKey, input.meterKey), isNull(usagePrices.effectiveUntil), isNull(usagePrices.deletedAt)))
+      .where(and(eq(usagePrices.meterKey, input.meterKey), isNull(usagePrices.countryCode), isNull(usagePrices.effectiveUntil), isNull(usagePrices.deletedAt)))
       .returning();
     const id = newId();
     const [row] = await ctx.tx

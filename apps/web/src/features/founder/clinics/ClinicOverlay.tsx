@@ -91,7 +91,7 @@ export function ClinicOverlay({ mode, data }: { mode: 'intercepted' | 'page'; da
                         <MetricRow
                           key={u.id}
                           label={u.name}
-                          value={[u.city, u.state].filter(Boolean).join(' · ') || '—'}
+                          value={[u.city, u.region, u.countryCode !== 'BR' ? u.countryCode : null].filter(Boolean).join(' · ') || '—'}
                           note={u.status === 'suspended' ? t('founder.org.status.suspended') : undefined}
                           noteTone="warn"
                         />

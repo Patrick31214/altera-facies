@@ -18,7 +18,7 @@ export function useFmt() {
     () => ({
       locale,
       money: (cents: number, currency?: string) => f.money(cents, locale, currency),
-      moneyCompact: (cents: number) => f.moneyCompact(cents, locale),
+      moneyCompact: (cents: number, currency?: string) => f.moneyCompact(cents, locale, currency),
       pct: (bp: number, digits?: number) => f.percentBp(bp, locale, digits),
       signedPct: (bp: number) => f.signedPercentBp(bp, locale),
       int: (n: number) => f.integer(n, locale),
@@ -44,6 +44,15 @@ const FIELD_CODES: Record<string, MessageKey> = {
   'validation.email': 'founder.err.email',
   unknown_entitlement: 'founder.err.invalid',
   unknown_meter: 'founder.err.invalid',
+  // Build 4 — countries
+  'validation.tax_id': 'countries.err.tax_id',
+  'validation.tax_id_type': 'countries.err.tax_id_type',
+  'validation.postal_code': 'countries.err.postal_code',
+  'validation.region': 'countries.err.region',
+  'validation.provider': 'countries.err.provider',
+  'validation.time_zone': 'countries.err.time_zone',
+  'validation.phone': 'founder.err.invalid',
+  'validation.cpf': 'founder.err.invalid',
 };
 
 /** The message for one field of a validation_failed error (or undefined). */

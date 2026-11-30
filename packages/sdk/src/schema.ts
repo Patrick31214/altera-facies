@@ -1000,6 +1000,130 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/founder/countries/{countryCode}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Configuração de venda de um país
+     * @description A country’s sale settings
+     */
+    get: operations['platformCountryGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Configurar um país (idiomas, moeda, fuso, provedores, meios de pagamento)
+     * @description Configure a country (languages, currency, time zone, providers, payment methods)
+     */
+    patch: operations['platformCountryUpdate'];
+    trace?: never;
+  };
+  '/founder/countries': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Países: vendas ligadas, moedas, provedores e clínicas
+     * @description Countries: sales on, currencies, providers and clinics
+     */
+    get: operations['platformCountryList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/countries/{countryCode}/price-history': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Histórico de preços de um país
+     * @description A country’s price history
+     */
+    get: operations['platformCountryPriceHistory'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/countries/{countryCode}/plan-prices': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Definir os preços dos planos em um país
+     * @description Set plan prices in a country
+     */
+    put: operations['platformCountrySetPlanPrices'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/countries/{countryCode}/sale': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Ligar ou desligar as vendas em um país
+     * @description Switch sales in a country on or off
+     */
+    post: operations['platformCountrySetSale'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/countries/{countryCode}/usage-prices': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Definir o preço de WhatsApp, IA ou 3D em um país
+     * @description Set the WhatsApp, AI or 3D price in a country
+     */
+    post: operations['platformCountrySetUsagePrice'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/founder/flags': {
     parameters: {
       query?: never;
@@ -1776,6 +1900,86 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/public/countries': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Países e onde a plataforma já está disponível
+     * @description Countries and where the platform is already available
+     */
+    get: operations['publicCountryList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/countries/{countryCode}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Formatos de um país (endereço, telefone, documento fiscal, moeda)
+     * @description A country’s formats (address, phone, tax ID, currency)
+     */
+    get: operations['referenceCountryGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/countries': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Países (ISO 3166-1) com moeda e códigos de telefone
+     * @description Countries (ISO 3166-1) with currency and calling codes
+     */
+    get: operations['referenceCountryList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/countries/{countryCode}/validate': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Validar e formatar documento fiscal, telefone e endereço de um país
+     * @description Validate and format a country’s tax ID, phone and address
+     */
+    post: operations['referenceCountryValidate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/org/spend': {
     parameters: {
       query?: never;
@@ -2194,7 +2398,18 @@ export interface components {
           | 'device_mismatch'
           | 'unsupported'
           | 'internal_error'
-          | 'service_unavailable';
+          | 'service_unavailable'
+          | 'country_not_ready'
+          | 'country_not_for_sale'
+          | 'currency_mismatch'
+          | 'provider_unavailable'
+          | 'payment_failed'
+          | 'payment_provider_error'
+          | 'webhook_invalid'
+          | 'receiving_account_required'
+          | 'refund_not_allowed'
+          | 'self_referral'
+          | 'invalid_state';
         message: string;
         details: {
           [key: string]: unknown;
@@ -4066,16 +4281,30 @@ export interface operations {
               name: string;
               slug: string;
               phone: string | null;
+              phoneFormatted: string | null;
               timeZone: string;
-              addressLine: string | null;
-              city: string | null;
-              state: string | null;
-              cep: string | null;
               /** @enum {string} */
               status: 'active' | 'suspended';
               deleted: boolean;
               /** Format: date-time */
               createdAt: string;
+              countryCode: string;
+              taxId: {
+                type: string;
+                abbreviation: string;
+                value: string;
+                formatted: string;
+              } | null;
+              address: {
+                line1: string | null;
+                line2: string | null;
+                district: string | null;
+                city: string | null;
+                region: string | null;
+                postalCode: string | null;
+                sortingCode: string | null;
+              };
+              addressLines: string[];
             }[];
             limit: number | null;
           };
@@ -4100,40 +4329,20 @@ export interface operations {
           name: string;
           phone?: string | null;
           timeZone?: string;
-          addressLine?: string | null;
-          city?: string | null;
-          state?:
-            | (
-                | 'AC'
-                | 'AL'
-                | 'AP'
-                | 'AM'
-                | 'BA'
-                | 'CE'
-                | 'DF'
-                | 'ES'
-                | 'GO'
-                | 'MA'
-                | 'MT'
-                | 'MS'
-                | 'MG'
-                | 'PA'
-                | 'PB'
-                | 'PR'
-                | 'PE'
-                | 'PI'
-                | 'RJ'
-                | 'RN'
-                | 'RS'
-                | 'RO'
-                | 'RR'
-                | 'SC'
-                | 'SP'
-                | 'SE'
-                | 'TO'
-              )
-            | null;
-          cep?: string | null;
+          countryCode?: string;
+          taxId?: {
+            type: string;
+            value: string;
+          } | null;
+          address?: {
+            line1?: string | null;
+            line2?: string | null;
+            district?: string | null;
+            city?: string | null;
+            region?: string | null;
+            postalCode?: string | null;
+            sortingCode?: string | null;
+          };
         };
       };
     };
@@ -4150,16 +4359,30 @@ export interface operations {
             name: string;
             slug: string;
             phone: string | null;
+            phoneFormatted: string | null;
             timeZone: string;
-            addressLine: string | null;
-            city: string | null;
-            state: string | null;
-            cep: string | null;
             /** @enum {string} */
             status: 'active' | 'suspended';
             deleted: boolean;
             /** Format: date-time */
             createdAt: string;
+            countryCode: string;
+            taxId: {
+              type: string;
+              abbreviation: string;
+              value: string;
+              formatted: string;
+            } | null;
+            address: {
+              line1: string | null;
+              line2: string | null;
+              district: string | null;
+              city: string | null;
+              region: string | null;
+              postalCode: string | null;
+              sortingCode: string | null;
+            };
+            addressLines: string[];
           };
         };
       };
@@ -4252,40 +4475,20 @@ export interface operations {
           name?: string;
           phone?: string | null;
           timeZone?: string;
-          addressLine?: string | null;
-          city?: string | null;
-          state?:
-            | (
-                | 'AC'
-                | 'AL'
-                | 'AP'
-                | 'AM'
-                | 'BA'
-                | 'CE'
-                | 'DF'
-                | 'ES'
-                | 'GO'
-                | 'MA'
-                | 'MT'
-                | 'MS'
-                | 'MG'
-                | 'PA'
-                | 'PB'
-                | 'PR'
-                | 'PE'
-                | 'PI'
-                | 'RJ'
-                | 'RN'
-                | 'RS'
-                | 'RO'
-                | 'RR'
-                | 'SC'
-                | 'SP'
-                | 'SE'
-                | 'TO'
-              )
-            | null;
-          cep?: string | null;
+          countryCode?: string;
+          taxId?: {
+            type: string;
+            value: string;
+          } | null;
+          address?: {
+            line1?: string | null;
+            line2?: string | null;
+            district?: string | null;
+            city?: string | null;
+            region?: string | null;
+            postalCode?: string | null;
+            sortingCode?: string | null;
+          };
         };
       };
     };
@@ -4302,16 +4505,30 @@ export interface operations {
             name: string;
             slug: string;
             phone: string | null;
+            phoneFormatted: string | null;
             timeZone: string;
-            addressLine: string | null;
-            city: string | null;
-            state: string | null;
-            cep: string | null;
             /** @enum {string} */
             status: 'active' | 'suspended';
             deleted: boolean;
             /** Format: date-time */
             createdAt: string;
+            countryCode: string;
+            taxId: {
+              type: string;
+              abbreviation: string;
+              value: string;
+              formatted: string;
+            } | null;
+            address: {
+              line1: string | null;
+              line2: string | null;
+              district: string | null;
+              city: string | null;
+              region: string | null;
+              postalCode: string | null;
+              sortingCode: string | null;
+            };
+            addressLines: string[];
           };
         };
       };
@@ -4340,7 +4557,6 @@ export interface operations {
             id: string;
             name: string;
             legalName: string | null;
-            cnpj: string | null;
             slug: string;
             /** @enum {string} */
             status: 'active' | 'suspended';
@@ -4349,6 +4565,24 @@ export interface operations {
             locale: 'pt-BR' | 'en' | 'es';
             /** Format: date-time */
             createdAt: string;
+            countryCode: string;
+            currency: string;
+            taxId: {
+              type: string;
+              abbreviation: string;
+              value: string;
+              formatted: string;
+            } | null;
+            address: {
+              line1: string | null;
+              line2: string | null;
+              district: string | null;
+              city: string | null;
+              region: string | null;
+              postalCode: string | null;
+              sortingCode: string | null;
+            };
+            addressLines: string[];
           };
         };
       };
@@ -4370,8 +4604,21 @@ export interface operations {
         'application/json': {
           name?: string;
           legalName?: string | null;
-          cnpj?: string | null;
           timeZone?: string;
+          countryCode?: string;
+          taxId?: {
+            type: string;
+            value: string;
+          } | null;
+          address?: {
+            line1?: string | null;
+            line2?: string | null;
+            district?: string | null;
+            city?: string | null;
+            region?: string | null;
+            postalCode?: string | null;
+            sortingCode?: string | null;
+          };
         };
       };
     };
@@ -4387,7 +4634,6 @@ export interface operations {
             id: string;
             name: string;
             legalName: string | null;
-            cnpj: string | null;
             slug: string;
             /** @enum {string} */
             status: 'active' | 'suspended';
@@ -4396,6 +4642,24 @@ export interface operations {
             locale: 'pt-BR' | 'en' | 'es';
             /** Format: date-time */
             createdAt: string;
+            countryCode: string;
+            currency: string;
+            taxId: {
+              type: string;
+              abbreviation: string;
+              value: string;
+              formatted: string;
+            } | null;
+            address: {
+              line1: string | null;
+              line2: string | null;
+              district: string | null;
+              city: string | null;
+              region: string | null;
+              postalCode: string | null;
+              sortingCode: string | null;
+            };
+            addressLines: string[];
           };
         };
       };
@@ -4478,6 +4742,709 @@ export interface operations {
             capabilities: string[];
             /** Format: date-time */
             checkedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCountryGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        countryCode: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            country: {
+              code: string;
+              name: string;
+              continent: string;
+              currency: string;
+              callingCodes: number[];
+              currencyName: string;
+              currencyMinorUnits: number;
+              languages: {
+                tag: string;
+                name: string;
+              }[];
+              timeZones: string[];
+              defaultTimeZone: string;
+              phoneExample: string | null;
+              taxIdTypes: {
+                id: string;
+                abbreviation: string;
+                name: string;
+                /** @enum {string} */
+                entity: 'company' | 'individual' | 'any';
+                checksum: boolean;
+              }[];
+              address: {
+                layout: {
+                  field: string;
+                  required: boolean;
+                  labelKind: string;
+                }[][];
+                postalCodePattern: string | null;
+                postalCodeExamples: string[];
+                regions: {
+                  key: string;
+                  name: string;
+                  latinName: string | null;
+                }[];
+              };
+            };
+            settings: {
+              countryCode: string;
+              configured: boolean;
+              saleEnabled: boolean;
+              launchedAt: string | null;
+              currency: string;
+              languages: string[];
+              /** @enum {string} */
+              defaultLocale: 'pt-BR' | 'en' | 'es';
+              defaultTimeZone: string;
+              subscriptionProviders: string[];
+              clinicProviders: string[];
+              payoutProviders: string[];
+              paymentMethods: string[];
+              maxInstallments: number;
+              pricesIncludeTax: boolean;
+              note: string | null;
+              updatedAt: string | null;
+            };
+            readiness: string[];
+            providers: {
+              id: string;
+              name: string;
+              purposes: string[];
+              methods: string[];
+              maxInstallments: number;
+              clinicOnboarding: string;
+            }[];
+            planPrices: {
+              planId: string;
+              planName: string;
+              planStatus: string;
+              basePriceMonthlyCents: number;
+              baseCurrency: string;
+              priceMonthlyCents: number | null;
+              priceAnnualCents: number | null;
+              currency: string | null;
+              source: ('country' | 'plan') | null;
+            }[];
+            usagePrices: {
+              meterKey: string;
+              label: string;
+              unit: string;
+              currency: string | null;
+              unitPriceCents: number | null;
+              unitCostCents: number | null;
+              perQuantity: number | null;
+              source: ('country' | 'default') | null;
+              effectiveFrom: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCountryUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        countryCode: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          currency?: string;
+          languages?: string[];
+          /** @enum {string} */
+          defaultLocale?: 'pt-BR' | 'en' | 'es';
+          defaultTimeZone?: string;
+          subscriptionProviders?: string[];
+          clinicProviders?: string[];
+          payoutProviders?: string[];
+          paymentMethods?: ('card' | 'pix' | 'boleto' | 'debit' | 'bank_transfer')[];
+          maxInstallments?: number;
+          pricesIncludeTax?: boolean;
+          note?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            country: {
+              code: string;
+              name: string;
+              continent: string;
+              currency: string;
+              callingCodes: number[];
+              currencyName: string;
+              currencyMinorUnits: number;
+              languages: {
+                tag: string;
+                name: string;
+              }[];
+              timeZones: string[];
+              defaultTimeZone: string;
+              phoneExample: string | null;
+              taxIdTypes: {
+                id: string;
+                abbreviation: string;
+                name: string;
+                /** @enum {string} */
+                entity: 'company' | 'individual' | 'any';
+                checksum: boolean;
+              }[];
+              address: {
+                layout: {
+                  field: string;
+                  required: boolean;
+                  labelKind: string;
+                }[][];
+                postalCodePattern: string | null;
+                postalCodeExamples: string[];
+                regions: {
+                  key: string;
+                  name: string;
+                  latinName: string | null;
+                }[];
+              };
+            };
+            settings: {
+              countryCode: string;
+              configured: boolean;
+              saleEnabled: boolean;
+              launchedAt: string | null;
+              currency: string;
+              languages: string[];
+              /** @enum {string} */
+              defaultLocale: 'pt-BR' | 'en' | 'es';
+              defaultTimeZone: string;
+              subscriptionProviders: string[];
+              clinicProviders: string[];
+              payoutProviders: string[];
+              paymentMethods: string[];
+              maxInstallments: number;
+              pricesIncludeTax: boolean;
+              note: string | null;
+              updatedAt: string | null;
+            };
+            readiness: string[];
+            providers: {
+              id: string;
+              name: string;
+              purposes: string[];
+              methods: string[];
+              maxInstallments: number;
+              clinicOnboarding: string;
+            }[];
+            planPrices: {
+              planId: string;
+              planName: string;
+              planStatus: string;
+              basePriceMonthlyCents: number;
+              baseCurrency: string;
+              priceMonthlyCents: number | null;
+              priceAnnualCents: number | null;
+              currency: string | null;
+              source: ('country' | 'plan') | null;
+            }[];
+            usagePrices: {
+              meterKey: string;
+              label: string;
+              unit: string;
+              currency: string | null;
+              unitPriceCents: number | null;
+              unitCostCents: number | null;
+              perQuantity: number | null;
+              source: ('country' | 'default') | null;
+              effectiveFrom: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCountryList: {
+    parameters: {
+      query?: {
+        q?: string;
+        continent?: 'AF' | 'AN' | 'AS' | 'EU' | 'NA' | 'OC' | 'SA';
+        sale?: 'on' | 'off';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              code: string;
+              name: string;
+              continent: string;
+              currency: string;
+              saleEnabled: boolean;
+              configured: boolean;
+              launchedAt: string | null;
+              organizations: number;
+              activeSubscriptions: number;
+              pricedPlans: number;
+              subscriptionProviders: string[];
+              waitlist: number;
+            }[];
+            totals: {
+              countries: number;
+              onSale: number;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCountryPriceHistory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        countryCode: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            plans: {
+              planId: string;
+              planName: string;
+              currency: string;
+              priceMonthlyCents: number;
+              priceAnnualCents: number;
+              /** Format: date-time */
+              from: string;
+              until: string | null;
+            }[];
+            usage: {
+              meterKey: string;
+              currency: string;
+              unitPriceCents: number;
+              unitCostCents: number;
+              perQuantity: number;
+              /** Format: date-time */
+              from: string;
+              until: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCountrySetPlanPrices: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        countryCode: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          prices: {
+            /** Format: uuid */
+            planId: string;
+            priceMonthlyCents: number | null;
+            priceAnnualCents: number | null;
+          }[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            country: {
+              code: string;
+              name: string;
+              continent: string;
+              currency: string;
+              callingCodes: number[];
+              currencyName: string;
+              currencyMinorUnits: number;
+              languages: {
+                tag: string;
+                name: string;
+              }[];
+              timeZones: string[];
+              defaultTimeZone: string;
+              phoneExample: string | null;
+              taxIdTypes: {
+                id: string;
+                abbreviation: string;
+                name: string;
+                /** @enum {string} */
+                entity: 'company' | 'individual' | 'any';
+                checksum: boolean;
+              }[];
+              address: {
+                layout: {
+                  field: string;
+                  required: boolean;
+                  labelKind: string;
+                }[][];
+                postalCodePattern: string | null;
+                postalCodeExamples: string[];
+                regions: {
+                  key: string;
+                  name: string;
+                  latinName: string | null;
+                }[];
+              };
+            };
+            settings: {
+              countryCode: string;
+              configured: boolean;
+              saleEnabled: boolean;
+              launchedAt: string | null;
+              currency: string;
+              languages: string[];
+              /** @enum {string} */
+              defaultLocale: 'pt-BR' | 'en' | 'es';
+              defaultTimeZone: string;
+              subscriptionProviders: string[];
+              clinicProviders: string[];
+              payoutProviders: string[];
+              paymentMethods: string[];
+              maxInstallments: number;
+              pricesIncludeTax: boolean;
+              note: string | null;
+              updatedAt: string | null;
+            };
+            readiness: string[];
+            providers: {
+              id: string;
+              name: string;
+              purposes: string[];
+              methods: string[];
+              maxInstallments: number;
+              clinicOnboarding: string;
+            }[];
+            planPrices: {
+              planId: string;
+              planName: string;
+              planStatus: string;
+              basePriceMonthlyCents: number;
+              baseCurrency: string;
+              priceMonthlyCents: number | null;
+              priceAnnualCents: number | null;
+              currency: string | null;
+              source: ('country' | 'plan') | null;
+            }[];
+            usagePrices: {
+              meterKey: string;
+              label: string;
+              unit: string;
+              currency: string | null;
+              unitPriceCents: number | null;
+              unitCostCents: number | null;
+              perQuantity: number | null;
+              source: ('country' | 'default') | null;
+              effectiveFrom: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCountrySetSale: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        countryCode: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          enabled: boolean;
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            country: {
+              code: string;
+              name: string;
+              continent: string;
+              currency: string;
+              callingCodes: number[];
+              currencyName: string;
+              currencyMinorUnits: number;
+              languages: {
+                tag: string;
+                name: string;
+              }[];
+              timeZones: string[];
+              defaultTimeZone: string;
+              phoneExample: string | null;
+              taxIdTypes: {
+                id: string;
+                abbreviation: string;
+                name: string;
+                /** @enum {string} */
+                entity: 'company' | 'individual' | 'any';
+                checksum: boolean;
+              }[];
+              address: {
+                layout: {
+                  field: string;
+                  required: boolean;
+                  labelKind: string;
+                }[][];
+                postalCodePattern: string | null;
+                postalCodeExamples: string[];
+                regions: {
+                  key: string;
+                  name: string;
+                  latinName: string | null;
+                }[];
+              };
+            };
+            settings: {
+              countryCode: string;
+              configured: boolean;
+              saleEnabled: boolean;
+              launchedAt: string | null;
+              currency: string;
+              languages: string[];
+              /** @enum {string} */
+              defaultLocale: 'pt-BR' | 'en' | 'es';
+              defaultTimeZone: string;
+              subscriptionProviders: string[];
+              clinicProviders: string[];
+              payoutProviders: string[];
+              paymentMethods: string[];
+              maxInstallments: number;
+              pricesIncludeTax: boolean;
+              note: string | null;
+              updatedAt: string | null;
+            };
+            readiness: string[];
+            providers: {
+              id: string;
+              name: string;
+              purposes: string[];
+              methods: string[];
+              maxInstallments: number;
+              clinicOnboarding: string;
+            }[];
+            planPrices: {
+              planId: string;
+              planName: string;
+              planStatus: string;
+              basePriceMonthlyCents: number;
+              baseCurrency: string;
+              priceMonthlyCents: number | null;
+              priceAnnualCents: number | null;
+              currency: string | null;
+              source: ('country' | 'plan') | null;
+            }[];
+            usagePrices: {
+              meterKey: string;
+              label: string;
+              unit: string;
+              currency: string | null;
+              unitPriceCents: number | null;
+              unitCostCents: number | null;
+              perQuantity: number | null;
+              source: ('country' | 'default') | null;
+              effectiveFrom: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCountrySetUsagePrice: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        countryCode: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          meterKey: string;
+          unitPriceCents: number | null;
+          /** @default 0 */
+          unitCostCents?: number;
+          /** @default 1 */
+          perQuantity?: number;
+          note?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            country: {
+              code: string;
+              name: string;
+              continent: string;
+              currency: string;
+              callingCodes: number[];
+              currencyName: string;
+              currencyMinorUnits: number;
+              languages: {
+                tag: string;
+                name: string;
+              }[];
+              timeZones: string[];
+              defaultTimeZone: string;
+              phoneExample: string | null;
+              taxIdTypes: {
+                id: string;
+                abbreviation: string;
+                name: string;
+                /** @enum {string} */
+                entity: 'company' | 'individual' | 'any';
+                checksum: boolean;
+              }[];
+              address: {
+                layout: {
+                  field: string;
+                  required: boolean;
+                  labelKind: string;
+                }[][];
+                postalCodePattern: string | null;
+                postalCodeExamples: string[];
+                regions: {
+                  key: string;
+                  name: string;
+                  latinName: string | null;
+                }[];
+              };
+            };
+            settings: {
+              countryCode: string;
+              configured: boolean;
+              saleEnabled: boolean;
+              launchedAt: string | null;
+              currency: string;
+              languages: string[];
+              /** @enum {string} */
+              defaultLocale: 'pt-BR' | 'en' | 'es';
+              defaultTimeZone: string;
+              subscriptionProviders: string[];
+              clinicProviders: string[];
+              payoutProviders: string[];
+              paymentMethods: string[];
+              maxInstallments: number;
+              pricesIncludeTax: boolean;
+              note: string | null;
+              updatedAt: string | null;
+            };
+            readiness: string[];
+            providers: {
+              id: string;
+              name: string;
+              purposes: string[];
+              methods: string[];
+              maxInstallments: number;
+              clinicOnboarding: string;
+            }[];
+            planPrices: {
+              planId: string;
+              planName: string;
+              planStatus: string;
+              basePriceMonthlyCents: number;
+              baseCurrency: string;
+              priceMonthlyCents: number | null;
+              priceAnnualCents: number | null;
+              currency: string | null;
+              source: ('country' | 'plan') | null;
+            }[];
+            usagePrices: {
+              meterKey: string;
+              label: string;
+              unit: string;
+              currency: string | null;
+              unitPriceCents: number | null;
+              unitCostCents: number | null;
+              perQuantity: number | null;
+              source: ('country' | 'default') | null;
+              effectiveFrom: string | null;
+            }[];
           };
         };
       };
@@ -4722,41 +5689,17 @@ export interface operations {
         'application/json': {
           name: string;
           legalName?: string;
+          countryCode?: string;
+          taxId?: {
+            type: string;
+            value: string;
+          };
           cnpj?: string;
-          /** @default America/Sao_Paulo */
           timeZone?: string;
           clinics: {
             name: string;
             city?: string;
-            /** @enum {string} */
-            state?:
-              | 'AC'
-              | 'AL'
-              | 'AP'
-              | 'AM'
-              | 'BA'
-              | 'CE'
-              | 'DF'
-              | 'ES'
-              | 'GO'
-              | 'MA'
-              | 'MT'
-              | 'MS'
-              | 'MG'
-              | 'PA'
-              | 'PB'
-              | 'PR'
-              | 'PE'
-              | 'PI'
-              | 'RJ'
-              | 'RN'
-              | 'RS'
-              | 'RO'
-              | 'RR'
-              | 'SC'
-              | 'SP'
-              | 'SE'
-              | 'TO';
+            region?: string;
           }[];
           owner: {
             email: string;
@@ -4817,10 +5760,12 @@ export interface operations {
               id: string;
               name: string;
               city: string | null;
-              state: string | null;
+              region: string | null;
+              countryCode: string;
               status: string;
             }[];
             subscriptionId: string | null;
+            countryCode: string;
           };
         };
       };
@@ -6841,6 +7786,192 @@ export interface operations {
             code: string;
             planId: string | null;
             valid: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicCountryList: {
+    parameters: {
+      query?: {
+        locale?: 'pt-BR' | 'en' | 'es';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              code: string;
+              name: string;
+              available: boolean;
+              /** @enum {string} */
+              defaultLocale: 'pt-BR' | 'en' | 'es';
+              currency: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  referenceCountryGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        countryCode: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            name: string;
+            continent: string;
+            currency: string;
+            callingCodes: number[];
+            currencyName: string;
+            currencyMinorUnits: number;
+            languages: {
+              tag: string;
+              name: string;
+            }[];
+            timeZones: string[];
+            defaultTimeZone: string;
+            phoneExample: string | null;
+            taxIdTypes: {
+              id: string;
+              abbreviation: string;
+              name: string;
+              /** @enum {string} */
+              entity: 'company' | 'individual' | 'any';
+              checksum: boolean;
+            }[];
+            address: {
+              layout: {
+                field: string;
+                required: boolean;
+                labelKind: string;
+              }[][];
+              postalCodePattern: string | null;
+              postalCodeExamples: string[];
+              regions: {
+                key: string;
+                name: string;
+                latinName: string | null;
+              }[];
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  referenceCountryList: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              code: string;
+              name: string;
+              continent: string;
+              currency: string;
+              callingCodes: number[];
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  referenceCountryValidate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        countryCode: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          taxId?: {
+            type: string;
+            value: string;
+          };
+          phone?: string;
+          address?: {
+            line1?: string | null;
+            line2?: string | null;
+            district?: string | null;
+            city?: string | null;
+            region?: string | null;
+            postalCode?: string | null;
+            sortingCode?: string | null;
+          };
+          /** @default false */
+          partialAddress?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            valid: boolean;
+            errors: {
+              [key: string]: string;
+            };
+            taxId: {
+              type: string;
+              value: string;
+            } | null;
+            phone: {
+              e164: string;
+              formatted: string;
+            } | null;
+            address: {
+              lines: string[];
+              normalized: {
+                [key: string]: string | null;
+              };
+            } | null;
           };
         };
       };

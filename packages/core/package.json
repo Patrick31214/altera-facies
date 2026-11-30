@@ -15,7 +15,8 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run --coverage"
+    "test": "vitest run --coverage",
+    "countries:generate": "tsx scripts/generate-countries.ts"
   },
   "dependencies": {
     "@af/config": "workspace:*",
@@ -23,17 +24,24 @@
     "@node-rs/argon2": "2.2.2",
     "@simplewebauthn/server": "14.1.0",
     "drizzle-orm": "0.45.4",
+    "libphonenumber-js": "1.13.17",
     "lru-cache": "11.5.4",
     "otpauth": "9.6.0",
     "qrcode": "1.5.4",
+    "stdnum": "1.17.5",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@af/testing": "workspace:*",
+    "@piplup/libaddressinput": "0.2.7",
     "@types/node": "22.20.7",
     "@types/qrcode": "1.5.6",
     "@vitest/coverage-v8": "5.1.2",
+    "countries-and-timezones": "3.11.0",
+    "countries-list": "3.4.1",
+    "currency-codes": "2.2.0",
     "eslint": "9.39.5",
+    "tsx": "4.23.15",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   }

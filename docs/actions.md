@@ -72,12 +72,27 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `billing.entitlement.get` | `GET /v1/org/entitlements` | `billing.entitlement.read` | session | organization |  | read | none |  | Recursos do plano da organização |
 | `billing.subscription.get` | `GET /v1/org/subscription` | `billing.subscription.read` | session | organization |  | read | none |  | Assinatura da organização |
 
+## countries
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `reference.country.get` | `GET /v1/countries/{countryCode}` | `reference.country.read` | session | none |  | read | none |  | Formatos de um país (endereço, telefone, documento fiscal, moeda) |
+| `reference.country.list` | `GET /v1/countries` | `reference.country.read` | session | none |  | read | none |  | Países (ISO 3166-1) com moeda e códigos de telefone |
+| `reference.country.validate` | `POST /v1/countries/{countryCode}/validate` | `reference.country.read` | session | none |  | never | read |  | Validar e formatar documento fiscal, telefone e endereço de um país |
+
 ## founder
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
 |---|---|---|---|---|---|---|---|---|---|
 | `platform.audit.list` | `GET /v1/founder/audit` | `platform.audit.read` | session | none |  | read | read |  | Auditoria da plataforma |
 | `platform.billing.provider_status` | `GET /v1/founder/billing/provider` | `platform.subscription.read` | session | none |  | read | none |  | Estado do provedor de pagamentos |
+| `platform.country.get` | `GET /v1/founder/countries/{countryCode}` | `platform.country.read` | session | none |  | read | none |  | Configuração de venda de um país |
+| `platform.country.list` | `GET /v1/founder/countries` | `platform.country.read` | session | none |  | read | none |  | Países: vendas ligadas, moedas, provedores e clínicas |
+| `platform.country.price_history` | `GET /v1/founder/countries/{countryCode}/price-history` | `platform.country.read` | session | none |  | read | none |  | Histórico de preços de um país |
+| `platform.country.set_plan_prices` | `PUT /v1/founder/countries/{countryCode}/plan-prices` | `platform.country.manage` | session | none | yes | propose | mutation |  | Definir os preços dos planos em um país |
+| `platform.country.set_sale` | `POST /v1/founder/countries/{countryCode}/sale` | `platform.country.manage` | session | none | yes | propose | mutation |  | Ligar ou desligar as vendas em um país |
+| `platform.country.set_usage_price` | `POST /v1/founder/countries/{countryCode}/usage-prices` | `platform.country.manage` | session | none | yes | propose | mutation |  | Definir o preço de WhatsApp, IA ou 3D em um país |
+| `platform.country.update` | `PATCH /v1/founder/countries/{countryCode}` | `platform.country.manage` | session | none | yes | propose | mutation |  | Configurar um país (idiomas, moeda, fuso, provedores, meios de pagamento) |
 | `platform.flag.list` | `GET /v1/founder/flags` | `platform.flag.manage` | session | none |  | read | none |  | Feature flags |
 | `platform.flag.override` | `PUT /v1/founder/flags/{key}/overrides` | `platform.flag.manage` | session | none |  | propose | mutation |  | Ativar ou desativar uma flag para uma organização ou pessoa |
 | `platform.flag.upsert` | `PUT /v1/founder/flags/{key}` | `platform.flag.manage` | session | none |  | propose | mutation |  | Criar ou editar uma feature flag |
@@ -142,6 +157,7 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
 |---|---|---|---|---|---|---|---|---|---|
 | `promo.link.open` | `POST /v1/public/promo-links/{slug}/open` | — | public | none |  | never | none |  | Abrir um link promocional |
+| `public.country.list` | `GET /v1/public/countries` | — | public | none |  | never | none |  | Países e onde a plataforma já está disponível |
 
 ## spend
 

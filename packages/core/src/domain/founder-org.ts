@@ -14,10 +14,10 @@ import {
 import { defineAction } from '../actions/define';
 import type { ActionContext } from '../actions/types';
 import { AppError } from '../errors';
-import { aadFor } from '../crypto/fields';
 import { emailAad } from '../auth/users';
 import { revokeAllSessions } from '../auth/sessions';
-import { normalizeCnpj, normalizeEmail, slugify, zBrState } from '../validators/index';
+import { normalizeEmail, slugify } from '../validators/index';
+import { encodeAddress, encodeTaxId, loadCountrySettings, zCountryCode, zTaxIdInput } from '../countries/index';
 import { SPEND_TIME_ZONE } from '../spend/guard';
 import { S, iso, isoOrNull, okOutput, OK, pageLimit, pageOutput, readCursor, requireActor, zId, zIso, zPageInput, zReason } from './shared';
 import { seedRoleTemplates, createInvitation } from './team';
@@ -293,8 +293,9 @@ export const getOrganizationDetail = defineAction({
     timeZone: z.string(),
     createdAt: zIso(),
     membersCount: z.number().int(),
-    clinics: z.array(z.object({ id: zId(), name: z.string(), city: z.string().nullable(), state: z.string().nullable(), status: z.string() })),
+    clinics: z.array(z.object({ id: zId(), name: z.string(), city: z.string().nullable(), region: z.string().nullable(), countryCode: z.string(), status: z.string() })),
     subscriptionId: zId().nullable(),
+    countryCode: z.string(),
   }),
   handler: async (ctx, input) => {
     const [o] = await ctx.tx.select().from(organizations).where(and(eq(organizations.id, input.organizationId), isNull(organizations.deletedAt)));
@@ -312,8 +313,9 @@ export const getOrganizationDetail = defineAction({
       timeZone: o.timeZone,
       createdAt: iso(o.createdAt),
       membersCount: Number(counts.rows[0]?.members ?? 0),
-      clinics: units.map((c) => ({ id: c.id, name: c.name, city: c.city, state: c.state, status: c.status })),
+      clinics: units.map((c) => ({ id: c.id, name: c.name, city: c.city, region: c.region, countryCode: c.countryCode, status: c.status })),
       subscriptionId: counts.rows[0]?.subscription_id ?? null,
+      countryCode: o.countryCode,
     };
   },
 });
@@ -331,33 +333,44 @@ export const createOrganization = defineAction({
   input: z.object({
     name: z.string().trim().min(2).max(200),
     legalName: z.string().trim().max(200).optional(),
+    /** ISO 3166-1 country (Brazil by default); sets the currency, formats and defaults. */
+    countryCode: zCountryCode().default('BR'),
+    taxId: zTaxIdInput().optional(),
+    /** Brazilian CNPJ shorthand for `taxId: { type: 'br.cnpj', value }`. */
     cnpj: z.string().max(30).optional(),
-    timeZone: z.string().default('America/Sao_Paulo'),
-    clinics: z.array(z.object({ name: z.string().trim().min(2).max(200), city: z.string().trim().max(100).optional(), state: zBrState().optional() })).min(1).max(50),
+    timeZone: z.string().optional(),
+    clinics: z
+      .array(z.object({ name: z.string().trim().min(2).max(200), city: z.string().trim().max(100).optional(), region: z.string().trim().max(120).optional() }))
+      .min(1)
+      .max(50),
     owner: z.object({ email: z.string().max(320), displayName: z.string().trim().min(2).max(120) }),
   }),
   output: z.object({ organizationId: zId(), clinicIds: z.array(zId()), ownerInvitationLink: z.string() }),
   handler: async (ctx, input) => {
-    const cnpj = input.cnpj ? normalizeCnpj(input.cnpj) : null;
-    if (input.cnpj && !cnpj) throw new AppError('validation_failed', { details: { fields: { cnpj: 'validation.cnpj' } } });
     if (!normalizeEmail(input.owner.email)) throw new AppError('validation_failed', { details: { fields: { 'owner.email': 'validation.email' } } });
+    const country = await loadCountrySettings(ctx.tx, input.countryCode);
+    const timeZone = input.timeZone ?? country.defaultTimeZone;
+    if (!Intl.supportedValuesOf('timeZone').includes(timeZone)) throw new AppError('validation_failed', { details: { fields: { timeZone: 'validation.time_zone' } } });
     const orgId = newId();
+    const taxInput = input.taxId ?? (input.cnpj ? { type: 'br.cnpj', value: input.cnpj } : null);
     await ctx.tx.insert(organizations).values({
       id: orgId,
       name: input.name,
       legalName: input.legalName ?? null,
-      cnpjCiphertext: cnpj ? ctx.services.crypto.encrypt(cnpj, aadFor('organizations', 'cnpj', orgId)) : null,
-      cnpjBidx: cnpj ? ctx.services.crypto.blindIndex('cnpj', cnpj) : null,
+      countryCode: input.countryCode,
+      locale: country.defaultLocale,
+      ...encodeTaxId(ctx.services.crypto, 'organizations', orgId, input.countryCode, taxInput, input.cnpj && !input.taxId ? 'cnpj' : 'taxId'),
       slug: await uniqueOrgSlug(ctx.tx, input.name),
-      timeZone: input.timeZone,
+      timeZone,
     });
     const clinicIds: string[] = [];
-    for (const c of input.clinics) {
+    for (const [i, c] of input.clinics.entries()) {
       const id = newId();
       clinicIds.push(id);
       let slug = slugify(c.name) || 'unidade';
       if (clinicIds.length > 1) slug = `${slug}-${clinicIds.length}`;
-      await ctx.tx.insert(clinics).values({ id, organizationId: orgId, name: c.name, slug, city: c.city ?? null, state: c.state ?? null, timeZone: input.timeZone });
+      const address = encodeAddress(input.countryCode, { city: c.city ?? null, region: c.region ?? null }, { field: `clinics.${i}` });
+      await ctx.tx.insert(clinics).values({ id, organizationId: orgId, name: c.name, slug, countryCode: input.countryCode, timeZone, ...address });
     }
     const roleIds = await seedRoleTemplates(ctx.tx, orgId, ctx.locale);
     await ctx.audit({ action: 'platform.organization.create', organizationId: orgId, targetType: 'organization', targetId: orgId, after: { name: input.name, clinics: input.clinics } });

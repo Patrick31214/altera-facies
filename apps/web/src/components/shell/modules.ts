@@ -38,5 +38,4 @@ export const FOUNDER_COMING_SOON = new Map<string, MessageKey>([
   ['agentes', 'shell.founder.agents'],
   ['pre-lancamento', 'shell.founder.prelaunch'],
   ['suporte', 'shell.founder.support'],
-  ['paises', 'shell.founder.countries'],
 ]);

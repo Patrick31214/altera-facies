@@ -19,7 +19,7 @@ import { hmacSha256 } from './primitives';
  * Blind indexes (exact-match search on CPF, phone, e-mail) are HMAC-SHA256 over the
  * normalized value with a per-kind key derived (HKDF) from BLIND_INDEX_KEY.
  */
-export type BlindIndexKind = 'email' | 'phone' | 'cpf' | 'cnpj';
+export type BlindIndexKind = 'email' | 'phone' | 'cpf' | 'cnpj' | 'tax_id';
 
 interface LoadedDek {
   readonly id: string;

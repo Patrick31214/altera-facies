@@ -25,7 +25,7 @@ No machine-learning models or datasets are used by this build.
 
 | Licence | Packages | Note |
 |---|---:|---|
-| MIT | 239 | permissive |
+| MIT | 241 | permissive |
 | OFL-1.1 | 2 | permissive |
 | Apache-2.0 | 97 | permissive |
 | LGPL-3.0-or-later | 2 | libvips, dynamically linked through sharp (Next.js image optimization); allowed for commercial use under the LGPL. |
@@ -311,6 +311,7 @@ No machine-learning models or datasets are used by this build.
 | json-bigint | 1.0.0 | MIT |
 | json-schema-ref-resolver | 3.0.1 | MIT |
 | json-schema-traverse | 1.0.0 | MIT |
+| libphonenumber-js | 1.13.17 | MIT |
 | light-my-request | 6.8.1 | BSD-3-Clause |
 | locate-path | 5.0.0 | MIT |
 | lodash.camelcase | 4.3.0 | MIT |
@@ -401,6 +402,7 @@ No machine-learning models or datasets are used by this build.
 | source-map-js | 1.2.4 | BSD-3-Clause |
 | split2 | 4.2.0 | ISC |
 | standard-as-callback | 2.1.0 | MIT |
+| stdnum | 1.17.5 | MIT |
 | string-width | 4.2.3, 5.1.2 | MIT |
 | strip-ansi | 6.0.1, 7.2.0 | MIT |
 | styled-jsx | 5.1.6 | MIT |
