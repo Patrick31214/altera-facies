@@ -1,0 +1,206 @@
+import { L, registerMessages, type LocalizedText } from '../i18n/index';
+
+/**
+ * The permission catalog: every permission in the system, defined once.
+ * Keys are `module.resource.action`. Default deny: nobody holds anything unless granted,
+ * except the self-service permissions every signed-in person has over their own account.
+ * Synchronised into the `permissions` table on deploy (soft-deleting retired keys).
+ */
+export const SCOPE_TYPES = ['platform', 'organization', 'clinic', 'own'] as const;
+export type ScopeType = (typeof SCOPE_TYPES)[number];
+
+export interface PermissionDefinition {
+  readonly key: string;
+  readonly allowedScopes: readonly ScopeType[];
+  /** Requires a recent step-up re-authentication. */
+  readonly sensitive: boolean;
+  /** Implicitly held by every signed-in person over their own account; cannot be granted. */
+  readonly selfService: boolean;
+  readonly label: LocalizedText;
+}
+
+const P = 'platform' as const;
+const O = 'organization' as const;
+const C = 'clinic' as const;
+const OWN = 'own' as const;
+
+type Def = [key: string, scopes: readonly ScopeType[], label: LocalizedText, flags?: { sensitive?: boolean; selfService?: boolean }];
+
+const DEFS: Def[] = [
+  // Account (self-service)
+  ['account.profile.read', [OWN], L('Ver o próprio perfil', 'View own profile', 'Ver el propio perfil'), { selfService: true }],
+  ['account.profile.update', [OWN], L('Editar o próprio perfil', 'Edit own profile', 'Editar el propio perfil'), { selfService: true }],
+  ['account.security.manage', [OWN], L('Gerenciar a própria segurança (senha, 2FA, passkeys)', 'Manage own security (password, 2FA, passkeys)', 'Gestionar la propia seguridad (contraseña, 2FA, passkeys)'), { selfService: true }],
+  ['account.session.manage', [OWN], L('Gerenciar as próprias sessões e dispositivos', 'Manage own sessions and devices', 'Gestionar las propias sesiones y dispositivos'), { selfService: true }],
+
+  // Team and permissions
+  ['team.member.read', [P, O, C], L('Ver membros da equipe', 'View team members', 'Ver miembros del equipo')],
+  ['team.member.invite', [P, O, C], L('Convidar membros', 'Invite members', 'Invitar miembros')],
+  ['team.member.update', [P, O, C], L('Editar membros (função, unidades, suspensão)', 'Edit members (title, units, suspension)', 'Editar miembros (función, unidades, suspensión)')],
+  ['team.member.remove', [P, O], L('Remover e restaurar membros', 'Remove and restore members', 'Eliminar y restaurar miembros'), { sensitive: true }],
+  ['team.invitation.read', [P, O, C], L('Ver convites', 'View invitations', 'Ver invitaciones')],
+  ['team.invitation.revoke', [P, O, C], L('Revogar convites', 'Revoke invitations', 'Revocar invitaciones')],
+  ['team.role.read', [P, O], L('Ver funções (modelos)', 'View roles (templates)', 'Ver funciones (plantillas)')],
+  ['team.role.manage', [P, O], L('Criar e editar funções (modelos)', 'Create and edit roles (templates)', 'Crear y editar funciones (plantillas)')],
+  ['team.grant.read', [P, O, C], L('Ver permissões concedidas', 'View granted permissions', 'Ver permisos concedidos')],
+  ['team.grant.manage', [P, O, C], L('Conceder e revogar permissões', 'Grant and revoke permissions', 'Conceder y revocar permisos'), { sensitive: true }],
+  ['team.session.revoke', [P, O], L('Encerrar sessões de membros', 'Sign members out', 'Cerrar sesiones de miembros'), { sensitive: true }],
+
+  // Organization and units
+  ['org.organization.read', [P, O], L('Ver dados da organização', 'View organization details', 'Ver datos de la organización')],
+  ['org.organization.update', [P, O], L('Editar dados da organização', 'Edit organization details', 'Editar datos de la organización')],
+  ['org.clinic.read', [P, O, C], L('Ver unidades', 'View units', 'Ver unidades')],
+  ['org.clinic.manage', [P, O], L('Criar, editar e arquivar unidades', 'Create, edit and archive units', 'Crear, editar y archivar unidades')],
+  ['org.audit.read', [P, O, C], L('Ver o registro de auditoria', 'View the audit log', 'Ver el registro de auditoría')],
+
+  // Subscription and usage (the clinic's own view)
+  ['billing.subscription.read', [P, O], L('Ver a assinatura', 'View the subscription', 'Ver la suscripción')],
+  ['billing.entitlement.read', [P, O, C], L('Ver os recursos do plano', 'View plan features', 'Ver los recursos del plan')],
+  ['spend.usage.read', [P, O], L('Ver consumo e gastos', 'View usage and spending', 'Ver consumo y gastos')],
+
+  // AI
+  ['ai.proposal.create', [P, O, C, OWN], L('Pedir propostas à IA', 'Ask the AI for proposals', 'Pedir propuestas a la IA')],
+  ['ai.proposal.read', [P, O, C, OWN], L('Ver propostas da IA', 'View AI proposals', 'Ver propuestas de la IA')],
+
+  // Platform (Founder console and platform team)
+  ['platform.overview.read', [P], L('Ver a visão geral da plataforma', 'View the platform overview', 'Ver la visión general de la plataforma')],
+  ['platform.organization.read', [P], L('Ver clínicas assinantes', 'View subscribing clinics', 'Ver clínicas suscriptoras')],
+  ['platform.organization.manage', [P], L('Criar e suspender organizações', 'Create and suspend organizations', 'Crear y suspender organizaciones')],
+  ['platform.user.read', [P], L('Ver contas de usuários', 'View user accounts', 'Ver cuentas de usuarios')],
+  ['platform.user.manage', [P], L('Bloquear, desativar e redefinir 2FA de contas', 'Lock, disable and reset 2FA of accounts', 'Bloquear, desactivar y restablecer 2FA de cuentas'), { sensitive: true }],
+  ['platform.plan.read', [P], L('Ver planos', 'View plans', 'Ver planes')],
+  ['platform.plan.manage', [P], L('Criar, editar, duplicar, arquivar e restaurar planos', 'Create, edit, duplicate, archive and restore plans', 'Crear, editar, duplicar, archivar y restaurar planes')],
+  ['platform.promo.read', [P], L('Ver códigos e links promocionais', 'View promo codes and links', 'Ver códigos y enlaces promocionales')],
+  ['platform.promo.manage', [P], L('Gerenciar códigos e links promocionais', 'Manage promo codes and links', 'Gestionar códigos y enlaces promocionales')],
+  ['platform.subscription.read', [P], L('Ver assinaturas das clínicas', 'View clinic subscriptions', 'Ver suscripciones de las clínicas')],
+  ['platform.subscription.manage', [P], L('Gerenciar assinaturas das clínicas', 'Manage clinic subscriptions', 'Gestionar suscripciones de las clínicas'), { sensitive: true }],
+  ['platform.usage_price.read', [P], L('Ver preços de uso', 'View usage prices', 'Ver precios de uso')],
+  ['platform.usage_price.manage', [P], L('Definir preços de uso', 'Set usage prices', 'Definir precios de uso'), { sensitive: true }],
+  ['platform.spend.read', [P], L('Ver o livro de gastos', 'View the spend ledger', 'Ver el libro de gastos')],
+  ['platform.spend_limit.manage', [P], L('Definir limites de gastos', 'Set spending limits', 'Definir límites de gastos'), { sensitive: true }],
+  ['platform.kill_switch.manage', [P], L('Pausar e retomar gastos (kill switch)', 'Pause and resume spending (kill switch)', 'Pausar y reanudar gastos (kill switch)'), { sensitive: true }],
+  ['platform.audit.read', [P], L('Ver a auditoria da plataforma', 'View the platform audit log', 'Ver la auditoría de la plataforma')],
+  ['platform.flag.manage', [P], L('Gerenciar feature flags e configurações', 'Manage feature flags and settings', 'Gestionar feature flags y configuraciones')],
+];
+
+export const PERMISSIONS: readonly PermissionDefinition[] = DEFS.map(([key, allowedScopes, label, flags]) => ({
+  key,
+  allowedScopes,
+  label,
+  sensitive: flags?.sensitive ?? false,
+  selfService: flags?.selfService ?? false,
+}));
+
+export const PERMISSION_KEYS = new Set(PERMISSIONS.map((p) => p.key));
+const BY_KEY = new Map(PERMISSIONS.map((p) => [p.key, p]));
+
+export function permissionDefinition(key: string): PermissionDefinition | undefined {
+  return BY_KEY.get(key);
+}
+
+export function splitPermissionKey(key: string): { module: string; resource: string; action: string } {
+  const [module = '', resource = '', action = ''] = key.split('.');
+  return { module, resource, action };
+}
+
+registerMessages(Object.fromEntries(PERMISSIONS.map((p) => [`permissions.${p.key}`, p.label])));
+
+// ── Role templates ────────────────────────────────────────────────────────────────
+export interface RoleTemplate {
+  readonly systemKey: string;
+  readonly space: 'organization' | 'platform';
+  readonly name: LocalizedText;
+  readonly description: LocalizedText;
+  readonly permissions: readonly { key: string; scope: ScopeType }[];
+}
+
+const all = (keys: string[], scope: ScopeType) => keys.map((key) => ({ key, scope }));
+
+const ORG_FULL = PERMISSIONS.filter((p) => !p.selfService && p.allowedScopes.includes('organization')).map((p) => p.key);
+
+/** Default templates created for every new organization (and the platform team); all editable. */
+export const ROLE_TEMPLATES: readonly RoleTemplate[] = [
+  {
+    systemKey: 'owner',
+    space: 'organization',
+    name: L('Proprietário(a)', 'Owner', 'Propietario(a)'),
+    description: L('Acesso completo à organização e a todas as unidades.', 'Full access to the organization and every unit.', 'Acceso completo a la organización y a todas las unidades.'),
+    permissions: all(ORG_FULL, 'organization'),
+  },
+  {
+    systemKey: 'unit_manager',
+    space: 'organization',
+    name: L('Gerente da unidade', 'Unit manager', 'Gerente de la unidad'),
+    description: L('Equipe e permissões da própria unidade.', 'Team and permissions of their unit.', 'Equipo y permisos de su unidad.'),
+    permissions: all(
+      ['team.member.read', 'team.member.invite', 'team.member.update', 'team.invitation.read', 'team.invitation.revoke', 'team.grant.read', 'team.grant.manage', 'org.clinic.read', 'org.audit.read', 'billing.entitlement.read', 'ai.proposal.create', 'ai.proposal.read'],
+      'clinic',
+    ),
+  },
+  {
+    systemKey: 'professional',
+    space: 'organization',
+    name: L('Profissional', 'Professional', 'Profesional'),
+    description: L('Dentistas, médicos, biomédicos e outros profissionais.', 'Dentists, doctors, biomedical scientists and other professionals.', 'Dentistas, médicos, biomédicos y otros profesionales.'),
+    permissions: [
+      ...all(['team.member.read', 'org.clinic.read', 'billing.entitlement.read'], 'clinic'),
+      ...all(['ai.proposal.create', 'ai.proposal.read'], 'own'),
+    ],
+  },
+  {
+    systemKey: 'reception',
+    space: 'organization',
+    name: L('Recepção e secretaria', 'Reception and front desk', 'Recepción y secretaría'),
+    description: L('Atendimento, agenda e mensagens da unidade.', 'Front desk, schedule and messages of the unit.', 'Atención, agenda y mensajes de la unidad.'),
+    permissions: [
+      ...all(['team.member.read', 'org.clinic.read', 'billing.entitlement.read'], 'clinic'),
+      ...all(['ai.proposal.create', 'ai.proposal.read'], 'own'),
+    ],
+  },
+  {
+    systemKey: 'finance',
+    space: 'organization',
+    name: L('Financeiro', 'Finance', 'Finanzas'),
+    description: L('Assinatura, consumo e gastos da organização.', 'Subscription, usage and spending of the organization.', 'Suscripción, consumo y gastos de la organización.'),
+    permissions: all(['org.organization.read', 'org.clinic.read', 'billing.subscription.read', 'billing.entitlement.read', 'spend.usage.read'], 'organization'),
+  },
+  {
+    systemKey: 'platform_admin',
+    space: 'platform',
+    name: L('Gerente da plataforma', 'Platform manager', 'Gerente de la plataforma'),
+    description: L('Opera clínicas, planos e a equipe da plataforma.', 'Runs clinics, plans and the platform team.', 'Opera clínicas, planes y el equipo de la plataforma.'),
+    permissions: all(
+      PERMISSIONS.filter((p) => p.allowedScopes.includes('platform') && !['platform.kill_switch.manage', 'platform.usage_price.manage', 'platform.spend_limit.manage'].includes(p.key)).map((p) => p.key),
+      'platform',
+    ),
+  },
+  {
+    systemKey: 'platform_support',
+    space: 'platform',
+    name: L('Suporte', 'Support', 'Soporte'),
+    description: L('Atende clínicas: vê contas, assinaturas e auditoria.', 'Helps clinics: sees accounts, subscriptions and the audit log.', 'Atiende clínicas: ve cuentas, suscripciones y auditoría.'),
+    permissions: all(['platform.organization.read', 'platform.user.read', 'platform.subscription.read', 'platform.audit.read', 'team.member.read', 'org.organization.read', 'org.clinic.read'], 'platform'),
+  },
+  {
+    systemKey: 'platform_sales',
+    space: 'platform',
+    name: L('Agente de vendas', 'Sales agent', 'Agente de ventas'),
+    description: L('Vê planos e promoções e acompanha clínicas.', 'Sees plans and promotions and follows clinics.', 'Ve planes y promociones y acompaña clínicas.'),
+    permissions: all(['platform.plan.read', 'platform.promo.read', 'platform.organization.read', 'platform.subscription.read'], 'platform'),
+  },
+];
+
+/** Module-load invariant: every template permission exists and allows the template's scope. */
+export function validateRoleTemplates(templates: readonly RoleTemplate[]): void {
+  for (const template of templates) {
+    for (const p of template.permissions) {
+      const def = BY_KEY.get(p.key);
+      if (!def) throw new Error(`role template ${template.systemKey}: unknown permission ${p.key}`);
+      if (!def.allowedScopes.includes(p.scope)) {
+        throw new Error(`role template ${template.systemKey}: ${p.key} does not allow scope ${p.scope}`);
+      }
+    }
+  }
+}
+
+validateRoleTemplates(ROLE_TEMPLATES);

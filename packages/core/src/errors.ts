@@ -1,0 +1,83 @@
+import type { MessageKey } from './i18n/index';
+
+/**
+ * Stable, snake_case error codes (contracts.md §3). Each maps to one HTTP status and one
+ * pt-BR message (translated in the catalogs). Clients branch on `code`, never on text.
+ */
+export const ERROR_CODES = {
+  bad_request: 400,
+  validation_failed: 422,
+  invalid_cursor: 400,
+  unauthenticated: 401,
+  session_expired: 401,
+  invalid_credentials: 401,
+  mfa_required: 401,
+  mfa_setup_required: 403,
+  mfa_invalid_code: 401,
+  step_up_required: 403,
+  csrf_invalid: 403,
+  permission_denied: 403,
+  founder_protected: 403,
+  tenant_invalid: 403,
+  account_locked: 423,
+  account_disabled: 403,
+  not_found: 404,
+  conflict: 409,
+  already_exists: 409,
+  idempotency_key_reused: 409,
+  idempotency_in_progress: 409,
+  invitation_invalid: 410,
+  token_invalid: 410,
+  password_weak: 422,
+  cannot_grant: 403,
+  cannot_grant_self: 403,
+  last_factor: 409,
+  plan_unavailable: 409,
+  promo_invalid: 409,
+  spend_paused: 423,
+  spend_limit_reached: 429,
+  ai_not_allowed: 403,
+  proposal_not_pending: 409,
+  rate_limited: 429,
+  payment_provider_not_connected: 409,
+  device_mismatch: 401,
+  unsupported: 400,
+  internal_error: 500,
+  service_unavailable: 503,
+} as const;
+
+export type ErrorCode = keyof typeof ERROR_CODES;
+
+export class AppError extends Error {
+  readonly code: ErrorCode;
+  readonly status: number;
+  readonly details: Record<string, unknown>;
+  readonly messageKey: MessageKey;
+  readonly params: Record<string, string | number>;
+
+  constructor(
+    code: ErrorCode,
+    options: {
+      details?: Record<string, unknown>;
+      messageKey?: MessageKey;
+      params?: Record<string, string | number>;
+      cause?: unknown;
+    } = {},
+  ) {
+    super(code, { cause: options.cause });
+    this.name = 'AppError';
+    this.code = code;
+    this.status = ERROR_CODES[code];
+    this.details = options.details ?? {};
+    this.messageKey = options.messageKey ?? (`errors.${code}` as MessageKey);
+    this.params = options.params ?? {};
+  }
+}
+
+export function isAppError(error: unknown): error is AppError {
+  return error instanceof AppError;
+}
+
+export const notFound = (resource: string) => new AppError('not_found', { details: { resource } });
+export const denied = (permission?: string) =>
+  new AppError('permission_denied', { details: permission ? { permission } : {} });

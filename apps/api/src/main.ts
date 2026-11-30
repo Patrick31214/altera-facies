@@ -1,0 +1,37 @@
+import { readFileSync } from 'node:fs';
+import closeWithGrace from 'close-with-grace';
+import { registry } from '@af/core';
+import { startTelemetry } from './otel';
+import { buildApp } from './app';
+import { loadApiEnv } from './env';
+import { createLogger } from './logger';
+import { createRuntime } from './services';
+
+const stopTelemetry = await startTelemetry('api');
+const env = loadApiEnv();
+const logger = createLogger(env.LOG_LEVEL, 'api');
+const version = process.env.APP_VERSION ?? (JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }).version;
+const runtime = await createRuntime(env, (msg, err) => logger.error({ err }, msg));
+const app = await buildApp({
+  services: runtime.services,
+  registry,
+  redis: runtime.redis,
+  logger,
+  cookieSecure: env.COOKIE_SECURE,
+  trustProxy: env.TRUST_PROXY,
+  allowedOrigins: [env.PUBLIC_APP_URL, ...env.WEBAUTHN_ORIGINS],
+  corsOrigins: env.CORS_ORIGINS,
+  rateLimitPerMinute: env.RATE_LIMIT_PER_MINUTE,
+  routeRateLimitMultiplier: env.RATE_LIMIT_ROUTE_MULTIPLIER,
+  version,
+  metricsToken: env.METRICS_TOKEN,
+});
+
+closeWithGrace({ delay: 15_000 }, async ({ err }) => {
+  if (err) logger.error({ err }, 'shutting down after an error');
+  await app.close();
+  await runtime.close();
+  await stopTelemetry?.();
+});
+
+await app.listen({ port: env.API_PORT, host: env.API_HOST });

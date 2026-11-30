@@ -1,0 +1,17 @@
+packages:
+  - apps/*
+  - packages/*
+
+# services/* (Python) and apps/ios (Swift) are intentionally outside the JS workspace.
+# apps/ios has no package.json, so the apps/* glob never picks it up.
+
+onlyBuiltDependencies:
+  - '@embedded-postgres/linux-x64'
+  - '@embedded-postgres/linux-arm64'
+  - '@embedded-postgres/darwin-arm64'
+  - '@embedded-postgres/darwin-x64'
+  - embedded-postgres
+  - esbuild
+  - sharp
+  - msgpackr-extract
+  - unrs-resolver

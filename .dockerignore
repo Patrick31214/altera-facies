@@ -1,0 +1,15 @@
+**/node_modules
+**/.next
+**/dist
+**/coverage
+**/.turbo
+**/test-results
+**/playwright-report
+.tmp
+.git
+**/.env
+**/.env.*
+!**/.env.example
+services
+apps/ios
+infra/backups

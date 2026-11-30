@@ -1,0 +1,230 @@
+/*
+ * Nacre tokens as CSS custom properties. Mirrors src/tokens.ts (a test keeps them in sync).
+ * Components read only the semantic --af-* variables, so they work in both themes.
+ */
+
+:root {
+  /* Raw palette — exact values from docs/brief/design.md */
+  --af-porcelain: #f4f0eb;
+  --af-porcelain-2: #eee8e1;
+  --af-card: #ffffff;
+  --af-line: #e7e0d8;
+  --af-line-2: #f0ebe5;
+  --af-ink: #16171c;
+  --af-ink-2: #3a3b44;
+  --af-muted: #77737e;
+  --af-muted-2: #a7a3ae;
+  --af-d0: #0a0b0f;
+  --af-d1: #101117;
+  --af-d2: #161821;
+  --af-d3: #1e2130;
+  --af-d-line: #262938;
+  --af-d-text: #ece9f3;
+  --af-d-muted: #9c99aa;
+  --af-d-muted-2: #6c6979;
+  --af-jade: #1f9b84;
+  --af-jade-bg: #e2f3ee;
+  --af-amber: #c98a22;
+  --af-amber-bg: #faf0dc;
+  --af-signal: #d9444e;
+  --af-signal-bg: #fbe7e8;
+  --af-toxin: #7f6be6;
+  --af-toxin-bg-raw: #eeeafd;
+  --af-filler: #2fae98;
+  --af-filler-bg-raw: #e0f4f0;
+  --af-artery: #e0414c;
+  --af-vein: #3f6ff0;
+  --af-nerve: #e8b730;
+  --af-muscle: #c65a5c;
+  --af-fat: #efb25e;
+  --af-smas: #c9c0ea;
+  --af-bone: #e9dfcd;
+
+  /* Mother-of-pearl (118°) */
+  --af-pearl-soft-1: #f6c9d6;
+  --af-pearl-soft-2: #dccdf7;
+  --af-pearl-soft-3: #bde9df;
+  --af-pearl-strong-1: #f2b9ca;
+  --af-pearl-strong-2: #c9b8f5;
+  --af-pearl-strong-3: #a7e0d3;
+  --af-pearl-soft: linear-gradient(118deg, #f6c9d6, #dccdf7, #bde9df);
+  --af-pearl-strong: linear-gradient(118deg, #f2b9ca, #c9b8f5, #a7e0d3);
+
+  /* Shape */
+  --af-radius-window: 18px;
+  --af-radius-card: 14px;
+  --af-radius-control: 12px;
+  --af-radius-sm: 8px;
+  --af-radius-pill: 9999px;
+
+  /* Spacing (4 px scale) */
+  --af-space-1: 4px;
+  --af-space-2: 8px;
+  --af-space-3: 12px;
+  --af-space-4: 16px;
+  --af-space-5: 20px;
+  --af-space-6: 24px;
+  --af-space-7: 28px;
+  --af-space-8: 32px;
+  --af-space-10: 40px;
+  --af-space-12: 48px;
+  --af-space-16: 64px;
+
+  /* Type */
+  --af-font-title: 'Cardo', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --af-font-ui: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --af-font-display: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --af-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --af-features: 'cv11', 'ss01';
+  --af-features-figures: 'cv11', 'ss01', 'tnum';
+  --af-fs-2xs: 11px;
+  --af-fs-xs: 12px;
+  --af-fs-sm: 13px;
+  --af-fs-md: 14px;
+  --af-fs-lg: 16px;
+  --af-fs-xl: 20px;
+  --af-fs-2xl: 24px;
+  --af-fs-3xl: 30px;
+  --af-fs-4xl: 40px;
+  --af-fs-5xl: 56px;
+  --af-lh-tight: 1.15;
+  --af-lh-snug: 1.3;
+  --af-lh-normal: 1.5;
+
+  /* Motion */
+  --af-dur-fast: 120ms;
+  --af-dur-base: 180ms;
+  --af-dur-slow: 280ms;
+  --af-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Layers */
+  --af-z-sticky: 10;
+  --af-z-drawer: 40;
+  --af-z-overlay: 50;
+  --af-z-popover: 60;
+  --af-z-toast: 70;
+  --af-z-tooltip: 80;
+}
+
+/* Light "clinic" theme (default) */
+:root,
+[data-theme='clinic'] {
+  --af-bg: #f4f0eb;
+  --af-bg-2: #eee8e1;
+  --af-surface: #ffffff;
+  --af-surface-2: #f0ebe5;
+  --af-surface-3: #eee8e1;
+  --af-border: #e7e0d8;
+  --af-border-2: #f0ebe5;
+  --af-border-control: #898581;
+  --af-text: #16171c;
+  --af-text-2: #3a3b44;
+  --af-text-muted: #6b6771;
+  --af-text-disabled: #a7a3ae;
+  --af-icon: #3a3b44;
+  --af-icon-muted: #77737e;
+  --af-accent: #16171c;
+  --af-on-accent: #ffffff;
+  --af-nav-active: #16171c;
+  --af-on-nav-active: #ffffff;
+  --af-focus: #16171c;
+  --af-ok-text: #187a68;
+  --af-ok-bg: #e2f3ee;
+  --af-ok-solid: #1f9b84;
+  --af-warn-text: #926419;
+  --af-warn-bg: #faf0dc;
+  --af-warn-solid: #c98a22;
+  --af-danger-text: #be3c44;
+  --af-danger-bg: #fbe7e8;
+  --af-danger-solid: #d2424c;
+  --af-toxin-text: #6d5bc5;
+  --af-toxin-bg: #eeeafd;
+  --af-toxin-solid: #7f6be6;
+  --af-filler-text: #217a6a;
+  --af-filler-bg: #e0f4f0;
+  --af-filler-solid: #2fae98;
+  --af-ink-pill-bg: #16171c;
+  --af-ink-pill-text: #ffffff;
+  --af-bubble-out: #16171c;
+  --af-on-bubble-out: #ffffff;
+  --af-chart-line: #c9b8f5;
+  --af-track: #eee8e1;
+  --af-shadow: 0 1px 2px rgba(30, 20, 10, 0.06), 0 18px 50px rgba(40, 28, 18, 0.14);
+  --af-shadow-card: 0 1px 2px rgba(30, 20, 10, 0.05), 0 6px 18px rgba(40, 28, 18, 0.06);
+  --af-shadow-pop: 0 1px 2px rgba(30, 20, 10, 0.06), 0 18px 50px rgba(40, 28, 18, 0.14);
+  --af-backdrop: rgba(22, 23, 28, 0.32);
+  --af-field-bg: #ffffff;
+  --af-hover: rgba(22, 23, 28, 0.05);
+  --af-pressed: rgba(22, 23, 28, 0.09);
+  --af-skeleton: #eee8e1;
+  --af-skeleton-shine: rgba(255, 255, 255, 0.7);
+  --af-glass-bg: rgba(22, 24, 33, 0.62);
+  --af-glass-border: rgba(236, 233, 243, 0.12);
+  --af-scrim: rgba(244, 240, 235, 0.86);
+  --af-raised: #ffffff;
+  --af-float-bg: #16171c;
+  --af-float-text: #ffffff;
+  --af-sidebar-bg: #f8f5f1;
+  color-scheme: light;
+}
+
+/* Dark "theatre" theme (3D Studio, AR, scan, Copilot, Founder console) */
+[data-theme='theatre'] {
+  --af-bg: #101117;
+  --af-bg-2: #0a0b0f;
+  --af-surface: #161821;
+  --af-surface-2: #1e2130;
+  --af-surface-3: #1e2130;
+  --af-border: #262938;
+  --af-border-2: #1e2130;
+  --af-border-control: #696b76;
+  --af-text: #ece9f3;
+  --af-text-2: #c4c1cf;
+  --af-text-muted: #9c99aa;
+  --af-text-disabled: #6c6979;
+  --af-icon: #c4c1cf;
+  --af-icon-muted: #9c99aa;
+  --af-accent: #ece9f3;
+  --af-on-accent: #0a0b0f;
+  --af-nav-active: #1e2130;
+  --af-on-nav-active: #ece9f3;
+  --af-focus: #c9b8f5;
+  --af-ok-text: #2ca18b;
+  --af-ok-bg: #172d31;
+  --af-ok-solid: #1f9b84;
+  --af-warn-text: #c98a22;
+  --af-warn-bg: #332a21;
+  --af-warn-solid: #c98a22;
+  --af-danger-text: #e0646d;
+  --af-danger-bg: #351f28;
+  --af-danger-solid: #d2424c;
+  --af-toxin-text: #9180e9;
+  --af-toxin-bg: #272541;
+  --af-toxin-solid: #7f6be6;
+  --af-filler-text: #2fae98;
+  --af-filler-bg: #1a3034;
+  --af-filler-solid: #2fae98;
+  --af-ink-pill-bg: #ece9f3;
+  --af-ink-pill-text: #0a0b0f;
+  --af-bubble-out: #ece9f3;
+  --af-on-bubble-out: #0a0b0f;
+  --af-chart-line: #c9b8f5;
+  --af-track: #1e2130;
+  --af-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 50px rgba(0, 0, 0, 0.45);
+  --af-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --af-shadow-pop: 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 50px rgba(0, 0, 0, 0.45);
+  --af-backdrop: rgba(5, 6, 9, 0.62);
+  --af-field-bg: #101117;
+  --af-hover: rgba(236, 233, 243, 0.06);
+  --af-pressed: rgba(236, 233, 243, 0.1);
+  --af-skeleton: #1e2130;
+  --af-skeleton-shine: rgba(236, 233, 243, 0.06);
+  --af-glass-bg: rgba(22, 24, 33, 0.62);
+  --af-glass-border: rgba(236, 233, 243, 0.12);
+  --af-scrim: rgba(10, 11, 15, 0.8);
+  --af-raised: #262938;
+  --af-float-bg: #262938;
+  --af-float-text: #ece9f3;
+  --af-sidebar-bg: #0f1016;
+  color-scheme: dark;
+}

@@ -1,0 +1,29 @@
+{
+  "name": "@af/sdk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Typed API client generated from /v1/openapi.json (the action registry).",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts"
+  },
+  "scripts": {
+    "generate": "openapi-typescript openapi.json --output src/schema.ts && prettier --write src/schema.ts",
+    "check:generated": "openapi-typescript openapi.json --output /tmp/af-sdk-schema.ts && prettier --write /tmp/af-sdk-schema.ts >/dev/null && diff -q /tmp/af-sdk-schema.ts src/schema.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "openapi-fetch": "0.17.0"
+  },
+  "devDependencies": {
+    "@af/config": "workspace:*",
+    "@types/node": "22.20.7",
+    "openapi-typescript": "7.13.0",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

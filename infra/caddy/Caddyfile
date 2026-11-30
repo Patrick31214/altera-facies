@@ -1,0 +1,38 @@
+# One origin for the web app and the API: the browser talks to https://{$DOMAIN}/v1/…
+# (same-origin cookies, SameSite=Strict, no CORS). Caddy obtains and renews certificates.
+{
+	email {$ACME_EMAIL}
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Operational endpoints are internal only.
+	@internal path /metrics /ready
+	respond @internal 404
+
+	handle /v1/* {
+		reverse_proxy api:4000
+	}
+	handle /health {
+		reverse_proxy api:4000
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

@@ -1,0 +1,33 @@
+import * as account from './areas/account';
+import * as auth from './areas/auth';
+import * as common from './areas/common';
+import * as founder from './areas/founder';
+import * as shell from './areas/shell';
+import * as team from './areas/team';
+import type { Locale } from './types';
+
+export * from './types';
+
+const ptBR = { ...common.ptBR, ...shell.ptBR, ...auth.ptBR, ...account.ptBR, ...team.ptBR, ...founder.ptBR };
+export type MessageKey = keyof typeof ptBR;
+export type Messages = Record<MessageKey, string>;
+
+export const catalogs: Record<Locale, Messages> = {
+  'pt-BR': ptBR,
+  en: { ...common.en, ...shell.en, ...auth.en, ...account.en, ...team.en, ...founder.en },
+  es: { ...common.es, ...shell.es, ...auth.es, ...account.es, ...team.es, ...founder.es },
+};
+
+export type TParams = Record<string, string | number>;
+export type TFunction = (key: MessageKey, params?: TParams) => string;
+
+export function translator(locale: Locale): TFunction {
+  const messages = catalogs[locale];
+  return (key, params = {}) =>
+    (messages[key] ?? catalogs['pt-BR'][key] ?? key).replace(/\{(\w+)\}/g, (m, name: string) =>
+      Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : m,
+    );
+}
+
+/** BCP 47 tag for Intl formatting. */
+export const intlLocale = (locale: Locale) => locale;
