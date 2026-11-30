@@ -16,7 +16,11 @@ screens (Studio, Face AI, AR mirror, 3D from photos) and the Founder console. Pr
 | Engine sync | `packages/core/src/face3d/sync.ts`, job `face3d.engine_sync` (every 10 min) | Re-installs packs on an engine that lost them (new container or volume); re-enqueues reconstructions stuck in the queue. |
 | Face AI analysis | `packages/core/src/face3d/analysis.ts` | Deterministic proportions, asymmetries and dynamic-wrinkle findings from the engine's outputs; treatment candidates with typical starting ranges; the three nested proposals of screen 3. |
 | Data | migration `packages/db/migrations/0300_face3d.sql` | `face_reconstructions`, `face_result_files`, `face_packs` (soft delete, RLS per organisation; the platform's built-in heads are readable by every tenant and writable by nobody but the platform). |
-| Founder console | `/founder/motor-3d` | Engine state, pause new requests, stop everything, built-in heads (process, metered), licensed packs (verify, install, retire). |
+| Founder console | `/founder/motor-3d` | Engine state, pause new requests, stop everything, built-in heads (process, metered), licensed packs (resumable upload, verify, install, retire). |
+| Clinical 3D | `packages/core/src/domain/face3d-clinical.ts`, migration 0302 | 3D from 1–3 standardized photos and from TrueDepth scans (consent `face_capture`, the plan's Studio module and monthly allowance, the spend guard), the Studio's data per patient, Beauty Evolution (rigid alignment on stable regions, mm along the normal, ml per region; cached, sealed). |
+| Smart Face Map | `packages/core/src/domain/face3d-map.ts` | Planned points per session (family labels T1, F2…; product, lot, units or ml, depth, technique; anchors on the FLAME topology; clinical content sealed). A record draft the professional saves through Build 2's `records.create`; the points that record applied become applied. |
+| Face AI and Photo AI | `packages/core/src/domain/face-ai.ts`, `face3d/analysis-run.ts` | Engine photo and wrinkle analyses plus the 3D measurements into the deterministic report (worker job, metered `face_ai.analysis`); the AI explanation on request (platform AI engine, no identifiers sent); a proposal's Beauty Plan draft for Build 2's `beauty_plans.create`; quality checks and alignments of standardized photos. |
+| Web | `apps/web/src/features/face3d`, `face-ai`, `ar-mirror`, `face-capture`, `camera`; `packages/face3d` | The WebGL2 viewer and Studio, Face AI, the web AR Live Muscle Mirror (MediaPipe on the device, nothing leaves the phone), guided capture; `@af/face3d` (head GLB reader, alignment, Beauty Evolution, anchors, colour maps) is shared with the API. |
 
 ## Configuration
 
@@ -60,7 +64,8 @@ Face models are biometric, sensitive health data:
    - reference heads: `face-engine convert-head <scan.obj|.glb> --id model_female --licence licence.json --zip model_female.zip`
    - anatomy: `face-engine convert-anatomy <anatomy.glb> --mapping mapping.json --zip anatomy.zip`
    (see `services/face-engine/README.md` for the mapping file and every option).
-3. In the Founder console, *Motor 3D → Pacotes licenciados*: upload the ZIP, open it, **Verificar** (checksums,
+3. In the Founder console, *Motor 3D → Pacotes licenciados → Enviar pacote*: upload the ZIP (resumable, up to
+   1 GB), open it, **Verificar** (checksums,
    safe paths, licence, the head-model template), then **Instalar**.
 4. For the built-in heads, press **Processar** (one metered reconstruction each). After a new anatomy pack, the
    console marks the heads processed with the old one; reprocess them to show the new layers.
@@ -74,7 +79,9 @@ place.
 
 | App endpoint (`apps/ios/.../ClinicalEndpoints.swift`) | Action | Notes |
 |---|---|---|
-| `GET /anatomy/layer-packs?platform=ios_arkit_face` → `[LayerPackInfo]` | `anatomy.layer_packs.list` | One entry per layer id; `installed` entries carry `downloadURL` (signed), `sha256`, `byteSize`, `version`, `licence`. |
+| `GET /anatomy/layer-packs?platform=ios_arkit_face` → `[LayerPackInfo]` | `anatomy.layer_packs.list` | One entry per layer id; `installed` entries carry `downloadURL` (absolute, signed), `sha256`, `byteSize`, `version`, `licence`. |
+| `POST /scans/{scanId}/process` → `ScanProcessingJob` | `scans.process` | `scanId` is the `objectId` of the completed `scan_package` upload (Build 2). One reconstruction per scan (a repeated tap answers the same `jobId`); `state` queued · processing · done · failed; `estimatedCost` from the Founder's price of `face3d.reconstruction`. Needs the patient's `face_capture` consent. |
+| `GET /sessions/{sessionId}/planned-points` → `[PlannedPoint]` | `treatment_plans.points.list` | The app's fields plus the web's (ignored by the app). `sites` are in ARKit face-anchor space, estimated by placing the head's glabella landmark at the app's own procerus anchor (0, 0.038, 0.06) m; the app binds each to the nearest vertex. Product kinds the app does not know arrive as `other`. |
 
 ### Permission ids used by the app
 
