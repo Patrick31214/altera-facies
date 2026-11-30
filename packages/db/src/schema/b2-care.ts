@@ -33,6 +33,9 @@ export interface ProtocolSnapshot {
   readonly steps: CareStep[];
   readonly redFlagRules: RedFlagRule[];
   readonly holdingMessage: string;
+  readonly okReply: string;
+  readonly attentionReply: string;
+  readonly photoReply: string;
   readonly ackMinutes: number;
   readonly aiTriage: boolean;
 }
@@ -49,6 +52,9 @@ export const careProtocols = pgTable('care_protocols', {
   steps: jsonb('steps').$type<CareStep[]>().notNull().default([]),
   redFlagRules: jsonb('red_flag_rules').$type<RedFlagRule[]>().notNull().default([]),
   holdingMessage: text('holding_message').notNull(),
+  okReply: text('ok_reply').notNull(),
+  attentionReply: text('attention_reply').notNull(),
+  photoReply: text('photo_reply').notNull(),
   ackMinutes: integer('ack_minutes').notNull().default(10),
   aiTriage: boolean('ai_triage').notNull().default(true),
   version: integer('version').notNull().default(1),

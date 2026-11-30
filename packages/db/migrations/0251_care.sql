@@ -20,6 +20,10 @@ create table care_protocols (
   red_flag_rules jsonb not null default '[]'::jsonb,
   -- the pre-approved holding message the patient receives on a red flag ({emergencyPhone} placeholder)
   holding_message text not null,
+  -- pre-approved answers to the patient (the AI classifies; it never writes to the patient)
+  ok_reply text not null,
+  attention_reply text not null,
+  photo_reply text not null,
   -- minutes before an unacknowledged red flag escalates to the managers
   ack_minutes int not null default 10 check (ack_minutes between 1 and 240),
   ai_triage boolean not null default true,

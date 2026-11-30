@@ -52,3 +52,6 @@ export {
   type ChargeChange,
 } from './payments/service';
 export { chargeOut, zCharge } from './domain/payments';
+// Build 2 · messaging (WhatsApp, Secretary AI inbox) and Care AI follow-up
+export * from './domain/messaging/public';
+export * from './domain/care/public';
