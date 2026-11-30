@@ -66,6 +66,8 @@ test('prices a plan in Japan, switches sales on and off, and closing returns to 
   await confirm.getByRole('button', { name: 'Ligar vendas' }).click();
   await expect(page.getByText('Alterações salvas', { exact: true })).toBeVisible();
 
+  // The save closes the sheet and returns to the list (law 12); open it again only after that navigation.
+  await expect(page).toHaveURL(/\/founder\/paises(\?|$)/);
   await page.goto('/founder/paises/jp?aba=vendas');
   sheet = page.getByRole('dialog').filter({ hasText: 'Japão' });
   await sheet.getByRole('button', { name: 'Desligar vendas' }).click();
