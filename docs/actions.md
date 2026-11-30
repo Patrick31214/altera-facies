@@ -111,6 +111,14 @@ Every capability is one action, defined once in packages/core with Zod input/out
 |---|---|---|---|---|---|---|---|---|---|
 | `platform.audit.list` | `GET /v1/founder/audit` | `platform.audit.read` | session | none |  | read | read |  | Auditoria da plataforma |
 | `platform.billing.provider_status` | `GET /v1/founder/billing/provider` | `platform.subscription.read` | session | none |  | read | none |  | Estado do provedor de pagamentos |
+| `platform.commission.adjust` | `POST /v1/founder/partners/{partnerId}/adjustments` | `platform.commission.manage` | session | none | yes | propose | mutation |  | Lançar um ajuste de comissão (crédito ou débito, com motivo) |
+| `platform.commission.ledger` | `GET /v1/founder/partners/{partnerId}/ledger` | `platform.commission.read` | session | none |  | read | none |  | Livro de comissões de um afiliado ou parceiro |
+| `platform.commission.program_get` | `GET /v1/founder/partners/program` | `platform.commission.read` | session | none |  | read | none |  | Regras do programa (atribuição, carência, repasse mínimo) |
+| `platform.commission.program_update` | `PUT /v1/founder/partners/program` | `platform.commission.manage` | session | none | yes | propose | mutation |  | Definir as regras do programa de parceiros |
+| `platform.commission.rule_archive` | `POST /v1/founder/commission-rules/{ruleId}/archive` | `platform.commission.manage` | session | none | yes | propose | mutation |  | Arquivar ou reativar uma regra de comissão |
+| `platform.commission.rule_create` | `POST /v1/founder/commission-rules` | `platform.commission.manage` | session | none | yes | propose | mutation |  | Criar uma regra de comissão |
+| `platform.commission.rule_list` | `GET /v1/founder/commission-rules` | `platform.commission.read` | session | none |  | read | none |  | Regras de comissão |
+| `platform.commission.rule_update` | `PATCH /v1/founder/commission-rules/{ruleId}` | `platform.commission.manage` | session | none | yes | propose | mutation |  | Editar uma regra de comissão (vale para comissões futuras) |
 | `platform.country.get` | `GET /v1/founder/countries/{countryCode}` | `platform.country.read` | session | none |  | read | none |  | Configuração de venda de um país |
 | `platform.country.list` | `GET /v1/founder/countries` | `platform.country.read` | session | none |  | read | none |  | Países: vendas ligadas, moedas, provedores e clínicas |
 | `platform.country.price_history` | `GET /v1/founder/countries/{countryCode}/price-history` | `platform.country.read` | session | none |  | read | none |  | Histórico de preços de um país |
@@ -135,11 +143,27 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `platform.organization.list` | `GET /v1/founder/organizations` | `platform.organization.read` | session | none |  | read | none |  | Listar clínicas assinantes |
 | `platform.organization.set_status` | `POST /v1/founder/organizations/{organizationId}/status` | `platform.organization.manage` | session | none |  | propose | mutation |  | Suspender ou reativar uma organização |
 | `platform.overview.get` | `GET /v1/founder/overview` | `platform.overview.read` | session | none |  | read | none |  | Visão geral da plataforma |
+| `platform.partner.create` | `POST /v1/founder/partners` | `platform.partner.manage` | session | none |  | propose | mutation |  | Cadastrar um afiliado ou parceiro, com link e convite |
+| `platform.partner.delete` | `POST /v1/founder/partners/{partnerId}/delete` | `platform.partner.manage` | session | none |  | propose | mutation |  | Excluir um afiliado ou parceiro (recuperável) |
+| `platform.partner.get` | `GET /v1/founder/partners/{partnerId}` | `platform.partner.read` | session | none |  | read | read |  | Um afiliado ou parceiro: links, indicações, comissões e repasses |
+| `platform.partner.invite` | `POST /v1/founder/partners/{partnerId}/invite` | `platform.partner.manage` | session | none |  | propose | mutation |  | Enviar de novo o convite do portal do parceiro |
+| `platform.partner.link_create` | `POST /v1/founder/partners/{partnerId}/links` | `platform.partner.manage` | session | none |  | propose | mutation |  | Criar um link ou código de indicação |
+| `platform.partner.link_update` | `PATCH /v1/founder/partner-links/{linkId}` | `platform.partner.manage` | session | none |  | propose | mutation |  | Pausar, reativar ou renomear um link de indicação |
+| `platform.partner.list` | `GET /v1/founder/partners` | `platform.partner.read` | session | none |  | read | none |  | Listar afiliados e parceiros |
+| `platform.partner.overview` | `GET /v1/founder/partners/overview` | `platform.partner.read` | session | none |  | read | none |  | Afiliados e parceiros: números, regra de comissão e repasses |
+| `platform.partner.restore` | `POST /v1/founder/partners/{partnerId}/restore` | `platform.partner.manage` | session | none |  | propose | mutation |  | Restaurar um afiliado ou parceiro |
+| `platform.partner.set_status` | `POST /v1/founder/partners/{partnerId}/status` | `platform.partner.manage` | session | none |  | propose | mutation |  | Ativar ou suspender um afiliado ou parceiro |
+| `platform.partner.update` | `PATCH /v1/founder/partners/{partnerId}` | `platform.partner.manage` | session | none |  | propose | mutation |  | Editar um afiliado ou parceiro |
 | `platform.payment.charges` | `GET /v1/founder/payments/charges` | `platform.payment.read` | session | none |  | read | none |  | Cobranças de todas as clínicas |
 | `platform.payment.event_replay` | `POST /v1/founder/payments/events/{eventId}/replay` | `platform.payment.manage` | session | none | yes | never | mutation |  | Reprocessar uma notificação de pagamento |
 | `platform.payment.events` | `GET /v1/founder/payments/events` | `platform.payment.read` | session | none |  | read | none |  | Notificações recebidas dos provedores de pagamento |
 | `platform.payment.overview` | `GET /v1/founder/payments` | `platform.payment.read` | session | none |  | read | none |  | Pagamentos da plataforma: provedores, volume, disputas e notificações |
 | `platform.payment.reconcile` | `POST /v1/founder/payments/reconcile` | `platform.payment.manage` | session | none | yes | never | mutation |  | Conciliar agora as cobranças abertas com os provedores |
+| `platform.payout.approve` | `POST /v1/founder/payouts/{payoutId}/approve` | `platform.payout.approve` | session | none | yes | never | mutation |  | Aprovar e enviar um repasse |
+| `platform.payout.create` | `POST /v1/founder/partners/{partnerId}/payouts` | `platform.payout.approve` | session | none | yes | propose | mutation |  | Preparar um repasse do saldo disponível |
+| `platform.payout.get` | `GET /v1/founder/payouts/{payoutId}` | `platform.payout.read` | session | none |  | read | none |  | Um repasse a afiliado ou parceiro |
+| `platform.payout.list` | `GET /v1/founder/payouts` | `platform.payout.read` | session | none |  | read | none |  | Repasses a afiliados e parceiros |
+| `platform.payout.reject` | `POST /v1/founder/payouts/{payoutId}/reject` | `platform.payout.approve` | session | none | yes | never | mutation |  | Recusar um repasse (o valor volta ao saldo) |
 | `platform.plan.archive` | `POST /v1/founder/plans/{planId}/archive` | `platform.plan.manage` | session | none |  | propose | mutation |  | Arquivar um plano |
 | `platform.plan.create` | `POST /v1/founder/plans` | `platform.plan.manage` | session | none |  | propose | mutation |  | Criar um plano |
 | `platform.plan.delete` | `POST /v1/founder/plans/{planId}/delete` | `platform.plan.manage` | session | none |  | propose | mutation |  | Excluir um plano (vai para a lixeira, sempre recuperável) |
@@ -206,6 +230,17 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `org.organization.get` | `GET /v1/org` | `org.organization.read` | session | organization |  | read | none |  | Dados da organização |
 | `org.organization.update` | `PATCH /v1/org` | `org.organization.update` | session | organization |  | propose | mutation |  | Editar dados da organização |
 
+## partner-portal
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `partner.portal.connect_payout_account` | `POST /v1/partner/payout-account` | `partner.portal.use` | session | none | yes | never | mutation |  | Conectar minha conta Stripe para receber repasses no exterior |
+| `partner.portal.get` | `GET /v1/partner/me` | `partner.portal.use` | session | none |  | read | none |  | Meu portal de parceiro: links, indicações, ganhos e repasses |
+| `partner.portal.ledger` | `GET /v1/partner/ledger` | `partner.portal.use` | session | none |  | read | none |  | Meu extrato de comissões |
+| `partner.portal.link_create` | `POST /v1/partner/links` | `partner.portal.use` | session | none |  | never | mutation |  | Criar mais um link de indicação |
+| `partner.portal.request_payout` | `POST /v1/partner/payouts` | `partner.portal.use` | session | none |  | never | mutation |  | Pedir o repasse do meu saldo disponível |
+| `partner.portal.update_tax` | `PUT /v1/partner/tax` | `partner.portal.use` | session | none | yes | never | mutation |  | Meus dados fiscais e chave Pix |
+
 ## payments
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
@@ -235,6 +270,8 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `public.country.list` | `GET /v1/public/countries` | — | public | none |  | never | none |  | Países e onde a plataforma já está disponível |
 | `public.payment_link.get` | `GET /v1/public/pay/{token}` | — | public | none |  | never | none |  | Página pública de pagamento de uma cobrança |
 | `public.payment_link.refresh` | `POST /v1/public/pay/{token}/refresh` | — | public | none |  | never | none |  | Atualizar o estado do pagamento (o pagador acabou de pagar) |
+| `public.referral.click` | `POST /v1/public/r/{code}/click` | — | public | none |  | never | none |  | Registrar um clique num link de indicação (sem rastreadores de terceiros) |
+| `public.referral.resolve` | `GET /v1/public/r/{code}` | — | public | none |  | never | none |  | Resolver um link ou código de indicação |
 
 ## spend
 

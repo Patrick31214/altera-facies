@@ -17,6 +17,7 @@ import { BUILD2_ACTIONS, bindBuild2Registry } from './domain/build2';
 import { countryActions } from './domain/countries';
 import { paymentActions } from './domain/payments';
 import { billingChargingActions } from './domain/billing-charging';
+import { partnerActions } from './domain/partners';
 
 /** The single registry of every capability in the system (law 9). */
 export function buildRegistry(): ActionRegistry {
@@ -39,6 +40,7 @@ export function buildRegistry(): ActionRegistry {
     ...countryActions,
     ...paymentActions,
     ...billingChargingActions,
+    ...partnerActions,
   ] as unknown as AnyAction[];
   registry.register(...all);
   bindAiRegistry(registry);

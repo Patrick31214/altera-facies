@@ -12,3 +12,4 @@ export * from './clinical';
 export * from './countries';
 export * from './payments';
 export * from './billing-charging';
+export * from './partners';

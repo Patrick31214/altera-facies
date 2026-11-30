@@ -128,7 +128,17 @@ export const billingDunningRun = defineJob({
   audit: 'all',
 });
 
-export const BUILD4_JOBS = [paymentsEventProcess, paymentsEventsRetry, paymentsReconcile, paymentsAccountsSync, paymentsPayoutSend, billingDunningRun];
+/** Partner program: sends approved payouts left unsent, settles finished ones, announces matured commissions. */
+export const partnersMaintenance = defineJob({
+  name: 'partners.maintenance',
+  queue: 'network',
+  schema: z.object({ runAt: z.string() }),
+  idempotencyKey: (d) => d.runAt,
+  repeat: { pattern: '*/10 * * * *' },
+  timeoutMs: 10 * 60_000,
+});
+
+export const BUILD4_JOBS = [paymentsEventProcess, paymentsEventsRetry, paymentsReconcile, paymentsAccountsSync, paymentsPayoutSend, billingDunningRun, partnersMaintenance];
 
 // ── Build 2 (platform layer and clinic modules) ─────────────────────────────────
 /** Sniffs, scans (ClamAV), strips metadata, builds derivatives and encrypts an uploaded file. */

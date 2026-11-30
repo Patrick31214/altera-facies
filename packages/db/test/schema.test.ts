@@ -27,6 +27,9 @@ const NO_SOFT_DELETE: Record<string, string> = {
   stock_movements: 'append-only stock ledger; corrections are reversing movements',
   // Build 4
   invoice_number_sequences: 'one counter row per year; never deleted (guarded by a trigger)',
+  // Build 4 — partners and affiliates
+  partner_link_clicks: 'append-only event stream',
+  commission_entries: 'append-only ledger; corrections are reversing entries',
 };
 
 // Tables where hard deletes are allowed: security secrets and ephemeral caches only.

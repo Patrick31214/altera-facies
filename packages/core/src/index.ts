@@ -57,3 +57,4 @@ export { runDunning, dunningPolicyFor, markInvoicePaid, applySubscriptionEvent, 
 export * from './network/notify';
 // Binds Build 4's notifications to the platform's notifications (Build 2).
 import './network/notify-platform';
+export { partnersMaintenance, sendPartnerPayout, registerPartnerHooks } from './partners/program';

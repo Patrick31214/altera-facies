@@ -26,6 +26,7 @@ import { authCleanupHandler, partitionsHandler, proposalsExpireHandler, reencryp
 import { spendAlertsHandler } from './handlers/spend';
 // Build 4 — payments, subscription charging, growth and network
 import { registerNetworkJobs } from './handlers/network';
+import { registerPartnerJobs } from './handlers/partners';
 
 export interface WorkerRuntime {
   readonly services: Services;
@@ -89,6 +90,7 @@ export async function createWorkerRuntime(env: WorkerEnv, log: Logger, opts: { p
     .register(notificationsDeliver, notificationsDeliverHandler(platform.push))
     .register(uploadsExpire, uploadsExpireHandler);
   registerNetworkJobs(jobs);
+  registerPartnerJobs(jobs);
   return {
     services,
     database,

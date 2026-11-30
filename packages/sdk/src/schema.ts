@@ -1448,6 +1448,126 @@ export interface paths {
     patch: operations['orgOrganizationUpdate'];
     trace?: never;
   };
+  '/partner/payout-account': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Conectar minha conta Stripe para receber repasses no exterior
+     * @description Connect my Stripe account to receive payouts abroad
+     */
+    post: operations['partnerPortalConnectPayoutAccount'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/partner/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Meu portal de parceiro: links, indicações, ganhos e repasses
+     * @description My partner portal: links, referrals, earnings and payouts
+     */
+    get: operations['partnerPortalGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/partner/ledger': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Meu extrato de comissões
+     * @description My commission statement
+     */
+    get: operations['partnerPortalLedger'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/partner/links': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Criar mais um link de indicação
+     * @description Create another referral link
+     */
+    post: operations['partnerPortalLinkCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/partner/payouts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Pedir o repasse do meu saldo disponível
+     * @description Request a payout of my available balance
+     */
+    post: operations['partnerPortalRequestPayout'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/partner/tax': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Meus dados fiscais e chave Pix
+     * @description My tax data and Pix key
+     */
+    put: operations['partnerPortalUpdateTax'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/org/payments/accounts': {
     parameters: {
       query?: never;
@@ -1774,6 +1894,134 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
+    trace?: never;
+  };
+  '/founder/partners/{partnerId}/adjustments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Lançar um ajuste de comissão (crédito ou débito, com motivo)
+     * @description Post a commission adjustment (credit or debit, with a reason)
+     */
+    post: operations['platformCommissionAdjust'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/partners/{partnerId}/ledger': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Livro de comissões de um afiliado ou parceiro
+     * @description An affiliate’s or partner’s commission ledger
+     */
+    get: operations['platformCommissionLedger'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/partners/program': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Regras do programa (atribuição, carência, repasse mínimo)
+     * @description Program rules (attribution, hold period, minimum payout)
+     */
+    get: operations['platformCommissionProgramGet'];
+    /**
+     * Definir as regras do programa de parceiros
+     * @description Set the partner program’s rules
+     */
+    put: operations['platformCommissionProgramUpdate'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/commission-rules/{ruleId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar ou reativar uma regra de comissão
+     * @description Archive or reactivate a commission rule
+     */
+    post: operations['platformCommissionRuleArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/commission-rules': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Regras de comissão
+     * @description Commission rules
+     */
+    get: operations['platformCommissionRuleList'];
+    put?: never;
+    /**
+     * Criar uma regra de comissão
+     * @description Create a commission rule
+     */
+    post: operations['platformCommissionRuleCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/commission-rules/{ruleId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Editar uma regra de comissão (vale para comissões futuras)
+     * @description Edit a commission rule (applies to future commissions)
+     */
+    patch: operations['platformCommissionRuleUpdate'];
     trace?: never;
   };
   '/founder/countries/{countryCode}': {
@@ -2208,6 +2456,194 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/founder/partners': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Listar afiliados e parceiros
+     * @description List affiliates and partners
+     */
+    get: operations['platformPartnerList'];
+    put?: never;
+    /**
+     * Cadastrar um afiliado ou parceiro, com link e convite
+     * @description Register an affiliate or partner, with a link and an invitation
+     */
+    post: operations['platformPartnerCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/partners/{partnerId}/delete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Excluir um afiliado ou parceiro (recuperável)
+     * @description Delete an affiliate or partner (restorable)
+     */
+    post: operations['platformPartnerDelete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/partners/{partnerId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Um afiliado ou parceiro: links, indicações, comissões e repasses
+     * @description An affiliate or partner: links, referrals, commissions and payouts
+     */
+    get: operations['platformPartnerGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Editar um afiliado ou parceiro
+     * @description Edit an affiliate or partner
+     */
+    patch: operations['platformPartnerUpdate'];
+    trace?: never;
+  };
+  '/founder/partners/{partnerId}/invite': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Enviar de novo o convite do portal do parceiro
+     * @description Send the partner-portal invitation again
+     */
+    post: operations['platformPartnerInvite'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/partners/{partnerId}/links': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Criar um link ou código de indicação
+     * @description Create a referral link or code
+     */
+    post: operations['platformPartnerLinkCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/partner-links/{linkId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Pausar, reativar ou renomear um link de indicação
+     * @description Pause, resume or rename a referral link
+     */
+    patch: operations['platformPartnerLinkUpdate'];
+    trace?: never;
+  };
+  '/founder/partners/overview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Afiliados e parceiros: números, regra de comissão e repasses
+     * @description Affiliates and partners: figures, commission rule and payouts
+     */
+    get: operations['platformPartnerOverview'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/partners/{partnerId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar um afiliado ou parceiro
+     * @description Restore an affiliate or partner
+     */
+    post: operations['platformPartnerRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/partners/{partnerId}/status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Ativar ou suspender um afiliado ou parceiro
+     * @description Activate or suspend an affiliate or partner
+     */
+    post: operations['platformPartnerSetStatus'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/founder/payments/charges': {
     parameters: {
       query?: never;
@@ -2302,6 +2738,106 @@ export interface paths {
      * @description Reconcile open charges with the providers now
      */
     post: operations['platformPaymentReconcile'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/payouts/{payoutId}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Aprovar e enviar um repasse
+     * @description Approve and send a payout
+     */
+    post: operations['platformPayoutApprove'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/partners/{partnerId}/payouts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Preparar um repasse do saldo disponível
+     * @description Prepare a payout of the available balance
+     */
+    post: operations['platformPayoutCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/payouts/{payoutId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Um repasse a afiliado ou parceiro
+     * @description A payout to an affiliate or partner
+     */
+    get: operations['platformPayoutGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/payouts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Repasses a afiliados e parceiros
+     * @description Payouts to affiliates and partners
+     */
+    get: operations['platformPayoutList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/payouts/{payoutId}/reject': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Recusar um repasse (o valor volta ao saldo)
+     * @description Reject a payout (the amount returns to the balance)
+     */
+    post: operations['platformPayoutReject'];
     delete?: never;
     options?: never;
     head?: never;
@@ -2974,6 +3510,46 @@ export interface paths {
      * @description Refresh the payment status (the payer has just paid)
      */
     post: operations['publicPaymentLinkRefresh'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/r/{code}/click': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Registrar um clique num link de indicação (sem rastreadores de terceiros)
+     * @description Record a click on a referral link (no third-party trackers)
+     */
+    post: operations['publicReferralClick'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/r/{code}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Resolver um link ou código de indicação
+     * @description Resolve a referral link or code
+     */
+    get: operations['publicReferralResolve'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -7125,6 +7701,423 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  partnerPortalConnectPayoutAccount: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            url: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  partnerPortalGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'affiliate' | 'partner';
+            displayName: string;
+            /** @enum {string} */
+            status: 'pending' | 'active' | 'suspended';
+            countryCode: string;
+            currency: string;
+            dealLabel: string | null;
+            rule: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              /** @enum {string} */
+              kind: 'percent' | 'fixed';
+              percentBp: number | null;
+              amountCents: number | null;
+              currency: string | null;
+              /** @enum {string} */
+              duration: 'one_off' | 'recurring';
+              recurringMonths: number | null;
+              tiers: {
+                minSales: number;
+                percentBp?: number;
+                amountCents?: number;
+              }[];
+              /** @enum {string} */
+              appliesTo: 'affiliate' | 'partner' | 'any';
+              isDefault: boolean;
+              /** @enum {string} */
+              status: 'active' | 'archived';
+              description: string | null;
+              partners: number;
+            } | null;
+            links: {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              slug: string;
+              label: string | null;
+              landingPath: string;
+              url: string;
+              /** @enum {string} */
+              status: 'active' | 'paused';
+              clicks: number;
+              signups: number;
+              conversions: number;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            referrals: {
+              /** Format: uuid */
+              id: string;
+              organizationName: string;
+              code: string;
+              /** @enum {string} */
+              status: 'active' | 'rejected' | 'replaced';
+              /** Format: date-time */
+              attributedAt: string;
+              firstPaidAt: string | null;
+              paidInvoices: number;
+            }[];
+            balances: {
+              currency: string;
+              pendingCents: number;
+              availableCents: number;
+              earnedCents: number;
+              paidOutCents: number;
+            }[];
+            minPayoutCents: number;
+            payouts: {
+              /** Format: uuid */
+              id: string;
+              partnerId: string | null;
+              partnerName: string | null;
+              provider: string;
+              method: string;
+              amountCents: number;
+              currency: string;
+              /** @enum {string} */
+              status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+              destinationHint: string | null;
+              failureReason: string | null;
+              /** Format: date-time */
+              requestedAt: string;
+              approvedAt: string | null;
+              paidAt: string | null;
+            }[];
+            tax: {
+              legalName: string | null;
+              taxIdType: string | null;
+              taxId: string | null;
+              pixKeyType: string | null;
+              pixKeyHint: string | null;
+            };
+            /** @enum {string} */
+            payoutMethod: 'pix' | 'stripe' | 'none';
+            payoutAccount: {
+              status: string;
+              payoutsEnabled: boolean;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  partnerPortalLedger: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'accrual' | 'reversal' | 'adjustment' | 'payout' | 'payout_return';
+              amountCents: number;
+              currency: string;
+              baseCents: number | null;
+              rateBp: number | null;
+              organizationName: string | null;
+              invoiceSequence: number | null;
+              /** Format: date-time */
+              availableAt: string;
+              available: boolean;
+              reason: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  partnerPortalLinkCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          label?: string;
+          /** @default / */
+          landingPath?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            slug: string;
+            label: string | null;
+            landingPath: string;
+            url: string;
+            /** @enum {string} */
+            status: 'active' | 'paused';
+            clicks: number;
+            signups: number;
+            conversions: number;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  partnerPortalRequestPayout: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          currency: string;
+          amountCents?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            payoutId: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  partnerPortalUpdateTax: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          legalName: string;
+          taxId: {
+            type: string;
+            value: string;
+          };
+          pixKey?: {
+            /** @enum {string} */
+            type: 'cpf' | 'cnpj' | 'email' | 'phone' | 'random';
+            key: string;
+          } | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'affiliate' | 'partner';
+            displayName: string;
+            /** @enum {string} */
+            status: 'pending' | 'active' | 'suspended';
+            countryCode: string;
+            currency: string;
+            dealLabel: string | null;
+            rule: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              /** @enum {string} */
+              kind: 'percent' | 'fixed';
+              percentBp: number | null;
+              amountCents: number | null;
+              currency: string | null;
+              /** @enum {string} */
+              duration: 'one_off' | 'recurring';
+              recurringMonths: number | null;
+              tiers: {
+                minSales: number;
+                percentBp?: number;
+                amountCents?: number;
+              }[];
+              /** @enum {string} */
+              appliesTo: 'affiliate' | 'partner' | 'any';
+              isDefault: boolean;
+              /** @enum {string} */
+              status: 'active' | 'archived';
+              description: string | null;
+              partners: number;
+            } | null;
+            links: {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              slug: string;
+              label: string | null;
+              landingPath: string;
+              url: string;
+              /** @enum {string} */
+              status: 'active' | 'paused';
+              clicks: number;
+              signups: number;
+              conversions: number;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            referrals: {
+              /** Format: uuid */
+              id: string;
+              organizationName: string;
+              code: string;
+              /** @enum {string} */
+              status: 'active' | 'rejected' | 'replaced';
+              /** Format: date-time */
+              attributedAt: string;
+              firstPaidAt: string | null;
+              paidInvoices: number;
+            }[];
+            balances: {
+              currency: string;
+              pendingCents: number;
+              availableCents: number;
+              earnedCents: number;
+              paidOutCents: number;
+            }[];
+            minPayoutCents: number;
+            payouts: {
+              /** Format: uuid */
+              id: string;
+              partnerId: string | null;
+              partnerName: string | null;
+              provider: string;
+              method: string;
+              amountCents: number;
+              currency: string;
+              /** @enum {string} */
+              status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+              destinationHint: string | null;
+              failureReason: string | null;
+              /** Format: date-time */
+              requestedAt: string;
+              approvedAt: string | null;
+              paidAt: string | null;
+            }[];
+            tax: {
+              legalName: string | null;
+              taxIdType: string | null;
+              taxId: string | null;
+              pixKeyType: string | null;
+              pixKeyHint: string | null;
+            };
+            /** @enum {string} */
+            payoutMethod: 'pix' | 'stripe' | 'none';
+            payoutAccount: {
+              status: string;
+              payoutsEnabled: boolean;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   paymentsAccountList: {
     parameters: {
       query?: never;
@@ -8319,6 +9312,425 @@ export interface operations {
             capabilities: string[];
             /** Format: date-time */
             checkedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCommissionAdjust: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          amountCents: number;
+          currency: string;
+          reason: string;
+          idempotencyKey?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            balances: {
+              currency: string;
+              pendingCents: number;
+              availableCents: number;
+              earnedCents: number;
+              paidOutCents: number;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCommissionLedger: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+      };
+      header?: never;
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'accrual' | 'reversal' | 'adjustment' | 'payout' | 'payout_return';
+              amountCents: number;
+              currency: string;
+              baseCents: number | null;
+              rateBp: number | null;
+              organizationName: string | null;
+              invoiceSequence: number | null;
+              /** Format: date-time */
+              availableAt: string;
+              available: boolean;
+              reason: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCommissionProgramGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            attributionModel: 'first_touch' | 'last_touch';
+            attributionWindowDays: number;
+            holdDays: number;
+            minPayoutCents: {
+              [key: string]: number;
+            };
+            defaultMinPayoutCents: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCommissionProgramUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          attributionModel?: 'first_touch' | 'last_touch';
+          attributionWindowDays?: number;
+          holdDays?: number;
+          minPayoutCents?: {
+            [key: string]: number;
+          };
+          defaultMinPayoutCents?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            attributionModel: 'first_touch' | 'last_touch';
+            attributionWindowDays: number;
+            holdDays: number;
+            minPayoutCents: {
+              [key: string]: number;
+            };
+            defaultMinPayoutCents: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCommissionRuleArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ruleId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          archived: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            kind: 'percent' | 'fixed';
+            percentBp: number | null;
+            amountCents: number | null;
+            currency: string | null;
+            /** @enum {string} */
+            duration: 'one_off' | 'recurring';
+            recurringMonths: number | null;
+            tiers: {
+              minSales: number;
+              percentBp?: number;
+              amountCents?: number;
+            }[];
+            /** @enum {string} */
+            appliesTo: 'affiliate' | 'partner' | 'any';
+            isDefault: boolean;
+            /** @enum {string} */
+            status: 'active' | 'archived';
+            description: string | null;
+            partners: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCommissionRuleList: {
+    parameters: {
+      query?: {
+        view?: 'active' | 'archived';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              /** @enum {string} */
+              kind: 'percent' | 'fixed';
+              percentBp: number | null;
+              amountCents: number | null;
+              currency: string | null;
+              /** @enum {string} */
+              duration: 'one_off' | 'recurring';
+              recurringMonths: number | null;
+              tiers: {
+                minSales: number;
+                percentBp?: number;
+                amountCents?: number;
+              }[];
+              /** @enum {string} */
+              appliesTo: 'affiliate' | 'partner' | 'any';
+              isDefault: boolean;
+              /** @enum {string} */
+              status: 'active' | 'archived';
+              description: string | null;
+              partners: number;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCommissionRuleCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name: string;
+          /** @enum {string} */
+          kind: 'percent' | 'fixed';
+          percentBp?: number | null;
+          amountCents?: number | null;
+          currency?: string | null;
+          /** @enum {string} */
+          duration: 'one_off' | 'recurring';
+          recurringMonths?: number | null;
+          /** @default [] */
+          tiers?: {
+            minSales: number;
+            percentBp?: number;
+            amountCents?: number;
+          }[];
+          /**
+           * @default any
+           * @enum {string}
+           */
+          appliesTo?: 'affiliate' | 'partner' | 'any';
+          /** @default false */
+          isDefault?: boolean;
+          description?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            kind: 'percent' | 'fixed';
+            percentBp: number | null;
+            amountCents: number | null;
+            currency: string | null;
+            /** @enum {string} */
+            duration: 'one_off' | 'recurring';
+            recurringMonths: number | null;
+            tiers: {
+              minSales: number;
+              percentBp?: number;
+              amountCents?: number;
+            }[];
+            /** @enum {string} */
+            appliesTo: 'affiliate' | 'partner' | 'any';
+            isDefault: boolean;
+            /** @enum {string} */
+            status: 'active' | 'archived';
+            description: string | null;
+            partners: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCommissionRuleUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ruleId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name: string;
+          /** @enum {string} */
+          kind: 'percent' | 'fixed';
+          percentBp?: number | null;
+          amountCents?: number | null;
+          currency?: string | null;
+          /** @enum {string} */
+          duration: 'one_off' | 'recurring';
+          recurringMonths?: number | null;
+          /** @default [] */
+          tiers?: {
+            minSales: number;
+            percentBp?: number;
+            amountCents?: number;
+          }[];
+          /**
+           * @default any
+           * @enum {string}
+           */
+          appliesTo?: 'affiliate' | 'partner' | 'any';
+          /** @default false */
+          isDefault?: boolean;
+          description?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            kind: 'percent' | 'fixed';
+            percentBp: number | null;
+            amountCents: number | null;
+            currency: string | null;
+            /** @enum {string} */
+            duration: 'one_off' | 'recurring';
+            recurringMonths: number | null;
+            tiers: {
+              minSales: number;
+              percentBp?: number;
+              amountCents?: number;
+            }[];
+            /** @enum {string} */
+            appliesTo: 'affiliate' | 'partner' | 'any';
+            isDefault: boolean;
+            /** @enum {string} */
+            status: 'active' | 'archived';
+            description: string | null;
+            partners: number;
           };
         };
       };
@@ -9838,6 +11250,1083 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  platformPartnerList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        kind?: 'affiliate' | 'partner';
+        status?: 'pending' | 'active' | 'suspended' | 'deleted';
+        q?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'affiliate' | 'partner';
+              displayName: string;
+              origin: string | null;
+              countryCode: string;
+              currency: string;
+              /** @enum {string} */
+              status: 'pending' | 'active' | 'suspended';
+              dealLabel: string | null;
+              hasAccount: boolean;
+              clicks: number;
+              signups: number;
+              sales: number;
+              commissionCents: number;
+              deleted: boolean;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPartnerCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          kind: 'affiliate' | 'partner';
+          displayName: string;
+          email: string;
+          origin?: string;
+          countryCode?: string;
+          commissionRuleId?: string | null;
+          dealLabel?: string;
+          dealTerms?: string;
+          notes?: string;
+          link?: {
+            code?: string;
+            label?: string;
+            /** @default / */
+            landingPath?: string;
+            utmSource?: string;
+            utmMedium?: string;
+            utmCampaign?: string;
+          };
+          /** @default true */
+          invite?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'affiliate' | 'partner';
+            displayName: string;
+            email: string;
+            origin: string | null;
+            countryCode: string;
+            currency: string;
+            /** @enum {string} */
+            status: 'pending' | 'active' | 'suspended';
+            suspendedReason: string | null;
+            dealLabel: string | null;
+            dealTerms: string | null;
+            notes: string | null;
+            hasAccount: boolean;
+            invitationPending: boolean;
+            rule: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              /** @enum {string} */
+              kind: 'percent' | 'fixed';
+              percentBp: number | null;
+              amountCents: number | null;
+              currency: string | null;
+              /** @enum {string} */
+              duration: 'one_off' | 'recurring';
+              recurringMonths: number | null;
+              tiers: {
+                minSales: number;
+                percentBp?: number;
+                amountCents?: number;
+              }[];
+              /** @enum {string} */
+              appliesTo: 'affiliate' | 'partner' | 'any';
+              isDefault: boolean;
+              /** @enum {string} */
+              status: 'active' | 'archived';
+              description: string | null;
+              partners: number;
+            } | null;
+            ruleIsOwn: boolean;
+            taxIdType: string | null;
+            taxIdHint: string | null;
+            pixKeyHint: string | null;
+            /** @enum {string} */
+            payoutMethod: 'pix' | 'stripe' | 'none';
+            links: {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              slug: string;
+              label: string | null;
+              landingPath: string;
+              url: string;
+              /** @enum {string} */
+              status: 'active' | 'paused';
+              clicks: number;
+              signups: number;
+              conversions: number;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            attributions: {
+              /** Format: uuid */
+              id: string;
+              organizationName: string;
+              code: string;
+              /** @enum {string} */
+              status: 'active' | 'rejected' | 'replaced';
+              rejectionReason: string | null;
+              /** Format: date-time */
+              attributedAt: string;
+              firstPaidAt: string | null;
+              paidInvoices: number;
+            }[];
+            balances: {
+              currency: string;
+              pendingCents: number;
+              availableCents: number;
+              earnedCents: number;
+              paidOutCents: number;
+            }[];
+            recentEntries: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'accrual' | 'reversal' | 'adjustment' | 'payout' | 'payout_return';
+              amountCents: number;
+              currency: string;
+              baseCents: number | null;
+              rateBp: number | null;
+              organizationName: string | null;
+              invoiceSequence: number | null;
+              /** Format: date-time */
+              availableAt: string;
+              available: boolean;
+              reason: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            payouts: {
+              /** Format: uuid */
+              id: string;
+              partnerId: string | null;
+              partnerName: string | null;
+              provider: string;
+              method: string;
+              amountCents: number;
+              currency: string;
+              /** @enum {string} */
+              status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+              destinationHint: string | null;
+              failureReason: string | null;
+              /** Format: date-time */
+              requestedAt: string;
+              approvedAt: string | null;
+              paidAt: string | null;
+            }[];
+            deleted: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            invitationLink: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPartnerDelete: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPartnerGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'affiliate' | 'partner';
+            displayName: string;
+            email: string;
+            origin: string | null;
+            countryCode: string;
+            currency: string;
+            /** @enum {string} */
+            status: 'pending' | 'active' | 'suspended';
+            suspendedReason: string | null;
+            dealLabel: string | null;
+            dealTerms: string | null;
+            notes: string | null;
+            hasAccount: boolean;
+            invitationPending: boolean;
+            rule: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              /** @enum {string} */
+              kind: 'percent' | 'fixed';
+              percentBp: number | null;
+              amountCents: number | null;
+              currency: string | null;
+              /** @enum {string} */
+              duration: 'one_off' | 'recurring';
+              recurringMonths: number | null;
+              tiers: {
+                minSales: number;
+                percentBp?: number;
+                amountCents?: number;
+              }[];
+              /** @enum {string} */
+              appliesTo: 'affiliate' | 'partner' | 'any';
+              isDefault: boolean;
+              /** @enum {string} */
+              status: 'active' | 'archived';
+              description: string | null;
+              partners: number;
+            } | null;
+            ruleIsOwn: boolean;
+            taxIdType: string | null;
+            taxIdHint: string | null;
+            pixKeyHint: string | null;
+            /** @enum {string} */
+            payoutMethod: 'pix' | 'stripe' | 'none';
+            links: {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              slug: string;
+              label: string | null;
+              landingPath: string;
+              url: string;
+              /** @enum {string} */
+              status: 'active' | 'paused';
+              clicks: number;
+              signups: number;
+              conversions: number;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            attributions: {
+              /** Format: uuid */
+              id: string;
+              organizationName: string;
+              code: string;
+              /** @enum {string} */
+              status: 'active' | 'rejected' | 'replaced';
+              rejectionReason: string | null;
+              /** Format: date-time */
+              attributedAt: string;
+              firstPaidAt: string | null;
+              paidInvoices: number;
+            }[];
+            balances: {
+              currency: string;
+              pendingCents: number;
+              availableCents: number;
+              earnedCents: number;
+              paidOutCents: number;
+            }[];
+            recentEntries: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'accrual' | 'reversal' | 'adjustment' | 'payout' | 'payout_return';
+              amountCents: number;
+              currency: string;
+              baseCents: number | null;
+              rateBp: number | null;
+              organizationName: string | null;
+              invoiceSequence: number | null;
+              /** Format: date-time */
+              availableAt: string;
+              available: boolean;
+              reason: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            payouts: {
+              /** Format: uuid */
+              id: string;
+              partnerId: string | null;
+              partnerName: string | null;
+              provider: string;
+              method: string;
+              amountCents: number;
+              currency: string;
+              /** @enum {string} */
+              status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+              destinationHint: string | null;
+              failureReason: string | null;
+              /** Format: date-time */
+              requestedAt: string;
+              approvedAt: string | null;
+              paidAt: string | null;
+            }[];
+            deleted: boolean;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPartnerUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          displayName?: string;
+          origin?: string | null;
+          commissionRuleId?: string | null;
+          dealLabel?: string | null;
+          dealTerms?: string | null;
+          notes?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'affiliate' | 'partner';
+            displayName: string;
+            email: string;
+            origin: string | null;
+            countryCode: string;
+            currency: string;
+            /** @enum {string} */
+            status: 'pending' | 'active' | 'suspended';
+            suspendedReason: string | null;
+            dealLabel: string | null;
+            dealTerms: string | null;
+            notes: string | null;
+            hasAccount: boolean;
+            invitationPending: boolean;
+            rule: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              /** @enum {string} */
+              kind: 'percent' | 'fixed';
+              percentBp: number | null;
+              amountCents: number | null;
+              currency: string | null;
+              /** @enum {string} */
+              duration: 'one_off' | 'recurring';
+              recurringMonths: number | null;
+              tiers: {
+                minSales: number;
+                percentBp?: number;
+                amountCents?: number;
+              }[];
+              /** @enum {string} */
+              appliesTo: 'affiliate' | 'partner' | 'any';
+              isDefault: boolean;
+              /** @enum {string} */
+              status: 'active' | 'archived';
+              description: string | null;
+              partners: number;
+            } | null;
+            ruleIsOwn: boolean;
+            taxIdType: string | null;
+            taxIdHint: string | null;
+            pixKeyHint: string | null;
+            /** @enum {string} */
+            payoutMethod: 'pix' | 'stripe' | 'none';
+            links: {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              slug: string;
+              label: string | null;
+              landingPath: string;
+              url: string;
+              /** @enum {string} */
+              status: 'active' | 'paused';
+              clicks: number;
+              signups: number;
+              conversions: number;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            attributions: {
+              /** Format: uuid */
+              id: string;
+              organizationName: string;
+              code: string;
+              /** @enum {string} */
+              status: 'active' | 'rejected' | 'replaced';
+              rejectionReason: string | null;
+              /** Format: date-time */
+              attributedAt: string;
+              firstPaidAt: string | null;
+              paidInvoices: number;
+            }[];
+            balances: {
+              currency: string;
+              pendingCents: number;
+              availableCents: number;
+              earnedCents: number;
+              paidOutCents: number;
+            }[];
+            recentEntries: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'accrual' | 'reversal' | 'adjustment' | 'payout' | 'payout_return';
+              amountCents: number;
+              currency: string;
+              baseCents: number | null;
+              rateBp: number | null;
+              organizationName: string | null;
+              invoiceSequence: number | null;
+              /** Format: date-time */
+              availableAt: string;
+              available: boolean;
+              reason: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            payouts: {
+              /** Format: uuid */
+              id: string;
+              partnerId: string | null;
+              partnerName: string | null;
+              provider: string;
+              method: string;
+              amountCents: number;
+              currency: string;
+              /** @enum {string} */
+              status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+              destinationHint: string | null;
+              failureReason: string | null;
+              /** Format: date-time */
+              requestedAt: string;
+              approvedAt: string | null;
+              paidAt: string | null;
+            }[];
+            deleted: boolean;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPartnerInvite: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            invitationLink: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPartnerLinkCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          code?: string;
+          label?: string;
+          /** @default / */
+          landingPath?: string;
+          utmSource?: string;
+          utmMedium?: string;
+          utmCampaign?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            slug: string;
+            label: string | null;
+            landingPath: string;
+            url: string;
+            /** @enum {string} */
+            status: 'active' | 'paused';
+            clicks: number;
+            signups: number;
+            conversions: number;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPartnerLinkUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        linkId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          status?: 'active' | 'paused';
+          label?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            slug: string;
+            label: string | null;
+            landingPath: string;
+            url: string;
+            /** @enum {string} */
+            status: 'active' | 'paused';
+            clicks: number;
+            signups: number;
+            conversions: number;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPartnerOverview: {
+    parameters: {
+      query?: {
+        kind?: 'affiliate' | 'partner';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            partners: number;
+            signups: number;
+            subscriptions: number;
+            commissions: {
+              currency: string;
+              earnedCents: number;
+            }[];
+            payoutsDue: {
+              currency: string;
+              amountCents: number;
+              count: number;
+            }[];
+            defaultRule: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              /** @enum {string} */
+              kind: 'percent' | 'fixed';
+              percentBp: number | null;
+              amountCents: number | null;
+              currency: string | null;
+              /** @enum {string} */
+              duration: 'one_off' | 'recurring';
+              recurringMonths: number | null;
+              tiers: {
+                minSales: number;
+                percentBp?: number;
+                amountCents?: number;
+              }[];
+              /** @enum {string} */
+              appliesTo: 'affiliate' | 'partner' | 'any';
+              isDefault: boolean;
+              /** @enum {string} */
+              status: 'active' | 'archived';
+              description: string | null;
+              partners: number;
+            } | null;
+            program: {
+              /** @enum {string} */
+              attributionModel: 'first_touch' | 'last_touch';
+              attributionWindowDays: number;
+              holdDays: number;
+              minPayoutCents: {
+                [key: string]: number;
+              };
+              defaultMinPayoutCents: number;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPartnerRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'affiliate' | 'partner';
+            displayName: string;
+            email: string;
+            origin: string | null;
+            countryCode: string;
+            currency: string;
+            /** @enum {string} */
+            status: 'pending' | 'active' | 'suspended';
+            suspendedReason: string | null;
+            dealLabel: string | null;
+            dealTerms: string | null;
+            notes: string | null;
+            hasAccount: boolean;
+            invitationPending: boolean;
+            rule: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              /** @enum {string} */
+              kind: 'percent' | 'fixed';
+              percentBp: number | null;
+              amountCents: number | null;
+              currency: string | null;
+              /** @enum {string} */
+              duration: 'one_off' | 'recurring';
+              recurringMonths: number | null;
+              tiers: {
+                minSales: number;
+                percentBp?: number;
+                amountCents?: number;
+              }[];
+              /** @enum {string} */
+              appliesTo: 'affiliate' | 'partner' | 'any';
+              isDefault: boolean;
+              /** @enum {string} */
+              status: 'active' | 'archived';
+              description: string | null;
+              partners: number;
+            } | null;
+            ruleIsOwn: boolean;
+            taxIdType: string | null;
+            taxIdHint: string | null;
+            pixKeyHint: string | null;
+            /** @enum {string} */
+            payoutMethod: 'pix' | 'stripe' | 'none';
+            links: {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              slug: string;
+              label: string | null;
+              landingPath: string;
+              url: string;
+              /** @enum {string} */
+              status: 'active' | 'paused';
+              clicks: number;
+              signups: number;
+              conversions: number;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            attributions: {
+              /** Format: uuid */
+              id: string;
+              organizationName: string;
+              code: string;
+              /** @enum {string} */
+              status: 'active' | 'rejected' | 'replaced';
+              rejectionReason: string | null;
+              /** Format: date-time */
+              attributedAt: string;
+              firstPaidAt: string | null;
+              paidInvoices: number;
+            }[];
+            balances: {
+              currency: string;
+              pendingCents: number;
+              availableCents: number;
+              earnedCents: number;
+              paidOutCents: number;
+            }[];
+            recentEntries: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'accrual' | 'reversal' | 'adjustment' | 'payout' | 'payout_return';
+              amountCents: number;
+              currency: string;
+              baseCents: number | null;
+              rateBp: number | null;
+              organizationName: string | null;
+              invoiceSequence: number | null;
+              /** Format: date-time */
+              availableAt: string;
+              available: boolean;
+              reason: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            payouts: {
+              /** Format: uuid */
+              id: string;
+              partnerId: string | null;
+              partnerName: string | null;
+              provider: string;
+              method: string;
+              amountCents: number;
+              currency: string;
+              /** @enum {string} */
+              status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+              destinationHint: string | null;
+              failureReason: string | null;
+              /** Format: date-time */
+              requestedAt: string;
+              approvedAt: string | null;
+              paidAt: string | null;
+            }[];
+            deleted: boolean;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPartnerSetStatus: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          status: 'active' | 'suspended';
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'affiliate' | 'partner';
+            displayName: string;
+            email: string;
+            origin: string | null;
+            countryCode: string;
+            currency: string;
+            /** @enum {string} */
+            status: 'pending' | 'active' | 'suspended';
+            suspendedReason: string | null;
+            dealLabel: string | null;
+            dealTerms: string | null;
+            notes: string | null;
+            hasAccount: boolean;
+            invitationPending: boolean;
+            rule: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              /** @enum {string} */
+              kind: 'percent' | 'fixed';
+              percentBp: number | null;
+              amountCents: number | null;
+              currency: string | null;
+              /** @enum {string} */
+              duration: 'one_off' | 'recurring';
+              recurringMonths: number | null;
+              tiers: {
+                minSales: number;
+                percentBp?: number;
+                amountCents?: number;
+              }[];
+              /** @enum {string} */
+              appliesTo: 'affiliate' | 'partner' | 'any';
+              isDefault: boolean;
+              /** @enum {string} */
+              status: 'active' | 'archived';
+              description: string | null;
+              partners: number;
+            } | null;
+            ruleIsOwn: boolean;
+            taxIdType: string | null;
+            taxIdHint: string | null;
+            pixKeyHint: string | null;
+            /** @enum {string} */
+            payoutMethod: 'pix' | 'stripe' | 'none';
+            links: {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              slug: string;
+              label: string | null;
+              landingPath: string;
+              url: string;
+              /** @enum {string} */
+              status: 'active' | 'paused';
+              clicks: number;
+              signups: number;
+              conversions: number;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            attributions: {
+              /** Format: uuid */
+              id: string;
+              organizationName: string;
+              code: string;
+              /** @enum {string} */
+              status: 'active' | 'rejected' | 'replaced';
+              rejectionReason: string | null;
+              /** Format: date-time */
+              attributedAt: string;
+              firstPaidAt: string | null;
+              paidInvoices: number;
+            }[];
+            balances: {
+              currency: string;
+              pendingCents: number;
+              availableCents: number;
+              earnedCents: number;
+              paidOutCents: number;
+            }[];
+            recentEntries: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'accrual' | 'reversal' | 'adjustment' | 'payout' | 'payout_return';
+              amountCents: number;
+              currency: string;
+              baseCents: number | null;
+              rateBp: number | null;
+              organizationName: string | null;
+              invoiceSequence: number | null;
+              /** Format: date-time */
+              availableAt: string;
+              available: boolean;
+              reason: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            payouts: {
+              /** Format: uuid */
+              id: string;
+              partnerId: string | null;
+              partnerName: string | null;
+              provider: string;
+              method: string;
+              amountCents: number;
+              currency: string;
+              /** @enum {string} */
+              status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+              destinationHint: string | null;
+              failureReason: string | null;
+              /** Format: date-time */
+              requestedAt: string;
+              approvedAt: string | null;
+              paidAt: string | null;
+            }[];
+            deleted: boolean;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   platformPaymentCharges: {
     parameters: {
       query?: {
@@ -10094,6 +12583,245 @@ export interface operations {
           'application/json': {
             /** @constant */
             status: 'started';
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPayoutApprove: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        payoutId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            partnerId: string | null;
+            partnerName: string | null;
+            provider: string;
+            method: string;
+            amountCents: number;
+            currency: string;
+            /** @enum {string} */
+            status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+            destinationHint: string | null;
+            failureReason: string | null;
+            /** Format: date-time */
+            requestedAt: string;
+            approvedAt: string | null;
+            paidAt: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPayoutCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          currency: string;
+          amountCents?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            payoutId: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPayoutGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        payoutId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            partnerId: string | null;
+            partnerName: string | null;
+            provider: string;
+            method: string;
+            amountCents: number;
+            currency: string;
+            /** @enum {string} */
+            status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+            destinationHint: string | null;
+            failureReason: string | null;
+            /** Format: date-time */
+            requestedAt: string;
+            approvedAt: string | null;
+            paidAt: string | null;
+            balances: {
+              currency: string;
+              pendingCents: number;
+              availableCents: number;
+              earnedCents: number;
+              paidOutCents: number;
+            }[];
+            recentEntries: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'accrual' | 'reversal' | 'adjustment' | 'payout' | 'payout_return';
+              amountCents: number;
+              currency: string;
+              baseCents: number | null;
+              rateBp: number | null;
+              organizationName: string | null;
+              invoiceSequence: number | null;
+              /** Format: date-time */
+              availableAt: string;
+              available: boolean;
+              reason: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPayoutList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        status?: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              partnerId: string | null;
+              partnerName: string | null;
+              provider: string;
+              method: string;
+              amountCents: number;
+              currency: string;
+              /** @enum {string} */
+              status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+              destinationHint: string | null;
+              failureReason: string | null;
+              /** Format: date-time */
+              requestedAt: string;
+              approvedAt: string | null;
+              paidAt: string | null;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPayoutReject: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        payoutId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            partnerId: string | null;
+            partnerName: string | null;
+            provider: string;
+            method: string;
+            amountCents: number;
+            currency: string;
+            /** @enum {string} */
+            status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+            destinationHint: string | null;
+            failureReason: string | null;
+            /** Format: date-time */
+            requestedAt: string;
+            approvedAt: string | null;
+            paidAt: string | null;
           };
         };
       };
@@ -12168,6 +14896,80 @@ export interface operations {
             expiresAt: string;
             paidAt: string | null;
             countryCode: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicReferralClick: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        code: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          visitorId?: string;
+          referrer?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            partnerName: string;
+            landingPath: string;
+            utm: {
+              source: string | null;
+              medium: string | null;
+              campaign: string | null;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicReferralResolve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        code: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            partnerName: string;
+            landingPath: string;
+            utm: {
+              source: string | null;
+              medium: string | null;
+              campaign: string | null;
+            };
           };
         };
       };
