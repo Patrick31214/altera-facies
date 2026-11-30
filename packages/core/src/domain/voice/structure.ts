@@ -13,7 +13,7 @@ import { patientDisplayName } from '../clinical/patients';
 import { loadPatient, orgOf, ownScope } from '../clinical/shared';
 import { clinicTimeZone, expiryInstant, findLotByCode, localDate } from '../clinical/stock';
 import { saveDraftOnDictation } from './dictations';
-import { zStructuredDraft, type StructuredDraft } from './draft';
+import { APP_PRODUCT_KINDS, zStructuredDraft, type StructuredDraft } from './draft';
 import { REGION_IDS, REGIONS } from './regions';
 
 /**
@@ -28,8 +28,7 @@ import { REGION_IDS, REGIONS } from './regions';
  * against the clinic's real stock; every problem becomes a warning the professional must review.
  */
 const TRACKED = new Set(['toxin', 'filler', 'biostimulator', 'skinbooster', 'hyaluronidase']);
-/** Product kinds the iPhone app understands (others travel as "other" with their product name). */
-const APP_KINDS = ['toxin', 'filler', 'biostimulator', 'hyaluronidase', 'other'] as const;
+const APP_KINDS = APP_PRODUCT_KINDS;
 type AppKind = (typeof APP_KINDS)[number];
 const appKind = (k: string): AppKind => ((APP_KINDS as readonly string[]).includes(k) ? (k as AppKind) : 'other');
 
