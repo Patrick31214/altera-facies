@@ -56,6 +56,9 @@ importers:
       '@fastify/rate-limit':
         specifier: 11.3.0
         version: 11.3.0
+      '@node-rs/argon2':
+        specifier: 2.2.2
+        version: 2.2.2
       '@opentelemetry/auto-instrumentations-node':
         specifier: 0.83.1
         version: 0.83.1(@opentelemetry/api@1.10.0)(@opentelemetry/core@3.1.1(@opentelemetry/api@1.10.0))
@@ -65,6 +68,12 @@ importers:
       '@opentelemetry/sdk-node':
         specifier: 0.301.2
         version: 0.301.2(@opentelemetry/api@1.10.0)
+      '@simplewebauthn/server':
+        specifier: 14.1.0
+        version: 14.1.0
+      bullmq:
+        specifier: 6.7.10
+        version: 6.7.10(ioredis@6.1.0)(pg@8.23.1)
       close-with-grace:
         specifier: 2.5.0
         version: 2.5.0
@@ -77,6 +86,12 @@ importers:
       ioredis:
         specifier: 6.1.0
         version: 6.1.0
+      lru-cache:
+        specifier: 11.5.4
+        version: 11.5.4
+      otpauth:
+        specifier: 9.6.0
+        version: 9.6.0
       pg:
         specifier: 8.23.1
         version: 8.23.1
@@ -86,6 +101,12 @@ importers:
       prom-client:
         specifier: 15.1.3
         version: 15.1.3
+      qrcode:
+        specifier: 1.5.4
+        version: 1.5.4
+      uuidv7:
+        specifier: 1.2.1
+        version: 1.2.1
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -190,6 +211,12 @@ importers:
       '@af/jobs':
         specifier: workspace:*
         version: link:../../packages/jobs
+      '@node-rs/argon2':
+        specifier: 2.2.2
+        version: 2.2.2
+      '@simplewebauthn/server':
+        specifier: 14.1.0
+        version: 14.1.0
       bullmq:
         specifier: 6.7.10
         version: 6.7.10(ioredis@6.1.0)(pg@8.23.1)
@@ -202,12 +229,27 @@ importers:
       ioredis:
         specifier: 6.1.0
         version: 6.1.0
+      lru-cache:
+        specifier: 11.5.4
+        version: 11.5.4
       nodemailer:
         specifier: 10.6.1
         version: 10.6.1
+      otpauth:
+        specifier: 9.6.0
+        version: 9.6.0
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
       pino:
         specifier: 10.4.0
         version: 10.4.0
+      qrcode:
+        specifier: 1.5.4
+        version: 1.5.4
+      uuidv7:
+        specifier: 1.2.1
+        version: 1.2.1
       zod:
         specifier: 4.6.7
         version: 4.6.7

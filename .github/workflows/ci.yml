@@ -159,22 +159,27 @@ jobs:
           pnpm db:migrate
           FOUNDER_EMAIL=founder@altera.local FOUNDER_NAME=Patrick FOUNDER_PASSWORD=altera-dev-password-2026 pnpm founder:bootstrap
           pnpm db:seed
-      - name: Start the stack
+      - name: Start the stack (the artifacts the production images run)
         run: |
           mkdir -p .tmp/mail
+          # Like infra/docker/web.Dockerfile: the standalone server with its static files beside it.
+          cp -r apps/web/.next/static apps/web/.next/standalone/apps/web/.next/static
+          cp -r apps/web/public apps/web/.next/standalone/apps/web/public
           (cd apps/api && nohup node dist/main.js > ../../.tmp/api.log 2>&1 &)
           (cd apps/worker && nohup node dist/main.js > ../../.tmp/worker.log 2>&1 &)
-          (cd apps/web && nohup pnpm start > ../../.tmp/web.log 2>&1 &)
-          for i in $(seq 1 60); do curl -fs http://127.0.0.1:4000/ready && curl -fs -o /dev/null http://127.0.0.1:3000/entrar && break; sleep 2; done
-      - name: Smoke check of sign-in through the web app (diagnostics, never fails)
-        run: |
-          echo '--- GET /entrar (first 1500 bytes)'; curl -s -i http://localhost:3000/entrar | head -c 1500; echo
-          echo '--- POST /v1/auth/sign-in through the web app'
-          curl -s -i -X POST http://localhost:3000/v1/auth/sign-in -H 'Origin: http://localhost:3000' \
-            -H 'content-type: application/json' \
-            -d '{"email":"founder@altera.local","password":"altera-dev-password-2026","client":"web"}' | head -c 1500; echo
-          echo '--- API log tail'; tail -n 40 .tmp/api.log || true
-          echo '--- web log tail'; tail -n 40 .tmp/web.log || true
+          (cd apps/web/.next/standalone && PORT=3000 HOSTNAME=0.0.0.0 nohup node apps/web/server.js > "$GITHUB_WORKSPACE/.tmp/web.log" 2>&1 &)
+          for i in $(seq 1 60); do
+            if curl -fs -o /dev/null http://127.0.0.1:4000/ready \
+              && curl -fs -o /dev/null http://127.0.0.1:4100/health \
+              && curl -fs -o /dev/null http://127.0.0.1:3000/entrar; then
+              echo "Stack ready after $((i * 2)) s"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::The stack (API, worker, web) did not become ready within 2 minutes"
+          tail -n 100 .tmp/api.log .tmp/worker.log .tmp/web.log
+          exit 1
       - run: pnpm --filter @af/web exec playwright install --with-deps chromium
       - run: pnpm test:e2e
       - name: Server logs (on failure)
