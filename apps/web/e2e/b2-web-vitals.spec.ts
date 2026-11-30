@@ -58,7 +58,7 @@ test('clinic pages meet the Core Web Vitals budget on a mid-range phone', async 
   for (const path of ['/inicio', '/agenda', '/pacientes', '/mensagens', '/estoque']) {
     await page.goto(path);
     // One real interaction per page: open the notifications overlay and close it again.
-    await page.getByRole('link', { name: /Notificações/ }).first().click();
+    await page.getByRole('link', { name: /notificações/i }).first().click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.keyboard.press('Escape');
     const v = await vitals(page);

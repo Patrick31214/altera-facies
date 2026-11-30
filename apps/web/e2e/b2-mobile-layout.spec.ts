@@ -27,6 +27,6 @@ test('clinic pages never scroll sideways on a 360 px phone', async ({ page }) =>
       return { scroll: document.documentElement.scrollWidth, vw, wide };
     });
     expect(overflow.scroll, `${path} scrolls sideways: ${overflow.wide.join(' | ')}`).toBeLessThanOrEqual(overflow.vw);
-    await expect(page.getByRole('link', { name: /Notificações/ }).first(), `${path} notifications reachable`).toBeInViewport();
+    await expect(page.getByRole('link', { name: /notificações/i }).first(), `${path} notifications reachable`).toBeInViewport();
   }
 });
