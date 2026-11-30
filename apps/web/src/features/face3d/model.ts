@@ -81,11 +81,12 @@ export type ProductKind = 'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase'
 export type QuantityUnit = 'U' | 'ml' | 'vial';
 
 /**
- * A point on the head surface, valid for every head of the same model topology: the triangle of the model mesh,
- * barycentric weights, and a depth below the skin along the surface normal.
+ * A point on the head surface, valid for every head of the same model topology (FLAME 2023 Open, 5023 vertices):
+ * the three model vertices of the picked triangle (glTF LOD0 carries `_MODEL_VERTEX`, the model vertex index of
+ * every glTF vertex), barycentric weights, and a depth below the skin along the interpolated normal.
  */
 export interface SurfaceAnchor {
-  readonly triangle: number;
+  readonly vertices: readonly [number, number, number];
   readonly barycentric: readonly [number, number, number];
   readonly depthMm: number;
 }
