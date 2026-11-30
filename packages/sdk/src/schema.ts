@@ -936,6 +936,294 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/care/alerts/{alertId}/acknowledge': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Assumir o alerta (eu cuido)
+     * @description Take the alert (I am on it)
+     */
+    post: operations['careAlertsAcknowledge'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/care/alerts/{alertId}/resolve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Resolver o alerta (com registro do que foi feito)
+     * @description Resolve the alert (recording what was done)
+     */
+    post: operations['careAlertsResolve'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/care/checkins/{checkinId}/send': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Enviar agora esta etapa do acompanhamento
+     * @description Send this follow-up step now
+     */
+    post: operations['careCheckinsSend'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/care/dashboard': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Painel do Care AI
+     * @description Care AI dashboard
+     */
+    get: operations['careDashboard'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/care/plans/{planId}/cancel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Encerrar acompanhamento
+     * @description End the follow-up
+     */
+    post: operations['carePlansCancel'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/care/plans/{planId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Um acompanhamento
+     * @description A follow-up
+     */
+    get: operations['carePlansGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/care/plans': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Acompanhamentos pós-procedimento
+     * @description Post-procedure follow-ups
+     */
+    get: operations['carePlansList'];
+    put?: never;
+    /**
+     * Iniciar acompanhamento de um prontuário assinado
+     * @description Start the follow-up of a signed record
+     */
+    post: operations['carePlansStart'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/care/{planId}/photos': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Enviar foto ao acompanhamento
+     * @description Send a photo to the follow-up
+     */
+    post: operations['carePortalPhoto'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/care': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Meu acompanhamento pós-procedimento
+     * @description My post-procedure follow-up
+     */
+    get: operations['carePortalPlans'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/care/{planId}/replies': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Responder ao acompanhamento
+     * @description Answer the follow-up
+     */
+    post: operations['carePortalReply'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/care/protocols/{protocolId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar ou restaurar protocolo de cuidados
+     * @description Archive or restore a care protocol
+     */
+    post: operations['careProtocolsArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/care/protocols': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Protocolos de cuidados
+     * @description Care protocols
+     */
+    get: operations['careProtocolsList'];
+    put?: never;
+    /**
+     * Criar protocolo de cuidados
+     * @description Create a care protocol
+     */
+    post: operations['careProtocolsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/care/protocols/defaults': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Instalar os protocolos de cuidados sugeridos
+     * @description Install the suggested care protocols
+     */
+    post: operations['careProtocolsInstallDefaults'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/care/protocols/{protocolId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Editar protocolo de cuidados
+     * @description Edit a care protocol
+     */
+    patch: operations['careProtocolsUpdate'];
+    trace?: never;
+  };
   '/patients/{patientId}/consents': {
     parameters: {
       query?: never;
@@ -1054,6 +1342,690 @@ export interface paths {
      * @description Create a temporary link to a file
      */
     post: operations['filesLinkCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/assignees': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Quem pode responder nesta unidade
+     * @description Who can answer in this unit
+     */
+    get: operations['messagingAssigneesList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/channel/disconnect': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Desconectar o WhatsApp da unidade
+     * @description Disconnect the unit’s WhatsApp
+     */
+    post: operations['messagingChannelDisconnect'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/channel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Canal de WhatsApp da unidade
+     * @description The unit’s WhatsApp channel
+     */
+    get: operations['messagingChannelGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/channel/number': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Escolher o número a conectar
+     * @description Choose the number to connect
+     */
+    post: operations['messagingChannelSelectNumber'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/channel/embedded-signup/complete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Concluir a conexão do número próprio
+     * @description Finish connecting the own number
+     */
+    post: operations['messagingChannelSignupComplete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/channel/embedded-signup': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Conectar o número próprio da clínica (Meta)
+     * @description Connect the clinic’s own number (Meta)
+     */
+    post: operations['messagingChannelSignupStart'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/channel/platform': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Usar o número de WhatsApp da plataforma (cobrado por mensagem)
+     * @description Use the platform’s WhatsApp number (billed per message)
+     */
+    post: operations['messagingChannelUsePlatform'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/conversations/{conversationId}/assign': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Atribuir a conversa a uma pessoa
+     * @description Assign the conversation to a person
+     */
+    post: operations['messagingConversationsAssign'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/conversations/{conversationId}/close': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Encerrar a conversa
+     * @description Close the conversation
+     */
+    post: operations['messagingConversationsClose'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/conversations/{conversationId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Uma conversa
+     * @description A conversation
+     */
+    get: operations['messagingConversationsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/conversations/{conversationId}/patient': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Vincular o contato a um paciente
+     * @description Link the contact to a patient
+     */
+    post: operations['messagingConversationsLinkPatient'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/conversations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Conversas da caixa de mensagens
+     * @description Inbox conversations
+     */
+    get: operations['messagingConversationsList'];
+    put?: never;
+    /**
+     * Abrir conversa com um paciente
+     * @description Open a conversation with a patient
+     */
+    post: operations['messagingConversationsStart'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/conversations/{conversationId}/read': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Marcar conversa como lida
+     * @description Mark the conversation as read
+     */
+    post: operations['messagingConversationsRead'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/conversations/{conversationId}/reopen': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Reabrir a conversa
+     * @description Reopen the conversation
+     */
+    post: operations['messagingConversationsReopen'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/inbox/counts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Contadores da caixa de mensagens
+     * @description Inbox counters
+     */
+    get: operations['messagingInboxCounts'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/conversations/{conversationId}/messages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Mensagens de uma conversa
+     * @description Messages of a conversation
+     */
+    get: operations['messagingMessagesList'];
+    put?: never;
+    /**
+     * Enviar mensagem ao paciente
+     * @description Send a message to the patient
+     */
+    post: operations['messagingMessagesSend'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/conversations/{conversationId}/notes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Nota interna na conversa
+     * @description Internal note in the conversation
+     */
+    post: operations['messagingNotesCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/messages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Minhas mensagens com a clínica
+     * @description My messages with the clinic
+     */
+    get: operations['messagingPortalMessages'];
+    put?: never;
+    /**
+     * Escrever para a clínica
+     * @description Write to the clinic
+     */
+    post: operations['messagingPortalSend'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/quick-replies/{quickReplyId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar ou restaurar resposta rápida
+     * @description Archive or restore a quick reply
+     */
+    post: operations['messagingQuickRepliesArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/quick-replies': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Respostas rápidas
+     * @description Quick replies
+     */
+    get: operations['messagingQuickRepliesList'];
+    put?: never;
+    /**
+     * Criar resposta rápida
+     * @description Create a quick reply
+     */
+    post: operations['messagingQuickRepliesCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/quick-replies/{quickReplyId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Editar resposta rápida
+     * @description Edit a quick reply
+     */
+    patch: operations['messagingQuickRepliesUpdate'];
+    trace?: never;
+  };
+  '/messaging/settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Configurações de mensagens da unidade
+     * @description The unit’s messaging settings
+     */
+    get: operations['messagingSettingsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Alterar configurações de mensagens
+     * @description Change messaging settings
+     */
+    patch: operations['messagingSettingsUpdate'];
+    trace?: never;
+  };
+  '/messaging/conversations/{conversationId}/suggestions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Pedir uma sugestão à Secretária IA
+     * @description Ask the Secretary AI for a suggestion
+     */
+    post: operations['messagingSuggestionsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/suggestions/{suggestionId}/proposals/{proposalId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Confirmar ou recusar uma ação proposta pela Secretária IA
+     * @description Confirm or reject an action the Secretary AI proposed
+     */
+    post: operations['messagingSuggestionsDecide'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/suggestions/{suggestionId}/dismiss': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Descartar a sugestão
+     * @description Dismiss the suggestion
+     */
+    post: operations['messagingSuggestionsDismiss'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/conversations/{conversationId}/suggestion': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Sugestão de resposta da Secretária IA
+     * @description The Secretary AI’s suggested reply
+     */
+    get: operations['messagingSuggestionsLatest'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/suggestions/{suggestionId}/send': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Enviar a resposta sugerida (você aprova)
+     * @description Send the suggested reply (you approve)
+     */
+    post: operations['messagingSuggestionsSend'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/templates/{templateId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar modelo de mensagem
+     * @description Archive a message template
+     */
+    post: operations['messagingTemplatesArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/templates': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Modelos de mensagem do WhatsApp
+     * @description WhatsApp message templates
+     */
+    get: operations['messagingTemplatesList'];
+    put?: never;
+    /**
+     * Criar modelo de mensagem
+     * @description Create a message template
+     */
+    post: operations['messagingTemplatesCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/templates/{templateId}/submit': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Enviar modelo para aprovação da Meta
+     * @description Submit the template to Meta for approval
+     */
+    post: operations['messagingTemplatesSubmit'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/templates/sync': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Sincronizar modelos com a Meta
+     * @description Sync templates with Meta
+     */
+    post: operations['messagingTemplatesSync'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/unrouted': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Mensagens do número da plataforma sem clínica
+     * @description Platform-number messages without a clinic
+     */
+    get: operations['messagingUnroutedList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/messaging/unrouted/{unroutedId}/route': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Encaminhar a mensagem para uma clínica
+     * @description Route the message to a clinic
+     */
+    post: operations['messagingUnroutedRoute'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1566,6 +2538,26 @@ export interface paths {
      * @description Correct patient details
      */
     patch: operations['patientsUpdate'];
+    trace?: never;
+  };
+  '/patients/{patientId}/media/send': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Enviar foto, vídeo ou documento ao paciente
+     * @description Send a photo, video or document to the patient
+     */
+    post: operations['patientsMediaSend'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   '/patients/{patientId}/photos/{photoId}/archive': {
@@ -6514,6 +7506,1144 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  careAlertsAcknowledge: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        alertId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            status: 'open' | 'acknowledged' | 'resolved';
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  careAlertsResolve: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        alertId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          note: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            status: 'open' | 'acknowledged' | 'resolved';
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  careCheckinsSend: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        checkinId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            status: 'sent' | 'failed';
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  careDashboard: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            active: number;
+            byDay: {
+              day: number;
+              count: number;
+            }[];
+            alerts: {
+              urgent: number;
+              attention: number;
+            };
+            pendingSignature: number;
+            noConsent: number;
+            checkinsToday: {
+              scheduled: number;
+              sent: number;
+              answered: number;
+              failed: number;
+            };
+            openAlerts: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              planId: string;
+              patient: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              };
+              /** @enum {string} */
+              level: 'ok' | 'attention' | 'urgent';
+              categories: string[];
+              /** @enum {string} */
+              source: 'ai' | 'rule' | 'photo' | 'fallback';
+              /** @enum {string} */
+              status: 'open' | 'acknowledged' | 'resolved';
+              day: number;
+              escalationLevel: number;
+              assignedTo: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  carePlansCancel: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        planId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            };
+            protocol: {
+              key: string;
+              name: string;
+            };
+            responsible: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            };
+            /** @enum {string} */
+            status:
+              | 'pending_signature'
+              | 'starting'
+              | 'active'
+              | 'completed'
+              | 'cancelled'
+              | 'no_consent'
+              | 'expired';
+            day: number;
+            /** Format: date-time */
+            procedureAt: string;
+            /** @enum {string} */
+            alertLevel: 'none' | 'attention' | 'urgent';
+            openAlerts: number;
+            lastReplyAt: string | null;
+            nextCheckinAt: string | null;
+            conversationId: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  carePlansGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        planId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            };
+            protocol: {
+              key: string;
+              name: string;
+            };
+            responsible: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            };
+            /** @enum {string} */
+            status:
+              | 'pending_signature'
+              | 'starting'
+              | 'active'
+              | 'completed'
+              | 'cancelled'
+              | 'no_consent'
+              | 'expired';
+            day: number;
+            /** Format: date-time */
+            procedureAt: string;
+            /** @enum {string} */
+            alertLevel: 'none' | 'attention' | 'urgent';
+            openAlerts: number;
+            lastReplyAt: string | null;
+            nextCheckinAt: string | null;
+            conversationId: string | null;
+            /** Format: uuid */
+            recordId: string;
+            steps: {
+              id: string;
+              day: number;
+              time: 'start' | string;
+              /** @enum {string} */
+              kind: 'instructions' | 'checkin';
+              text: string;
+              /** @default [] */
+              quickReplies: string[];
+              /** @default false */
+              askPhoto: boolean;
+              /** @default null */
+              templateKey: string | null;
+            }[];
+            checkins: {
+              /** Format: uuid */
+              id: string;
+              stepId: string;
+              day: number;
+              /** @enum {string} */
+              kind: 'instructions' | 'checkin';
+              /** Format: date-time */
+              scheduledAt: string;
+              status: string;
+              channel: string | null;
+              sentAt: string | null;
+              answeredAt: string | null;
+              skipReason: string | null;
+              text: string | null;
+            }[];
+            assessments: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              planId: string;
+              patient: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              };
+              /** @enum {string} */
+              level: 'ok' | 'attention' | 'urgent';
+              categories: string[];
+              /** @enum {string} */
+              source: 'ai' | 'rule' | 'photo' | 'fallback';
+              /** @enum {string} */
+              status: 'open' | 'acknowledged' | 'resolved';
+              day: number;
+              escalationLevel: number;
+              assignedTo: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              /** Format: date-time */
+              createdAt: string;
+              explanation: string | null;
+              replyText: string | null;
+              replyMedia: {
+                /** Format: uuid */
+                messageId: string;
+                kind: string | null;
+              } | null;
+              acknowledgedBy: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              acknowledgedAt: string | null;
+              resolvedBy: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              resolvedAt: string | null;
+              resolution: string | null;
+              model: string | null;
+            }[];
+            holdingMessage: string;
+            cancelReason: string | null;
+            can: {
+              manage: boolean;
+              alerts: boolean;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  carePlansList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        filter?: 'active' | 'alerts' | 'pending' | 'no_consent' | 'finished' | 'all';
+        patientId?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              patient: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              };
+              protocol: {
+                key: string;
+                name: string;
+              };
+              responsible: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              };
+              /** @enum {string} */
+              status:
+                | 'pending_signature'
+                | 'starting'
+                | 'active'
+                | 'completed'
+                | 'cancelled'
+                | 'no_consent'
+                | 'expired';
+              day: number;
+              /** Format: date-time */
+              procedureAt: string;
+              /** @enum {string} */
+              alertLevel: 'none' | 'attention' | 'urgent';
+              openAlerts: number;
+              lastReplyAt: string | null;
+              nextCheckinAt: string | null;
+              conversationId: string | null;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  carePlansStart: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          recordId: string;
+          /** Format: uuid */
+          protocolId: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            };
+            protocol: {
+              key: string;
+              name: string;
+            };
+            responsible: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            };
+            /** @enum {string} */
+            status:
+              | 'pending_signature'
+              | 'starting'
+              | 'active'
+              | 'completed'
+              | 'cancelled'
+              | 'no_consent'
+              | 'expired';
+            day: number;
+            /** Format: date-time */
+            procedureAt: string;
+            /** @enum {string} */
+            alertLevel: 'none' | 'attention' | 'urgent';
+            openAlerts: number;
+            lastReplyAt: string | null;
+            nextCheckinAt: string | null;
+            conversationId: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  carePortalPhoto: {
+    parameters: {
+      query?: never;
+      header?: {
+        'content-type'?: string;
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+        planId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/octet-stream': string;
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            messageId: string;
+            /** @enum {string} */
+            status: 'available' | 'quarantined' | 'rejected';
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  carePortalPlans: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              clinic: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              };
+              professional: string;
+              protocolName: string;
+              /** @enum {string} */
+              status:
+                | 'pending_signature'
+                | 'starting'
+                | 'active'
+                | 'completed'
+                | 'cancelled'
+                | 'no_consent'
+                | 'expired';
+              day: number;
+              /** Format: date-time */
+              procedureAt: string;
+              current: {
+                /** Format: uuid */
+                checkinId: string;
+                day: number;
+                text: string;
+                quickReplies: string[];
+                askPhoto: boolean;
+              } | null;
+              nextCheckinAt: string | null;
+              emergencyPhone: string | null;
+              messages: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                from: 'patient' | 'clinic';
+                automatic: boolean;
+                label: string | null;
+                text: string | null;
+                media: {
+                  kind: string | null;
+                  url: string | null;
+                } | null;
+                /** Format: date-time */
+                createdAt: string;
+              }[];
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  carePortalReply: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+        planId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          text: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            messageId: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  careProtocolsArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        protocolId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          archived: boolean;
+          reason?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            key: string;
+            name: string;
+            description: string | null;
+            procedureCategories: string[];
+            productKinds: string[];
+            active: boolean;
+            steps: {
+              id: string;
+              day: number;
+              time: 'start' | string;
+              /** @enum {string} */
+              kind: 'instructions' | 'checkin';
+              text: string;
+              /** @default [] */
+              quickReplies: string[];
+              /** @default false */
+              askPhoto: boolean;
+              /** @default null */
+              templateKey: string | null;
+            }[];
+            redFlagRules: {
+              /** @enum {string} */
+              category:
+                | 'vascular_occlusion'
+                | 'infection'
+                | 'allergic_reaction'
+                | 'severe_pain'
+                | 'neurological'
+                | 'other';
+              keywords: string[];
+            }[];
+            holdingMessage: string;
+            okReply: string;
+            attentionReply: string;
+            photoReply: string;
+            ackMinutes: number;
+            aiTriage: boolean;
+            version: number;
+            archived: boolean;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  careProtocolsList: {
+    parameters: {
+      query?: {
+        includeArchived?: boolean;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              key: string;
+              name: string;
+              description: string | null;
+              procedureCategories: string[];
+              productKinds: string[];
+              active: boolean;
+              steps: {
+                id: string;
+                day: number;
+                time: 'start' | string;
+                /** @enum {string} */
+                kind: 'instructions' | 'checkin';
+                text: string;
+                /** @default [] */
+                quickReplies: string[];
+                /** @default false */
+                askPhoto: boolean;
+                /** @default null */
+                templateKey: string | null;
+              }[];
+              redFlagRules: {
+                /** @enum {string} */
+                category:
+                  | 'vascular_occlusion'
+                  | 'infection'
+                  | 'allergic_reaction'
+                  | 'severe_pain'
+                  | 'neurological'
+                  | 'other';
+                keywords: string[];
+              }[];
+              holdingMessage: string;
+              okReply: string;
+              attentionReply: string;
+              photoReply: string;
+              ackMinutes: number;
+              aiTriage: boolean;
+              version: number;
+              archived: boolean;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  careProtocolsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          key: string;
+          name: string;
+          description?: string | null;
+          /** @default [] */
+          procedureCategories?: (
+            | 'toxin'
+            | 'filler'
+            | 'biostimulator'
+            | 'skin'
+            | 'thread'
+            | 'peel'
+            | 'laser'
+            | 'consultation'
+            | 'follow_up'
+            | 'other'
+          )[];
+          /** @default [] */
+          productKinds?: (
+            'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'skinbooster' | 'anesthetic' | 'other'
+          )[];
+          /** @default true */
+          active?: boolean;
+          steps: {
+            id: string;
+            day: number;
+            time: 'start' | string;
+            /** @enum {string} */
+            kind: 'instructions' | 'checkin';
+            text: string;
+            /** @default [] */
+            quickReplies?: string[];
+            /** @default false */
+            askPhoto?: boolean;
+            /** @default null */
+            templateKey?: string | null;
+          }[];
+          /** @default [] */
+          redFlagRules?: {
+            /** @enum {string} */
+            category:
+              | 'vascular_occlusion'
+              | 'infection'
+              | 'allergic_reaction'
+              | 'severe_pain'
+              | 'neurological'
+              | 'other';
+            keywords: string[];
+          }[];
+          holdingMessage: string;
+          okReply: string;
+          attentionReply: string;
+          photoReply: string;
+          /** @default 10 */
+          ackMinutes?: number;
+          /** @default true */
+          aiTriage?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            key: string;
+            name: string;
+            description: string | null;
+            procedureCategories: string[];
+            productKinds: string[];
+            active: boolean;
+            steps: {
+              id: string;
+              day: number;
+              time: 'start' | string;
+              /** @enum {string} */
+              kind: 'instructions' | 'checkin';
+              text: string;
+              /** @default [] */
+              quickReplies: string[];
+              /** @default false */
+              askPhoto: boolean;
+              /** @default null */
+              templateKey: string | null;
+            }[];
+            redFlagRules: {
+              /** @enum {string} */
+              category:
+                | 'vascular_occlusion'
+                | 'infection'
+                | 'allergic_reaction'
+                | 'severe_pain'
+                | 'neurological'
+                | 'other';
+              keywords: string[];
+            }[];
+            holdingMessage: string;
+            okReply: string;
+            attentionReply: string;
+            photoReply: string;
+            ackMinutes: number;
+            aiTriage: boolean;
+            version: number;
+            archived: boolean;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  careProtocolsInstallDefaults: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              key: string;
+              name: string;
+              description: string | null;
+              procedureCategories: string[];
+              productKinds: string[];
+              active: boolean;
+              steps: {
+                id: string;
+                day: number;
+                time: 'start' | string;
+                /** @enum {string} */
+                kind: 'instructions' | 'checkin';
+                text: string;
+                /** @default [] */
+                quickReplies: string[];
+                /** @default false */
+                askPhoto: boolean;
+                /** @default null */
+                templateKey: string | null;
+              }[];
+              redFlagRules: {
+                /** @enum {string} */
+                category:
+                  | 'vascular_occlusion'
+                  | 'infection'
+                  | 'allergic_reaction'
+                  | 'severe_pain'
+                  | 'neurological'
+                  | 'other';
+                keywords: string[];
+              }[];
+              holdingMessage: string;
+              okReply: string;
+              attentionReply: string;
+              photoReply: string;
+              ackMinutes: number;
+              aiTriage: boolean;
+              version: number;
+              archived: boolean;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+            installed: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  careProtocolsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        protocolId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name?: string;
+          description?: string | null;
+          procedureCategories?: (
+            | 'toxin'
+            | 'filler'
+            | 'biostimulator'
+            | 'skin'
+            | 'thread'
+            | 'peel'
+            | 'laser'
+            | 'consultation'
+            | 'follow_up'
+            | 'other'
+          )[];
+          productKinds?: (
+            'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'skinbooster' | 'anesthetic' | 'other'
+          )[];
+          active?: boolean;
+          steps?: {
+            id: string;
+            day: number;
+            time: 'start' | string;
+            /** @enum {string} */
+            kind: 'instructions' | 'checkin';
+            text: string;
+            /** @default [] */
+            quickReplies?: string[];
+            /** @default false */
+            askPhoto?: boolean;
+            /** @default null */
+            templateKey?: string | null;
+          }[];
+          redFlagRules?: {
+            /** @enum {string} */
+            category:
+              | 'vascular_occlusion'
+              | 'infection'
+              | 'allergic_reaction'
+              | 'severe_pain'
+              | 'neurological'
+              | 'other';
+            keywords: string[];
+          }[];
+          holdingMessage?: string;
+          okReply?: string;
+          attentionReply?: string;
+          photoReply?: string;
+          ackMinutes?: number;
+          aiTriage?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            key: string;
+            name: string;
+            description: string | null;
+            procedureCategories: string[];
+            productKinds: string[];
+            active: boolean;
+            steps: {
+              id: string;
+              day: number;
+              time: 'start' | string;
+              /** @enum {string} */
+              kind: 'instructions' | 'checkin';
+              text: string;
+              /** @default [] */
+              quickReplies: string[];
+              /** @default false */
+              askPhoto: boolean;
+              /** @default null */
+              templateKey: string | null;
+            }[];
+            redFlagRules: {
+              /** @enum {string} */
+              category:
+                | 'vascular_occlusion'
+                | 'infection'
+                | 'allergic_reaction'
+                | 'severe_pain'
+                | 'neurological'
+                | 'other';
+              keywords: string[];
+            }[];
+            holdingMessage: string;
+            okReply: string;
+            attentionReply: string;
+            photoReply: string;
+            ackMinutes: number;
+            aiTriage: boolean;
+            version: number;
+            archived: boolean;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   consentsList: {
     parameters: {
       query?: never;
@@ -6941,6 +9071,2130 @@ export interface operations {
             /** @enum {string} */
             status: 'processing' | 'available' | 'quarantined' | 'rejected';
             contentType: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingAssigneesList: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingChannelDisconnect: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            mode: ('platform' | 'own') | null;
+            status: ('pending' | 'connected' | 'disconnected' | 'error') | null;
+            displayPhoneNumber: string | null;
+            verifiedName: string | null;
+            qualityRating: string | null;
+            messagingLimit: string | null;
+            routingCode: string | null;
+            startLink: string | null;
+            candidateNumbers: {
+              id: string;
+              display: string;
+              name: string | null;
+            }[];
+            connectedAt: string | null;
+            lastError: string | null;
+            platformAvailable: boolean;
+            embeddedSignupAvailable: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingChannelGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            mode: ('platform' | 'own') | null;
+            status: ('pending' | 'connected' | 'disconnected' | 'error') | null;
+            displayPhoneNumber: string | null;
+            verifiedName: string | null;
+            qualityRating: string | null;
+            messagingLimit: string | null;
+            routingCode: string | null;
+            startLink: string | null;
+            candidateNumbers: {
+              id: string;
+              display: string;
+              name: string | null;
+            }[];
+            connectedAt: string | null;
+            lastError: string | null;
+            platformAvailable: boolean;
+            embeddedSignupAvailable: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingChannelSelectNumber: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          phoneNumberId: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            mode: ('platform' | 'own') | null;
+            status: ('pending' | 'connected' | 'disconnected' | 'error') | null;
+            displayPhoneNumber: string | null;
+            verifiedName: string | null;
+            qualityRating: string | null;
+            messagingLimit: string | null;
+            routingCode: string | null;
+            startLink: string | null;
+            candidateNumbers: {
+              id: string;
+              display: string;
+              name: string | null;
+            }[];
+            connectedAt: string | null;
+            lastError: string | null;
+            platformAvailable: boolean;
+            embeddedSignupAvailable: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingChannelSignupComplete: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          code: string;
+          state: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            mode: ('platform' | 'own') | null;
+            status: ('pending' | 'connected' | 'disconnected' | 'error') | null;
+            displayPhoneNumber: string | null;
+            verifiedName: string | null;
+            qualityRating: string | null;
+            messagingLimit: string | null;
+            routingCode: string | null;
+            startLink: string | null;
+            candidateNumbers: {
+              id: string;
+              display: string;
+              name: string | null;
+            }[];
+            connectedAt: string | null;
+            lastError: string | null;
+            platformAvailable: boolean;
+            embeddedSignupAvailable: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingChannelSignupStart: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingChannelUsePlatform: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            mode: ('platform' | 'own') | null;
+            status: ('pending' | 'connected' | 'disconnected' | 'error') | null;
+            displayPhoneNumber: string | null;
+            verifiedName: string | null;
+            qualityRating: string | null;
+            messagingLimit: string | null;
+            routingCode: string | null;
+            startLink: string | null;
+            candidateNumbers: {
+              id: string;
+              display: string;
+              name: string | null;
+            }[];
+            connectedAt: string | null;
+            lastError: string | null;
+            platformAvailable: boolean;
+            embeddedSignupAvailable: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingConversationsAssign: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        conversationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          userId: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            /** @enum {string} */
+            channel: 'whatsapp_own' | 'whatsapp_platform' | 'portal';
+            /** @enum {string} */
+            status: 'open' | 'closed';
+            patient: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            contact: {
+              /** Format: uuid */
+              id: string;
+              name: string | null;
+              phoneHint: string | null;
+              optedOut: boolean;
+            };
+            assignedTo: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            firstContact: boolean;
+            lastMessageAt: string | null;
+            preview: {
+              text: string | null;
+              kind: string;
+              mediaKind: string | null;
+              direction: ('inbound' | 'outbound' | 'internal') | null;
+            } | null;
+            unreadCount: number;
+            awaitingSince: string | null;
+            slaDueAt: string | null;
+            escalationLevel: number;
+            aiHandled: boolean;
+            suggestionReady: boolean;
+            care: {
+              /** Format: uuid */
+              planId: string;
+              day: number | null;
+              /** @enum {string} */
+              alertLevel: 'none' | 'attention' | 'urgent';
+            } | null;
+            alert: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingConversationsClose: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        conversationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            /** @enum {string} */
+            channel: 'whatsapp_own' | 'whatsapp_platform' | 'portal';
+            /** @enum {string} */
+            status: 'open' | 'closed';
+            patient: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            contact: {
+              /** Format: uuid */
+              id: string;
+              name: string | null;
+              phoneHint: string | null;
+              optedOut: boolean;
+            };
+            assignedTo: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            firstContact: boolean;
+            lastMessageAt: string | null;
+            preview: {
+              text: string | null;
+              kind: string;
+              mediaKind: string | null;
+              direction: ('inbound' | 'outbound' | 'internal') | null;
+            } | null;
+            unreadCount: number;
+            awaitingSince: string | null;
+            slaDueAt: string | null;
+            escalationLevel: number;
+            aiHandled: boolean;
+            suggestionReady: boolean;
+            care: {
+              /** Format: uuid */
+              planId: string;
+              day: number | null;
+              /** @enum {string} */
+              alertLevel: 'none' | 'attention' | 'urgent';
+            } | null;
+            alert: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingConversationsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        conversationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            /** @enum {string} */
+            channel: 'whatsapp_own' | 'whatsapp_platform' | 'portal';
+            /** @enum {string} */
+            status: 'open' | 'closed';
+            patient: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            contact: {
+              /** Format: uuid */
+              id: string;
+              name: string | null;
+              phoneHint: string | null;
+              optedOut: boolean;
+            };
+            assignedTo: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            firstContact: boolean;
+            lastMessageAt: string | null;
+            preview: {
+              text: string | null;
+              kind: string;
+              mediaKind: string | null;
+              direction: ('inbound' | 'outbound' | 'internal') | null;
+            } | null;
+            unreadCount: number;
+            awaitingSince: string | null;
+            slaDueAt: string | null;
+            escalationLevel: number;
+            aiHandled: boolean;
+            suggestionReady: boolean;
+            care: {
+              /** Format: uuid */
+              planId: string;
+              day: number | null;
+              /** @enum {string} */
+              alertLevel: 'none' | 'attention' | 'urgent';
+            } | null;
+            alert: boolean;
+            window: {
+              open: boolean;
+              closesAt: string | null;
+            };
+            channelInfo: {
+              mode: ('platform' | 'own') | null;
+              status: string | null;
+              displayPhoneNumber: string | null;
+              billedByPlatform: boolean;
+            };
+            contactPhone: string | null;
+            can: {
+              reply: boolean;
+              assign: boolean;
+              manage: boolean;
+              note: boolean;
+              suggest: boolean;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingConversationsLinkPatient: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        conversationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          patientId: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            /** @enum {string} */
+            channel: 'whatsapp_own' | 'whatsapp_platform' | 'portal';
+            /** @enum {string} */
+            status: 'open' | 'closed';
+            patient: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            contact: {
+              /** Format: uuid */
+              id: string;
+              name: string | null;
+              phoneHint: string | null;
+              optedOut: boolean;
+            };
+            assignedTo: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            firstContact: boolean;
+            lastMessageAt: string | null;
+            preview: {
+              text: string | null;
+              kind: string;
+              mediaKind: string | null;
+              direction: ('inbound' | 'outbound' | 'internal') | null;
+            } | null;
+            unreadCount: number;
+            awaitingSince: string | null;
+            slaDueAt: string | null;
+            escalationLevel: number;
+            aiHandled: boolean;
+            suggestionReady: boolean;
+            care: {
+              /** Format: uuid */
+              planId: string;
+              day: number | null;
+              /** @enum {string} */
+              alertLevel: 'none' | 'attention' | 'urgent';
+            } | null;
+            alert: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingConversationsList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        filter?: 'all' | 'unassigned' | 'mine' | 'waiting' | 'ai_handled' | 'new' | 'care' | 'alerts';
+        status?: 'open' | 'closed' | 'any';
+        q?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              clinicId: string;
+              /** @enum {string} */
+              channel: 'whatsapp_own' | 'whatsapp_platform' | 'portal';
+              /** @enum {string} */
+              status: 'open' | 'closed';
+              patient: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              contact: {
+                /** Format: uuid */
+                id: string;
+                name: string | null;
+                phoneHint: string | null;
+                optedOut: boolean;
+              };
+              assignedTo: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              firstContact: boolean;
+              lastMessageAt: string | null;
+              preview: {
+                text: string | null;
+                kind: string;
+                mediaKind: string | null;
+                direction: ('inbound' | 'outbound' | 'internal') | null;
+              } | null;
+              unreadCount: number;
+              awaitingSince: string | null;
+              slaDueAt: string | null;
+              escalationLevel: number;
+              aiHandled: boolean;
+              suggestionReady: boolean;
+              care: {
+                /** Format: uuid */
+                planId: string;
+                day: number | null;
+                /** @enum {string} */
+                alertLevel: 'none' | 'attention' | 'urgent';
+              } | null;
+              alert: boolean;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingConversationsStart: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          patientId: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            /** @enum {string} */
+            channel: 'whatsapp_own' | 'whatsapp_platform' | 'portal';
+            /** @enum {string} */
+            status: 'open' | 'closed';
+            patient: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            contact: {
+              /** Format: uuid */
+              id: string;
+              name: string | null;
+              phoneHint: string | null;
+              optedOut: boolean;
+            };
+            assignedTo: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            firstContact: boolean;
+            lastMessageAt: string | null;
+            preview: {
+              text: string | null;
+              kind: string;
+              mediaKind: string | null;
+              direction: ('inbound' | 'outbound' | 'internal') | null;
+            } | null;
+            unreadCount: number;
+            awaitingSince: string | null;
+            slaDueAt: string | null;
+            escalationLevel: number;
+            aiHandled: boolean;
+            suggestionReady: boolean;
+            care: {
+              /** Format: uuid */
+              planId: string;
+              day: number | null;
+              /** @enum {string} */
+              alertLevel: 'none' | 'attention' | 'urgent';
+            } | null;
+            alert: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingConversationsRead: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        conversationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingConversationsReopen: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        conversationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            /** @enum {string} */
+            channel: 'whatsapp_own' | 'whatsapp_platform' | 'portal';
+            /** @enum {string} */
+            status: 'open' | 'closed';
+            patient: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            contact: {
+              /** Format: uuid */
+              id: string;
+              name: string | null;
+              phoneHint: string | null;
+              optedOut: boolean;
+            };
+            assignedTo: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            firstContact: boolean;
+            lastMessageAt: string | null;
+            preview: {
+              text: string | null;
+              kind: string;
+              mediaKind: string | null;
+              direction: ('inbound' | 'outbound' | 'internal') | null;
+            } | null;
+            unreadCount: number;
+            awaitingSince: string | null;
+            slaDueAt: string | null;
+            escalationLevel: number;
+            aiHandled: boolean;
+            suggestionReady: boolean;
+            care: {
+              /** Format: uuid */
+              planId: string;
+              day: number | null;
+              /** @enum {string} */
+              alertLevel: 'none' | 'attention' | 'urgent';
+            } | null;
+            alert: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingInboxCounts: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            all: number;
+            unassigned: number;
+            mine: number;
+            waiting: number;
+            aiHandled: number;
+            new: number;
+            care: number;
+            alerts: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingMessagesList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        conversationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              direction: 'inbound' | 'outbound' | 'internal';
+              kind: string;
+              /** @enum {string} */
+              authorType: 'contact' | 'user' | 'auto_rule' | 'care_ai' | 'system';
+              author: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              /** @enum {string} */
+              channel: 'whatsapp' | 'email' | 'portal' | 'internal';
+              text: string | null;
+              systemCode: string | null;
+              systemParams: {
+                [key: string]: string | number | null;
+              };
+              media: {
+                objectId: string | null;
+                kind: string | null;
+                status: string | null;
+                url: string | null;
+                urlExpiresAt: string | null;
+                contentType: string | null;
+              } | null;
+              template: {
+                /** Format: uuid */
+                id: string;
+              } | null;
+              /** @enum {string} */
+              status:
+                'received' | 'queued' | 'sending' | 'sent' | 'delivered' | 'read' | 'failed' | 'cancelled';
+              errorCode: string | null;
+              autoRule: string | null;
+              replyToMessageId: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              sentAt: string | null;
+              deliveredAt: string | null;
+              readAt: string | null;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingMessagesSend: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        conversationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          text?: string;
+          /** Format: uuid */
+          mediaObjectId?: string;
+          template?: {
+            key: string;
+            /** @default [] */
+            params?: string[];
+          };
+          /** Format: uuid */
+          replyToMessageId?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            messageId: string;
+            /** @enum {string} */
+            channel: 'whatsapp' | 'email' | 'portal';
+            status: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingNotesCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        conversationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          text: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            direction: 'inbound' | 'outbound' | 'internal';
+            kind: string;
+            /** @enum {string} */
+            authorType: 'contact' | 'user' | 'auto_rule' | 'care_ai' | 'system';
+            author: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            /** @enum {string} */
+            channel: 'whatsapp' | 'email' | 'portal' | 'internal';
+            text: string | null;
+            systemCode: string | null;
+            systemParams: {
+              [key: string]: string | number | null;
+            };
+            media: {
+              objectId: string | null;
+              kind: string | null;
+              status: string | null;
+              url: string | null;
+              urlExpiresAt: string | null;
+              contentType: string | null;
+            } | null;
+            template: {
+              /** Format: uuid */
+              id: string;
+            } | null;
+            /** @enum {string} */
+            status:
+              'received' | 'queued' | 'sending' | 'sent' | 'delivered' | 'read' | 'failed' | 'cancelled';
+            errorCode: string | null;
+            autoRule: string | null;
+            replyToMessageId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            sentAt: string | null;
+            deliveredAt: string | null;
+            readAt: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingPortalMessages: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+      };
+      header?: never;
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              from: 'patient' | 'clinic';
+              automatic: boolean;
+              text: string | null;
+              media: {
+                kind: string | null;
+                url: string | null;
+              } | null;
+              /** @enum {string} */
+              channel: 'whatsapp' | 'email' | 'portal';
+              /** Format: uuid */
+              clinicId: string;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingPortalSend: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          text: string;
+          clinicId?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            messageId: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingQuickRepliesArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        quickReplyId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          archived: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            clinicId: string | null;
+            title: string;
+            body: string;
+            icon: string | null;
+            position: number;
+            archived: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingQuickRepliesList: {
+    parameters: {
+      query?: {
+        includeArchived?: boolean;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              clinicId: string | null;
+              title: string;
+              body: string;
+              icon: string | null;
+              position: number;
+              archived: boolean;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingQuickRepliesCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          title: string;
+          body: string;
+          icon?: string | null;
+          /** @default 0 */
+          position?: number;
+          /** @default false */
+          allUnits?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            clinicId: string | null;
+            title: string;
+            body: string;
+            icon: string | null;
+            position: number;
+            archived: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingQuickRepliesUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        quickReplyId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          title?: string;
+          body?: string;
+          icon?: string | null;
+          position?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            clinicId: string | null;
+            title: string;
+            body: string;
+            icon: string | null;
+            position: number;
+            archived: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingSettingsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            assignmentMode: 'manual' | 'round_robin' | 'default_user';
+            defaultAssignee: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            slaFirstResponseMinutes: number;
+            slaEscalationMinutes: number;
+            escalationUsers: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
+            openingHours: {
+              mon?: [string, string][];
+              tue?: [string, string][];
+              wed?: [string, string][];
+              thu?: [string, string][];
+              fri?: [string, string][];
+              sat?: [string, string][];
+              sun?: [string, string][];
+            };
+            autoDraft: boolean;
+            outsideHoursAckEnabled: boolean;
+            outsideHoursAckText: string | null;
+            faqs: {
+              id: string;
+              question: string;
+              answer: string;
+              /** @default [] */
+              keywords: string[];
+              /** @default false */
+              autoAnswer: boolean;
+            }[];
+            emergencyPhone: string | null;
+            addressText: string | null;
+            emailFallback: boolean;
+            portalFallback: boolean;
+            updatedAt: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingSettingsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          assignmentMode?: 'manual' | 'round_robin' | 'default_user';
+          defaultAssigneeId?: string | null;
+          slaFirstResponseMinutes?: number;
+          slaEscalationMinutes?: number;
+          escalationUserIds?: string[];
+          openingHours?: {
+            mon?: [string, string][];
+            tue?: [string, string][];
+            wed?: [string, string][];
+            thu?: [string, string][];
+            fri?: [string, string][];
+            sat?: [string, string][];
+            sun?: [string, string][];
+          };
+          autoDraft?: boolean;
+          outsideHoursAckEnabled?: boolean;
+          outsideHoursAckText?: string | null;
+          faqs?: {
+            id: string;
+            question: string;
+            answer: string;
+            /** @default [] */
+            keywords?: string[];
+            /** @default false */
+            autoAnswer?: boolean;
+          }[];
+          emergencyPhone?: string | null;
+          addressText?: string | null;
+          emailFallback?: boolean;
+          portalFallback?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            assignmentMode: 'manual' | 'round_robin' | 'default_user';
+            defaultAssignee: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            slaFirstResponseMinutes: number;
+            slaEscalationMinutes: number;
+            escalationUsers: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
+            openingHours: {
+              mon?: [string, string][];
+              tue?: [string, string][];
+              wed?: [string, string][];
+              thu?: [string, string][];
+              fri?: [string, string][];
+              sat?: [string, string][];
+              sun?: [string, string][];
+            };
+            autoDraft: boolean;
+            outsideHoursAckEnabled: boolean;
+            outsideHoursAckText: string | null;
+            faqs: {
+              id: string;
+              question: string;
+              answer: string;
+              /** @default [] */
+              keywords: string[];
+              /** @default false */
+              autoAnswer: boolean;
+            }[];
+            emergencyPhone: string | null;
+            addressText: string | null;
+            emailFallback: boolean;
+            portalFallback: boolean;
+            updatedAt: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingSuggestionsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        conversationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            conversationId: string;
+            /** @enum {string} */
+            status: 'ready' | 'sent' | 'dismissed' | 'superseded';
+            text: string | null;
+            intent: string | null;
+            proposals: {
+              id: string;
+              actionId: string;
+              summary: string;
+              effects: string[];
+              input: unknown;
+              rationale: string;
+              /** @enum {string} */
+              status: 'pending' | 'executed' | 'rejected' | 'failed';
+              errorCode: string | null;
+            }[];
+            requestedBy: string | null;
+            cost: {
+              amountCents: number;
+              currency: string;
+            };
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingSuggestionsDecide: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        suggestionId: string;
+        proposalId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          decision: 'confirm' | 'reject';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            status: 'executed' | 'rejected' | 'failed';
+            errorCode: string | null;
+            result: unknown;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingSuggestionsDismiss: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        suggestionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingSuggestionsLatest: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        conversationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            suggestion: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              conversationId: string;
+              /** @enum {string} */
+              status: 'ready' | 'sent' | 'dismissed' | 'superseded';
+              text: string | null;
+              intent: string | null;
+              proposals: {
+                id: string;
+                actionId: string;
+                summary: string;
+                effects: string[];
+                input: unknown;
+                rationale: string;
+                /** @enum {string} */
+                status: 'pending' | 'executed' | 'rejected' | 'failed';
+                errorCode: string | null;
+              }[];
+              requestedBy: string | null;
+              cost: {
+                amountCents: number;
+                currency: string;
+              };
+              /** Format: date-time */
+              createdAt: string;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingSuggestionsSend: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        suggestionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          text?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            messageId: string;
+            /** @enum {string} */
+            channel: 'whatsapp' | 'email' | 'portal';
+            edited: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingTemplatesArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        templateId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            key: string;
+            name: string;
+            language: string;
+            /** @enum {string} */
+            category: 'marketing' | 'utility' | 'authentication';
+            bodyText: string;
+            headerText: string | null;
+            footerText: string | null;
+            paramCount: number;
+            /** @enum {string} */
+            status: 'draft' | 'pending' | 'approved' | 'rejected' | 'paused' | 'disabled';
+            rejectionReason: string | null;
+            /** @enum {string} */
+            owner: 'platform' | 'clinic';
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingTemplatesList: {
+    parameters: {
+      query?: {
+        status?: 'draft' | 'pending' | 'approved' | 'rejected' | 'paused' | 'disabled';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              key: string;
+              name: string;
+              language: string;
+              /** @enum {string} */
+              category: 'marketing' | 'utility' | 'authentication';
+              bodyText: string;
+              headerText: string | null;
+              footerText: string | null;
+              paramCount: number;
+              /** @enum {string} */
+              status: 'draft' | 'pending' | 'approved' | 'rejected' | 'paused' | 'disabled';
+              rejectionReason: string | null;
+              /** @enum {string} */
+              owner: 'platform' | 'clinic';
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingTemplatesCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          key: string;
+          name: string;
+          language: string;
+          /** @enum {string} */
+          category: 'marketing' | 'utility' | 'authentication';
+          bodyText: string;
+          headerText?: string | null;
+          footerText?: string | null;
+          /** @default [] */
+          buttons?: {
+            /** @enum {string} */
+            type: 'QUICK_REPLY' | 'URL';
+            text: string;
+            /** Format: uri */
+            url?: string;
+          }[];
+          /** @default false */
+          submit?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            key: string;
+            name: string;
+            language: string;
+            /** @enum {string} */
+            category: 'marketing' | 'utility' | 'authentication';
+            bodyText: string;
+            headerText: string | null;
+            footerText: string | null;
+            paramCount: number;
+            /** @enum {string} */
+            status: 'draft' | 'pending' | 'approved' | 'rejected' | 'paused' | 'disabled';
+            rejectionReason: string | null;
+            /** @enum {string} */
+            owner: 'platform' | 'clinic';
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingTemplatesSubmit: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        templateId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            key: string;
+            name: string;
+            language: string;
+            /** @enum {string} */
+            category: 'marketing' | 'utility' | 'authentication';
+            bodyText: string;
+            headerText: string | null;
+            footerText: string | null;
+            paramCount: number;
+            /** @enum {string} */
+            status: 'draft' | 'pending' | 'approved' | 'rejected' | 'paused' | 'disabled';
+            rejectionReason: string | null;
+            /** @enum {string} */
+            owner: 'platform' | 'clinic';
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingTemplatesSync: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              key: string;
+              name: string;
+              language: string;
+              /** @enum {string} */
+              category: 'marketing' | 'utility' | 'authentication';
+              bodyText: string;
+              headerText: string | null;
+              footerText: string | null;
+              paramCount: number;
+              /** @enum {string} */
+              status: 'draft' | 'pending' | 'approved' | 'rejected' | 'paused' | 'disabled';
+              rejectionReason: string | null;
+              /** @enum {string} */
+              owner: 'platform' | 'clinic';
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+            updated: number;
+            created: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingUnroutedList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              phoneHint: string | null;
+              profileName: string | null;
+              text: string | null;
+              /** Format: date-time */
+              receivedAt: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingUnroutedRoute: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        unroutedId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          clinicId: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            conversationId: string;
           };
         };
       };
@@ -8920,6 +13174,47 @@ export interface operations {
             }[];
             /** Format: date-time */
             createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  patientsMediaSend: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          mediaId: string;
+          note?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            messageId: string;
+            /** @enum {string} */
+            channel: 'whatsapp' | 'email' | 'portal';
+            /** @enum {string} */
+            status: 'queued' | 'sent';
           };
         };
       };
