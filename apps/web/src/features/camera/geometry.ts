@@ -11,7 +11,11 @@ export const IRIS_DIAMETER_MM = 11.7;
  */
 export const DEFAULT_DIAGONAL_FOV_DEG = 78;
 
-export function focalLengthPx(width: number, height: number, diagonalFovDeg = DEFAULT_DIAGONAL_FOV_DEG): number {
+export function focalLengthPx(
+  width: number,
+  height: number,
+  diagonalFovDeg = DEFAULT_DIAGONAL_FOV_DEG,
+): number {
   return Math.hypot(width, height) / 2 / Math.tan((diagonalFovDeg * Math.PI) / 360);
 }
 
@@ -43,7 +47,10 @@ export function distanceFromIrisCm(
 ): number | null {
   if (landmarkCount < 478 || width <= 0 || height <= 0) return null;
   // The larger iris belongs to the eye facing the camera (less foreshortened).
-  const d = Math.max(irisDiameterPx(lm, IRIS_LEFT, width, height), irisDiameterPx(lm, IRIS_RIGHT, width, height));
+  const d = Math.max(
+    irisDiameterPx(lm, IRIS_LEFT, width, height),
+    irisDiameterPx(lm, IRIS_RIGHT, width, height),
+  );
   if (d < 2) return null;
   return (focalLengthPx(width, height, diagonalFovDeg) * IRIS_DIAMETER_MM) / d / 10;
 }

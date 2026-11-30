@@ -66,7 +66,13 @@ export {
   type CameraGuidanceKey,
 } from './stream';
 export { PerformanceGovernor, GOVERNOR, reducedSize, type PerformanceLevel } from './governor';
-export { loadFaceTracker, ModelIntegrityError, type FaceTracker, type RunningMode, type Delegate } from './landmarker';
+export {
+  loadFaceTracker,
+  ModelIntegrityError,
+  type FaceTracker,
+  type RunningMode,
+  type Delegate,
+} from './landmarker';
 export {
   FaceTrackingSession,
   startVideoFrameLoop,
@@ -75,5 +81,11 @@ export {
   type FaceTrackingSessionOptions,
 } from './session';
 export { canonicalFaceMesh, type CanonicalFaceMesh } from './mesh/canonicalFace';
-export { MEDIAPIPE_VERSION, FACE_LANDMARKER_SHA256, VENDOR_FILES, vendorUrl, type VendorFile } from './mediapipeAssets';
+export {
+  MEDIAPIPE_VERSION,
+  FACE_LANDMARKER_SHA256,
+  VENDOR_FILES,
+  vendorUrl,
+  type VendorFile,
+} from './mediapipeAssets';
 export { CameraProblem, type CameraProblemProps } from './CameraProblem';

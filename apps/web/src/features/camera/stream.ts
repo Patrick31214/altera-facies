@@ -8,7 +8,12 @@ export type CameraPurpose = 'ar' | 'still';
 
 export function videoConstraints(purpose: CameraPurpose): MediaTrackConstraints {
   if (purpose === 'ar') {
-    return { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 60 } };
+    return {
+      facingMode: 'user',
+      width: { ideal: 1280 },
+      height: { ideal: 720 },
+      frameRate: { ideal: 30, max: 60 },
+    };
   }
   // Very high ideals make every browser pick the camera's largest mode (orientation is applied by the browser).
   return { facingMode: 'user', width: { ideal: 4096 }, height: { ideal: 4096 }, frameRate: { ideal: 30 } };
@@ -163,9 +168,24 @@ export function cameraGuidance(kind: CameraErrorKind, platform: PlatformInfo): C
 }
 
 /** Opens the front camera, stepping down the constraint ladder only when the constraints themselves fail. */
+/** Whether the page's Permissions-Policy allows the camera (null when the browser cannot tell). */
+export function cameraAllowedByPolicy(): boolean | null {
+  const doc = document as Document & {
+    permissionsPolicy?: { allowsFeature(feature: string): boolean };
+    featurePolicy?: { allowsFeature(feature: string): boolean };
+  };
+  const policy = doc.permissionsPolicy ?? doc.featurePolicy;
+  return policy ? policy.allowsFeature('camera') : null;
+}
+
 export async function openFrontCamera(purpose: CameraPurpose, platform: PlatformInfo): Promise<MediaStream> {
-  if (!platform.isSecureContext) throw Object.assign(new Error('insecure context'), { name: 'InsecureContextError' });
-  if (!platform.hasMediaDevices) throw Object.assign(new Error('no mediaDevices'), { name: 'UnsupportedError' });
+  if (!platform.isSecureContext)
+    throw Object.assign(new Error('insecure context'), { name: 'InsecureContextError' });
+  if (!platform.hasMediaDevices)
+    throw Object.assign(new Error('no mediaDevices'), { name: 'UnsupportedError' });
+  if (cameraAllowedByPolicy() === false) {
+    throw Object.assign(new Error('camera blocked by permissions policy'), { name: 'NotAllowedError' });
+  }
   let lastError: unknown = null;
   for (const video of constraintLadder(purpose)) {
     try {

@@ -96,21 +96,20 @@ export class FaceTrackingSession {
   private abort = new AbortController();
   private reducedCanvas: HTMLCanvasElement | null = null;
   private reducedCtx: CanvasRenderingContext2D | null = null;
-  private readonly platform: PlatformInfo;
+  private platform: PlatformInfo | null = null;
+  private listening = false;
   private cpuRetried = false;
   private openSeq = 0;
 
-  constructor(private readonly options: FaceTrackingSessionOptions) {
-    this.platform = currentPlatform();
-    document.addEventListener('visibilitychange', this.onVisibility);
-    window.addEventListener('pagehide', this.onPageHide);
-  }
+  /** Side-effect free (safe during server rendering); `attach` wires the page. */
+  constructor(private readonly options: FaceTrackingSessionOptions) {}
 
   get current(): SessionState {
     return this.state;
   }
 
   get platformInfo(): PlatformInfo {
+    this.platform ??= currentPlatform();
     return this.platform;
   }
 
@@ -125,6 +124,11 @@ export class FaceTrackingSession {
 
   attach(video: HTMLVideoElement): void {
     this.video = video;
+    if (!this.listening) {
+      this.listening = true;
+      document.addEventListener('visibilitychange', this.onVisibility);
+      window.addEventListener('pagehide', this.onPageHide);
+    }
     video.muted = true;
     video.playsInline = true;
     video.setAttribute('playsinline', '');
@@ -153,8 +157,11 @@ export class FaceTrackingSession {
     this.closeCamera('idle');
     this.tracker?.close();
     this.tracker = null;
-    document.removeEventListener('visibilitychange', this.onVisibility);
-    window.removeEventListener('pagehide', this.onPageHide);
+    if (this.listening) {
+      this.listening = false;
+      document.removeEventListener('visibilitychange', this.onVisibility);
+      window.removeEventListener('pagehide', this.onPageHide);
+    }
   }
 
   private ensureTracker(): void {
@@ -191,7 +198,7 @@ export class FaceTrackingSession {
     this.set({ phase: 'starting', error: null });
     let stream: MediaStream;
     try {
-      stream = await openFrontCamera(this.options.purpose, this.platform);
+      stream = await openFrontCamera(this.options.purpose, this.platformInfo);
     } catch (error) {
       if (seq !== this.openSeq || this.disposed) return;
       this.set({ phase: 'error', error: classifyCameraError(error) });
@@ -270,7 +277,8 @@ export class FaceTrackingSession {
     if (!video) return;
     const w = video.videoWidth;
     const h = video.videoHeight;
-    if (w !== this.state.videoWidth || h !== this.state.videoHeight) this.set({ videoWidth: w, videoHeight: h });
+    if (w !== this.state.videoWidth || h !== this.state.videoHeight)
+      this.set({ videoWidth: w, videoHeight: h });
     const tracker = this.tracker;
     let detected = false;
     if (tracker && w > 0 && h > 0 && this.governor.shouldDetect()) {
@@ -283,7 +291,8 @@ export class FaceTrackingSession {
         this.frame.hasFace = false;
         this.recoverTracker(tracker);
       }
-      if (detected && this.governor.record(performance.now() - t0, nowMs)) this.set({ level: this.governor.level });
+      if (detected && this.governor.record(performance.now() - t0, nowMs))
+        this.set({ level: this.governor.level });
     }
     this.options.onFrame(this.frame, detected, nowMs);
   };

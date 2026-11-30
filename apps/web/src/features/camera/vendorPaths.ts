@@ -32,7 +32,10 @@ export function vendorSourceCandidates(file: VendorFile): string[] {
       ];
     case 'face_landmarker.task':
       return [
-        path.join(process.cwd(), '../../services/face-engine/src/face_engine/data/mediapipe/face_landmarker.task'),
+        path.join(
+          process.cwd(),
+          '../../services/face-engine/src/face_engine/data/mediapipe/face_landmarker.task',
+        ),
       ];
   }
 }

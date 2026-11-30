@@ -29,7 +29,10 @@ export function canonicalFaceMesh(): CanonicalFaceMesh {
   if (cached) return cached;
   const triangles = decodeUint16(CANONICAL_FACE_TRIANGLES_B64);
   const packedUv = decodeUint16(CANONICAL_FACE_UVS_B64);
-  if (triangles.length !== CANONICAL_FACE_TRIANGLE_COUNT * 3 || packedUv.length !== CANONICAL_FACE_VERTEX_COUNT * 2) {
+  if (
+    triangles.length !== CANONICAL_FACE_TRIANGLE_COUNT * 3 ||
+    packedUv.length !== CANONICAL_FACE_VERTEX_COUNT * 2
+  ) {
     throw new Error('canonical face mesh: corrupted asset');
   }
   const uvs = new Float32Array(packedUv.length);

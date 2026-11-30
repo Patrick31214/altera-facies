@@ -22,7 +22,10 @@ const ANDROID_CHROME =
 const DESKTOP_CHROME =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 
-const platform = (userAgent: string, extra: Partial<{ standalone: boolean; maxTouchPoints: number }> = {}): PlatformInfo =>
+const platform = (
+  userAgent: string,
+  extra: Partial<{ standalone: boolean; maxTouchPoints: number }> = {},
+): PlatformInfo =>
   detectPlatform({
     userAgent,
     maxTouchPoints: extra.maxTouchPoints ?? 0,
@@ -33,7 +36,11 @@ const platform = (userAgent: string, extra: Partial<{ standalone: boolean; maxTo
 
 describe('constraints', () => {
   it('prefers 1280×720 for the AR mirror and the maximum for stills, always the front camera', () => {
-    expect(videoConstraints('ar')).toMatchObject({ facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } });
+    expect(videoConstraints('ar')).toMatchObject({
+      facingMode: 'user',
+      width: { ideal: 1280 },
+      height: { ideal: 720 },
+    });
     expect(videoConstraints('still')).toMatchObject({ facingMode: 'user', width: { ideal: 4096 } });
     expect(constraintLadder('ar')).toHaveLength(3);
     expect(constraintLadder('still').at(-1)).toEqual({});
@@ -44,7 +51,9 @@ describe('classifyCameraError', () => {
   it('maps browser error names', () => {
     expect(classifyCameraError(err('NotAllowedError'))).toBe('denied');
     expect(classifyCameraError(err('PermissionDeniedError'))).toBe('denied');
-    expect(classifyCameraError(err('NotAllowedError', 'Permission denied by permissions policy'))).toBe('blocked_by_policy');
+    expect(classifyCameraError(err('NotAllowedError', 'Permission denied by permissions policy'))).toBe(
+      'blocked_by_policy',
+    );
     expect(classifyCameraError(err('NotFoundError'))).toBe('not_found');
     expect(classifyCameraError(err('OverconstrainedError'))).toBe('not_found');
     expect(classifyCameraError(err('NotReadableError'))).toBe('in_use');
@@ -60,10 +69,17 @@ describe('classifyCameraError', () => {
 describe('platform detection', () => {
   it('recognises iOS Safari, iPadOS with a desktop UA, other iOS browsers and in-app browsers', () => {
     expect(platform(IPHONE_SAFARI)).toMatchObject({ isIOS: true, isIOSSafari: true, isInAppBrowser: false });
-    expect(platform(IPAD_DESKTOP_UA, { maxTouchPoints: 5 })).toMatchObject({ isIOS: true, isIOSSafari: true });
+    expect(platform(IPAD_DESKTOP_UA, { maxTouchPoints: 5 })).toMatchObject({
+      isIOS: true,
+      isIOSSafari: true,
+    });
     expect(platform(IPAD_DESKTOP_UA)).toMatchObject({ isIOS: false });
     expect(platform(IPHONE_CHROME)).toMatchObject({ isIOS: true, isIOSSafari: false });
-    expect(platform(IPHONE_INSTAGRAM)).toMatchObject({ isIOS: true, isIOSSafari: false, isInAppBrowser: true });
+    expect(platform(IPHONE_INSTAGRAM)).toMatchObject({
+      isIOS: true,
+      isIOSSafari: false,
+      isInAppBrowser: true,
+    });
     expect(platform(ANDROID_CHROME)).toMatchObject({ isAndroid: true, isIOS: false });
   });
 });
@@ -96,7 +112,9 @@ describe('camera guidance', () => {
   });
 
   it('in-app browsers are told to open a real browser', () => {
-    expect(cameraGuidance('unsupported', platform(IPHONE_INSTAGRAM)).steps).toEqual(['camera.fix.openInBrowser']);
+    expect(cameraGuidance('unsupported', platform(IPHONE_INSTAGRAM)).steps).toEqual([
+      'camera.fix.openInBrowser',
+    ]);
     expect(cameraGuidance('unsupported', platform(DESKTOP_CHROME)).steps).toEqual([]);
   });
 

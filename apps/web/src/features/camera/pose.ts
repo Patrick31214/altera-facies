@@ -56,7 +56,11 @@ export function poseFromMatrix(m: ArrayLike<number>): HeadPose {
 }
 
 /** Builds a column-major matrix from a pose (and optional uniform scale and translation); the inverse of poseFromMatrix. */
-export function matrixFromPose(pose: HeadPose, scale = 1, translation: readonly [number, number, number] = [0, 0, -40]): Float32Array {
+export function matrixFromPose(
+  pose: HeadPose,
+  scale = 1,
+  translation: readonly [number, number, number] = [0, 0, -40],
+): Float32Array {
   const a = pose.yawDeg / DEG;
   const b = -pose.pitchDeg / DEG;
   const c = -pose.rollDeg / DEG;
@@ -75,7 +79,8 @@ export function matrixFromPose(pose: HeadPose, scale = 1, translation: readonly 
   };
   const r = mul(mul(ry, rx), rz); // row-major
   const m = new Float32Array(16);
-  for (let row = 0; row < 3; row++) for (let col = 0; col < 3; col++) m[col * 4 + row] = (r[row * 3 + col] ?? 0) * scale;
+  for (let row = 0; row < 3; row++)
+    for (let col = 0; col < 3; col++) m[col * 4 + row] = (r[row * 3 + col] ?? 0) * scale;
   m[12] = translation[0];
   m[13] = translation[1];
   m[14] = translation[2];

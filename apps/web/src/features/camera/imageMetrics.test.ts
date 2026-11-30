@@ -36,14 +36,20 @@ function verdictOf(fn: (x: number, y: number) => [number, number, number]) {
 }
 
 /** Skin-like texture with natural variation around a base level. */
-const skin = (base: number) => (x: number, y: number): [number, number, number] => {
-  const v = base + ((x * 7 + y * 13) % 21) - 10;
-  return [Math.min(255, v + 25), v, Math.max(0, v - 20)];
-};
+const skin =
+  (base: number) =>
+  (x: number, y: number): [number, number, number] => {
+    const v = base + ((x * 7 + y * 13) % 21) - 10;
+    return [Math.min(255, v + 25), v, Math.max(0, v - 20)];
+  };
 
 describe('luma', () => {
   it('uses Rec. 709 weights', () => {
-    const l = rgbaToLuma(new Uint8Array([255, 255, 255, 255, 255, 0, 0, 255, 0, 255, 0, 255]), 3, new Uint8Array(3));
+    const l = rgbaToLuma(
+      new Uint8Array([255, 255, 255, 255, 255, 0, 0, 255, 0, 255, 0, 255]),
+      3,
+      new Uint8Array(3),
+    );
     expect(l[0]).toBe(255);
     expect(l[1]).toBe(53); // (255 × 54) >> 8
     expect(l[2]).toBe(182);
@@ -82,7 +88,11 @@ describe('light check', () => {
   });
 
   it('balance of the two halves', () => {
-    const b = halfMeans(luma((x) => (x < N / 2 ? [60, 60, 60] : [180, 180, 180])), N, N);
+    const b = halfMeans(
+      luma((x) => (x < N / 2 ? [60, 60, 60] : [180, 180, 180])),
+      N,
+      N,
+    );
     expect(b.left).toBeCloseTo(60, 0);
     expect(b.right).toBeCloseTo(180, 0);
   });

@@ -70,7 +70,11 @@ function headersFor(file: VendorFile, info: FileInfo, versioned: boolean): Heade
   });
 }
 
-async function serve(request: Request, params: Promise<{ file: string }>, withBody: boolean): Promise<Response> {
+async function serve(
+  request: Request,
+  params: Promise<{ file: string }>,
+  withBody: boolean,
+): Promise<Response> {
   const { file } = await params;
   if (!isVendorFile(file)) return new Response('Not found', { status: 404 });
   let info: FileInfo;

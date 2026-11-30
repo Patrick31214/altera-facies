@@ -15,7 +15,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const SOURCE_RELATIVE_PATH = 'services/face-engine/src/face_engine/data/mediapipe_canonical_face_model.obj';
+export const SOURCE_RELATIVE_PATH =
+  'services/face-engine/src/face_engine/data/mediapipe_canonical_face_model.obj';
 export const OUTPUT_FILE = 'canonicalFaceMesh.generated.ts';
 
 export interface ParsedCanonicalFace {
@@ -50,7 +51,8 @@ export function parseCanonicalFaceObj(text: string): ParsedCanonicalFace {
   const triangles = new Uint16Array(faces.length * 3);
   faces.forEach((face, f) => {
     face.forEach(([v, t], k) => {
-      if (v < 0 || v >= vertexCount || t < 0 || t >= texcoords.length) throw new Error('canonical face: bad index');
+      if (v < 0 || v >= vertexCount || t < 0 || t >= texcoords.length)
+        throw new Error('canonical face: bad index');
       const known = uvIndex[v] ?? -1;
       if (known !== -1 && known !== t) throw new Error(`canonical face: vertex ${v} has two UVs (seam)`);
       uvIndex[v] = t;

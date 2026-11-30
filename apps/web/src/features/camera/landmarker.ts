@@ -14,7 +14,13 @@ export interface FaceTracker {
   readonly delegate: Delegate;
   readonly mode: RunningMode;
   /** Detects into `out` (VIDEO mode: timestamps must increase). Returns whether a face was found. */
-  detect(source: TexImageSource, timestampMs: number, out: FaceFrame, imageWidth: number, imageHeight: number): boolean;
+  detect(
+    source: TexImageSource,
+    timestampMs: number,
+    out: FaceFrame,
+    imageWidth: number,
+    imageHeight: number,
+  ): boolean;
   close(): void;
 }
 

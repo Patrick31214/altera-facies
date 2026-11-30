@@ -62,10 +62,20 @@ export function lightMetrics(hist: ArrayLike<number>): LightMetrics {
 export type LightVerdict = 'ok' | 'too_dark' | 'too_bright';
 
 /** Thresholds for a face crop: well exposed skin sits around 100–190 in sRGB luma. */
-export const LIGHT_LIMITS = { minMean: 75, maxMean: 205, minP95: 115, maxClippedHigh: 0.06, maxClippedLow: 0.12 } as const;
+export const LIGHT_LIMITS = {
+  minMean: 75,
+  maxMean: 205,
+  minP95: 115,
+  maxClippedHigh: 0.06,
+  maxClippedLow: 0.12,
+} as const;
 
 export function lightVerdict(m: LightMetrics): LightVerdict {
-  if (m.mean < LIGHT_LIMITS.minMean || m.p95 < LIGHT_LIMITS.minP95 || m.clippedLow > LIGHT_LIMITS.maxClippedLow) {
+  if (
+    m.mean < LIGHT_LIMITS.minMean ||
+    m.p95 < LIGHT_LIMITS.minP95 ||
+    m.clippedLow > LIGHT_LIMITS.maxClippedLow
+  ) {
     return 'too_dark';
   }
   if (m.mean > LIGHT_LIMITS.maxMean || m.clippedHigh > LIGHT_LIMITS.maxClippedHigh) return 'too_bright';
@@ -73,7 +83,11 @@ export function lightVerdict(m: LightMetrics): LightVerdict {
 }
 
 /** Mean luma of the left and right halves (lighting balance, recorded with standardized photos). */
-export function halfMeans(luma: ArrayLike<number>, width: number, height: number): { left: number; right: number } {
+export function halfMeans(
+  luma: ArrayLike<number>,
+  width: number,
+  height: number,
+): { left: number; right: number } {
   let l = 0;
   let r = 0;
   const half = width >> 1;
@@ -100,7 +114,11 @@ export function laplacianVariance(luma: ArrayLike<number>, width: number, height
     for (let x = 1; x < width - 1; x++) {
       const i = row + x;
       const lap =
-        (luma[i - 1] ?? 0) + (luma[i + 1] ?? 0) + (luma[i - width] ?? 0) + (luma[i + width] ?? 0) - 4 * (luma[i] ?? 0);
+        (luma[i - 1] ?? 0) +
+        (luma[i + 1] ?? 0) +
+        (luma[i - width] ?? 0) +
+        (luma[i + width] ?? 0) -
+        4 * (luma[i] ?? 0);
       sum += lap;
       sumSq += lap * lap;
       n++;

@@ -43,7 +43,8 @@ export class PerformanceGovernor {
 
   /** Records one detection's duration; returns true when the level changed. */
   record(durationMs: number, nowMs: number): boolean {
-    this.averageMs = this.averageMs === 0 ? durationMs : this.averageMs + (durationMs - this.averageMs) * GOVERNOR.alpha;
+    this.averageMs =
+      this.averageMs === 0 ? durationMs : this.averageMs + (durationMs - this.averageMs) * GOVERNOR.alpha;
     if (this.averageMs > GOVERNOR.slowMs) {
       this.fastSince = null;
       this.slowSince ??= nowMs;
@@ -72,7 +73,11 @@ export class PerformanceGovernor {
 }
 
 /** Size of the downscaled detection frame for a camera frame of width × height. */
-export function reducedSize(width: number, height: number, longSide: number = GOVERNOR.reducedLongSide): [number, number] {
+export function reducedSize(
+  width: number,
+  height: number,
+  longSide: number = GOVERNOR.reducedLongSide,
+): [number, number] {
   const scale = Math.min(1, longSide / Math.max(width, height, 1));
   return [Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale))];
 }

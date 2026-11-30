@@ -114,5 +114,8 @@ export function blendshapeRecord(values: ArrayLike<number>): Record<string, numb
 
 /** Landmark i in image pixels. */
 export function landmarkPx(frame: FaceFrame, i: number): [number, number] {
-  return [(frame.landmarks[i * 3] ?? 0) * frame.imageWidth, (frame.landmarks[i * 3 + 1] ?? 0) * frame.imageHeight];
+  return [
+    (frame.landmarks[i * 3] ?? 0) * frame.imageWidth,
+    (frame.landmarks[i * 3 + 1] ?? 0) * frame.imageHeight,
+  ];
 }

@@ -2,10 +2,26 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { BLENDSHAPE_COUNT, BLENDSHAPE_NAMES, blendshapeIndex, blendshapeRecord } from './faceFrame';
-import { eyesOpen, isNeutral, maxExpressionCoefficient, NEUTRAL_THRESHOLD, BLINK_THRESHOLD } from './expression';
+import {
+  eyesOpen,
+  isNeutral,
+  maxExpressionCoefficient,
+  NEUTRAL_THRESHOLD,
+  BLINK_THRESHOLD,
+} from './expression';
 import { GOVERNOR, PerformanceGovernor, reducedSize } from './governor';
-import { FACE_LANDMARKER_SHA256, MEDIAPIPE_VERSION, VENDOR_FILES, isVendorFile, vendorUrl } from './mediapipeAssets';
-import { buildCanonicalFaceModule, parseCanonicalFaceObj, SOURCE_RELATIVE_PATH } from './mesh/generateCanonicalFace';
+import {
+  FACE_LANDMARKER_SHA256,
+  MEDIAPIPE_VERSION,
+  VENDOR_FILES,
+  isVendorFile,
+  vendorUrl,
+} from './mediapipeAssets';
+import {
+  buildCanonicalFaceModule,
+  parseCanonicalFaceObj,
+  SOURCE_RELATIVE_PATH,
+} from './mesh/generateCanonicalFace';
 import { canonicalFaceMesh } from './mesh/canonicalFace';
 import { vendorSourceCandidates } from './vendorPaths';
 
@@ -23,12 +39,18 @@ describe('blend shapes', () => {
 });
 
 describe('neutral expression (parity with the iOS scan)', () => {
-  const ios = readFileSync(path.join(REPO, 'apps/ios/Packages/FaceScan/Sources/FaceScan/Guidance/ScanGuidance.swift'), 'utf8');
+  const ios = readFileSync(
+    path.join(REPO, 'apps/ios/Packages/FaceScan/Sources/FaceScan/Guidance/ScanGuidance.swift'),
+    'utf8',
+  );
 
   it('uses the iOS thresholds and ignored shapes', () => {
     expect(Number(/neutralThreshold: Float = ([\d.]+)/.exec(ios)?.[1])).toBe(NEUTRAL_THRESHOLD);
     expect(Number(/blinkThreshold: Float = ([\d.]+)/.exec(ios)?.[1])).toBe(BLINK_THRESHOLD);
-    const ignored = /ignored: Set<String> = \[([\s\S]*?)\]/.exec(ios)?.[1]?.match(/"(\w+)"/g)?.map((s) => s.slice(1, -1));
+    const ignored = /ignored: Set<String> = \[([\s\S]*?)\]/
+      .exec(ios)?.[1]
+      ?.match(/"(\w+)"/g)
+      ?.map((s) => s.slice(1, -1));
     expect(ignored).toHaveLength(10);
     const shapes = new Float32Array(52);
     for (const name of ignored ?? []) {
@@ -84,16 +106,24 @@ describe('performance governor', () => {
 
 describe('self-hosted MediaPipe', () => {
   it('pins the installed @mediapipe/tasks-vision version', () => {
-    const pkg = JSON.parse(readFileSync(path.join(WEB, 'package.json'), 'utf8')) as { dependencies: Record<string, string> };
+    const pkg = JSON.parse(readFileSync(path.join(WEB, 'package.json'), 'utf8')) as {
+      dependencies: Record<string, string>;
+    };
     expect(pkg.dependencies['@mediapipe/tasks-vision']).toBe(MEDIAPIPE_VERSION);
   });
 
   it('allow-lists only the runtime and the model, with versioned URLs', () => {
-    expect(Object.keys(VENDOR_FILES).sort()).toEqual(['face_landmarker.task', 'vision_wasm_internal.js', 'vision_wasm_internal.wasm']);
+    expect(Object.keys(VENDOR_FILES).sort()).toEqual([
+      'face_landmarker.task',
+      'vision_wasm_internal.js',
+      'vision_wasm_internal.wasm',
+    ]);
     expect(VENDOR_FILES['vision_wasm_internal.wasm'].contentType).toBe('application/wasm');
     expect(isVendorFile('../../etc/passwd')).toBe(false);
     expect(isVendorFile('toString')).toBe(false);
-    expect(vendorUrl('vision_wasm_internal.js')).toBe(`/vendor/mediapipe/vision_wasm_internal.js?v=${MEDIAPIPE_VERSION}`);
+    expect(vendorUrl('vision_wasm_internal.js')).toBe(
+      `/vendor/mediapipe/vision_wasm_internal.js?v=${MEDIAPIPE_VERSION}`,
+    );
     expect(vendorUrl('face_landmarker.task')).toContain(FACE_LANDMARKER_SHA256.slice(0, 16));
   });
 
@@ -104,7 +134,9 @@ describe('self-hosted MediaPipe', () => {
       for (const file of Object.keys(VENDOR_FILES) as (keyof typeof VENDOR_FILES)[]) {
         const candidates = vendorSourceCandidates(file);
         if (file !== 'face_landmarker.task') {
-          expect(candidates.some((c) => c.includes(`@mediapipe+tasks-vision@${MEDIAPIPE_VERSION}/`))).toBe(true);
+          expect(candidates.some((c) => c.includes(`@mediapipe+tasks-vision@${MEDIAPIPE_VERSION}/`))).toBe(
+            true,
+          );
         }
         expect(candidates.some((c) => existsSync(c))).toBe(true);
       }
@@ -118,7 +150,10 @@ describe('canonical face mesh asset', () => {
   const objText = readFileSync(path.join(REPO, SOURCE_RELATIVE_PATH), 'utf8');
 
   it('the committed module is up to date with the face engine’s OBJ', () => {
-    const committed = readFileSync(path.join(import.meta.dirname, 'mesh/canonicalFaceMesh.generated.ts'), 'utf8');
+    const committed = readFileSync(
+      path.join(import.meta.dirname, 'mesh/canonicalFaceMesh.generated.ts'),
+      'utf8',
+    );
     expect(committed).toBe(buildCanonicalFaceModule(objText));
   });
 
