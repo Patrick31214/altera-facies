@@ -147,6 +147,24 @@ Every capability is one action, defined once in packages/core with Zod input/out
 |---|---|---|---|---|---|---|---|---|---|
 | `briefing.daily` | `GET /v1/clinics/{clinicId}/briefing` | `briefing.daily.read` | session | clinic |  | read | none |  | Resumo do dia |
 
+## care
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `care.alerts.acknowledge` | `POST /v1/care/alerts/{alertId}/acknowledge` | `care.alert.manage` | session | organization |  | never | mutation |  | Assumir o alerta (eu cuido) |
+| `care.alerts.resolve` | `POST /v1/care/alerts/{alertId}/resolve` | `care.alert.manage` | session | organization |  | never | mutation |  | Resolver o alerta (com registro do que foi feito) |
+| `care.checkins.send` | `POST /v1/care/checkins/{checkinId}/send` | `care.plan.manage` | session | organization |  | propose | mutation |  | Enviar agora esta etapa do acompanhamento |
+| `care.dashboard` | `GET /v1/care/dashboard` | `care.plan.read` | session | clinic |  | read | none |  | Painel do Care AI |
+| `care.plans.cancel` | `POST /v1/care/plans/{planId}/cancel` | `care.plan.manage` | session | organization |  | propose | mutation |  | Encerrar acompanhamento |
+| `care.plans.get` | `GET /v1/care/plans/{planId}` | `care.plan.read` | session | organization |  | read | read |  | Um acompanhamento |
+| `care.plans.list` | `GET /v1/care/plans` | `care.plan.read` | session | clinic |  | read | none |  | Acompanhamentos pós-procedimento |
+| `care.plans.start` | `POST /v1/care/plans` | `care.plan.manage` | session | clinic |  | propose | mutation |  | Iniciar acompanhamento de um prontuário assinado |
+| `care.protocols.archive` | `POST /v1/care/protocols/{protocolId}/archive` | `care.protocol.manage` | session | organization | yes | never | mutation |  | Arquivar ou restaurar protocolo de cuidados |
+| `care.protocols.create` | `POST /v1/care/protocols` | `care.protocol.manage` | session | organization | yes | propose | mutation |  | Criar protocolo de cuidados |
+| `care.protocols.install_defaults` | `POST /v1/care/protocols/defaults` | `care.protocol.manage` | session | organization | yes | never | mutation |  | Instalar os protocolos de cuidados sugeridos |
+| `care.protocols.list` | `GET /v1/care/protocols` | `care.protocol.read` | session | organization |  | read | none |  | Protocolos de cuidados |
+| `care.protocols.update` | `PATCH /v1/care/protocols/{protocolId}` | `care.protocol.manage` | session | organization | yes | propose | mutation |  | Editar protocolo de cuidados |
+
 ## copilot
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
@@ -232,6 +250,49 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `platform.user.list` | `GET /v1/founder/users` | `platform.user.read` | session | none |  | read | read |  | Listar contas |
 | `platform.user.manage` | `POST /v1/founder/users/{userId}/manage` | `platform.user.manage` | session | none | yes | never | mutation |  | Bloquear, desbloquear, desativar ou reativar uma conta |
 | `platform.user.reset_mfa` | `POST /v1/founder/users/{userId}/reset-mfa` | `platform.user.manage` | session | none | yes | never | mutation |  | Redefinir o segundo fator de uma conta (nova configuração obrigatória) |
+
+## messaging
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `messaging.assignees.list` | `GET /v1/messaging/assignees` | `messaging.conversation.read` | session | clinic |  | read | none |  | Quem pode responder nesta unidade |
+| `messaging.channel.disconnect` | `POST /v1/messaging/channel/disconnect` | `messaging.channel.manage` | session | clinic | yes | never | mutation |  | Desconectar o WhatsApp da unidade |
+| `messaging.channel.get` | `GET /v1/messaging/channel` | `messaging.settings.read` | session | clinic |  | read | none |  | Canal de WhatsApp da unidade |
+| `messaging.channel.select_number` | `POST /v1/messaging/channel/number` | `messaging.channel.manage` | session | clinic | yes | never | mutation |  | Escolher o número a conectar |
+| `messaging.channel.signup_complete` | `POST /v1/messaging/channel/embedded-signup/complete` | `messaging.channel.manage` | session | clinic | yes | never | mutation |  | Concluir a conexão do número próprio |
+| `messaging.channel.signup_start` | `POST /v1/messaging/channel/embedded-signup` | `messaging.channel.manage` | session | clinic | yes | never | mutation |  | Conectar o número próprio da clínica (Meta) |
+| `messaging.channel.use_platform` | `POST /v1/messaging/channel/platform` | `messaging.channel.manage` | session | clinic | yes | never | mutation |  | Usar o número de WhatsApp da plataforma (cobrado por mensagem) |
+| `messaging.conversations.assign` | `POST /v1/messaging/conversations/{conversationId}/assign` | `messaging.conversation.reply` | session | clinic |  | propose | mutation |  | Atribuir a conversa a uma pessoa |
+| `messaging.conversations.close` | `POST /v1/messaging/conversations/{conversationId}/close` | `messaging.conversation.manage` | session | clinic |  | propose | mutation |  | Encerrar a conversa |
+| `messaging.conversations.get` | `GET /v1/messaging/conversations/{conversationId}` | `messaging.conversation.read` | session | clinic |  | read | read |  | Uma conversa |
+| `messaging.conversations.link_patient` | `POST /v1/messaging/conversations/{conversationId}/patient` | `messaging.conversation.manage` | session | clinic |  | propose | mutation |  | Vincular o contato a um paciente |
+| `messaging.conversations.list` | `GET /v1/messaging/conversations` | `messaging.conversation.read` | session | clinic |  | read | none |  | Conversas da caixa de mensagens |
+| `messaging.conversations.read` | `POST /v1/messaging/conversations/{conversationId}/read` | `messaging.conversation.read` | session | clinic |  | never | mutation |  | Marcar conversa como lida |
+| `messaging.conversations.reopen` | `POST /v1/messaging/conversations/{conversationId}/reopen` | `messaging.conversation.manage` | session | clinic |  | never | mutation |  | Reabrir a conversa |
+| `messaging.conversations.start` | `POST /v1/messaging/conversations` | `messaging.conversation.reply` | session | clinic |  | propose | mutation |  | Abrir conversa com um paciente |
+| `messaging.inbox.counts` | `GET /v1/messaging/inbox/counts` | `messaging.conversation.read` | session | clinic |  | read | none |  | Contadores da caixa de mensagens |
+| `messaging.messages.list` | `GET /v1/messaging/conversations/{conversationId}/messages` | `messaging.conversation.read` | session | clinic |  | read | read |  | Mensagens de uma conversa |
+| `messaging.messages.send` | `POST /v1/messaging/conversations/{conversationId}/messages` | `messaging.conversation.reply` | session | clinic |  | propose | mutation |  | Enviar mensagem ao paciente |
+| `messaging.notes.create` | `POST /v1/messaging/conversations/{conversationId}/notes` | `messaging.note.write` | session | clinic |  | never | mutation |  | Nota interna na conversa |
+| `messaging.quick_replies.archive` | `POST /v1/messaging/quick-replies/{quickReplyId}/archive` | `messaging.quick_reply.manage` | session | clinic |  | never | mutation |  | Arquivar ou restaurar resposta rápida |
+| `messaging.quick_replies.create` | `POST /v1/messaging/quick-replies` | `messaging.quick_reply.manage` | session | clinic |  | propose | mutation |  | Criar resposta rápida |
+| `messaging.quick_replies.list` | `GET /v1/messaging/quick-replies` | `messaging.conversation.reply` | session | clinic |  | read | none |  | Respostas rápidas |
+| `messaging.quick_replies.update` | `PATCH /v1/messaging/quick-replies/{quickReplyId}` | `messaging.quick_reply.manage` | session | clinic |  | propose | mutation |  | Editar resposta rápida |
+| `messaging.settings.get` | `GET /v1/messaging/settings` | `messaging.settings.read` | session | clinic |  | read | none |  | Configurações de mensagens da unidade |
+| `messaging.settings.update` | `PATCH /v1/messaging/settings` | `messaging.settings.manage` | session | clinic | yes | propose | mutation |  | Alterar configurações de mensagens |
+| `messaging.suggestions.create` | `POST /v1/messaging/conversations/{conversationId}/suggestions` | `messaging.suggestion.use` | session | clinic |  | never | mutation | ai.tokens.output | Pedir uma sugestão à Secretária IA |
+| `messaging.suggestions.decide` | `POST /v1/messaging/suggestions/{suggestionId}/proposals/{proposalId}` | `messaging.suggestion.use` | session | clinic |  | never | mutation |  | Confirmar ou recusar uma ação proposta pela Secretária IA |
+| `messaging.suggestions.dismiss` | `POST /v1/messaging/suggestions/{suggestionId}/dismiss` | `messaging.suggestion.use` | session | clinic |  | never | mutation |  | Descartar a sugestão |
+| `messaging.suggestions.latest` | `GET /v1/messaging/conversations/{conversationId}/suggestion` | `messaging.suggestion.use` | session | clinic |  | never | none |  | Sugestão de resposta da Secretária IA |
+| `messaging.suggestions.send` | `POST /v1/messaging/suggestions/{suggestionId}/send` | `messaging.conversation.reply` | session | clinic |  | never | mutation |  | Enviar a resposta sugerida (você aprova) |
+| `messaging.templates.archive` | `POST /v1/messaging/templates/{templateId}/archive` | `messaging.template.manage` | session | optional |  | never | mutation |  | Arquivar modelo de mensagem |
+| `messaging.templates.create` | `POST /v1/messaging/templates` | `messaging.template.manage` | session | optional |  | propose | mutation |  | Criar modelo de mensagem |
+| `messaging.templates.list` | `GET /v1/messaging/templates` | `messaging.conversation.read` | session | optional |  | read | none |  | Modelos de mensagem do WhatsApp |
+| `messaging.templates.submit` | `POST /v1/messaging/templates/{templateId}/submit` | `messaging.template.manage` | session | optional |  | never | mutation |  | Enviar modelo para aprovação da Meta |
+| `messaging.templates.sync` | `POST /v1/messaging/templates/sync` | `messaging.template.manage` | session | optional |  | never | mutation |  | Sincronizar modelos com a Meta |
+| `messaging.unrouted.list` | `GET /v1/messaging/unrouted` | `messaging.unrouted.manage` | session | none |  | never | read |  | Mensagens do número da plataforma sem clínica |
+| `messaging.unrouted.route` | `POST /v1/messaging/unrouted/{unroutedId}/route` | `messaging.unrouted.manage` | session | none |  | never | mutation |  | Encaminhar a mensagem para uma clínica |
+| `patients.media.send` | `POST /v1/patients/{patientId}/media/send` | `messaging.media.send` | session | organization |  | propose | mutation |  | Enviar foto, vídeo ou documento ao paciente |
 
 ## notifications
 
@@ -319,6 +380,11 @@ Every capability is one action, defined once in packages/core with Zod input/out
 |---|---|---|---|---|---|---|---|---|---|
 | `agenda.portal.appointments` | `GET /v1/portal/agenda/appointments` | `agenda.portal.respond` | patient | none |  | never | none |  | Minhas próximas consultas |
 | `agenda.portal.respond` | `POST /v1/portal/agenda/appointments/{appointmentId}/respond` | `agenda.portal.respond` | patient | none |  | never | mutation |  | Confirmar ou avisar que não poderei ir |
+| `care.portal.photo` | `POST /v1/portal/patients/{patientId}/care/{planId}/photos` | `care.portal.use` | patient | none |  | never | mutation |  | Enviar foto ao acompanhamento |
+| `care.portal.plans` | `GET /v1/portal/patients/{patientId}/care` | `care.portal.use` | patient | none |  | never | read |  | Meu acompanhamento pós-procedimento |
+| `care.portal.reply` | `POST /v1/portal/patients/{patientId}/care/{planId}/replies` | `care.portal.use` | patient | none |  | never | mutation |  | Responder ao acompanhamento |
+| `messaging.portal.messages` | `GET /v1/portal/patients/{patientId}/messages` | `messaging.portal.use` | patient | none |  | never | read |  | Minhas mensagens com a clínica |
+| `messaging.portal.send` | `POST /v1/portal/patients/{patientId}/messages` | `messaging.portal.use` | patient | none |  | never | mutation |  | Escrever para a clínica |
 
 ## public
 
