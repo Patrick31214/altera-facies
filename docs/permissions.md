@@ -726,3 +726,4 @@ Vê planos e promoções e acompanha clínicas.
 | `speech.transcription` | Transcrição de voz | segundo de áudio |
 | `esign.patient_otp` | Assinatura · código ao paciente | código |
 | `esign.icp_signature` | Assinatura ICP-Brasil | assinatura |
+| `face_ai.analysis` | Face AI · análise | análise |

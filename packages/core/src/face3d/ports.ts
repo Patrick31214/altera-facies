@@ -44,6 +44,7 @@ export interface Face3dEvents {
 export interface Face3dJobs {
   reconstructionRun(input: { readonly reconstructionId: string; readonly organizationId: string | null }): Promise<void>;
   packInstall(input: { readonly packId: string; readonly requestedBy: string }): Promise<void>;
+  analysisRun(input: { readonly analysisId: string; readonly organizationId: string }): Promise<void>;
 }
 
 export interface Face3dServices {

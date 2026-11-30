@@ -48,4 +48,17 @@ export const face3dEngineSync = defineJob({
   timeoutMs: 15 * 60_000,
 });
 
-export const FACE3D_JOBS = [face3dReconstructionRun, face3dPackInstall, face3dEngineSync];
+/** Face AI analysis or Photo AI checks of a patient's photos on the face engine. Metered once per analysis. */
+export const face3dAnalysisRun = defineJob({
+  name: 'face3d.analysis_run',
+  queue: 'face3d',
+  schema: z.object({ analysisId: z.uuid(), organizationId: z.uuid() }),
+  idempotencyKey: (d) => d.analysisId,
+  spend: { meter: 'face_ai.analysis' },
+  attempts: 4,
+  backoffMs: 10_000,
+  timeoutMs: 10 * 60_000,
+  audit: 'all',
+});
+
+export const FACE3D_JOBS = [face3dReconstructionRun, face3dPackInstall, face3dEngineSync, face3dAnalysisRun];

@@ -1,5 +1,5 @@
-import { RetryableRunError, failStalledReconstruction, runPackInstall, runReconstruction, syncFace3dEngine } from '@af/core';
-import type { face3dEngineSync, face3dPackInstall, face3dReconstructionRun } from '@af/jobs';
+import { RetryableRunError, failStalledReconstruction, runAnalysis, runPackInstall, runReconstruction, syncFace3dEngine } from '@af/core';
+import type { face3dAnalysisRun, face3dEngineSync, face3dPackInstall, face3dReconstructionRun } from '@af/jobs';
 import type { JobHandler } from '../framework';
 
 /** Build 3B · runs one reconstruction; on the last attempt a stuck run is closed as failed (nobody waits forever). */
@@ -17,3 +17,5 @@ export const reconstructionRunHandler: JobHandler<typeof face3dReconstructionRun
 export const packInstallHandler: JobHandler<typeof face3dPackInstall.schema> = ({ data, services }) => runPackInstall(services, data.packId, data.requestedBy);
 
 export const engineSyncHandler: JobHandler<typeof face3dEngineSync.schema> = ({ services }) => syncFace3dEngine(services);
+
+export const analysisRunHandler: JobHandler<typeof face3dAnalysisRun.schema> = ({ data, services }) => runAnalysis(services, data.analysisId);

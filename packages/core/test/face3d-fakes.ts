@@ -42,6 +42,9 @@ export class FakeEngine {
   /** Next submit answers this error (status, code). */
   submitError: { status: number; code: string } | null = null;
   builtinSha = new Map<string, string>();
+  /** Replaces or removes (null) result files: e.g. a real head.glb for Beauty Evolution and the ARKit sites. */
+  fileOverrides: Record<string, Uint8Array | null> = {};
+  photoRequests: { view: string }[] = [];
   private seq = 0;
 
   files(job: FakeJob): Record<string, Uint8Array> {
@@ -55,6 +58,10 @@ export class FakeEngine {
     };
     for (const l of this.anatomyLayers) out[`anatomy/${l}.glb`] = enc(`layer:${l}`);
     if (this.anatomyLayers.length) out['anatomy/anchors.json'] = enc({ anchors: [] });
+    for (const [name, bytes] of Object.entries(this.fileOverrides)) {
+      if (bytes === null) delete out[name];
+      else out[name] = bytes;
+    }
     return out;
   }
 
@@ -116,6 +123,33 @@ export class FakeEngine {
     }
     if (method === 'GET' && (m = /^\/v1\/anatomy\/ar-packs\/mediapipe_face_v1\/(\w+)$/.exec(path))) {
       return new Response(Buffer.from(`zip:${m[1]}`), { headers: { 'content-type': 'application/zip' } });
+    }
+    if (method === 'POST' && path === '/v1/photo-analysis') {
+      const text = Buffer.from(body).toString('latin1');
+      const view = /name="view"\r\n\r\n([^\r]*)\r\n/.exec(text)?.[1] ?? 'front';
+      this.photoRequests.push({ view });
+      const landmarks = Array.from({ length: 478 }, (_, i) => [200 + (i % 20) * 5, 200 + Math.floor(i / 20) * 5]);
+      return json({
+        view,
+        passed: true,
+        checks: [{ id: 'light', ok: true, value: 120, target: '60–215', message: 'Luz adequada' }],
+        pose: { yawDeg: view === 'left' ? -44 : view === 'right' ? 44 : 1, pitchDeg: 2, rollDeg: 0 },
+        imageSize: [1200, 1600],
+        landmarks,
+        alignment: { matrix: [1, 0, 0, 0, 1, 0], canonicalSize: [1024, 1280] },
+        proportions: view === 'front' ? { facialThirds: { upperPercent: 32, middlePercent: 29, lowerPercent: 39 }, browHeight: { differenceMm: 1.8, higherSide: 'left' }, lipRatio: { lowerPerUpper: 1.5 }, symmetry: { index2d: 94 } } : null,
+        scaleMmPerPx: 0.1,
+      });
+    }
+    if (method === 'POST' && path === '/v1/wrinkle-analysis') {
+      return json({
+        regions: [
+          { id: 'glabella', grade: 2, score: 3, neutralScore: 1, expressionScore: 4, view: 'frown', confidence: 'ok', reasons: [] },
+          { id: 'forehead', grade: 1, score: 1.5, neutralScore: 1, expressionScore: 2.5, view: 'raise_brows', confidence: 'ok', reasons: [] },
+        ],
+        skipped: [{ id: 'periorbital_left', reason: 'expression_photo_missing', message: 'x' }],
+        method: 'ridge-energy-v1',
+      });
     }
     if (method === 'POST' && path === '/v1/reconstructions') {
       if (this.intakePaused) return json({ error: { code: 'engine_paused', message: 'pausado' } }, 503);
@@ -208,7 +242,7 @@ export class MemoryObjectStore implements Face3dObjectStore {
 export interface Face3dFakes {
   readonly engine: FakeEngine;
   readonly storage: MemoryObjectStore;
-  readonly enqueued: { kind: 'reconstruction' | 'pack'; id: string }[];
+  readonly enqueued: { kind: 'reconstruction' | 'pack' | 'analysis'; id: string }[];
   readonly events: { kind: string; payload: unknown }[];
   readonly services: Face3dServices;
 }
@@ -233,6 +267,7 @@ export function face3dFakes(): Face3dFakes {
       jobs: {
         reconstructionRun: (i) => Promise.resolve(void enqueued.push({ kind: 'reconstruction', id: i.reconstructionId })),
         packInstall: (i) => Promise.resolve(void enqueued.push({ kind: 'pack', id: i.packId })),
+        analysisRun: (i) => Promise.resolve(void enqueued.push({ kind: 'analysis', id: i.analysisId })),
       },
       events: evts,
       urlTtlSeconds: 600,

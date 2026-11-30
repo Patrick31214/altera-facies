@@ -13,6 +13,9 @@ import { teamActions } from './domain/team';
 import { face3dActions } from './domain/face3d';
 import { face3dPlatformActions } from './domain/face3d-platform';
 import { facePackUploadActions } from './domain/face3d-pack-upload';
+import { face3dClinicalActions } from './domain/face3d-clinical';
+import { face3dMapActions } from './domain/face3d-map';
+import { bindFaceAiRegistry, faceAiActions } from './domain/face-ai';
 import type { AnyAction } from './actions/types';
 // Build 2
 import { BUILD2_ACTIONS, bindBuild2Registry } from './domain/build2';
@@ -44,9 +47,14 @@ export function buildRegistry(): ActionRegistry {
     ...face3dActions,
     ...face3dPlatformActions,
     ...facePackUploadActions,
+    ...face3dClinicalActions,
+    ...face3dMapActions,
+    ...faceAiActions,
   ] as unknown as AnyAction[];
   registry.register(...all);
   bindAiRegistry(registry);
+  // Build 3B
+  bindFaceAiRegistry(registry);
   bindBuild2Registry(registry);
   return registry;
 }

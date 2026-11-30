@@ -390,6 +390,9 @@ importers:
       '@af/db':
         specifier: workspace:*
         version: link:../db
+      '@af/face3d':
+        specifier: workspace:*
+        version: link:../face3d
       '@anthropic-ai/sdk':
         specifier: 1.14.0
         version: 1.14.0(zod@4.6.7)

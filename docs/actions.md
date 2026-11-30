@@ -112,19 +112,40 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `reference.country.list` | `GET /v1/countries` | `reference.country.read` | session | none |  | read | none |  | Países (ISO 3166-1) com moeda e códigos de telefone |
 | `reference.country.validate` | `POST /v1/countries/{countryCode}/validate` | `reference.country.read` | session | none |  | never | read |  | Validar e formatar documento fiscal, telefone e endereço de um país |
 
+## face-ai
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `face_ai.analysis.create` | `POST /v1/patients/{patientId}/face-ai/analyses` | `face_ai.analysis.create` | session | clinic |  | propose | mutation | face_ai.analysis | Analisar proporções, assimetrias e rugas dinâmicas (Face AI) |
+| `face_ai.analysis.explain` | `POST /v1/face-ai/analyses/{analysisId}/explain` | `face_ai.analysis.read` | session | clinic |  | never | mutation | ai.tokens.output | Explicar a análise da Face AI com IA (gera custo) |
+| `face_ai.analysis.latest` | `GET /v1/patients/{patientId}/face-ai` | `face_ai.analysis.read` | session | clinic |  | read | read |  | Face AI do paciente: análise e propostas |
+| `face_ai.photo.check` | `POST /v1/patients/{patientId}/photo-checks` | `face_ai.photo.check` | session | clinic |  | propose | mutation | face_ai.analysis | Verificar e alinhar fotos padronizadas (Photo AI) |
+| `face_ai.photo.checks` | `GET /v1/patients/{patientId}/photo-checks` | `face_ai.photo.check` | session | clinic |  | read | read |  | Resultado da verificação das fotos (Photo AI) |
+| `face_ai.proposal.plan_draft` | `GET /v1/face-ai/analyses/{analysisId}/plan-draft` | `face_ai.analysis.read` | session | clinic |  | read | none |  | Montar o rascunho de Beauty Plan de uma proposta |
+
 ## face3d
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
 |---|---|---|---|---|---|---|---|---|---|
 | `anatomy.layer_packs.list` | `GET /v1/anatomy/layer-packs` | `face3d.ar_mirror.use` | session | clinic |  | read | none |  | Pacotes de camadas para o espelho AR |
 | `face3d.builtin.list` | `GET /v1/face3d/builtin-models` | `face3d.builtin.read` | session | optional |  | read | none |  | Modelos 3D de referência (feminino e masculino) |
+| `face3d.evolution.compare` | `GET /v1/patients/{patientId}/face3d/evolution` | `face3d.evolution.read` | session | clinic |  | read | read |  | Beauty Evolution: comparação 3D entre duas sessões |
 | `face3d.layer.list` | `GET /v1/anatomy/layers` | `face3d.builtin.read` | session | optional |  | read | none |  | Camadas anatômicas disponíveis |
+| `face3d.reconstruction.by_patient` | `GET /v1/patients/{patientId}/reconstructions` | `face3d.reconstruction.read` | session | clinic |  | read | none |  | Rostos 3D do paciente |
 | `face3d.reconstruction.cancel` | `POST /v1/face3d/reconstructions/{reconstructionId}/cancel` | `face3d.reconstruction.cancel` | session | clinic |  | propose | mutation |  | Cancelar o processamento de um rosto 3D |
+| `face3d.reconstruction.create_from_photos` | `POST /v1/patients/{patientId}/reconstructions` | `face3d.reconstruction.create` | session | clinic |  | propose | mutation | face3d.reconstruction | Gerar o 3D estimado a partir de 1 a 3 fotos |
 | `face3d.reconstruction.delete` | `POST /v1/face3d/reconstructions/{reconstructionId}/delete` | `face3d.reconstruction.delete` | session | clinic | yes | propose | mutation |  | Excluir um rosto 3D (restaurável) |
 | `face3d.reconstruction.export` | `POST /v1/face3d/reconstructions/{reconstructionId}/export` | `face3d.reconstruction.export` | session | clinic | yes | never | mutation |  | Exportar os dados de um rosto 3D (LGPD) |
 | `face3d.reconstruction.get` | `GET /v1/face3d/reconstructions/{reconstructionId}` | `face3d.reconstruction.read` | session | clinic |  | read | read |  | Rosto 3D: estado, medidas e arquivos |
 | `face3d.reconstruction.list` | `GET /v1/face3d/reconstructions` | `face3d.reconstruction.read` | session | clinic |  | read | none |  | Rostos 3D da unidade |
 | `face3d.reconstruction.restore` | `POST /v1/face3d/reconstructions/{reconstructionId}/restore` | `face3d.reconstruction.delete` | session | clinic | yes | propose | mutation |  | Restaurar um rosto 3D excluído |
+| `face3d.studio.patient` | `GET /v1/patients/{patientId}/studio` | `face3d.reconstruction.read` | session | clinic |  | never | read |  | Estúdio 3D do paciente |
+| `scans.process` | `POST /v1/scans/{scanId}/process` | `face3d.reconstruction.create` | session | clinic |  | never | mutation | face3d.reconstruction | Processar um escaneamento TrueDepth (gera custo) |
+| `treatment_plans.points.create` | `POST /v1/sessions/{sessionId}/planned-points` | `face3d.map.manage` | session | clinic |  | propose | mutation |  | Planejar um ponto no rosto 3D |
+| `treatment_plans.points.list` | `GET /v1/sessions/{sessionId}/planned-points` | `face3d.map.read` | session | clinic |  | read | read |  | Pontos planejados da sessão (Smart Face Map) |
+| `treatment_plans.points.record_draft` | `GET /v1/sessions/{sessionId}/planned-points/record-draft` | `face3d.map.read` | session | clinic |  | read | none |  | Rascunho do prontuário a partir dos pontos planejados |
+| `treatment_plans.points.remove` | `POST /v1/planned-points/{pointId}/remove` | `face3d.map.manage` | session | clinic |  | propose | mutation |  | Remover um ponto planejado (restaurável) |
+| `treatment_plans.points.update` | `PATCH /v1/planned-points/{pointId}` | `face3d.map.manage` | session | clinic |  | propose | mutation |  | Alterar um ponto planejado |
 
 ## files
 

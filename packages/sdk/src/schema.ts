@@ -1060,6 +1060,110 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/patients/{patientId}/face-ai/analyses': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Analisar proporções, assimetrias e rugas dinâmicas (Face AI)
+     * @description Analyse proportions, asymmetries and dynamic wrinkles (Face AI)
+     */
+    post: operations['faceAiAnalysisCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/face-ai/analyses/{analysisId}/explain': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Explicar a análise da Face AI com IA (gera custo)
+     * @description Explain the Face AI analysis with AI (incurs cost)
+     */
+    post: operations['faceAiAnalysisExplain'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/face-ai': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Face AI do paciente: análise e propostas
+     * @description The patient’s Face AI: analysis and proposals
+     */
+    get: operations['faceAiAnalysisLatest'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/photo-checks': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Resultado da verificação das fotos (Photo AI)
+     * @description Photo check results (Photo AI)
+     */
+    get: operations['faceAiPhotoChecks'];
+    put?: never;
+    /**
+     * Verificar e alinhar fotos padronizadas (Photo AI)
+     * @description Check and align standardized photos (Photo AI)
+     */
+    post: operations['faceAiPhotoCheck'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/face-ai/analyses/{analysisId}/plan-draft': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Montar o rascunho de Beauty Plan de uma proposta
+     * @description Prepare the Beauty Plan draft of a proposal
+     */
+    get: operations['faceAiProposalPlanDraft'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/face3d/builtin-models': {
     parameters: {
       query?: never;
@@ -1072,6 +1176,26 @@ export interface paths {
      * @description Reference 3D models (female and male)
      */
     get: operations['face3dBuiltinList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/face3d/evolution': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Beauty Evolution: comparação 3D entre duas sessões
+     * @description Beauty Evolution: 3D comparison between two sessions
+     */
+    get: operations['face3dEvolutionCompare'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1094,6 +1218,30 @@ export interface paths {
     get: operations['face3dLayerList'];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/reconstructions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Rostos 3D do paciente
+     * @description The patient’s 3D faces
+     */
+    get: operations['face3dReconstructionByPatient'];
+    put?: never;
+    /**
+     * Gerar o 3D estimado a partir de 1 a 3 fotos
+     * @description Make the estimated 3D from 1 to 3 photos
+     */
+    post: operations['face3dReconstructionCreateFromPhotos'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1214,6 +1362,26 @@ export interface paths {
      * @description Restore a deleted 3D face
      */
     post: operations['face3dReconstructionRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/studio': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Estúdio 3D do paciente
+     * @description The patient’s 3D Studio
+     */
+    get: operations['face3dStudioPatient'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -3688,6 +3856,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/scans/{scanId}/process': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Processar um escaneamento TrueDepth (gera custo)
+     * @description Process a TrueDepth scan (incurs cost)
+     */
+    post: operations['scansProcess'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/patients/{patientId}/sessions': {
     parameters: {
       query?: never;
@@ -4370,6 +4558,90 @@ export interface paths {
      * @description Edit a role (template)
      */
     patch: operations['teamRoleUpdate'];
+    trace?: never;
+  };
+  '/sessions/{sessionId}/planned-points': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Pontos planejados da sessão (Smart Face Map)
+     * @description Planned points of the session (Smart Face Map)
+     */
+    get: operations['treatmentPlansPointsList'];
+    put?: never;
+    /**
+     * Planejar um ponto no rosto 3D
+     * @description Plan a point on the 3D face
+     */
+    post: operations['treatmentPlansPointsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/sessions/{sessionId}/planned-points/record-draft': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Rascunho do prontuário a partir dos pontos planejados
+     * @description Record draft from the planned points
+     */
+    get: operations['treatmentPlansPointsRecordDraft'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/planned-points/{pointId}/remove': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Remover um ponto planejado (restaurável)
+     * @description Remove a planned point (restorable)
+     */
+    post: operations['treatmentPlansPointsRemove'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/planned-points/{pointId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Alterar um ponto planejado
+     * @description Change a planned point
+     */
+    patch: operations['treatmentPlansPointsUpdate'];
     trace?: never;
   };
   '/uploads/{uploadId}/complete': {
@@ -7401,6 +7673,339 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  faceAiAnalysisCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          reconstructionId?: string;
+          photos: {
+            /** Format: uuid */
+            front: string;
+            /** Format: uuid */
+            frown?: string;
+            /** Format: uuid */
+            raise_brows?: string;
+            /** Format: uuid */
+            smile?: string;
+            /** Format: uuid */
+            squint?: string;
+          };
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'face_ai' | 'photo_check';
+            /** @enum {string} */
+            state: 'queued' | 'running' | 'succeeded' | 'failed';
+            errorCode: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            finishedAt: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  faceAiAnalysisExplain: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        analysisId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            explanation: string;
+            cost: {
+              amountCents: number;
+              currency: string;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  faceAiAnalysisLatest: {
+    parameters: {
+      query?: {
+        analysisId?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            analysis: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'face_ai' | 'photo_check';
+              /** @enum {string} */
+              state: 'queued' | 'running' | 'succeeded' | 'failed';
+              errorCode: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              finishedAt: string | null;
+            } | null;
+            active: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'face_ai' | 'photo_check';
+              /** @enum {string} */
+              state: 'queued' | 'running' | 'succeeded' | 'failed';
+              errorCode: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              finishedAt: string | null;
+            } | null;
+            report: {
+              [key: string]: unknown;
+            } | null;
+            photo: {
+              /** Format: uuid */
+              photoId: string;
+              url: string;
+              /** Format: date-time */
+              urlExpiresAt: string;
+              imageSize: [number, number];
+              landmarks: [number, number][];
+              passed: boolean;
+            } | null;
+            tiers: {
+              /** @enum {string} */
+              tier: 'natural' | 'balance' | 'contour';
+              candidates: {
+                regionId: string;
+                /** @enum {string} */
+                productKind: 'toxin' | 'filler' | 'biostimulator';
+                range: [number, number];
+                /** @enum {string} */
+                unit: 'U' | 'ml';
+                findingIds: string[];
+                /** @enum {string} */
+                tier: 'natural' | 'balance' | 'contour';
+              }[];
+            }[];
+            explanation: string | null;
+            basisLabel: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  faceAiPhotoChecks: {
+    parameters: {
+      query?: {
+        analysisId?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            analysis: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'face_ai' | 'photo_check';
+              /** @enum {string} */
+              state: 'queued' | 'running' | 'succeeded' | 'failed';
+              errorCode: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              finishedAt: string | null;
+            } | null;
+            checks: {
+              /** Format: uuid */
+              photoId: string;
+              view: string;
+              passed: boolean;
+              checks: {
+                id: string;
+                ok: boolean;
+                value: number | null;
+                target: string;
+                message: string;
+              }[];
+              pose: {
+                yawDeg: number;
+                pitchDeg: number;
+                rollDeg: number;
+              } | null;
+              imageSize: [number, number];
+              alignment:
+                | ({
+                    matrix: number[];
+                    canonicalSize: [number, number];
+                  } & {
+                    [key: string]: unknown;
+                  })
+                | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  faceAiPhotoCheck: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          photoIds: string[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'face_ai' | 'photo_check';
+            /** @enum {string} */
+            state: 'queued' | 'running' | 'succeeded' | 'failed';
+            errorCode: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            finishedAt: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  faceAiProposalPlanDraft: {
+    parameters: {
+      query: {
+        tier: 'natural' | 'balance' | 'contour';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        analysisId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            patientId: string;
+            title: string;
+            intro: string;
+            items: {
+              title: string;
+              /** @enum {string} */
+              productKind: 'toxin' | 'filler' | 'biostimulator';
+              regionIds: string[];
+              quantity: number;
+              /** @enum {string} */
+              unit: 'U' | 'ml';
+              sessions: number;
+              priceCents: number;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   face3dBuiltinList: {
     parameters: {
       query?: {
@@ -7515,6 +8120,53 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  face3dEvolutionCompare: {
+    parameters: {
+      query: {
+        baselineId: string;
+        compareId: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            baselineId: string;
+            /** Format: uuid */
+            compareId: string;
+            method: string;
+            totalVolumeMl: number;
+            alignmentRmsMm: number | null;
+            alignedOnRegions: boolean;
+            regions: {
+              id: string;
+              volumeMl: number;
+              meanMm: number | null;
+              maxMm: number | null;
+              minMm: number | null;
+              peakMm: number | null;
+            }[];
+            displacement: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   face3dLayerList: {
     parameters: {
       query?: never;
@@ -7557,6 +8209,167 @@ export interface operations {
               attribution: string | null;
               installedAt: string | null;
             } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  face3dReconstructionByPatient: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              organizationId: string | null;
+              clinicId: string | null;
+              /** @enum {string} */
+              source: 'patient_scan' | 'patient_photos' | 'model_female' | 'model_male';
+              fidelity: ('precise' | 'estimated' | 'reference') | null;
+              /** @enum {string} */
+              state: 'queued' | 'submitted' | 'running' | 'storing' | 'succeeded' | 'failed' | 'cancelled';
+              stage: string | null;
+              progress: number;
+              accuracyMm: number | null;
+              errorCode: string | null;
+              errorDetails: {
+                [key: string]: unknown;
+              } | null;
+              cpuSeconds: number | null;
+              wallSeconds: number | null;
+              layers: {
+                /** @enum {string} */
+                id:
+                  | 'skin'
+                  | 'fat'
+                  | 'smas_ligaments'
+                  | 'muscles'
+                  | 'arteries'
+                  | 'veins'
+                  | 'nerves'
+                  | 'bone'
+                  | 'risk_zones'
+                  | 'planned_points';
+                /** @enum {string} */
+                status: 'available' | 'installed' | 'not_installed' | 'incompatible';
+              }[];
+              anatomyOutdated: boolean;
+              requestedBy: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              submittedAt: string | null;
+              startedAt: string | null;
+              finishedAt: string | null;
+              cancelRequestedAt: string | null;
+              deletedAt: string | null;
+              deletionReason: string | null;
+              sessionId: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  face3dReconstructionCreateFromPhotos: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          photos: {
+            /** Format: uuid */
+            front: string;
+            /** Format: uuid */
+            left?: string;
+            /** Format: uuid */
+            right?: string;
+          };
+          /** Format: uuid */
+          sessionId?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            organizationId: string | null;
+            clinicId: string | null;
+            /** @enum {string} */
+            source: 'patient_scan' | 'patient_photos' | 'model_female' | 'model_male';
+            fidelity: ('precise' | 'estimated' | 'reference') | null;
+            /** @enum {string} */
+            state: 'queued' | 'submitted' | 'running' | 'storing' | 'succeeded' | 'failed' | 'cancelled';
+            stage: string | null;
+            progress: number;
+            accuracyMm: number | null;
+            errorCode: string | null;
+            errorDetails: {
+              [key: string]: unknown;
+            } | null;
+            cpuSeconds: number | null;
+            wallSeconds: number | null;
+            layers: {
+              /** @enum {string} */
+              id:
+                | 'skin'
+                | 'fat'
+                | 'smas_ligaments'
+                | 'muscles'
+                | 'arteries'
+                | 'veins'
+                | 'nerves'
+                | 'bone'
+                | 'risk_zones'
+                | 'planned_points';
+              /** @enum {string} */
+              status: 'available' | 'installed' | 'not_installed' | 'incompatible';
+            }[];
+            anatomyOutdated: boolean;
+            requestedBy: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            submittedAt: string | null;
+            startedAt: string | null;
+            finishedAt: string | null;
+            cancelRequestedAt: string | null;
+            deletedAt: string | null;
+            deletionReason: string | null;
           };
         };
       };
@@ -8066,6 +8879,139 @@ export interface operations {
             cancelRequestedAt: string | null;
             deletedAt: string | null;
             deletionReason: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  face3dStudioPatient: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            patient: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              ageYears: number | null;
+              recordNumber: number;
+            };
+            consent: {
+              faceCapture: boolean;
+            };
+            sources: {
+              /** @enum {string} */
+              id: 'patient_scan' | 'patient_photos' | 'model_female' | 'model_male';
+              /** @enum {string} */
+              status: 'ready' | 'processing' | 'failed' | 'not_available' | 'not_installed';
+              reconstruction: {
+                /** Format: uuid */
+                id: string;
+                organizationId: string | null;
+                clinicId: string | null;
+                /** @enum {string} */
+                source: 'patient_scan' | 'patient_photos' | 'model_female' | 'model_male';
+                fidelity: ('precise' | 'estimated' | 'reference') | null;
+                /** @enum {string} */
+                state: 'queued' | 'submitted' | 'running' | 'storing' | 'succeeded' | 'failed' | 'cancelled';
+                stage: string | null;
+                progress: number;
+                accuracyMm: number | null;
+                errorCode: string | null;
+                errorDetails: {
+                  [key: string]: unknown;
+                } | null;
+                cpuSeconds: number | null;
+                wallSeconds: number | null;
+                layers: {
+                  /** @enum {string} */
+                  id:
+                    | 'skin'
+                    | 'fat'
+                    | 'smas_ligaments'
+                    | 'muscles'
+                    | 'arteries'
+                    | 'veins'
+                    | 'nerves'
+                    | 'bone'
+                    | 'risk_zones'
+                    | 'planned_points';
+                  /** @enum {string} */
+                  status: 'available' | 'installed' | 'not_installed' | 'incompatible';
+                }[];
+                anatomyOutdated: boolean;
+                requestedBy: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                submittedAt: string | null;
+                startedAt: string | null;
+                finishedAt: string | null;
+                cancelRequestedAt: string | null;
+                deletedAt: string | null;
+                deletionReason: string | null;
+              } | null;
+              head: {
+                /** Format: uuid */
+                reconstructionId: string;
+                /** @enum {string} */
+                source: 'patient_scan' | 'patient_photos' | 'model_female' | 'model_male';
+                /** @enum {string} */
+                fidelity: 'precise' | 'estimated' | 'reference';
+                accuracyMm: number | null;
+                capturedAt: string | null;
+                headUrl: string;
+                landmarksUrl: string | null;
+                measurementsUrl: string | null;
+                regionsUrl: string | null;
+                regionMapUrl: string | null;
+                anchorsUrl: string | null;
+                layers: {
+                  /** @enum {string} */
+                  id:
+                    | 'skin'
+                    | 'fat'
+                    | 'smas_ligaments'
+                    | 'muscles'
+                    | 'arteries'
+                    | 'veins'
+                    | 'nerves'
+                    | 'bone'
+                    | 'risk_zones'
+                    | 'planned_points';
+                  /** @enum {string} */
+                  status: 'available' | 'installed' | 'not_installed' | 'incompatible';
+                  url: string | null;
+                }[];
+                /** Format: date-time */
+                urlsExpireAt: string;
+              } | null;
+            }[];
+            sessions: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** Format: date-time */
+              startsAt: string;
+              status: string;
+              procedureSummary: string | null;
+            }[];
           };
         };
       };
@@ -16845,6 +17791,51 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  scansProcess: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        scanId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          sessionId?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            jobId: string;
+            /** Format: uuid */
+            scanId: string;
+            /** @enum {string} */
+            state: 'queued' | 'processing' | 'done' | 'failed';
+            estimatedCost: {
+              amountCents: number;
+              currency: string;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   sessionsByPatient: {
     parameters: {
       query?: {
@@ -18885,6 +19876,346 @@ export interface operations {
           'application/json': {
             /** @constant */
             ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  treatmentPlansPointsList: {
+    parameters: {
+      query?: {
+        client?: 'ios' | 'web';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        sessionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            regionId: string;
+            /** @enum {string} */
+            side: 'left' | 'right' | 'bilateral' | 'midline';
+            productKind: string;
+            productId: string | null;
+            productName: string | null;
+            quantity: {
+              value: number;
+              /** @enum {string} */
+              unit: 'U' | 'ml' | 'vial';
+            };
+            depth: string | null;
+            technique: string | null;
+            sites: number[][];
+            targetMuscleId: string | null;
+            plannedBy: string | null;
+            lotId: string | null;
+            lotCode: string | null;
+            notes: string | null;
+            anchor: {
+              vertices: [number, number, number];
+              barycentric: [number, number, number];
+              depthMm: number;
+            };
+            reconstructionId: string | null;
+            /** @enum {string} */
+            status: 'planned' | 'applied';
+            appliedRecordId: string | null;
+            /** Format: uuid */
+            sessionId: string;
+            /** Format: date-time */
+            createdAt: string;
+          }[];
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  treatmentPlansPointsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        sessionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          regionId: string;
+          /** @enum {string} */
+          side: 'left' | 'right' | 'bilateral' | 'midline';
+          /** @enum {string} */
+          productKind:
+            'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'skinbooster' | 'anesthetic' | 'other';
+          productId?: string | null;
+          productName?: string | null;
+          lotId?: string | null;
+          quantity: {
+            value: number;
+            /** @enum {string} */
+            unit: 'U' | 'ml' | 'vial';
+          };
+          depth?: string | null;
+          technique?: string | null;
+          targetMuscleId?: string | null;
+          notes?: string | null;
+          anchor: {
+            vertices: [number, number, number];
+            barycentric: [number, number, number];
+            depthMm: number;
+          };
+          reconstructionId?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            regionId: string;
+            /** @enum {string} */
+            side: 'left' | 'right' | 'bilateral' | 'midline';
+            productKind: string;
+            productId: string | null;
+            productName: string | null;
+            quantity: {
+              value: number;
+              /** @enum {string} */
+              unit: 'U' | 'ml' | 'vial';
+            };
+            depth: string | null;
+            technique: string | null;
+            sites: number[][];
+            targetMuscleId: string | null;
+            plannedBy: string | null;
+            lotId: string | null;
+            lotCode: string | null;
+            notes: string | null;
+            anchor: {
+              vertices: [number, number, number];
+              barycentric: [number, number, number];
+              depthMm: number;
+            };
+            reconstructionId: string | null;
+            /** @enum {string} */
+            status: 'planned' | 'applied';
+            appliedRecordId: string | null;
+            /** Format: uuid */
+            sessionId: string;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  treatmentPlansPointsRecordDraft: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        sessionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            sessionId: string;
+            /** Format: uuid */
+            patientId: string;
+            applications: {
+              /** Format: uuid */
+              id: string;
+              productKind: string;
+              productName: string | null;
+              region: {
+                id: string;
+                /** @enum {string} */
+                side: 'left' | 'right' | 'bilateral' | 'midline';
+              };
+              quantity: {
+                value: number;
+                /** @enum {string} */
+                unit: 'U' | 'ml' | 'vial';
+              };
+              lot: {
+                code: string;
+                productId: string | null;
+                productName: string | null;
+                productKind: string;
+              } | null;
+              depth: string | null;
+              technique: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  treatmentPlansPointsRemove: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        pointId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @default Removido do planejamento */
+          reason?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  treatmentPlansPointsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        pointId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          regionId?: string;
+          /** @enum {string} */
+          side?: 'left' | 'right' | 'bilateral' | 'midline';
+          /** @enum {string} */
+          productKind?:
+            'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'skinbooster' | 'anesthetic' | 'other';
+          productId?: string | null;
+          productName?: string | null;
+          lotId?: string | null;
+          quantity?: {
+            value: number;
+            /** @enum {string} */
+            unit: 'U' | 'ml' | 'vial';
+          };
+          depth?: string | null;
+          technique?: string | null;
+          targetMuscleId?: string | null;
+          notes?: string | null;
+          anchor?: {
+            vertices: [number, number, number];
+            barycentric: [number, number, number];
+            depthMm: number;
+          };
+          reconstructionId?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            regionId: string;
+            /** @enum {string} */
+            side: 'left' | 'right' | 'bilateral' | 'midline';
+            productKind: string;
+            productId: string | null;
+            productName: string | null;
+            quantity: {
+              value: number;
+              /** @enum {string} */
+              unit: 'U' | 'ml' | 'vial';
+            };
+            depth: string | null;
+            technique: string | null;
+            sites: number[][];
+            targetMuscleId: string | null;
+            plannedBy: string | null;
+            lotId: string | null;
+            lotCode: string | null;
+            notes: string | null;
+            anchor: {
+              vertices: [number, number, number];
+              barycentric: [number, number, number];
+              depthMm: number;
+            };
+            reconstructionId: string | null;
+            /** @enum {string} */
+            status: 'planned' | 'applied';
+            appliedRecordId: string | null;
+            /** Format: uuid */
+            sessionId: string;
+            /** Format: date-time */
+            createdAt: string;
           };
         };
       };

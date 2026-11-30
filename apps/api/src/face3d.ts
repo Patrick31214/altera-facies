@@ -1,5 +1,5 @@
 import { FaceEngineClient, type Face3dServices } from '@af/core';
-import { face3dPackInstall, face3dReconstructionRun, type JobQueues } from '@af/jobs';
+import { face3dAnalysisRun, face3dPackInstall, face3dReconstructionRun, type JobQueues } from '@af/jobs';
 
 /** Build 3B · face engine client, storage adapter, job producers and events for the API process. */
 export interface Face3dEnv {
@@ -21,6 +21,7 @@ export function createFace3dServices(env: Face3dEnv, queues: JobQueues): Face3dS
     jobs: {
       reconstructionRun: async (i) => void (await queues.enqueue(face3dReconstructionRun, { reconstructionId: i.reconstructionId, organizationId: i.organizationId })),
       packInstall: async (i) => void (await queues.enqueue(face3dPackInstall, { packId: i.packId, requestedBy: i.requestedBy })),
+      analysisRun: async (i) => void (await queues.enqueue(face3dAnalysisRun, { analysisId: i.analysisId, organizationId: i.organizationId })),
     },
   };
 }
