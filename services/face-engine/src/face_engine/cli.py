@@ -136,6 +136,35 @@ def _cmd_synth(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_ar_pack(args: argparse.Namespace) -> int:
+    import hashlib  # noqa: PLC0415
+
+    from face_engine.anatomy.ar_pack import LayerNotInstalledError, ar_pack_bytes  # noqa: PLC0415
+    from face_engine.config import get_settings  # noqa: PLC0415
+    from face_engine.runtime import load_context  # noqa: PLC0415
+
+    settings = get_settings()
+    size = int(args.size or settings.ar_texture_size)
+    if size & (size - 1) or not 256 <= size <= 4096:
+        print("--size must be a power of two between 256 and 4096", file=sys.stderr)
+        return 2
+    ctx = load_context(settings)
+    try:
+        if ctx.anatomy is None:
+            raise LayerNotInstalledError(args.layer)
+        data = ar_pack_bytes(ctx.assets, ctx.anatomy, args.layer, size)
+    except LayerNotInstalledError:
+        print(f"layer_not_installed: {args.layer} is not in the installed anatomy pack", file=sys.stderr)
+        return 2
+    Path(args.output).write_bytes(data)
+    print(
+        json.dumps(
+            {"output": str(args.output), "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
+        )
+    )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="face-engine")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -162,6 +191,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("output")
     p.add_argument("--seed", type=int, default=3)
     p.set_defaults(func=_cmd_synth)
+    p = sub.add_parser("ar-pack", help="bake one installed anatomy layer into an AR pack (mediapipe_face_v1)")
+    p.add_argument("--layer", required=True)
+    p.add_argument("--output", required=True)
+    p.add_argument(
+        "--size", type=int, help="texture size (power of two; default FACE_ENGINE_AR_TEXTURE_SIZE)"
+    )
+    p.set_defaults(func=_cmd_ar_pack)
     args = parser.parse_args(argv)
     result: int = args.func(args)
     return result

@@ -23,6 +23,7 @@ from face_engine import __version__
 from face_engine.api.auth import HmacAuthMiddleware
 from face_engine.api.errors import error_payload
 from face_engine.api.middleware import RequestContextMiddleware
+from face_engine.api.routes_anatomy import register_anatomy_routes
 from face_engine.api.routes_packs import register_pack_routes
 from face_engine.api.schemas import (
     BuiltinModelsResponse,
@@ -377,6 +378,7 @@ def create_app(settings: Settings | None = None, *, manager: JobManager | None =
         return {"cancelled": n}
 
     register_pack_routes(app)
+    register_anatomy_routes(app)
 
     @app.get("/healthz", include_in_schema=False)
     async def healthz() -> dict[str, str]:

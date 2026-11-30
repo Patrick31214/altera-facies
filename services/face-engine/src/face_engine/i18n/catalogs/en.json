@@ -147,5 +147,7 @@
   "pack.problem.layer_unknown": "Unknown or reserved layer: {layer}.",
   "pack.problem.head_id_unknown": "Unknown built-in model: {headId}.",
   "pack.problem.head_id_mismatch": "The pack is for {found} but was sent for {expected}.",
-  "pack.problem.content_invalid": "The pack content is invalid: {detail}."
+  "pack.problem.content_invalid": "The pack content is invalid: {detail}.",
+
+  "error.layer_not_installed": "The layer \"{layerId}\" is not in the installed anatomy pack."
 }

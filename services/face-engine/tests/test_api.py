@@ -6,6 +6,7 @@ import io
 import json
 import time
 import uuid
+import zipfile
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -405,6 +406,20 @@ def test_install_packs_over_the_api_and_jobs_use_them(client: TestClient, tmp_pa
     assert done["status"] == "succeeded", done
     names = {f["name"] for f in get(client, f"/v1/reconstructions/{job['jobId']}/result").json()["files"]}
     assert {"anatomy/muscles.glb", "anatomy/anchors.json", "regions.u8"} <= names
+
+    # AR layer pack for the web mirror: a ZIP with an ETag, 404 for a layer the pack does not have.
+    ar_path = "/v1/anatomy/ar-packs/mediapipe_face_v1/muscles"
+    ar = client.get(ar_path, headers=signed("GET", ar_path))
+    assert ar.status_code == 200, ar.text
+    assert ar.headers["content-type"] == "application/zip"
+    assert ar.headers["etag"] == f'"{hashlib.sha256(ar.content).hexdigest()}"'
+    assert json.loads(zipfile.ZipFile(io.BytesIO(ar.content)).read("pack.json"))["layerId"] == "muscles"
+    cached = client.get(ar_path, headers=signed("GET", ar_path, extra={"If-None-Match": ar.headers["etag"]}))
+    assert cached.status_code == 304
+    veins = "/v1/anatomy/ar-packs/mediapipe_face_v1/veins"
+    missing = client.get(veins, headers=signed("GET", veins))
+    assert missing.status_code == 404
+    assert missing.json()["error"]["code"] == "layer_not_installed"
 
     r = client.post("/v1/admin/anatomy-pack/retire", headers=signed("POST", "/v1/admin/anatomy-pack/retire"))
     assert r.status_code == 200

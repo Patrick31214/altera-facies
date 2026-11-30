@@ -1559,6 +1559,95 @@
         "summary": "Verify a pack archive (dry run, nothing is installed)"
       }
     },
+    "/v1/anatomy/ar-packs/mediapipe_face_v1/{layerId}": {
+      "get": {
+        "operationId": "ar_pack_v1_anatomy_ar_packs_mediapipe_face_v1__layerId__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "layerId",
+            "required": true,
+            "schema": {
+              "title": "Layerid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-None-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-None-Match"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "pack.json + texture.png (+ ids.png for muscles). ETag = SHA-256 of the ZIP."
+          },
+          "304": {
+            "description": "Not modified (If-None-Match matched the ETag)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, expired or replayed service signature"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "layer_not_installed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "AR layer pack (ZIP) for the web AR mirror's MediaPipe face mesh"
+      }
+    },
     "/v1/anatomy/layers": {
       "get": {
         "operationId": "layers_v1_anatomy_layers_get",

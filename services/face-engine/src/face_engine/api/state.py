@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any
 from fastapi import Request
 from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram
 
+from face_engine.anatomy.ar_pack import ArPackCache
 from face_engine.config import Settings
 from face_engine.i18n import negotiate_locale
 from face_engine.ids import is_uuid
@@ -84,6 +85,7 @@ class EngineState:
         queue.labels("running").set_function(lambda: self.manager.queue_stats()["running"])
         self.manager.on_finish = self._on_finish
         self.limiter = TenantLimiter(self.settings.tenant_max_sync)
+        self.ar_cache = ArPackCache(self.settings.data_dir)
         self.packs_lock = threading.Lock()
 
     def _on_finish(self, rec: JobRecord) -> None:

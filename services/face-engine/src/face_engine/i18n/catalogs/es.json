@@ -147,5 +147,7 @@
   "pack.problem.layer_unknown": "Capa desconocida o reservada: {layer}.",
   "pack.problem.head_id_unknown": "Modelo integrado desconocido: {headId}.",
   "pack.problem.head_id_mismatch": "El paquete es del modelo {found}, pero se envió para {expected}.",
-  "pack.problem.content_invalid": "El contenido del paquete no es válido: {detail}."
+  "pack.problem.content_invalid": "El contenido del paquete no es válido: {detail}.",
+
+  "error.layer_not_installed": "La capa \"{layerId}\" no está en el paquete de anatomía instalado."
 }

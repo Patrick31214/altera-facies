@@ -147,5 +147,7 @@
   "pack.problem.layer_unknown": "Camada desconhecida ou reservada: {layer}.",
   "pack.problem.head_id_unknown": "Modelo embutido desconhecido: {headId}.",
   "pack.problem.head_id_mismatch": "O pacote é do modelo {found}, mas foi enviado para {expected}.",
-  "pack.problem.content_invalid": "O conteúdo do pacote é inválido: {detail}."
+  "pack.problem.content_invalid": "O conteúdo do pacote é inválido: {detail}.",
+
+  "error.layer_not_installed": "A camada \"{layerId}\" não está no pacote de anatomia instalado."
 }
