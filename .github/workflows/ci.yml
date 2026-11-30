@@ -167,6 +167,14 @@ jobs:
       S3_SECRET_KEY: minioadmin
       S3_SSE: none
       CLAMAV_URL: tcp://127.0.0.1:3310
+      # Build 2: messaging — the e2e specs start a fake WhatsApp Graph API on web port + 6
+      WHATSAPP_GRAPH_BASE_URL: http://127.0.0.1:3006
+      WHATSAPP_APP_SECRET: e2e-whatsapp-app-secret
+      WHATSAPP_VERIFY_TOKEN: e2e-verify
+      WHATSAPP_PHONE_NUMBER_ID: '100000000000001'
+      WHATSAPP_WABA_ID: waba-platform
+      WHATSAPP_ACCESS_TOKEN: e2e-platform-token
+      WHATSAPP_DISPLAY_PHONE_NUMBER: '+55 11 3000-0000'
       DATABASE_ADMIN_URL: postgres://postgres:postgres@127.0.0.1:5432/altera
       DATABASE_APP_USER: af_api
       DATABASE_APP_PASSWORD: af_api_ci
