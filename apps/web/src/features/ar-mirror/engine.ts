@@ -25,7 +25,7 @@ import {
   MUSCLE_GROUPS,
 } from './muscles';
 import { CalloutOverlay, drawEstimateLabel, type CalloutSpec } from './overlay';
-import { loadArPack, type LoadedPack } from './pack';
+import { type LoadedPack } from './pack';
 import { ExplanationRecorder, type RecordedVideo, type RecorderStopReason } from './recorder';
 import { MirrorRenderer, type LayerDraw } from './renderer';
 import { SideConventionDetector, swapSides } from './sides';
@@ -291,7 +291,9 @@ export class ArMirrorEngine {
       const abort = new AbortController();
       this.packAborts.set(id, { url, abort });
       this.packState[id] = 'loading';
-      loadArPack(url, id, abort.signal)
+      // The pack reader (ZIP, PNG, verification) loads only when a licensed pack is installed.
+      import('./pack')
+        .then(({ loadArPack }) => loadArPack(url, id, abort.signal))
         .then((pack) => {
           if (abort.signal.aborted || !this.attached) {
             pack.texture.close();

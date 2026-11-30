@@ -459,3 +459,15 @@
     margin-left: auto;
   }
 }
+
+/* Phones: the drawer replaces the notices while open; notices drop their long descriptions. */
+@media (max-width: 899px) {
+  .arm-panels--open ~ .arm-bottom .arm-dock {
+    display: none;
+  }
+}
+@media (max-width: 599px) {
+  .arm-card--compact .af-soon__desc {
+    display: none;
+  }
+}
