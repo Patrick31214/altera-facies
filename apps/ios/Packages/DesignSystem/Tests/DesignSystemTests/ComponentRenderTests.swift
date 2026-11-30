@@ -19,6 +19,16 @@ final class ComponentRenderTests: XCTestCase {
         XCTAssertGreaterThan(big.pointSize, body.pointSize * 1.8, "body must follow Dynamic Type")
     }
 
+    func testEveryTextStyleFollowsDynamicTypeBothWays() {
+        for style in NacreTextStyle.allCases {
+            let small = NacreFonts.uiFont(style, sizeCategory: .extraSmall).pointSize
+            let normal = NacreFonts.uiFont(style, sizeCategory: .large).pointSize
+            let largest = NacreFonts.uiFont(style, sizeCategory: .accessibilityExtraExtraExtraLarge).pointSize
+            XCTAssertLessThan(small, normal, "\(style.rawValue) must get smaller with smaller text")
+            XCTAssertGreaterThan(largest, normal, "\(style.rawValue) must get larger with larger text")
+        }
+    }
+
     func testEveryIconLoads() {
         for icon in NacreIcon.allCases {
             XCTAssertNotNil(UIImage(named: icon.assetName, in: .module, with: nil), icon.rawValue)

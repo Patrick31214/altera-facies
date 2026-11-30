@@ -154,6 +154,19 @@ final class AppUITests: XCTestCase {
         XCTAssertTrue(issues.isEmpty, "accessibility audit: \(issues.joined(separator: " || "))")
     }
 
+    @MainActor
+    func testEveryTextStylePassesTheDynamicTypeAudit() throws {
+        guard #available(iOS 17.0, *) else { return }
+        let app = launch(["-ui-type-specimen"])
+        XCTAssertTrue(app.staticTexts["specimen-body"].waitForExistence(timeout: 15), "the type specimen did not open")
+        var issues: [String] = []
+        try app.performAccessibilityAudit(for: .dynamicType) { issue in
+            issues.append(Self.describe(issue))
+            return true
+        }
+        XCTAssertTrue(issues.isEmpty, "text styles that fail the Dynamic Type audit: \(issues.joined(separator: " || "))")
+    }
+
     @available(iOS 17.0, *)
     @MainActor
     private static func describe(_ issue: XCUIAccessibilityAuditIssue) -> String {

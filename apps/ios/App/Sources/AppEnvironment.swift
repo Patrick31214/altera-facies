@@ -13,6 +13,8 @@ final class AppEnvironment {
     /// UI and app tests only: sign in with the development account at launch (from the given arguments,
     /// not the process arguments, so unit tests can build a signed-in environment).
     let startsSignedIn: Bool
+    /// Debug builds, UI tests only: every text style on one screen instead of the app.
+    let showsTypeSpecimen: Bool
     let appVersion: String
     let locale: String
     let clock: any AppClock = SystemClock()
@@ -59,6 +61,11 @@ final class AppEnvironment {
         }
         isUITesting = arguments.contains(LaunchArgument.uiTesting)
         startsSignedIn = isUITesting && arguments.contains(LaunchArgument.signedIn)
+        #if DEBUG
+        showsTypeSpecimen = isUITesting && arguments.contains(LaunchArgument.typeSpecimen)
+        #else
+        showsTypeSpecimen = false
+        #endif
         let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
         appVersion = "\(short) (\(build))"
@@ -120,4 +127,6 @@ enum LaunchArgument {
     /// Signs in with the development account before showing the app.
     static let signedIn = "-ui-signed-in"
     static let offline = "-ui-offline"
+    /// Debug builds: shows every text style (for the accessibility audit).
+    static let typeSpecimen = "-ui-type-specimen"
 }

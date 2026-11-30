@@ -16,6 +16,18 @@ struct RootView: View {
     }
 
     var body: some View {
+        #if DEBUG
+        if env.showsTypeSpecimen {
+            TypeSpecimenView()
+        } else {
+            app
+        }
+        #else
+        app
+        #endif
+    }
+
+    private var app: some View {
         Group {
             switch model.auth {
             case .loading:
