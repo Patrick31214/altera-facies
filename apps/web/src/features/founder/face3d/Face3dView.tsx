@@ -199,12 +199,22 @@ function BuiltinCard({ builtin }: { builtin: readonly BuiltinModel[] | null }) {
 }
 
 function PacksCard({ first }: { first: PackPage }) {
-  const { t } = useApp();
+  const { t, can } = useApp();
   const { api } = useApi();
   const fmt = useFmt();
   const paged = usePaged(first, (cursor) => unwrap(api.GET('/founder/face-packs', { params: { query: { limit: 50, cursor } } })));
   return (
-    <Card id="pacotes" eyebrow={t('face3d.pack.title')}>
+    <Card
+      id="pacotes"
+      eyebrow={t('face3d.pack.title')}
+      actions={
+        can('platform.face_pack.manage', { kind: 'platform' }) ? (
+          <Link href="/founder/motor-3d/pacotes/enviar" className="af-button af-button--primary af-button--sm">
+            {t('face3d.upload.title')}
+          </Link>
+        ) : undefined
+      }
+    >
       <p className="small">{t('face3d.pack.body')}</p>
       {paged.rows.length === 0 ? (
         <EmptyState title={t('face3d.pack.emptyTitle')} description={t('face3d.pack.emptyBody')} />
