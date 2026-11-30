@@ -58,7 +58,7 @@ export async function syncFace3dEngine(services: Services): Promise<{ reinstalle
           isNull(faceReconstructions.engineJobId),
           isNull(faceReconstructions.deletedAt),
           isNull(faceReconstructions.cancelRequestedAt),
-          sql`${faceReconstructions.updatedAt} < now() - interval '15 minutes'`,
+          sql`coalesce(${faceReconstructions.submittedAt}, ${faceReconstructions.createdAt}) < now() - interval '15 minutes'`,
         ),
       )
       .limit(500),

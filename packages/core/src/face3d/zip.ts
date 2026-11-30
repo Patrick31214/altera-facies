@@ -10,6 +10,9 @@ export interface ZipLimits {
   readonly maxTotalBytes: number;
 }
 
+/** Expansion ratio above which a deflated entry is treated as a zip bomb (textures barely compress; JSON ≈ 10:1). */
+const MAX_RATIO = 100;
+
 export const DEFAULT_ZIP_LIMITS: ZipLimits = { maxEntries: 64, maxEntryBytes: 128 * 1024 * 1024, maxTotalBytes: 256 * 1024 * 1024 };
 
 export class ZipError extends Error {
@@ -85,7 +88,7 @@ export class ZipReader {
       if (size > limits.maxEntryBytes) throw new ZipError(`entry too large: ${name}`);
       total += size;
       if (total > limits.maxTotalBytes) throw new ZipError('archive expands beyond the limit');
-      if (method === 8 && compressedSize > 0 && size / compressedSize > 1000) throw new ZipError(`suspicious compression ratio: ${name}`);
+      if (method === 8 && compressedSize > 0 && size / compressedSize > MAX_RATIO) throw new ZipError(`suspicious compression ratio: ${name}`);
       this.entries.set(name, { name, method, compressedSize, size, localOffset, crc });
     }
   }

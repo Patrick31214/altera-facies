@@ -7,6 +7,7 @@ import { AppError } from '../errors';
 import { requireEntitlement } from '../entitlements/resolve';
 import { L, registerMessages } from '../i18n/index';
 import { AR_PLATFORM_LAYOUT } from '../face3d/ar-pack';
+import { assertRecordAccess, holdsUnitWide, inClinic, ownInClinic, ownOrPlatform } from '../face3d/access';
 import { BUILTIN_IDS, FACE_SOURCES, LAYER_IDS, layerStatuses, requireFace3d, requireStorage, studioHeadView } from '../face3d/views';
 import { S, iso, isoOrNull, pageLimit, pageOutput, readCursor, requireActor, zId, zIso, zPageInput, zReason } from './shared';
 
@@ -116,21 +117,14 @@ export function reconstructionOut(r: ReconRow, installedSha: string | null): z.i
   };
 }
 
-/**
- * Record-level check (law 4): the row must be in the caller's clinic, and a person holding the permission only
- * over their own records sees only the reconstructions they requested.
- */
+/** Record-level check of a reconstruction (see face3d/access.ts). */
 export function assertReconAccess(ctx: ActionContext, permission: string, row: ReconRow): void {
-  requireActor(ctx);
-  if (row.organizationId === null) {
-    if (!ctx.perms?.holdsAnywhere('face3d.builtin.read')) throw new AppError('not_found', { details: { resource: 'reconstruction' } });
-    return;
+  try {
+    assertRecordAccess(ctx, permission, { organizationId: row.organizationId, clinicId: row.clinicId, ownerUserId: row.requestedBy });
+  } catch (error) {
+    if (error instanceof AppError && error.code === 'not_found') throw new AppError('not_found', { details: { resource: 'reconstruction' } });
+    throw error;
   }
-  if (row.organizationId !== ctx.tenant.orgId || (ctx.tenant.clinicId && row.clinicId !== ctx.tenant.clinicId)) {
-    throw new AppError('not_found', { details: { resource: 'reconstruction' } });
-  }
-  const allowed = ctx.perms?.can(permission, { kind: 'own', orgId: row.organizationId, clinicId: row.clinicId, ownerUserId: row.requestedBy ?? '' }) ?? false;
-  if (!allowed) throw new AppError('not_found', { details: { resource: 'reconstruction' } });
 }
 
 export async function loadRecon(ctx: ActionContext, id: string, opts: { includeDeleted?: boolean } = {}): Promise<ReconRow> {
@@ -139,26 +133,7 @@ export async function loadRecon(ctx: ActionContext, id: string, opts: { includeD
   return row;
 }
 
-/** The scope the executor pre-checks for clinic records: own records of the caller in the selected unit. */
-const ownInClinic = (_: unknown, ctx: Pick<ActionContext, 'tenant' | 'actor'>) => ({
-  kind: 'own' as const,
-  orgId: ctx.tenant.orgId as string,
-  clinicId: ctx.tenant.clinicId,
-  ownerUserId: ctx.actor?.userId ?? '',
-});
-
 const clinic = { auth: 'session' as const, tenant: 'clinic' as const, tags: TAGS, scope: ownInClinic };
-/** Unit-level permissions (not grantable as own): the selected unit. */
-const inClinic = (_: unknown, ctx: Pick<ActionContext, 'tenant' | 'actor'>) => ({
-  kind: 'clinic' as const,
-  orgId: ctx.tenant.orgId as string,
-  clinicId: ctx.tenant.clinicId as string,
-});
-/** Optional tenant: own records in the selected organisation, or the platform for the Founder console. */
-const ownOrPlatform = (_: unknown, ctx: Pick<ActionContext, 'tenant' | 'actor'>) =>
-  ctx.tenant.orgId
-    ? { kind: 'own' as const, orgId: ctx.tenant.orgId, clinicId: ctx.tenant.clinicId, ownerUserId: ctx.actor?.userId ?? '' }
-    : { kind: 'platform' as const };
 
 // ── Anatomy layers (catalogue for the Studio) ──────────────────────────────────────────────────
 export const listLayers = defineAction({
@@ -353,7 +328,7 @@ export const listReconstructions = defineAction({
     const orgId = ctx.tenant.orgId as string;
     const clinicId = ctx.tenant.clinicId as string;
     // Own-only holders list only what they requested (one query, no N+1).
-    const wide = ctx.perms?.can('face3d.reconstruction.read', { kind: 'clinic', orgId, clinicId }) ?? false;
+    const wide = holdsUnitWide(ctx, 'face3d.reconstruction.read');
     const rows = await ctx.tx
       .select()
       .from(faceReconstructions)

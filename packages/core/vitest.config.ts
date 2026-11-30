@@ -14,6 +14,8 @@ export default vitestConfig({
       // Authentication actions: every path is exercised (lines ≥ 99%); remaining branches are defaults.
       'src/domain/auth.ts': { branches: 85, lines: 98 },
       'src/domain/account.ts': { branches: 80, lines: 98 },
+      // Build 3B · record-level access to 3D records.
+      'src/face3d/access.ts': { branches: 95, lines: 95 },
     },
   },
 });

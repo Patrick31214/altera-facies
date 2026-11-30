@@ -38,6 +38,9 @@ export class FakeEngine {
   verifyResult: Record<string, unknown> | null = null;
   pollsUntilDone = 2;
   down = false;
+  /** Next submit answers this error (status, code). */
+  submitError: { status: number; code: string } | null = null;
+  builtinSha = new Map<string, string>();
   private seq = 0;
 
   files(job: FakeJob): Record<string, Uint8Array> {
@@ -69,7 +72,15 @@ export class FakeEngine {
     const org = headers['x-org-id'];
     let m: RegExpMatchArray | null;
     if (method === 'GET' && path === '/v1/engine') {
-      return json({ version: '1.0.0', intakePaused: this.intakePaused, queue: { queued: 0, running: 0 }, model: { name: 'synthetic' }, limits: { maxUploadMb: 150 }, anatomy: { sha256: this.anatomySha } });
+      return json({
+        version: '1.0.0',
+        intakePaused: this.intakePaused,
+        queue: { queued: 0, running: 0 },
+        model: { name: 'synthetic' },
+        limits: { maxUploadMb: 150 },
+        anatomy: { sha256: this.anatomySha },
+        builtinModels: ['model_female', 'model_male'].map((id) => ({ id, status: this.builtin.has(id) ? 'installed' : 'not_installed', sha256: this.builtinSha.get(id) ?? null })),
+      });
     }
     if (method === 'POST' && path === '/v1/admin/intake') {
       this.intakePaused = (JSON.parse(new TextDecoder().decode(body)) as { paused: boolean }).paused;
@@ -95,6 +106,7 @@ export class FakeEngine {
     }
     if (method === 'PUT' && (m = /^\/v1\/admin\/builtin-heads\/(model_female|model_male)$/.exec(path))) {
       this.builtin.add(m[1]!);
+      this.builtinSha.set(m[1]!, sha(body));
       return json({ kind: 'builtin_head', ok: true, installed: true, headId: m[1], sha256: sha(body), commercialUse: true });
     }
     if (method === 'POST' && path === '/v1/admin/anatomy-pack/retire') {
@@ -106,6 +118,11 @@ export class FakeEngine {
     }
     if (method === 'POST' && path === '/v1/reconstructions') {
       if (this.intakePaused) return json({ error: { code: 'engine_paused', message: 'pausado' } }, 503);
+      if (this.submitError) {
+        const e = this.submitError;
+        this.submitError = null;
+        return json({ error: { code: e.code, message: 'x', details: {} } }, e.status);
+      }
       const key = headers['idempotency-key'] ?? '';
       const existing = [...this.jobs.values()].find((j) => j.idempotencyKey === key);
       if (existing) return json(this.view(existing), 200);
