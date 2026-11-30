@@ -2,6 +2,7 @@ import { processPaymentEvent, reconcileCharges, retryPaymentEvents, runDunning, 
 import { billingDunningRun, paymentsAccountsSync, paymentsEventProcess, paymentsEventsRetry, paymentsReconcile } from '@af/jobs';
 import type { JobRuntime } from '../framework';
 import { registerSupportJobs } from './support';
+import { registerGrowthJobs } from './growth';
 
 /** Build 4 — payments, subscription charging, growth and network jobs. */
 export function registerNetworkJobs(jobs: JobRuntime): void {
@@ -17,4 +18,5 @@ export function registerNetworkJobs(jobs: JobRuntime): void {
     .register(paymentsAccountsSync, async ({ services }) => syncPaymentAccounts(services))
     .register(billingDunningRun, async ({ services }) => runDunning(services));
   registerSupportJobs(jobs);
+  registerGrowthJobs(jobs);
 }

@@ -2712,6 +2712,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/founder/overview/network': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Visão geral: receita por país e moeda, testes, conversão, cancelamento, parceiros, repasses, suporte e lista de espera
+     * @description Overview: revenue by country and currency, trials, conversion, churn, partners, payouts, support and waitlist
+     */
+    get: operations['platformOverviewNetwork'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/founder/partners': {
     parameters: {
       query?: never;
@@ -3400,6 +3420,106 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/founder/site/analytics': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Métricas da página de pré-lançamento e da lista de espera
+     * @description Pre-launch page and waitlist metrics
+     */
+    get: operations['platformSiteAnalytics'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/site/{countryCode}/{locale}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Conteúdo da página de pré-lançamento (rascunho, publicado e histórico)
+     * @description Pre-launch page content (draft, published and history)
+     */
+    get: operations['platformSiteContentGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/site/{countryCode}/{locale}/publish': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Publicar o rascunho da página de pré-lançamento
+     * @description Publish the pre-launch page draft
+     */
+    post: operations['platformSiteContentPublish'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/site/{countryCode}/{locale}/draft': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Salvar o rascunho da página de pré-lançamento
+     * @description Save the pre-launch page draft
+     */
+    put: operations['platformSiteContentSave'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/site/settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Regras da lista de espera (bônus por indicação, lembretes, limpeza, versão do consentimento)
+     * @description Waitlist rules (referral bonus, reminders, purge, consent version)
+     */
+    put: operations['platformSiteSettingsUpdate'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/founder/spend/limits/{limitId}/delete': {
     parameters: {
       query?: never;
@@ -3944,6 +4064,86 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/founder/waitlist/{entryId}/erase': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Apagar os dados pessoais de uma inscrição (pedido do titular)
+     * @description Erase an entry’s personal data (data subject request)
+     */
+    post: operations['platformWaitlistErase'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/waitlist/export': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Exportar a lista de espera (CSV)
+     * @description Export the waitlist (CSV)
+     */
+    post: operations['platformWaitlistExport'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/waitlist/{entryId}/invite': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Convidar uma inscrição para assinar (cria ou atualiza o lead)
+     * @description Invite an entry to subscribe (creates or updates the lead)
+     */
+    post: operations['platformWaitlistInvite'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/waitlist': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Lista de espera
+     * @description The waitlist
+     */
+    get: operations['platformWaitlistList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/public/promo-links/{slug}/open': {
     parameters: {
       query?: never;
@@ -3958,6 +4158,26 @@ export interface paths {
      * @description Open a promo link
      */
     post: operations['promoLinkOpen'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/analytics': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Eventos anônimos da página de pré-lançamento (sem cookies)
+     * @description Anonymous pre-launch page events (no cookies)
+     */
+    post: operations['publicAnalyticsCollect'];
     delete?: never;
     options?: never;
     head?: never;
@@ -4104,6 +4324,106 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/public/site': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Conteúdo da página de pré-lançamento de um país e idioma
+     * @description Pre-launch page content of a country and language
+     */
+    get: operations['publicSiteGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/waitlist/confirm': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Confirmar a vaga na lista de espera
+     * @description Confirm the place on the waitlist
+     */
+    post: operations['publicWaitlistConfirm'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/waitlist': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Entrar na lista de espera (confirmação por e-mail)
+     * @description Join the waitlist (confirmed by e-mail)
+     */
+    post: operations['publicWaitlistJoin'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/waitlist/status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Posição na lista de espera por código de indicação
+     * @description Waitlist position by referral code
+     */
+    get: operations['publicWaitlistStatus'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/waitlist/unsubscribe': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Sair da lista de espera (consentimento retirado, dados apagados)
+     * @description Leave the waitlist (consent withdrawn, data erased)
+     */
+    post: operations['publicWaitlistUnsubscribe'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/countries/{countryCode}': {
     parameters: {
       query?: never;
@@ -4158,6 +4478,482 @@ export interface paths {
      * @description Validate and format a country’s tax ID, phone and address
      */
     post: operations['referenceCountryValidate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/agents/{agentId}/demo': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Criar a conta demo do agente
+     * @description Create the agent’s demo account
+     */
+    post: operations['salesAgentCreateDemo'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/agents/hierarchy': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Equipe da plataforma: hierarquia, funções, permissões e 2FA
+     * @description Platform team: hierarchy, roles, permissions and 2FA
+     */
+    get: operations['salesAgentHierarchy'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/agents': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Agentes de vendas e trabalhadores, com demo, MRR trazido e comissão
+     * @description Sales agents and workers, with demo, MRR brought and commission
+     */
+    get: operations['salesAgentList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/agents/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Meu perfil de agente, metas e comissões
+     * @description My agent profile, targets and commissions
+     */
+    get: operations['salesAgentMe'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/agents/{agentId}/payouts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Gerar o repasse das comissões disponíveis de um agente (para aprovação)
+     * @description Create a payout of an agent’s available commissions (for approval)
+     */
+    post: operations['salesAgentPayoutCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/agents/{userId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Cadastrar ou editar um agente (região, comissão, gestor)
+     * @description Register or edit an agent (region, commission, manager)
+     */
+    put: operations['salesAgentUpsert'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/agents/{agentId}/commissions/adjust': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Ajustar a comissão de um agente (crédito ou débito, com motivo)
+     * @description Adjust an agent’s commission (credit or debit, with a reason)
+     */
+    post: operations['salesCommissionAdjust'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/leads/{leadId}/activities': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Registrar uma atividade no lead (ligação, nota, reunião)
+     * @description Log an activity on the lead (call, note, meeting)
+     */
+    post: operations['salesLeadAddActivity'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/leads/{leadId}/assign': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Atribuir o lead a um agente
+     * @description Assign the lead to an agent
+     */
+    post: operations['salesLeadAssign'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/leads': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Leads (agentes veem só os seus)
+     * @description Leads (agents see only their own)
+     */
+    get: operations['salesLeadList'];
+    put?: never;
+    /**
+     * Cadastrar um lead
+     * @description Add a lead
+     */
+    post: operations['salesLeadCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/leads/{leadId}/delete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar um lead (recuperável)
+     * @description Archive a lead (restorable)
+     */
+    post: operations['salesLeadDelete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/leads/{leadId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Um lead com atividades e itens de fila
+     * @description A lead with activities and queue items
+     */
+    get: operations['salesLeadGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Editar um lead (contato, próxima ação)
+     * @description Edit a lead (contact, next action)
+     */
+    patch: operations['salesLeadUpdate'];
+    trace?: never;
+  };
+  '/founder/leads/import': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Importar leads (duplicados pelo e-mail são ignorados)
+     * @description Import leads (duplicates by e-mail are skipped)
+     */
+    post: operations['salesLeadImport'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/leads/{leadId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar um lead arquivado
+     * @description Restore an archived lead
+     */
+    post: operations['salesLeadRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/leads/{leadId}/stage': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Mover o lead no funil
+     * @description Move the lead in the pipeline
+     */
+    post: operations['salesLeadSetStage'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/leads/{leadId}/trial': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Abrir um teste grátis para o lead (cria a clínica e a assinatura em teste)
+     * @description Start a free trial for the lead (creates the clinic and the trial subscription)
+     */
+    post: operations['salesLeadStartTrial'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/agents/performance': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Desempenho por agente e por país no período
+     * @description Performance per agent and per country in the period
+     */
+    get: operations['salesPerformanceGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/queues/{itemId}/done': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Concluir um item da fila
+     * @description Complete a queue item
+     */
+    post: operations['salesQueueComplete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/queues': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Filas de trabalho com SLA (agentes veem as suas)
+     * @description Work queues with SLAs (agents see their own)
+     */
+    get: operations['salesQueueList'];
+    put?: never;
+    /**
+     * Criar um item de trabalho com prazo
+     * @description Create a work item with a deadline
+     */
+    post: operations['salesQueueCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/queues/settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Prazos (SLA) e escalonamento das filas
+     * @description Queue deadlines (SLA) and escalation
+     */
+    put: operations['salesQueueSettings'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/agents/{agentId}/targets': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Definir a meta de um agente no período
+     * @description Set an agent’s target for a period
+     */
+    put: operations['salesTargetSet'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/temporary-access': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Acessos temporários
+     * @description Temporary access links
+     */
+    get: operations['salesTemporaryAccessList'];
+    put?: never;
+    /**
+     * Acesso temporário por link (nome, telefone, expira em horas, só o que você liberar)
+     * @description Temporary access by link (name, phone, expires in hours, only what you release)
+     */
+    post: operations['salesTemporaryAccessCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/temporary-access/{accessId}/revoke': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Encerrar um acesso temporário agora
+     * @description End a temporary access now
+     */
+    post: operations['salesTemporaryAccessRevoke'];
     delete?: never;
     options?: never;
     head?: never;
@@ -12844,6 +13640,128 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  platformOverviewNetwork: {
+    parameters: {
+      query?: {
+        country?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            country: string | null;
+            countries: {
+              code: string;
+              subscriptions: number;
+              organizations: number;
+            }[];
+            mrr: {
+              currency: string;
+              mrrCents: number;
+              subscriptions: number;
+              previousMrrCents: number;
+              averageTicketCents: number;
+            }[];
+            mrrByCountry: {
+              countryCode: string;
+              currency: string;
+              mrrCents: number;
+              subscriptions: number;
+            }[];
+            mrrHistory: {
+              currency: string;
+              points: {
+                month: string;
+                mrrCents: number;
+              }[];
+            }[];
+            trials: {
+              active: number;
+              endingIn7Days: number;
+              started90d: number;
+              converted90d: number;
+              decided90d: number;
+              conversionBp: number | null;
+            };
+            churn: {
+              canceled30d: number;
+              base30d: number;
+              churnBp: number | null;
+              pastDue: number;
+              suspended: number;
+            };
+            partners: {
+              affiliates: number;
+              partners: number;
+              referred90d: number;
+              paidReferrals90d: number;
+              commissionAccrued30d: {
+                currency: string;
+                amountCents: number;
+              }[];
+              balanceAvailable: {
+                currency: string;
+                amountCents: number;
+              }[];
+              balanceHeld: {
+                currency: string;
+                amountCents: number;
+              }[];
+              top: {
+                /** Format: uuid */
+                partnerId: string;
+                name: string;
+                /** @enum {string} */
+                kind: 'affiliate' | 'partner';
+                sales: number;
+                commission: {
+                  currency: string;
+                  amountCents: number;
+                }[];
+              }[];
+            };
+            payouts: {
+              pendingApproval: number;
+              approvedUnsent: number;
+              failed30d: number;
+              due: {
+                currency: string;
+                amountCents: number;
+                count: number;
+              }[];
+            };
+            support: {
+              open: number;
+              unassigned: number;
+              breachedOpen: number;
+              firstResponseOnTimeBp30d: number | null;
+              medianFirstResponseMinutes30d: number | null;
+              satisfaction30d: number | null;
+              ratings30d: number;
+            };
+            waitlist: {
+              available: boolean;
+              confirmed: number;
+              pending: number;
+              joined7d: number;
+              referred: number;
+              converted: number;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   platformPartnerList: {
     parameters: {
       query?: {
@@ -15548,6 +16466,489 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  platformSiteAnalytics: {
+    parameters: {
+      query?: {
+        days?: number;
+        countryCode?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            totals: {
+              pageviews: number;
+              visitors: number;
+              ctaClicks: number;
+              formStarts: number;
+              formSubmits: number;
+              signups: number;
+              confirmed: number;
+              conversionBp: number | null;
+            };
+            daily: {
+              day: string;
+              pageviews: number;
+              visitors: number;
+              formSubmits: number;
+              confirmed: number;
+            }[];
+            byCountry: {
+              countryCode: string;
+              pageviews: number;
+              formSubmits: number;
+              confirmed: number;
+            }[];
+            bySource: {
+              source: string;
+              campaign: string;
+              pageviews: number;
+              formSubmits: number;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformSiteContentGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        countryCode: string;
+        locale: 'pt-BR' | 'en' | 'es';
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            countryCode: string;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            draft: {
+              /** Format: uuid */
+              id: string;
+              version: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'archived';
+              content: {
+                hero: {
+                  title: string;
+                  /** @default  */
+                  emphasis: string;
+                  subtitle: string;
+                  ctaLabel: string;
+                  /** @default null */
+                  filmUrl: string | null;
+                  /** @default null */
+                  filmDuration: string | null;
+                };
+                features: {
+                  icon: string;
+                  title: string;
+                  body: string;
+                }[];
+                audiences: string[];
+                videos: {
+                  title: string;
+                  /** @default null */
+                  posterUrl: string | null;
+                  /** @default null */
+                  url: string | null;
+                }[];
+                referral: {
+                  title: string;
+                  body: string;
+                };
+                /** @default null */
+                founderOffer: string | null;
+                legal: {
+                  privacyUrl: string;
+                  termsUrl: string;
+                };
+              };
+              launchAt: string | null;
+              note: string | null;
+              publishedAt: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+            } | null;
+            published: {
+              /** Format: uuid */
+              id: string;
+              version: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'archived';
+              content: {
+                hero: {
+                  title: string;
+                  /** @default  */
+                  emphasis: string;
+                  subtitle: string;
+                  ctaLabel: string;
+                  /** @default null */
+                  filmUrl: string | null;
+                  /** @default null */
+                  filmDuration: string | null;
+                };
+                features: {
+                  icon: string;
+                  title: string;
+                  body: string;
+                }[];
+                audiences: string[];
+                videos: {
+                  title: string;
+                  /** @default null */
+                  posterUrl: string | null;
+                  /** @default null */
+                  url: string | null;
+                }[];
+                referral: {
+                  title: string;
+                  body: string;
+                };
+                /** @default null */
+                founderOffer: string | null;
+                legal: {
+                  privacyUrl: string;
+                  termsUrl: string;
+                };
+              };
+              launchAt: string | null;
+              note: string | null;
+              publishedAt: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+            } | null;
+            history: {
+              /** Format: uuid */
+              id: string;
+              version: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'archived';
+              publishedAt: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+              note: string | null;
+            }[];
+            defaults: {
+              hero: {
+                title: string;
+                /** @default  */
+                emphasis: string;
+                subtitle: string;
+                ctaLabel: string;
+                /** @default null */
+                filmUrl: string | null;
+                /** @default null */
+                filmDuration: string | null;
+              };
+              features: {
+                icon: string;
+                title: string;
+                body: string;
+              }[];
+              audiences: string[];
+              videos: {
+                title: string;
+                /** @default null */
+                posterUrl: string | null;
+                /** @default null */
+                url: string | null;
+              }[];
+              referral: {
+                title: string;
+                body: string;
+              };
+              /** @default null */
+              founderOffer: string | null;
+              legal: {
+                privacyUrl: string;
+                termsUrl: string;
+              };
+            };
+            settings: {
+              /** @default 3 */
+              referralBonusPositions: number;
+              /** @default 48 */
+              confirmReminderHours: number;
+              /** @default 1 */
+              maxReminders: number;
+              /** @default 30 */
+              purgeUnconfirmedDays: number;
+              /** @default 2026-11 */
+              consentVersion: string;
+            };
+            siteUrl: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformSiteContentPublish: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        countryCode: string;
+        locale: 'pt-BR' | 'en' | 'es';
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          versionId?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            /** @enum {string} */
+            status: 'draft' | 'published' | 'archived';
+            content: {
+              hero: {
+                title: string;
+                /** @default  */
+                emphasis: string;
+                subtitle: string;
+                ctaLabel: string;
+                /** @default null */
+                filmUrl: string | null;
+                /** @default null */
+                filmDuration: string | null;
+              };
+              features: {
+                icon: string;
+                title: string;
+                body: string;
+              }[];
+              audiences: string[];
+              videos: {
+                title: string;
+                /** @default null */
+                posterUrl: string | null;
+                /** @default null */
+                url: string | null;
+              }[];
+              referral: {
+                title: string;
+                body: string;
+              };
+              /** @default null */
+              founderOffer: string | null;
+              legal: {
+                privacyUrl: string;
+                termsUrl: string;
+              };
+            };
+            launchAt: string | null;
+            note: string | null;
+            publishedAt: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformSiteContentSave: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        countryCode: string;
+        locale: 'pt-BR' | 'en' | 'es';
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          content: {
+            hero: {
+              title: string;
+              /** @default  */
+              emphasis?: string;
+              subtitle: string;
+              ctaLabel: string;
+              /** @default null */
+              filmUrl?: string | null;
+              /** @default null */
+              filmDuration?: string | null;
+            };
+            features: {
+              icon: string;
+              title: string;
+              body: string;
+            }[];
+            audiences: string[];
+            videos: {
+              title: string;
+              /** @default null */
+              posterUrl?: string | null;
+              /** @default null */
+              url?: string | null;
+            }[];
+            referral: {
+              title: string;
+              body: string;
+            };
+            /** @default null */
+            founderOffer?: string | null;
+            legal: {
+              privacyUrl: string;
+              termsUrl: string;
+            };
+          };
+          launchAt?: string | null;
+          note?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            /** @enum {string} */
+            status: 'draft' | 'published' | 'archived';
+            content: {
+              hero: {
+                title: string;
+                /** @default  */
+                emphasis: string;
+                subtitle: string;
+                ctaLabel: string;
+                /** @default null */
+                filmUrl: string | null;
+                /** @default null */
+                filmDuration: string | null;
+              };
+              features: {
+                icon: string;
+                title: string;
+                body: string;
+              }[];
+              audiences: string[];
+              videos: {
+                title: string;
+                /** @default null */
+                posterUrl: string | null;
+                /** @default null */
+                url: string | null;
+              }[];
+              referral: {
+                title: string;
+                body: string;
+              };
+              /** @default null */
+              founderOffer: string | null;
+              legal: {
+                privacyUrl: string;
+                termsUrl: string;
+              };
+            };
+            launchAt: string | null;
+            note: string | null;
+            publishedAt: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformSiteSettingsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @default 3 */
+          referralBonusPositions?: number;
+          /** @default 48 */
+          confirmReminderHours?: number;
+          /** @default 1 */
+          maxReminders?: number;
+          /** @default 30 */
+          purgeUnconfirmedDays?: number;
+          /** @default 2026-11 */
+          consentVersion?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @default 3 */
+            referralBonusPositions: number;
+            /** @default 48 */
+            confirmReminderHours: number;
+            /** @default 1 */
+            maxReminders: number;
+            /** @default 30 */
+            purgeUnconfirmedDays: number;
+            /** @default 2026-11 */
+            consentVersion: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   platformSpendLimitDelete: {
     parameters: {
       query?: never;
@@ -17789,6 +19190,162 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  platformWaitlistErase: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        entryId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformWaitlistExport: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          countryCode?: string;
+          /** @enum {string} */
+          status?: 'pending' | 'confirmed' | 'invited' | 'converted' | 'unsubscribed' | 'erased';
+          email?: string;
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            filename: string;
+            csv: string;
+            rows: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformWaitlistInvite: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        entryId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            leadId: string;
+            status: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformWaitlistList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        countryCode?: string;
+        status?: 'pending' | 'confirmed' | 'invited' | 'converted' | 'unsubscribed' | 'erased';
+        email?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              countryCode: string;
+              locale: string;
+              name: string | null;
+              email: string | null;
+              phone: string | null;
+              profession: string | null;
+              clinicName: string | null;
+              status: string;
+              referralCode: string;
+              referrals: number;
+              marketingConsent: boolean;
+              utmSource: string | null;
+              leadId: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              confirmedAt: string | null;
+            }[];
+            nextCursor: string | null;
+            totals: {
+              [key: string]: number;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   promoLinkOpen: {
     parameters: {
       query?: never;
@@ -17820,6 +19377,46 @@ export interface operations {
             valid: boolean;
           };
         };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicAnalyticsCollect: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          events: {
+            /** @enum {string} */
+            type: 'pageview' | 'cta_click' | 'video_play' | 'form_start' | 'form_submit';
+            path: string;
+            country?: string | null;
+            locale?: string | null;
+            referrer?: string | null;
+            utm?: {
+              source?: string;
+              medium?: string;
+              campaign?: string;
+            };
+            sessionId: string;
+          }[];
+        };
+      };
+    };
+    responses: {
+      /** @description No content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       default: components['responses']['Error'];
     };
@@ -18101,6 +19698,223 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  publicSiteGet: {
+    parameters: {
+      query: {
+        country: string;
+        locale: 'pt-BR' | 'en' | 'es';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            country: string;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            available: boolean;
+            content: {
+              hero: {
+                title: string;
+                emphasis: string;
+                subtitle: string;
+                ctaLabel: string;
+                filmUrl: string | null;
+                filmDuration: string | null;
+              };
+              countdown: {
+                launchAt: string | null;
+                waitlistCount: number;
+              };
+              features: {
+                icon: string;
+                title: string;
+                body: string;
+              }[];
+              audiences: string[];
+              videos: {
+                title: string;
+                posterUrl: string | null;
+                url: string | null;
+              }[];
+              referral: {
+                title: string;
+                body: string;
+                bonusPositions: number;
+              };
+              founderOffer: string | null;
+              legal: {
+                privacyUrl: string;
+                termsUrl: string;
+              };
+            };
+            plans: {
+              code: string;
+              name: string;
+              priceMonthlyCents: number;
+              currency: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicWaitlistConfirm: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          token: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            position: number;
+            referralCode: string;
+            referralUrl: string;
+            total: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicWaitlistJoin: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          email: string;
+          name: string;
+          countryCode: string;
+          /** @enum {string} */
+          locale: 'pt-BR' | 'en' | 'es';
+          profession?: string;
+          clinicName?: string;
+          phone?: string;
+          referralCode?: string;
+          consent: {
+            /** @constant */
+            privacy: true;
+            marketing: boolean;
+            version: string;
+          };
+          utm?: {
+            source?: string;
+            medium?: string;
+            campaign?: string;
+            content?: string;
+            term?: string;
+          };
+          website?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            status: 'pending_confirmation';
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicWaitlistStatus: {
+    parameters: {
+      query: {
+        code: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            position: number;
+            referrals: number;
+            total: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicWaitlistUnsubscribe: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          token: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   referenceCountryGet: {
     parameters: {
       query?: never;
@@ -18249,6 +20063,1395 @@ export interface operations {
                 [key: string]: string | null;
               };
             } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesAgentCreateDemo: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        agentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            userId: string;
+            name: string;
+            /** @enum {string} */
+            kind: 'autonomous' | 'employee';
+            /** @enum {string} */
+            level: 'manager' | 'lead' | 'agent';
+            managerUserId: string | null;
+            managerName: string | null;
+            countries: string[];
+            region: string | null;
+            commissionBp: number;
+            commissionMonths: number;
+            /** @enum {string} */
+            status: 'active' | 'paused';
+            mfaEnabled: boolean;
+            demo: {
+              /** Format: uuid */
+              organizationId: string;
+              name: string;
+              active: boolean;
+            } | null;
+            stats: {
+              openLeads: number;
+              clinics: number;
+              mrr: {
+                currency: string;
+                cents: number;
+              }[];
+              commission: {
+                currency: string;
+                accruedCents: number;
+                availableCents: number;
+              }[];
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesAgentHierarchy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              userId: string;
+              name: string;
+              /** @enum {string} */
+              level: 'founder' | 'manager' | 'lead' | 'agent' | 'staff';
+              managerUserId: string | null;
+              title: string | null;
+              permissions: number;
+              mfaEnabled: boolean;
+              temporaryUntil: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesAgentList: {
+    parameters: {
+      query?: {
+        countryCode?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              userId: string;
+              name: string;
+              /** @enum {string} */
+              kind: 'autonomous' | 'employee';
+              /** @enum {string} */
+              level: 'manager' | 'lead' | 'agent';
+              managerUserId: string | null;
+              managerName: string | null;
+              countries: string[];
+              region: string | null;
+              commissionBp: number;
+              commissionMonths: number;
+              /** @enum {string} */
+              status: 'active' | 'paused';
+              mfaEnabled: boolean;
+              demo: {
+                /** Format: uuid */
+                organizationId: string;
+                name: string;
+                active: boolean;
+              } | null;
+              stats: {
+                openLeads: number;
+                clinics: number;
+                mrr: {
+                  currency: string;
+                  cents: number;
+                }[];
+                commission: {
+                  currency: string;
+                  accruedCents: number;
+                  availableCents: number;
+                }[];
+              };
+            }[];
+            countries: {
+              code: string;
+              clinics: number;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesAgentMe: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            agent: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              userId: string;
+              name: string;
+              /** @enum {string} */
+              kind: 'autonomous' | 'employee';
+              /** @enum {string} */
+              level: 'manager' | 'lead' | 'agent';
+              managerUserId: string | null;
+              managerName: string | null;
+              countries: string[];
+              region: string | null;
+              commissionBp: number;
+              commissionMonths: number;
+              /** @enum {string} */
+              status: 'active' | 'paused';
+              mfaEnabled: boolean;
+              demo: {
+                /** Format: uuid */
+                organizationId: string;
+                name: string;
+                active: boolean;
+              } | null;
+              stats: {
+                openLeads: number;
+                clinics: number;
+                mrr: {
+                  currency: string;
+                  cents: number;
+                }[];
+                commission: {
+                  currency: string;
+                  accruedCents: number;
+                  availableCents: number;
+                }[];
+              };
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesAgentPayoutCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        agentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          currency: string;
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            payoutId: string;
+            amountCents: number;
+            currency: string;
+            commissions: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesAgentUpsert: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        userId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          kind: 'autonomous' | 'employee';
+          /**
+           * @default agent
+           * @enum {string}
+           */
+          level?: 'manager' | 'lead' | 'agent';
+          /** @default null */
+          managerUserId?: string | null;
+          countries?: string[];
+          /** @default null */
+          region?: string | null;
+          commissionBp: number;
+          commissionMonths: number;
+          /**
+           * @default active
+           * @enum {string}
+           */
+          status?: 'active' | 'paused';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            userId: string;
+            name: string;
+            /** @enum {string} */
+            kind: 'autonomous' | 'employee';
+            /** @enum {string} */
+            level: 'manager' | 'lead' | 'agent';
+            managerUserId: string | null;
+            managerName: string | null;
+            countries: string[];
+            region: string | null;
+            commissionBp: number;
+            commissionMonths: number;
+            /** @enum {string} */
+            status: 'active' | 'paused';
+            mfaEnabled: boolean;
+            demo: {
+              /** Format: uuid */
+              organizationId: string;
+              name: string;
+              active: boolean;
+            } | null;
+            stats: {
+              openLeads: number;
+              clinics: number;
+              mrr: {
+                currency: string;
+                cents: number;
+              }[];
+              commission: {
+                currency: string;
+                accruedCents: number;
+                availableCents: number;
+              }[];
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesCommissionAdjust: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        agentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          amountCents: number;
+          currency: string;
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesLeadAddActivity: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        leadId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          kind: 'note' | 'call' | 'email' | 'whatsapp' | 'meeting';
+          body: string;
+          /** Format: date-time */
+          occurredAt?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesLeadAssign: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        leadId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          ownerUserId: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            source: string;
+            countryCode: string;
+            locale: string;
+            name: string;
+            email: string | null;
+            phone: string | null;
+            clinicName: string | null;
+            profession: string | null;
+            /** @enum {string} */
+            stage: 'new' | 'contacted' | 'demo_scheduled' | 'demo_done' | 'trial' | 'won' | 'lost';
+            lostReason: string | null;
+            lostNote: string | null;
+            ownerUserId: string | null;
+            ownerName: string | null;
+            organizationId: string | null;
+            subscriptionId: string | null;
+            nextAction: string | null;
+            nextActionDueAt: string | null;
+            demoAt: string | null;
+            wonAt: string | null;
+            lostAt: string | null;
+            mrrCents: number | null;
+            currency: string | null;
+            waitlistEntryId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesLeadList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        stage?: 'new' | 'contacted' | 'demo_scheduled' | 'demo_done' | 'trial' | 'won' | 'lost';
+        ownerUserId?: string | 'me' | 'none';
+        countryCode?: string;
+        email?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              source: string;
+              countryCode: string;
+              locale: string;
+              name: string;
+              email: string | null;
+              phone: string | null;
+              clinicName: string | null;
+              profession: string | null;
+              /** @enum {string} */
+              stage: 'new' | 'contacted' | 'demo_scheduled' | 'demo_done' | 'trial' | 'won' | 'lost';
+              lostReason: string | null;
+              lostNote: string | null;
+              ownerUserId: string | null;
+              ownerName: string | null;
+              organizationId: string | null;
+              subscriptionId: string | null;
+              nextAction: string | null;
+              nextActionDueAt: string | null;
+              demoAt: string | null;
+              wonAt: string | null;
+              lostAt: string | null;
+              mrrCents: number | null;
+              currency: string | null;
+              waitlistEntryId: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+            nextCursor: string | null;
+            stages: {
+              [key: string]: number;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesLeadCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name: string;
+          email?: string | null;
+          phone?: string | null;
+          clinicName?: string | null;
+          profession?: string | null;
+          countryCode: string;
+          ownerUserId?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            source: string;
+            countryCode: string;
+            locale: string;
+            name: string;
+            email: string | null;
+            phone: string | null;
+            clinicName: string | null;
+            profession: string | null;
+            /** @enum {string} */
+            stage: 'new' | 'contacted' | 'demo_scheduled' | 'demo_done' | 'trial' | 'won' | 'lost';
+            lostReason: string | null;
+            lostNote: string | null;
+            ownerUserId: string | null;
+            ownerName: string | null;
+            organizationId: string | null;
+            subscriptionId: string | null;
+            nextAction: string | null;
+            nextActionDueAt: string | null;
+            demoAt: string | null;
+            wonAt: string | null;
+            lostAt: string | null;
+            mrrCents: number | null;
+            currency: string | null;
+            waitlistEntryId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesLeadDelete: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        leadId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesLeadGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        leadId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            lead: {
+              /** Format: uuid */
+              id: string;
+              source: string;
+              countryCode: string;
+              locale: string;
+              name: string;
+              email: string | null;
+              phone: string | null;
+              clinicName: string | null;
+              profession: string | null;
+              /** @enum {string} */
+              stage: 'new' | 'contacted' | 'demo_scheduled' | 'demo_done' | 'trial' | 'won' | 'lost';
+              lostReason: string | null;
+              lostNote: string | null;
+              ownerUserId: string | null;
+              ownerName: string | null;
+              organizationId: string | null;
+              subscriptionId: string | null;
+              nextAction: string | null;
+              nextActionDueAt: string | null;
+              demoAt: string | null;
+              wonAt: string | null;
+              lostAt: string | null;
+              mrrCents: number | null;
+              currency: string | null;
+              waitlistEntryId: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+            };
+            activities: {
+              /** Format: uuid */
+              id: string;
+              kind: string;
+              body: string | null;
+              /** Format: date-time */
+              occurredAt: string;
+              actorName: string | null;
+              metadata: unknown;
+            }[];
+            queue: {
+              /** Format: uuid */
+              id: string;
+              queue: string;
+              title: string;
+              /** Format: date-time */
+              dueAt: string;
+              status: string;
+              breached: boolean;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesLeadUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        leadId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name?: string;
+          email?: string | null;
+          phone?: string | null;
+          clinicName?: string | null;
+          profession?: string | null;
+          nextAction?: string | null;
+          nextActionDueAt?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            source: string;
+            countryCode: string;
+            locale: string;
+            name: string;
+            email: string | null;
+            phone: string | null;
+            clinicName: string | null;
+            profession: string | null;
+            /** @enum {string} */
+            stage: 'new' | 'contacted' | 'demo_scheduled' | 'demo_done' | 'trial' | 'won' | 'lost';
+            lostReason: string | null;
+            lostNote: string | null;
+            ownerUserId: string | null;
+            ownerName: string | null;
+            organizationId: string | null;
+            subscriptionId: string | null;
+            nextAction: string | null;
+            nextActionDueAt: string | null;
+            demoAt: string | null;
+            wonAt: string | null;
+            lostAt: string | null;
+            mrrCents: number | null;
+            currency: string | null;
+            waitlistEntryId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesLeadImport: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          leads: {
+            name: string;
+            email?: string | null;
+            phone?: string | null;
+            clinicName?: string | null;
+            profession?: string | null;
+            countryCode: string;
+          }[];
+          ownerUserId?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            created: number;
+            skipped: number;
+            errors: {
+              index: number;
+              code: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesLeadRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        leadId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesLeadSetStage: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        leadId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          stage: 'new' | 'contacted' | 'demo_scheduled' | 'demo_done' | 'lost';
+          /** Format: date-time */
+          demoAt?: string;
+          /** @enum {string} */
+          lostReason?: 'price' | 'timing' | 'competitor' | 'no_fit' | 'no_response' | 'other';
+          lostNote?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            source: string;
+            countryCode: string;
+            locale: string;
+            name: string;
+            email: string | null;
+            phone: string | null;
+            clinicName: string | null;
+            profession: string | null;
+            /** @enum {string} */
+            stage: 'new' | 'contacted' | 'demo_scheduled' | 'demo_done' | 'trial' | 'won' | 'lost';
+            lostReason: string | null;
+            lostNote: string | null;
+            ownerUserId: string | null;
+            ownerName: string | null;
+            organizationId: string | null;
+            subscriptionId: string | null;
+            nextAction: string | null;
+            nextActionDueAt: string | null;
+            demoAt: string | null;
+            wonAt: string | null;
+            lostAt: string | null;
+            mrrCents: number | null;
+            currency: string | null;
+            waitlistEntryId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesLeadStartTrial: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        leadId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          organizationName: string;
+          /** Format: uuid */
+          planId: string;
+          /**
+           * @default monthly
+           * @enum {string}
+           */
+          billingCycle?: 'monthly' | 'annual';
+          ownerEmail?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            lead: {
+              /** Format: uuid */
+              id: string;
+              source: string;
+              countryCode: string;
+              locale: string;
+              name: string;
+              email: string | null;
+              phone: string | null;
+              clinicName: string | null;
+              profession: string | null;
+              /** @enum {string} */
+              stage: 'new' | 'contacted' | 'demo_scheduled' | 'demo_done' | 'trial' | 'won' | 'lost';
+              lostReason: string | null;
+              lostNote: string | null;
+              ownerUserId: string | null;
+              ownerName: string | null;
+              organizationId: string | null;
+              subscriptionId: string | null;
+              nextAction: string | null;
+              nextActionDueAt: string | null;
+              demoAt: string | null;
+              wonAt: string | null;
+              lostAt: string | null;
+              mrrCents: number | null;
+              currency: string | null;
+              waitlistEntryId: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+            };
+            /** Format: uuid */
+            organizationId: string;
+            /** Format: uuid */
+            subscriptionId: string;
+            ownerInvitationLink: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesPerformanceGet: {
+    parameters: {
+      query: {
+        from: string;
+        to: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            agents: {
+              /** Format: uuid */
+              agentId: string;
+              name: string;
+              leads: number;
+              demos: number;
+              conversions: number;
+              mrr: {
+                currency: string;
+                cents: number;
+              }[];
+              commission: {
+                currency: string;
+                cents: number;
+              }[];
+              slaBreaches: number;
+              targets: {
+                metric: string;
+                target: number;
+                actual: number;
+                currency: string | null;
+              }[];
+            }[];
+            countries: {
+              countryCode: string;
+              leads: number;
+              demos: number;
+              conversions: number;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesQueueComplete: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        itemId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesQueueList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        queue?: 'lead_contact' | 'demo_follow_up' | 'trial_follow_up' | 'waitlist_invite' | 'custom';
+        status?: 'open' | 'done' | 'canceled';
+        mine?: boolean;
+        breached?: boolean;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              queue: string;
+              subjectType: string;
+              subjectId: string | null;
+              title: string;
+              assigneeUserId: string | null;
+              assigneeName: string | null;
+              /** Format: date-time */
+              dueAt: string;
+              status: string;
+              warned: boolean;
+              breached: boolean;
+              escalatedToName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            nextCursor: string | null;
+            summary: {
+              open: number;
+              breached: number;
+              dueToday: number;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesQueueCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          title: string;
+          /** Format: uuid */
+          assigneeUserId: string;
+          /** Format: date-time */
+          dueAt: string;
+          /** Format: uuid */
+          leadId?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesQueueSettings: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          queues: {
+            /** @enum {string} */
+            queue: 'lead_contact' | 'demo_follow_up' | 'trial_follow_up' | 'waitlist_invite' | 'custom';
+            slaMinutes: number;
+            warnMinutes: number;
+            escalate: boolean;
+          }[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            queues: {
+              queue: string;
+              slaMinutes: number;
+              warnMinutes: number;
+              escalate: boolean;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesTargetSet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        agentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: date */
+          periodStart: string;
+          /** Format: date */
+          periodEnd: string;
+          /** @enum {string} */
+          metric: 'conversions' | 'demos' | 'mrr_cents';
+          target: number;
+          currency?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesTemporaryAccessList: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              permissions: string[];
+              /** Format: date-time */
+              accessExpiresAt: string;
+              /** @enum {string} */
+              status: 'pending' | 'active' | 'expired' | 'revoked';
+              acceptedName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesTemporaryAccessCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name: string;
+          email: string;
+          phone?: string;
+          /** @default 8 */
+          hours?: number;
+          permissions: string[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            link: string;
+            /** Format: date-time */
+            accessExpiresAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesTemporaryAccessRevoke: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        accessId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
           };
         };
       };

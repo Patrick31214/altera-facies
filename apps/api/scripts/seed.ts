@@ -30,6 +30,7 @@ import { eq } from 'drizzle-orm';
 import { cliRuntime } from './runtime-lite';
 // Build 4
 import { seedSupport } from './seed-support';
+import { seedGrowth } from './seed-growth';
 
 if (process.env.NODE_ENV === 'production' || process.env.APP_ENV === 'production') {
   console.error('Refusing to seed: this is a production environment. Seeds are for development only.');
@@ -223,6 +224,8 @@ if (already.rows.length) {
   await run('platform.subscription.create', { organizationId: sorriso.organizationId, planId: solo.id, billingCycle: 'annual' });
   // Build 4 — partners and affiliates (screen 16)
   await (await import('./seed-partners')).seedPartners(run, { accept, enroll: async (email) => { const id = await withContext(rt.db, { scope: 'system' }, (tx) => findUserIdByEmail(tx, rt.crypto, email)); if (id) await enrollDevTotp(id); } });
+  // Build 4 — growth (screens 14 and 17)
+  await seedGrowth({ run, accept, mailer, enroll: async (email) => { const id = await withContext(rt.db, { scope: 'system' }, (tx) => findUserIdByEmail(tx, rt.crypto, email)); if (id) await enrollDevTotp(id); return id; } });
   console.log('Development data created.');
 }
 

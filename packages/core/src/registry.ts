@@ -22,6 +22,8 @@ import { paymentActions } from './domain/payments';
 import { billingChargingActions } from './domain/billing-charging';
 import { partnerActions } from './domain/partners';
 import { networkOverviewActions } from './domain/founder-network-overview';
+import { growthSiteActions } from './domain/growth-site';
+import { growthSalesActions } from './domain/growth-sales';
 
 /** The single registry of every capability in the system (law 9). */
 export function buildRegistry(): ActionRegistry {
@@ -49,6 +51,8 @@ export function buildRegistry(): ActionRegistry {
     ...billingChargingActions,
     ...partnerActions,
     ...networkOverviewActions,
+    ...growthSiteActions,
+    ...growthSalesActions,
   ] as unknown as AnyAction[];
   registry.register(...all);
   bindAiRegistry(registry);

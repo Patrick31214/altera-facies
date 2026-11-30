@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { defineJob } from './define';
 import { SUPPORT_JOBS } from './jobs-support';
+import { GROWTH_JOBS } from './jobs-growth';
 
 /** Transactional e-mail (invitations, password resets, security notices). */
 export const emailSend = defineJob({
@@ -11,7 +12,7 @@ export const emailSend = defineJob({
     to: z.email(),
     subject: z.string().min(1).max(300),
     text: z.string().min(1).max(20_000),
-    kind: z.enum(['invitation', 'password_reset', 'security_notice', 'spend_alert', 'notification']),
+    kind: z.enum(['invitation', 'password_reset', 'security_notice', 'spend_alert', 'notification', /* Build 4 */ 'waitlist']),
   }),
   idempotencyKey: (d) => d.messageId,
   attempts: 10,
@@ -139,7 +140,7 @@ export const partnersMaintenance = defineJob({
   timeoutMs: 10 * 60_000,
 });
 
-export const BUILD4_JOBS = [paymentsEventProcess, paymentsEventsRetry, paymentsReconcile, paymentsAccountsSync, paymentsPayoutSend, billingDunningRun, partnersMaintenance, ...SUPPORT_JOBS];
+export const BUILD4_JOBS = [paymentsEventProcess, paymentsEventsRetry, paymentsReconcile, paymentsAccountsSync, paymentsPayoutSend, billingDunningRun, partnersMaintenance, ...SUPPORT_JOBS, ...GROWTH_JOBS];
 
 // ── Build 2 (platform layer and clinic modules) ─────────────────────────────────
 /** Sniffs, scans (ClamAV), strips metadata, builds derivatives and encrypts an uploaded file. */

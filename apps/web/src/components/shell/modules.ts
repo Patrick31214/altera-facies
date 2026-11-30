@@ -32,6 +32,4 @@ export const COMING_SOON_SLUGS = new Map<string, MessageKey>([
 ]);
 
 export const FOUNDER_COMING_SOON = new Map<string, MessageKey>([
-  ['agentes', 'shell.founder.agents'],
-  ['pre-lancamento', 'shell.founder.prelaunch'],
 ]);

@@ -155,6 +155,7 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `platform.organization.list` | `GET /v1/founder/organizations` | `platform.organization.read` | session | none |  | read | none |  | Listar clínicas assinantes |
 | `platform.organization.set_status` | `POST /v1/founder/organizations/{organizationId}/status` | `platform.organization.manage` | session | none |  | propose | mutation |  | Suspender ou reativar uma organização |
 | `platform.overview.get` | `GET /v1/founder/overview` | `platform.overview.read` | session | none |  | read | none |  | Visão geral da plataforma |
+| `platform.overview.network` | `GET /v1/founder/overview/network` | `platform.overview.read` | session | none |  | read | none |  | Visão geral: receita por país e moeda, testes, conversão, cancelamento, parceiros, repasses, suporte e lista de espera |
 | `platform.partner.create` | `POST /v1/founder/partners` | `platform.partner.manage` | session | none |  | propose | mutation |  | Cadastrar um afiliado ou parceiro, com link e convite |
 | `platform.partner.delete` | `POST /v1/founder/partners/{partnerId}/delete` | `platform.partner.manage` | session | none |  | propose | mutation |  | Excluir um afiliado ou parceiro (recuperável) |
 | `platform.partner.get` | `GET /v1/founder/partners/{partnerId}` | `platform.partner.read` | session | none |  | read | read |  | Um afiliado ou parceiro: links, indicações, comissões e repasses |
@@ -195,6 +196,11 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `platform.promo_link.list` | `GET /v1/founder/promo-links` | `platform.promo.read` | session | none |  | read | none |  | Listar links promocionais |
 | `platform.promo_link.update` | `PATCH /v1/founder/promo-links/{promoLinkId}` | `platform.promo.manage` | session | none |  | propose | mutation |  | Editar um link promocional |
 | `platform.redemption.list` | `GET /v1/founder/redemptions` | `platform.promo.read` | session | none |  | read | none |  | Histórico de resgates |
+| `platform.site.analytics` | `GET /v1/founder/site/analytics` | `platform.site.read` | session | none |  | read | none |  | Métricas da página de pré-lançamento e da lista de espera |
+| `platform.site.content_get` | `GET /v1/founder/site/{countryCode}/{locale}` | `platform.site.read` | session | none |  | read | none |  | Conteúdo da página de pré-lançamento (rascunho, publicado e histórico) |
+| `platform.site.content_publish` | `POST /v1/founder/site/{countryCode}/{locale}/publish` | `platform.site.manage` | session | none |  | propose | mutation |  | Publicar o rascunho da página de pré-lançamento |
+| `platform.site.content_save` | `PUT /v1/founder/site/{countryCode}/{locale}/draft` | `platform.site.manage` | session | none |  | propose | mutation |  | Salvar o rascunho da página de pré-lançamento |
+| `platform.site.settings_update` | `PUT /v1/founder/site/settings` | `platform.site.manage` | session | none |  | propose | mutation |  | Regras da lista de espera (bônus por indicação, lembretes, limpeza, versão do consentimento) |
 | `platform.spend_limit.delete` | `POST /v1/founder/spend/limits/{limitId}/delete` | `platform.spend_limit.manage` | session | none | yes | propose | mutation |  | Remover um limite de gastos (recuperável) |
 | `platform.spend_limit.restore` | `POST /v1/founder/spend/limits/{limitId}/restore` | `platform.spend_limit.manage` | session | none | yes | propose | mutation |  | Restaurar um limite de gastos |
 | `platform.spend_limit.set` | `POST /v1/founder/spend/limits` | `platform.spend_limit.manage` | session | none | yes | propose | mutation |  | Definir um limite de gastos |
@@ -219,7 +225,7 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `platform.ticket.get` | `GET /v1/founder/support/tickets/{ticketId}` | `platform.ticket.read` | session | none |  | read | read |  | Um chamado: conversa, notas internas, contexto e sugestões |
 | `platform.ticket.list` | `GET /v1/founder/support/tickets` | `platform.ticket.read` | session | none |  | read | none |  | Fila de atendimento |
 | `platform.ticket.reply` | `POST /v1/founder/support/tickets/{ticketId}/messages` | `platform.ticket.reply` | session | none |  | propose | mutation |  | Responder à clínica ou deixar uma nota interna |
-| `platform.ticket.suggest` | `POST /v1/founder/support/tickets/{ticketId}/suggestions` | `platform.ticket.reply` | session | none |  | never | mutation | ai.credit | Pedir à IA uma sugestão de resposta (uma pessoa aprova) |
+| `platform.ticket.suggest` | `POST /v1/founder/support/tickets/{ticketId}/suggestions` | `platform.ticket.reply` | session | none |  | never | mutation | ai.tokens.output | Pedir à IA uma sugestão de resposta (uma pessoa aprova) |
 | `platform.ticket.suggestion_decide` | `POST /v1/founder/support/tickets/{ticketId}/suggestions/{suggestionId}/decide` | `platform.ticket.reply` | session | none |  | never | mutation |  | Enviar, editar ou descartar a resposta sugerida |
 | `platform.ticket.update` | `PATCH /v1/founder/support/tickets/{ticketId}` | `platform.ticket.manage` | session | none |  | propose | mutation |  | Mudar prioridade, categoria ou estado de um chamado |
 | `platform.usage_price.list` | `GET /v1/founder/usage-prices` | `platform.usage_price.read` | session | none |  | read | none |  | Preços de uso (WhatsApp, IA, 3D) |
@@ -227,6 +233,37 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `platform.user.list` | `GET /v1/founder/users` | `platform.user.read` | session | none |  | read | read |  | Listar contas |
 | `platform.user.manage` | `POST /v1/founder/users/{userId}/manage` | `platform.user.manage` | session | none | yes | never | mutation |  | Bloquear, desbloquear, desativar ou reativar uma conta |
 | `platform.user.reset_mfa` | `POST /v1/founder/users/{userId}/reset-mfa` | `platform.user.manage` | session | none | yes | never | mutation |  | Redefinir o segundo fator de uma conta (nova configuração obrigatória) |
+| `platform.waitlist.erase` | `POST /v1/founder/waitlist/{entryId}/erase` | `platform.waitlist.manage` | session | none | yes | never | mutation |  | Apagar os dados pessoais de uma inscrição (pedido do titular) |
+| `platform.waitlist.export` | `POST /v1/founder/waitlist/export` | `platform.waitlist.manage` | session | none | yes | never | mutation |  | Exportar a lista de espera (CSV) |
+| `platform.waitlist.invite` | `POST /v1/founder/waitlist/{entryId}/invite` | `platform.waitlist.manage` | session | none | yes | propose | mutation |  | Convidar uma inscrição para assinar (cria ou atualiza o lead) |
+| `platform.waitlist.list` | `GET /v1/founder/waitlist` | `platform.site.read` | session | none |  | read | read |  | Lista de espera |
+| `sales.agent.create_demo` | `POST /v1/founder/agents/{agentId}/demo` | `platform.agent.manage` | session | none | yes | propose | mutation |  | Criar a conta demo do agente |
+| `sales.agent.hierarchy` | `GET /v1/founder/agents/hierarchy` | `platform.agent.read` | session | none |  | read | none |  | Equipe da plataforma: hierarquia, funções, permissões e 2FA |
+| `sales.agent.list` | `GET /v1/founder/agents` | `platform.agent.read` | session | none |  | read | none |  | Agentes de vendas e trabalhadores, com demo, MRR trazido e comissão |
+| `sales.agent.me` | `GET /v1/founder/agents/me` | `sales.lead.work` | session | none |  | read | none |  | Meu perfil de agente, metas e comissões |
+| `sales.agent.payout_create` | `POST /v1/founder/agents/{agentId}/payouts` | `platform.agent.manage` | session | none | yes | propose | mutation |  | Gerar o repasse das comissões disponíveis de um agente (para aprovação) |
+| `sales.agent.upsert` | `PUT /v1/founder/agents/{userId}` | `platform.agent.manage` | session | none | yes | propose | mutation |  | Cadastrar ou editar um agente (região, comissão, gestor) |
+| `sales.commission.adjust` | `POST /v1/founder/agents/{agentId}/commissions/adjust` | `platform.agent.manage` | session | none | yes | propose | mutation |  | Ajustar a comissão de um agente (crédito ou débito, com motivo) |
+| `sales.lead.add_activity` | `POST /v1/founder/leads/{leadId}/activities` | `sales.lead.work` | session | none |  | propose | mutation |  | Registrar uma atividade no lead (ligação, nota, reunião) |
+| `sales.lead.assign` | `POST /v1/founder/leads/{leadId}/assign` | `platform.lead.manage` | session | none |  | propose | mutation |  | Atribuir o lead a um agente |
+| `sales.lead.create` | `POST /v1/founder/leads` | `sales.lead.work` | session | none |  | propose | mutation |  | Cadastrar um lead |
+| `sales.lead.delete` | `POST /v1/founder/leads/{leadId}/delete` | `platform.lead.manage` | session | none |  | propose | mutation |  | Arquivar um lead (recuperável) |
+| `sales.lead.get` | `GET /v1/founder/leads/{leadId}` | `sales.lead.work` | session | none |  | read | read |  | Um lead com atividades e itens de fila |
+| `sales.lead.import` | `POST /v1/founder/leads/import` | `platform.lead.manage` | session | none |  | never | mutation |  | Importar leads (duplicados pelo e-mail são ignorados) |
+| `sales.lead.list` | `GET /v1/founder/leads` | `sales.lead.work` | session | none |  | read | none |  | Leads (agentes veem só os seus) |
+| `sales.lead.restore` | `POST /v1/founder/leads/{leadId}/restore` | `platform.lead.manage` | session | none |  | propose | mutation |  | Restaurar um lead arquivado |
+| `sales.lead.set_stage` | `POST /v1/founder/leads/{leadId}/stage` | `sales.lead.work` | session | none |  | propose | mutation |  | Mover o lead no funil |
+| `sales.lead.start_trial` | `POST /v1/founder/leads/{leadId}/trial` | `sales.lead.work` | session | none |  | propose | mutation |  | Abrir um teste grátis para o lead (cria a clínica e a assinatura em teste) |
+| `sales.lead.update` | `PATCH /v1/founder/leads/{leadId}` | `sales.lead.work` | session | none |  | propose | mutation |  | Editar um lead (contato, próxima ação) |
+| `sales.performance.get` | `GET /v1/founder/agents/performance` | `platform.agent.read` | session | none |  | read | none |  | Desempenho por agente e por país no período |
+| `sales.queue.complete` | `POST /v1/founder/queues/{itemId}/done` | `sales.lead.work` | session | none |  | propose | mutation |  | Concluir um item da fila |
+| `sales.queue.create` | `POST /v1/founder/queues` | `platform.queue.manage` | session | none |  | propose | mutation |  | Criar um item de trabalho com prazo |
+| `sales.queue.list` | `GET /v1/founder/queues` | `sales.lead.work` | session | none |  | read | none |  | Filas de trabalho com SLA (agentes veem as suas) |
+| `sales.queue.settings` | `PUT /v1/founder/queues/settings` | `platform.queue.manage` | session | none |  | propose | mutation |  | Prazos (SLA) e escalonamento das filas |
+| `sales.target.set` | `PUT /v1/founder/agents/{agentId}/targets` | `platform.agent.manage` | session | none | yes | propose | mutation |  | Definir a meta de um agente no período |
+| `sales.temporary_access.create` | `POST /v1/founder/temporary-access` | `team.member.invite` | session | none |  | never | mutation |  | Acesso temporário por link (nome, telefone, expira em horas, só o que você liberar) |
+| `sales.temporary_access.list` | `GET /v1/founder/temporary-access` | `team.member.read` | session | none |  | read | none |  | Acessos temporários |
+| `sales.temporary_access.revoke` | `POST /v1/founder/temporary-access/{accessId}/revoke` | `team.grant.manage` | session | none | yes | never | mutation |  | Encerrar um acesso temporário agora |
 
 ## help
 
@@ -303,6 +340,7 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
 |---|---|---|---|---|---|---|---|---|---|
 | `promo.link.open` | `POST /v1/public/promo-links/{slug}/open` | — | public | none |  | never | none |  | Abrir um link promocional |
+| `public.analytics.collect` | `POST /v1/public/analytics` | — | public | none |  | never | none |  | Eventos anônimos da página de pré-lançamento (sem cookies) |
 | `public.country.list` | `GET /v1/public/countries` | — | public | none |  | never | none |  | Países e onde a plataforma já está disponível |
 | `public.help.article_get` | `GET /v1/public/help/articles/{slug}` | — | public | none |  | never | none |  | Um artigo público da central de ajuda |
 | `public.help.article_list` | `GET /v1/public/help/articles` | — | public | none |  | never | none |  | Artigos públicos da central de ajuda |
@@ -310,6 +348,11 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `public.payment_link.refresh` | `POST /v1/public/pay/{token}/refresh` | — | public | none |  | never | none |  | Atualizar o estado do pagamento (o pagador acabou de pagar) |
 | `public.referral.click` | `POST /v1/public/r/{code}/click` | — | public | none |  | never | none |  | Registrar um clique num link de indicação (sem rastreadores de terceiros) |
 | `public.referral.resolve` | `GET /v1/public/r/{code}` | — | public | none |  | never | none |  | Resolver um link ou código de indicação |
+| `public.site.get` | `GET /v1/public/site` | — | public | none |  | never | none |  | Conteúdo da página de pré-lançamento de um país e idioma |
+| `public.waitlist.confirm` | `POST /v1/public/waitlist/confirm` | — | public | none |  | never | none |  | Confirmar a vaga na lista de espera |
+| `public.waitlist.join` | `POST /v1/public/waitlist` | — | public | none |  | never | none |  | Entrar na lista de espera (confirmação por e-mail) |
+| `public.waitlist.status` | `GET /v1/public/waitlist/status` | — | public | none |  | never | none |  | Posição na lista de espera por código de indicação |
+| `public.waitlist.unsubscribe` | `POST /v1/public/waitlist/unsubscribe` | — | public | none |  | never | none |  | Sair da lista de espera (consentimento retirado, dados apagados) |
 
 ## spend
 

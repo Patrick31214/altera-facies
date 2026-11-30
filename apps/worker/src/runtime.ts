@@ -61,7 +61,7 @@ export async function createWorkerRuntime(env: WorkerEnv, log: Logger, opts: { p
     permissions,
     crypto,
     mailer,
-    config: defaultCoreConfig({ environment: env.NODE_ENV, appUrl: env.PUBLIC_APP_URL, secretKey: env.SECRET_KEY, webPushPublicKey: platform.webPushPublicKey, ...(env.PORTAL_URL ? { portalUrl: env.PORTAL_URL } : {}) }),
+    config: defaultCoreConfig({ environment: env.NODE_ENV, appUrl: env.PUBLIC_APP_URL, ...(process.env.PUBLIC_SITE_URL ? { siteUrl: process.env.PUBLIC_SITE_URL } : {}), secretKey: env.SECRET_KEY, webPushPublicKey: platform.webPushPublicKey, ...(env.PORTAL_URL ? { portalUrl: env.PORTAL_URL } : {}) }),
     spend: new SpendGuard(database.db),
     challenges: noChallenges,
     // Build 4: the payments layer; provider credentials come from the environment only.

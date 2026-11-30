@@ -1,6 +1,6 @@
 'use client';
 
-import { AppShell, ComingSoon, Eyebrow, Logo, SideNav, SideNavItem, SideNavSection, Theme, Wordmark } from '@af/ui';
+import { AppShell, Eyebrow, Logo, SideNav, SideNavItem, SideNavSection, Theme, Wordmark } from '@af/ui';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -13,7 +13,6 @@ export function FounderShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { t, can } = useApp();
   const active = (href: string, exact = false) => (exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
-  const soon = <ComingSoon />;
   const p = (key: string) => can(key, { kind: 'platform' });
   return (
     <AppShell
@@ -46,8 +45,8 @@ export function FounderShell({ children }: { children: ReactNode }) {
             <SideNavSection title={t('shell.founder.growth')}>
               {p('platform.partner.read') && <SideNavItem icon={<NamedIcon name="Handshake" />} label={t('shell.founder.partners')} href="/founder/parceiros" active={active('/founder/parceiros')} />}
               {p('platform.partner.read') && <SideNavItem icon={<NamedIcon name="Users" />} label={t('shell.founder.affiliates')} href="/founder/afiliados" active={active('/founder/afiliados')} />}
-              <SideNavItem icon={<NamedIcon name="UserCircle" />} label={t('shell.founder.agents')} href="/founder/agentes" active={active('/founder/agentes')} aside={soon} />
-              <SideNavItem icon={<NamedIcon name="RocketLaunch" />} label={t('shell.founder.prelaunch')} href="/founder/pre-lancamento" active={active('/founder/pre-lancamento')} aside={soon} />
+              {(p('platform.agent.read') || p('sales.lead.work')) && <SideNavItem icon={<NamedIcon name="UserCircle" />} label={t('shell.founder.agents')} href="/founder/agentes" active={active('/founder/agentes')} />}
+              {p('platform.site.read') && <SideNavItem icon={<NamedIcon name="RocketLaunch" />} label={t('shell.founder.prelaunch')} href="/founder/pre-lancamento" active={active('/founder/pre-lancamento')} />}
             </SideNavSection>
             <SideNavSection title={t('shell.founder.operation')}>
               {p('team.member.read') && <SideNavItem icon={<NamedIcon name="UsersThree" />} label={t('shell.founder.team')} href="/founder/equipe" active={active('/founder/equipe')} />}

@@ -39,6 +39,8 @@ x-app-env: &app-env
   MERCADOPAGO_CLIENT_ID: ${MERCADOPAGO_CLIENT_ID:-}
   MERCADOPAGO_CLIENT_SECRET: ${MERCADOPAGO_CLIENT_SECRET:-}
   MERCADOPAGO_WEBHOOK_SECRET: ${MERCADOPAGO_WEBHOOK_SECRET:-}
+  # Build 4 — growth: the pre-marketing site's public URL (waitlist e-mail links)
+  PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-}
 
 services:
   postgres:
