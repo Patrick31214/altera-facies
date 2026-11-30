@@ -91,6 +91,8 @@ jobs:
         run: |
           udid=$(./scripts/select-simulator.py ${{ matrix.family }})
           echo "udid=$udid" >> "$GITHUB_OUTPUT"
+      - name: Boot the simulator before the tests (a cold device times out the first app launch)
+        run: xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b
       - name: Build for testing (no code signing)
         run: |
           set -o pipefail

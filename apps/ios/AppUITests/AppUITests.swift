@@ -97,20 +97,27 @@ final class AppUITests: XCTestCase {
     @MainActor
     func testCopilotAnswersAndAsksForConfirmation() {
         let app = launch(["-ui-signed-in"])
-        let tab = app.tabBars.buttons.element(boundBy: 4)
-        if tab.waitForExistence(timeout: 15) {
-            tab.tap()
+        XCTAssertTrue(app.buttons["session-Helena Duarte"].waitForExistence(timeout: 15), "Today did not load")
+        if app.tabBars.firstMatch.exists {
+            // iPhone: the tab title is "Copilot" in every language.
+            app.tabBars.buttons["Copilot"].tap()
         } else {
-            app.descendants(matching: .any).matching(identifier: "sidebar-copilot").firstMatch.tap()
+            // iPad: the row's identifier also reaches its hidden icon, so tap the part that takes touches.
+            let row = app.descendants(matching: .any).matching(identifier: "sidebar-copilot")
+            XCTAssertTrue(row.firstMatch.waitForExistence(timeout: 10), "no Copilot row in the sidebar")
+            (row.allElementsBoundByIndex.first(where: { $0.isHittable }) ?? row.firstMatch).tap()
         }
         // A vertical TextField is exposed as a text view, so match the identifier on any element type.
         let input = app.descendants(matching: .any).matching(identifier: "copilot-input").firstMatch
-        XCTAssertTrue(input.waitForExistence(timeout: 10))
+        XCTAssertTrue(input.waitForExistence(timeout: 10), "the Copilot input is missing")
         input.tap()
         input.typeText("Tenho estoque para amanhã?")
-        app.buttons["copilot-send"].tap()
-        let proposal = app.buttons["copilot-proposal"]
-        XCTAssertTrue(proposal.waitForExistence(timeout: 10))
+        let send = app.buttons["copilot-send"]
+        XCTAssertTrue(send.isEnabled, "the send button stays disabled after typing")
+        send.tap()
+        let proposal = app.buttons.matching(identifier: "copilot-proposal").firstMatch
+        XCTAssertTrue(proposal.waitForExistence(timeout: 10),
+                      "no proposal after asking about stock; buttons: \(app.buttons.allElementsBoundByIndex.map { $0.identifier.isEmpty ? $0.label : $0.identifier })")
         screenshot(app, "09-copilot")
         proposal.tap()
         XCTAssertTrue(app.buttons["copilot-confirm"].waitForExistence(timeout: 10), "nothing runs without confirmation")
@@ -131,13 +138,27 @@ final class AppUITests: XCTestCase {
         guard #available(iOS 17.0, *) else { return }
         let app = launch(["-ui-signed-in"])
         XCTAssertTrue(app.buttons["session-Helena Duarte"].waitForExistence(timeout: 15))
+        let tabBar = app.tabBars.firstMatch
+        let tabBarFrame = tabBar.exists ? tabBar.frame : .null
+        var issues: [String] = []
         try app.performAccessibilityAudit(for: [.dynamicType, .sufficientElementDescription, .hitRegion]) { issue in
-            // Text clipped inside system tab bar items is outside the app's control.
-            let outsideTheApp = issue.element?.elementType == .tabBar
-            if !outsideTheApp {
-                print("Accessibility audit issue: \(issue.compactDescription) | \(issue.detailedDescription)")
+            // System tab bar items don't grow with Dynamic Type (they show the Large Content Viewer
+            // instead): outside the app's control.
+            if let element = issue.element, element.elementType == .tabBar || (!tabBarFrame.isNull && tabBarFrame.contains(element.frame)) {
+                return true
             }
-            return outsideTheApp
+            issues.append(Self.describe(issue))
+            return true
         }
+        // One failure that names every element, so the CI log shows what to fix.
+        XCTAssertTrue(issues.isEmpty, "accessibility audit: \(issues.joined(separator: " || "))")
+    }
+
+    @available(iOS 17.0, *)
+    @MainActor
+    private static func describe(_ issue: XCUIAccessibilityAuditIssue) -> String {
+        let what = "\(issue.compactDescription) (\(issue.detailedDescription))".replacingOccurrences(of: "\n", with: " ")
+        guard let element = issue.element else { return "\(what) [no element]" }
+        return "\(what) [type \(element.elementType.rawValue), id '\(element.identifier)', label '\(element.label)', frame \(element.frame)]"
     }
 }
