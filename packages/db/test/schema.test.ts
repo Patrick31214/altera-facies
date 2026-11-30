@@ -21,6 +21,10 @@ const NO_SOFT_DELETE: Record<string, string> = {
   spend_counters: 'derived running totals',
   audit_events: 'append-only audit log',
   idempotency_keys: 'ephemeral request cache (24 h TTL)',
+  // Build 2
+  patient_counters: 'per-organization sequence for patient numbers',
+  patient_search_terms: 'derived blind-index search terms, rewritten when a name changes',
+  stock_movements: 'append-only stock ledger; corrections are reversing movements',
   // Build 4
   invoice_number_sequences: 'one counter row per year; never deleted (guarded by a trigger)',
 };
@@ -35,6 +39,8 @@ const HARD_DELETE_ALLOWED = new Set([
   'encryption_keys',
   'idempotency_keys',
   'spend_counters',
+  // Build 2: a derived index (rewritten from the encrypted name)
+  'patient_search_terms',
 ]);
 
 describe('schema', () => {

@@ -12,6 +12,7 @@ import { z } from 'zod';
 import { loadWorkerEnv } from '../src/env';
 import { authCleanupHandler, partitionsHandler, reencryptAll } from '../src/handlers/maintenance';
 import { createWorkerRuntime, type WorkerRuntime } from '../src/runtime';
+import { testPlatformEnv } from './platform-env';
 
 configurePasswordHashing({ memoryCost: 4096, timeCost: 2 });
 const key = (n: number) => Buffer.alloc(32, n).toString('base64');
@@ -46,6 +47,7 @@ beforeAll(async () => {
     MAIL_TRANSPORT: 'file',
     MAIL_OUTBOX_DIR: outbox,
     WORKER_CONCURRENCY: '4',
+    ...testPlatformEnv(),
   });
   rt = await createWorkerRuntime(env, log, { prefix: `t${Date.now()}` });
   rt.jobs.register(flaky, () => Promise.reject(new Error('boom')));

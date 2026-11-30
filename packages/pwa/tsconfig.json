@@ -1,0 +1,5 @@
+{
+  "extends": "@af/config/tsconfig/react.json",
+  "include": ["src", "test", "vitest.config.ts"],
+  "exclude": ["src/sw"]
+}

@@ -36,7 +36,7 @@ describe('POST /v1/webhooks/payments/:provider', () => {
   it('refuses forged deliveries, unknown providers and providers without credentials', async () => {
     const body = '{"id":"evt_api_2","type":"customer.created","data":{"object":{}}}';
     const forged = await api.app.inject({ method: 'POST', url: '/v1/webhooks/payments/stripe', payload: body, headers: { 'content-type': 'application/json', 'stripe-signature': sign(body, 'whsec_other') } });
-    expect(forged.statusCode).toBe(400);
+    expect(forged.statusCode).toBe(401);
     expect(forged.json().error.code).toBe('webhook_invalid');
     const unknown = await api.app.inject({ method: 'POST', url: '/v1/webhooks/payments/paypal', payload: body, headers: { 'content-type': 'application/json' } });
     expect(unknown.statusCode).toBe(404);

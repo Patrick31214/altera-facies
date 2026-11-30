@@ -13,12 +13,17 @@ import { JobQueues, redisConnection } from '@af/jobs';
 import { Redis } from 'ioredis';
 import { QueueMailer, RedisChallengeStore } from './adapters';
 import type { ApiEnv } from './env';
+// Build 2
+import { QueueJobEnqueuer } from '@af/jobs';
+import { checkPlatformEnv, createPlatformAdapters, ValkeyRealtimeSubscriber, type PlatformAdapters } from '@af/platform';
 
 export interface Runtime {
   readonly services: Services;
   readonly database: Database;
   readonly redis: Redis;
   readonly queues: JobQueues;
+  readonly platform: PlatformAdapters;
+  readonly subscriber: ValkeyRealtimeSubscriber;
   close(): Promise<void>;
 }
 
@@ -39,6 +44,10 @@ export async function createRuntime(env: ApiEnv, log: (msg: string, err?: unknow
     () => permissions.invalidate('*'),
     (err) => log('permission listener error', err),
   );
+  // Build 2: storage, realtime, AI and push.
+  checkPlatformEnv(env, env.NODE_ENV);
+  const platform = createPlatformAdapters(env, redis);
+  const subscriber = new ValkeyRealtimeSubscriber(env.REDIS_URL);
   const services: Services = {
     db: database.db,
     permissions,
@@ -49,19 +58,29 @@ export async function createRuntime(env: ApiEnv, log: (msg: string, err?: unknow
       appUrl: env.PUBLIC_APP_URL,
       secretKey: env.SECRET_KEY,
       webauthn: { rpId: env.WEBAUTHN_RP_ID, rpName: (await import('@af/config/brand')).BRAND_NAME, origins: env.WEBAUTHN_ORIGINS.length ? env.WEBAUTHN_ORIGINS : [env.PUBLIC_APP_URL] },
+      webPushPublicKey: platform.webPushPublicKey,
+      ...(env.PORTAL_URL ? { portalUrl: env.PORTAL_URL } : {}),
     }),
     spend: new SpendGuard(database.db),
     challenges: new RedisChallengeStore(redis),
     // Build 4: the payments layer; provider credentials come from the environment only.
     payments: new PaymentsRouter(paymentsConfigFromEnv(process.env)),
     now: () => new Date(),
+    storage: platform.storage,
+    jobs: new QueueJobEnqueuer(queues),
+    realtime: platform.realtime,
+    ai: platform.ai,
   };
   return {
     services,
     database,
     redis,
     queues,
+    platform,
+    subscriber,
     close: async () => {
+      await subscriber.close();
+      platform.storage.destroy();
       await listener.close();
       await queues.close();
       redis.disconnect();

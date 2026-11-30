@@ -26,6 +26,7 @@ const app = await buildApp({
   routeRateLimitMultiplier: env.RATE_LIMIT_ROUTE_MULTIPLIER,
   version,
   metricsToken: env.METRICS_TOKEN,
+  realtimeSubscriber: runtime.subscriber,
   // Build 4: payment notifications are applied by the worker (retries, dead-letter).
   onPaymentEvent: async (eventId) => void (await runtime.queues.enqueue(paymentsEventProcess, { eventId })),
 });

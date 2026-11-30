@@ -8,6 +8,8 @@ import { ApiProvider } from '@/lib/api/client';
 import { AppContextProvider } from '@/lib/app-context';
 import type { Session, TenantSelection } from '@/lib/session';
 import { OverlayRefresher } from './overlay/RouteOverlay';
+// Build 2: the PWA shell (service worker, offline state, realtime)
+import { PwaShell } from '@/features/platform/PwaShell';
 
 export function Providers({
   locale,
@@ -27,7 +29,7 @@ export function Providers({
       <AppContextProvider session={session} selection={selection} locale={locale}>
         <ApiProvider>
           <OverlayRefresher />
-          {children}
+          <PwaShell>{children}</PwaShell>
         </ApiProvider>
       </AppContextProvider>
     </NacreProvider>

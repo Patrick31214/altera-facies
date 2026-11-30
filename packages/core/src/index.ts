@@ -27,6 +27,8 @@ export { bootstrapFounder, FounderBootstrapError } from './domain/founder-bootst
 export { syncPermissionCatalog } from './permissions/sync';
 export { createPendingSession, upsertDevice, deviceNameFromUserAgent } from './auth/sessions';
 export { resolveTenant } from './auth/tenant';
+// Build 2 (platform layer)
+export * from './platform/index';
 // Build 4 — countries, payments, growth and network
 export * from './countries/index';
 export * from './payments/catalog';
@@ -53,3 +55,5 @@ export { chargeOut, zCharge } from './domain/payments';
 export * from './billing/hooks';
 export { runDunning, dunningPolicyFor, markInvoicePaid, applySubscriptionEvent, chargedAmount } from './billing/charging';
 export * from './network/notify';
+// Binds Build 4's notifications to the platform's notifications (Build 2).
+import './network/notify-platform';

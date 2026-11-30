@@ -20,6 +20,10 @@ import {
   totpUri,
   type Actor,
   type Services,
+  MemoryJobEnqueuer,
+  MemoryObjectStorage,
+  MemoryRealtime,
+  NotConfiguredAiClient,
 } from '@af/core';
 import { mfaTotpFactors, newId, users, withContext } from '@af/db';
 import { eq } from 'drizzle-orm';
@@ -50,6 +54,11 @@ const services: Services = {
   challenges: new MemoryChallengeStore(),
   payments: new NotConnectedPaymentProvider(),
   now: () => new Date(),
+  // Build 2: scripts never upload, deliver or call the AI.
+  storage: new MemoryObjectStorage(),
+  jobs: new MemoryJobEnqueuer(),
+  realtime: new MemoryRealtime(),
+  ai: new NotConfiguredAiClient(),
 };
 
 async function existingFounder(): Promise<string | null> {

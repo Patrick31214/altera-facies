@@ -15,6 +15,8 @@ export interface ExecutionBase {
   readonly request: RequestMeta;
   readonly locale: Locale;
   readonly aiProposalId?: string | null;
+  /** Binary body for actions declared with `rawBody` (Build 2: upload parts). */
+  readonly rawBody?: Buffer | null;
 }
 
 export interface ExecutionResult<T = unknown> {
@@ -151,6 +153,7 @@ export async function executeAction(action: AnyAction, rawInput: unknown, base: 
             dbScope,
             aiProposalId: base.aiProposalId ?? null,
             effects,
+            rawBody: base.rawBody ?? null,
             audit: async (record: AuditRecord) => {
               audited = true;
               await writeAudit(tx, toAuditEvent(action, record, actor, request, base.aiProposalId ?? null, orgForContext, targetClinic(target) ?? tenant.clinicId));
@@ -207,6 +210,9 @@ function toAppError(error: unknown): AppError | null {
       return new AppError('already_exists', { details: { constraint: dbErrorConstraint(error) }, cause: error });
     case 'insufficient_privilege':
       return new AppError('permission_denied', { cause: error });
+    // Build 2: a signed clinical record is never changed (database trigger)
+    case 'record_signed':
+      return new AppError('record_signed', { cause: error });
     default:
       return null;
   }

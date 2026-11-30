@@ -23,6 +23,8 @@ export interface NetworkNotification {
   readonly organizationId?: string | null;
   /** Dedupe key (the same key never notifies twice). */
   readonly dedupeKey: string;
+  /** Runs after the caller's transaction commits (actions pass ctx.afterCommit). */
+  readonly afterCommit?: (fn: () => Promise<void>) => void;
 }
 
 export type NetworkNotifier = (tx: Tx, services: Services, n: NetworkNotification) => Promise<void>;

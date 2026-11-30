@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
-const PUBLIC = ['/entrar', '/redefinir-senha', '/convite', '/p/', '/dev/', /* Build 4: public payment page */ '/pagar/'];
+const PUBLIC = ['/entrar', '/redefinir-senha', '/convite', '/p/', '/dev/', /* Build 2 */ '/offline', /* Build 4: public payment page */ '/pagar/'];
 
 /** Fast gate before rendering: signed-out visitors go to the sign-in page. The API validates every session. */
 export function proxy(request: NextRequest) {
@@ -22,5 +22,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!v1/|_next/|favicon|icon|logo|robots).*)'],
+  matcher: ['/((?!v1/|_next/|favicon|icon|logo|robots|sw\\.js|manifest\\.webmanifest|pwa/).*)'],
 };

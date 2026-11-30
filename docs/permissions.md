@@ -15,6 +15,7 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 | `account.profile.update` | Editar o próprio perfil | own records |  | yes |
 | `account.security.manage` | Gerenciar a própria segurança (senha, 2FA, passkeys) | own records |  | yes |
 | `account.session.manage` | Gerenciar as próprias sessões e dispositivos | own records |  | yes |
+| `account.notification.manage` | Gerenciar as próprias notificações e aparelhos | own records |  | yes |
 
 ## team
 
@@ -116,6 +117,83 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 | `platform.site.manage` | Editar a página de pré-lançamento por país | platform |  |  |
 | `platform.waitlist.manage` | Gerenciar a lista de espera (convites, exportação, remoções) | platform | yes |  |
 
+## copilot
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `copilot.conversation.use` | Usar o Copilot | platform, organization, unit (clinic), own records |  |  |
+
+## files
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `files.scan_package.upload` | Enviar escaneamentos 3D | platform, organization, unit (clinic) |  |  |
+| `files.scan_package.read` | Ver escaneamentos 3D | platform, organization, unit (clinic) |  |  |
+| `files.explanation_video.upload` | Gravar vídeos de explicação | platform, organization, unit (clinic) |  |  |
+| `files.explanation_video.read` | Ver vídeos de explicação | platform, organization, unit (clinic) |  |  |
+| `files.incident_photo.upload` | Anexar fotos a intercorrências | platform, organization, unit (clinic) |  |  |
+| `files.incident_photo.read` | Ver fotos de intercorrências | platform, organization, unit (clinic) |  |  |
+| `files.patient_photo.upload` | Enviar fotos de pacientes | platform, organization, unit (clinic) |  |  |
+| `files.patient_photo.read` | Ver fotos de pacientes | platform, organization, unit (clinic) |  |  |
+| `files.clinical_document.upload` | Enviar documentos clínicos | platform, organization, unit (clinic) |  |  |
+| `files.clinical_document.read` | Ver documentos clínicos | platform, organization, unit (clinic) |  |  |
+| `files.message_attachment.upload` | Enviar anexos de mensagens | platform, organization, unit (clinic) |  |  |
+| `files.message_attachment.read` | Ver anexos de mensagens | platform, organization, unit (clinic) |  |  |
+| `files.voice_audio.upload` | Enviar áudio de ditado | platform, organization, unit (clinic) |  |  |
+| `files.clinic_asset.upload` | Enviar logotipo e imagens da clínica | platform, organization |  |  |
+| `files.clinic_asset.read` | Ver logotipo e imagens da clínica | platform, organization, unit (clinic) |  |  |
+| `files.upload.start` | Enviar arquivos (o tipo de arquivo também é verificado) | platform, organization, unit (clinic), own records |  |  |
+| `files.link.create` | Gerar links temporários de arquivos (o tipo de arquivo também é verificado) | platform, organization, unit (clinic), own records |  |  |
+
+## patients
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `patients.patient.read` | Ver pacientes | platform, organization, unit (clinic), own records |  |  |
+| `patients.patient.create` | Cadastrar pacientes | platform, organization, unit (clinic) |  |  |
+| `patients.patient.update` | Editar dados de pacientes | platform, organization, unit (clinic) |  |  |
+| `patients.patient.archive` | Arquivar e restaurar pacientes | platform, organization, unit (clinic) | yes |  |
+| `patients.contact.read` | Ver contatos e documentos completos do paciente | platform, organization, unit (clinic), own records |  |  |
+| `patients.alert.read` | Ver alergias e contraindicações | platform, organization, unit (clinic), own records |  |  |
+| `patients.alert.manage` | Registrar alergias e contraindicações | platform, organization, unit (clinic) |  |  |
+| `patients.consent.read` | Ver consentimentos | platform, organization, unit (clinic), own records |  |  |
+| `patients.consent.record` | Registrar consentimentos do paciente | platform, organization, unit (clinic) |  |  |
+| `patients.consent.revoke` | Registrar a revogação de consentimentos | platform, organization, unit (clinic) |  |  |
+| `patients.photo.read` | Ver fotos padronizadas | platform, organization, unit (clinic), own records |  |  |
+| `patients.photo.create` | Registrar fotos padronizadas | platform, organization, unit (clinic) |  |  |
+| `patients.photo.archive` | Arquivar fotos | platform, organization, unit (clinic) |  |  |
+
+## clinical
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `clinical.session.read` | Ver sessões e agenda clínica | platform, organization, unit (clinic), own records |  |  |
+| `clinical.session.manage` | Abrir, conduzir e concluir sessões | platform, organization, unit (clinic), own records |  |  |
+| `clinical.record.read` | Ver prontuários | platform, organization, unit (clinic), own records |  |  |
+| `clinical.record.write` | Escrever prontuários (rascunho) | platform, organization, unit (clinic), own records |  |  |
+| `clinical.record.sign` | Assinar prontuários | platform, organization, unit (clinic), own records | yes |  |
+| `clinical.record.amend` | Adicionar adendos a prontuários assinados | platform, organization, unit (clinic), own records |  |  |
+| `clinical.procedure.read` | Ver procedimentos | platform, organization, unit (clinic) |  |  |
+| `clinical.procedure.manage` | Criar e editar procedimentos e preços | platform, organization |  |  |
+
+## stock
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `stock.product.read` | Ver produtos | platform, organization, unit (clinic) |  |  |
+| `stock.product.manage` | Cadastrar e editar produtos | platform, organization |  |  |
+| `stock.lot.read` | Ver lotes e estoque | platform, organization, unit (clinic) |  |  |
+| `stock.lot.receive` | Receber mercadoria (novos lotes) | platform, organization, unit (clinic) |  |  |
+| `stock.lot.adjust` | Ajustar, descartar e transferir estoque | platform, organization, unit (clinic) | yes |  |
+| `stock.location.manage` | Gerenciar locais de estoque | platform, organization, unit (clinic) |  |  |
+
+## plans
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `plans.plan.read` | Ver Beauty Plans | platform, organization, unit (clinic), own records |  |  |
+| `plans.plan.write` | Criar e editar Beauty Plans | platform, organization, unit (clinic), own records |  |  |
+
 ## reference
 
 | Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
@@ -190,6 +268,53 @@ Acesso completo à organização e a todas as unidades.
 - `spend.usage.read` — organization
 - `ai.proposal.create` — organization
 - `ai.proposal.read` — organization
+- `copilot.conversation.use` — organization
+- `files.scan_package.upload` — organization
+- `files.scan_package.read` — organization
+- `files.explanation_video.upload` — organization
+- `files.explanation_video.read` — organization
+- `files.incident_photo.upload` — organization
+- `files.incident_photo.read` — organization
+- `files.patient_photo.upload` — organization
+- `files.patient_photo.read` — organization
+- `files.clinical_document.upload` — organization
+- `files.clinical_document.read` — organization
+- `files.message_attachment.upload` — organization
+- `files.message_attachment.read` — organization
+- `files.voice_audio.upload` — organization
+- `files.clinic_asset.upload` — organization
+- `files.clinic_asset.read` — organization
+- `files.upload.start` — organization
+- `files.link.create` — organization
+- `patients.patient.read` — organization
+- `patients.patient.create` — organization
+- `patients.patient.update` — organization
+- `patients.patient.archive` — organization
+- `patients.contact.read` — organization
+- `patients.alert.read` — organization
+- `patients.alert.manage` — organization
+- `patients.consent.read` — organization
+- `patients.consent.record` — organization
+- `patients.consent.revoke` — organization
+- `patients.photo.read` — organization
+- `patients.photo.create` — organization
+- `patients.photo.archive` — organization
+- `clinical.session.read` — organization
+- `clinical.session.manage` — organization
+- `clinical.record.read` — organization
+- `clinical.record.write` — organization
+- `clinical.record.sign` — organization
+- `clinical.record.amend` — organization
+- `clinical.procedure.read` — organization
+- `clinical.procedure.manage` — organization
+- `stock.product.read` — organization
+- `stock.product.manage` — organization
+- `stock.lot.read` — organization
+- `stock.lot.receive` — organization
+- `stock.lot.adjust` — organization
+- `stock.location.manage` — organization
+- `plans.plan.read` — organization
+- `plans.plan.write` — organization
 - `payments.account.read` — organization
 - `payments.account.manage` — organization
 - `payments.charge.read` — organization
@@ -221,6 +346,25 @@ Equipe e permissões da própria unidade.
 - `billing.entitlement.read` — unit (clinic)
 - `ai.proposal.create` — unit (clinic)
 - `ai.proposal.read` — unit (clinic)
+- `patients.patient.read` — unit (clinic)
+- `patients.patient.create` — unit (clinic)
+- `patients.patient.update` — unit (clinic)
+- `patients.patient.archive` — unit (clinic)
+- `patients.contact.read` — unit (clinic)
+- `patients.alert.read` — unit (clinic)
+- `patients.consent.read` — unit (clinic)
+- `clinical.session.read` — unit (clinic)
+- `clinical.procedure.read` — unit (clinic)
+- `stock.product.read` — unit (clinic)
+- `stock.lot.read` — unit (clinic)
+- `stock.lot.receive` — unit (clinic)
+- `stock.lot.adjust` — unit (clinic)
+- `stock.location.manage` — unit (clinic)
+- `plans.plan.read` — unit (clinic)
+- `copilot.conversation.use` — unit (clinic)
+- `files.link.create` — unit (clinic)
+- `files.upload.start` — unit (clinic)
+- `files.clinic_asset.read` — unit (clinic)
 
 ### Profissional (`professional`, organization)
 
@@ -231,6 +375,45 @@ Dentistas, médicos, biomédicos e outros profissionais.
 - `billing.entitlement.read` — unit (clinic)
 - `ai.proposal.create` — own records
 - `ai.proposal.read` — own records
+- `copilot.conversation.use` — own records
+- `clinical.record.sign` — own records
+- `clinical.record.amend` — own records
+- `patients.patient.read` — unit (clinic)
+- `patients.patient.create` — unit (clinic)
+- `patients.patient.update` — unit (clinic)
+- `patients.contact.read` — unit (clinic)
+- `patients.alert.read` — unit (clinic)
+- `patients.alert.manage` — unit (clinic)
+- `patients.consent.read` — unit (clinic)
+- `patients.consent.record` — unit (clinic)
+- `patients.consent.revoke` — unit (clinic)
+- `patients.photo.read` — unit (clinic)
+- `patients.photo.create` — unit (clinic)
+- `patients.photo.archive` — unit (clinic)
+- `clinical.session.read` — unit (clinic)
+- `clinical.session.manage` — unit (clinic)
+- `clinical.record.read` — unit (clinic)
+- `clinical.record.write` — unit (clinic)
+- `clinical.procedure.read` — unit (clinic)
+- `stock.product.read` — unit (clinic)
+- `stock.lot.read` — unit (clinic)
+- `plans.plan.read` — unit (clinic)
+- `plans.plan.write` — unit (clinic)
+- `files.link.create` — unit (clinic)
+- `files.upload.start` — unit (clinic)
+- `files.scan_package.upload` — unit (clinic)
+- `files.scan_package.read` — unit (clinic)
+- `files.explanation_video.upload` — unit (clinic)
+- `files.explanation_video.read` — unit (clinic)
+- `files.incident_photo.upload` — unit (clinic)
+- `files.incident_photo.read` — unit (clinic)
+- `files.patient_photo.upload` — unit (clinic)
+- `files.patient_photo.read` — unit (clinic)
+- `files.clinical_document.upload` — unit (clinic)
+- `files.clinical_document.read` — unit (clinic)
+- `files.voice_audio.upload` — unit (clinic)
+- `files.clinic_asset.read` — unit (clinic)
+- `files.message_attachment.read` — unit (clinic)
 
 ### Recepção e secretaria (`reception`, organization)
 
@@ -241,6 +424,25 @@ Atendimento, agenda e mensagens da unidade.
 - `billing.entitlement.read` — unit (clinic)
 - `ai.proposal.create` — own records
 - `ai.proposal.read` — own records
+- `copilot.conversation.use` — own records
+- `patients.patient.read` — unit (clinic)
+- `patients.patient.create` — unit (clinic)
+- `patients.patient.update` — unit (clinic)
+- `patients.contact.read` — unit (clinic)
+- `patients.alert.read` — unit (clinic)
+- `patients.consent.read` — unit (clinic)
+- `patients.consent.record` — unit (clinic)
+- `clinical.session.read` — unit (clinic)
+- `clinical.procedure.read` — unit (clinic)
+- `stock.product.read` — unit (clinic)
+- `stock.lot.read` — unit (clinic)
+- `stock.lot.receive` — unit (clinic)
+- `plans.plan.read` — unit (clinic)
+- `files.link.create` — unit (clinic)
+- `files.upload.start` — unit (clinic)
+- `files.message_attachment.upload` — unit (clinic)
+- `files.message_attachment.read` — unit (clinic)
+- `files.clinic_asset.read` — unit (clinic)
 
 ### Financeiro (`finance`, organization)
 
@@ -251,6 +453,10 @@ Assinatura, consumo e gastos da organização.
 - `billing.subscription.read` — organization
 - `billing.entitlement.read` — organization
 - `spend.usage.read` — organization
+- `clinical.procedure.read` — organization
+- `stock.product.read` — organization
+- `stock.lot.read` — organization
+- `plans.plan.read` — organization
 
 ### Gerente da plataforma (`platform_admin`, platform)
 
@@ -292,6 +498,53 @@ Opera clínicas, planos e a equipe da plataforma.
 - `platform.spend.read` — platform
 - `platform.audit.read` — platform
 - `platform.flag.manage` — platform
+- `copilot.conversation.use` — platform
+- `files.scan_package.upload` — platform
+- `files.scan_package.read` — platform
+- `files.explanation_video.upload` — platform
+- `files.explanation_video.read` — platform
+- `files.incident_photo.upload` — platform
+- `files.incident_photo.read` — platform
+- `files.patient_photo.upload` — platform
+- `files.patient_photo.read` — platform
+- `files.clinical_document.upload` — platform
+- `files.clinical_document.read` — platform
+- `files.message_attachment.upload` — platform
+- `files.message_attachment.read` — platform
+- `files.voice_audio.upload` — platform
+- `files.clinic_asset.upload` — platform
+- `files.clinic_asset.read` — platform
+- `files.upload.start` — platform
+- `files.link.create` — platform
+- `patients.patient.read` — platform
+- `patients.patient.create` — platform
+- `patients.patient.update` — platform
+- `patients.patient.archive` — platform
+- `patients.contact.read` — platform
+- `patients.alert.read` — platform
+- `patients.alert.manage` — platform
+- `patients.consent.read` — platform
+- `patients.consent.record` — platform
+- `patients.consent.revoke` — platform
+- `patients.photo.read` — platform
+- `patients.photo.create` — platform
+- `patients.photo.archive` — platform
+- `clinical.session.read` — platform
+- `clinical.session.manage` — platform
+- `clinical.record.read` — platform
+- `clinical.record.write` — platform
+- `clinical.record.sign` — platform
+- `clinical.record.amend` — platform
+- `clinical.procedure.read` — platform
+- `clinical.procedure.manage` — platform
+- `stock.product.read` — platform
+- `stock.product.manage` — platform
+- `stock.lot.read` — platform
+- `stock.lot.receive` — platform
+- `stock.lot.adjust` — platform
+- `stock.location.manage` — platform
+- `plans.plan.read` — platform
+- `plans.plan.write` — platform
 - `platform.country.read` — platform
 - `platform.country.manage` — platform
 - `platform.payment_provider.read` — platform
@@ -398,3 +651,10 @@ Vê planos e promoções e acompanha clínicas.
 | `whatsapp.message.service` | WhatsApp · atendimento | mensagem |
 | `ai.credit` | IA · créditos | crédito |
 | `face3d.reconstruction` | Reconstrução 3D | reconstrução |
+| `ai.tokens.input` | IA · tokens de entrada | token |
+| `ai.tokens.output` | IA · tokens de saída | token |
+| `ai.tokens.cache_read` | IA · tokens lidos do cache | token |
+| `ai.tokens.cache_write` | IA · tokens gravados no cache | token |
+| `speech.transcription` | Transcrição de voz | segundo de áudio |
+| `esign.patient_otp` | Assinatura · código ao paciente | código |
+| `esign.icp_signature` | Assinatura ICP-Brasil | assinatura |

@@ -17,6 +17,15 @@ x-app-env: &app-env
   S3_BUCKET: ${S3_BUCKET:-altera-private}
   S3_ACCESS_KEY: ${MINIO_ROOT_USER}
   S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+  # Build 2: encryption at rest (MinIO SSE-S3 with its KMS key), malware scanning, Web Push, AI.
+  S3_SSE: AES256
+  CLAMAV_URL: tcp://clamav:3310
+  WEB_PUSH_PUBLIC_KEY: ${WEB_PUSH_PUBLIC_KEY}
+  WEB_PUSH_PRIVATE_KEY: ${WEB_PUSH_PRIVATE_KEY}
+  WEB_PUSH_SUBJECT: ${WEB_PUSH_SUBJECT:-mailto:ops@example.com}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  AI_MODEL: ${AI_MODEL:-claude-opus-5-5}
+  PORTAL_URL: https://${PORTAL_DOMAIN:-paciente.example.com}
   # Build 4: payment providers (empty = provider off)
   STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
   STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
@@ -78,6 +87,8 @@ services:
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      # Build 2: SSE-S3 needs a KMS key ("name:base64-32-bytes").
+      MINIO_KMS_SECRET_KEY: ${MINIO_KMS_SECRET_KEY}
     volumes:
       - miniodata:/data
     networks: [internal]
@@ -96,6 +107,20 @@ services:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
       S3_BUCKET: ${S3_BUCKET:-altera-private}
+    networks: [internal]
+
+  # Build 2: ClamAV (clamd) scans every uploaded file before it becomes available.
+  clamav:
+    image: clamav/clamav:1.4
+    restart: unless-stopped
+    volumes:
+      - clamavdb:/var/lib/clamav
+    healthcheck:
+      test: ['CMD', 'clamdcheck.sh']
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 120s
     networks: [internal]
 
   migrate:
@@ -191,6 +216,7 @@ volumes:
   pgdata:
   valkeydata:
   miniodata:
+  clamavdb:
   caddydata:
   caddyconfig:
 
