@@ -832,6 +832,70 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/help/articles/{slug}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Um artigo da central de ajuda
+     * @description A help-center article
+     */
+    get: operations['helpArticleGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/help/articles': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Central de ajuda: artigos e busca
+     * @description Help center: articles and search
+     */
+    get: operations['helpArticleList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/help/tour': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Estado do tour guiado da ajuda
+     * @description Help guided-tour state
+     */
+    get: operations['helpTourGet'];
+    put?: never;
+    /**
+     * Avançar, pular, retomar ou concluir o tour guiado
+     * @description Advance, skip, resume or finish the guided tour
+     */
+    post: operations['helpTourUpdate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/org/audit': {
     parameters: {
       query?: never;
@@ -1472,6 +1536,154 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/founder/help/articles': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Artigos da central de ajuda (rascunhos e publicados)
+     * @description Help-center articles (drafts and published)
+     */
+    get: operations['platformKbList'];
+    put?: never;
+    /**
+     * Escrever um artigo (rascunho)
+     * @description Write an article (draft)
+     */
+    post: operations['platformKbCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/help/articles/{articleId}/delete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Mover um artigo para a lixeira (recuperável)
+     * @description Move an article to the trash (restorable)
+     */
+    post: operations['platformKbDelete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/help/articles/{articleId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Um artigo da central de ajuda, por idioma
+     * @description A help-center article, by language
+     */
+    get: operations['platformKbGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Mudar categoria, público ou ordem de um artigo
+     * @description Change an article’s category, audience or order
+     */
+    patch: operations['platformKbUpdate'];
+    trace?: never;
+  };
+  '/founder/help/articles/{articleId}/locales/{locale}/publish': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Publicar o rascunho de um idioma (a versão anterior fica no histórico)
+     * @description Publish a language’s draft (the previous version stays in the history)
+     */
+    post: operations['platformKbPublish'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/help/articles/{articleId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar um artigo da lixeira
+     * @description Restore an article from the trash
+     */
+    post: operations['platformKbRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/help/articles/{articleId}/locales/{locale}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Salvar o rascunho de um idioma
+     * @description Save a language’s draft
+     */
+    put: operations['platformKbSaveDraft'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/help/articles/{articleId}/locales/{locale}/unpublish': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Despublicar um idioma (volta a rascunho se não houver outro)
+     * @description Unpublish a language (becomes the draft when there is none)
+     */
+    post: operations['platformKbUnpublish'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/founder/spend/kill-switch/activate': {
     parameters: {
       query?: never;
@@ -1506,6 +1718,50 @@ export interface paths {
      * @description Resume spending
      */
     post: operations['platformKillSwitchRelease'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/support/macros/{macroId}/delete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Mover uma macro para a lixeira (recuperável)
+     * @description Move a macro to the trash (restorable)
+     */
+    post: operations['platformMacroDelete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/support/macros': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Macros de atendimento
+     * @description Support macros
+     */
+    get: operations['platformMacroList'];
+    put?: never;
+    /**
+     * Criar ou editar uma macro
+     * @description Create or edit a macro
+     */
+    post: operations['platformMacroSave'];
     delete?: never;
     options?: never;
     head?: never;
@@ -2184,6 +2440,258 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/founder/support/team/{userId}/remove': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Tirar uma pessoa da equipe de atendimento (os chamados dela são redistribuídos)
+     * @description Remove a person from the support team (their tickets are redistributed)
+     */
+    post: operations['platformSupportAgentRemove'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/support/team/{userId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Incluir ou ajustar uma pessoa na equipe de atendimento
+     * @description Add or adjust a person in the support team
+     */
+    put: operations['platformSupportAgentSet'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/support/categories': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Criar ou editar uma categoria de suporte
+     * @description Create or edit a support category
+     */
+    post: operations['platformSupportCategorySave'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/support': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Atendimento: métricas, equipe e central de ajuda
+     * @description Support: metrics, team and help center
+     */
+    get: operations['platformSupportOverview'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/support/settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Configuração do atendimento: categorias, SLAs e regras
+     * @description Support settings: categories, SLAs and rules
+     */
+    get: operations['platformSupportSettings'];
+    /**
+     * Definir SLAs e regras do atendimento
+     * @description Set support SLAs and rules
+     */
+    put: operations['platformSupportSettingsSave'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/support/tickets/{ticketId}/assign': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Atribuir um chamado (ou distribuir automaticamente)
+     * @description Assign a ticket (or distribute automatically)
+     */
+    post: operations['platformTicketAssign'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/support/tickets': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Fila de atendimento
+     * @description Support queue
+     */
+    get: operations['platformTicketList'];
+    put?: never;
+    /**
+     * Abrir um chamado em nome de uma clínica (telefone, WhatsApp, e-mail)
+     * @description Open a ticket on a clinic’s behalf (phone, WhatsApp, e-mail)
+     */
+    post: operations['platformTicketCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/support/tickets/{ticketId}/escalate': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Escalar para o líder
+     * @description Escalate to the lead
+     */
+    post: operations['platformTicketEscalate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/support/tickets/{ticketId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Um chamado: conversa, notas internas, contexto e sugestões
+     * @description A ticket: conversation, internal notes, context and suggestions
+     */
+    get: operations['platformTicketGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Mudar prioridade, categoria ou estado de um chamado
+     * @description Change a ticket’s priority, category or status
+     */
+    patch: operations['platformTicketUpdate'];
+    trace?: never;
+  };
+  '/founder/support/tickets/{ticketId}/messages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Responder à clínica ou deixar uma nota interna
+     * @description Reply to the clinic or leave an internal note
+     */
+    post: operations['platformTicketReply'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/support/tickets/{ticketId}/suggestions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Pedir à IA uma sugestão de resposta (uma pessoa aprova)
+     * @description Ask the AI for a suggested reply (a person approves)
+     */
+    post: operations['platformTicketSuggest'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/support/tickets/{ticketId}/suggestions/{suggestionId}/decide': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Enviar, editar ou descartar a resposta sugerida
+     * @description Send, edit or discard the suggested reply
+     */
+    post: operations['platformTicketSuggestionDecide'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/founder/usage-prices': {
     parameters: {
       query?: never;
@@ -2308,6 +2816,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/public/help/articles/{slug}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Um artigo público da central de ajuda
+     * @description A public help-center article
+     */
+    get: operations['publicHelpArticleGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/help/articles': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Artigos públicos da central de ajuda
+     * @description Public help-center articles
+     */
+    get: operations['publicHelpArticleList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/public/pay/{token}': {
     parameters: {
       query?: never;
@@ -2422,6 +2970,130 @@ export interface paths {
     get: operations['spendUsageGet'];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/support/categories': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Categorias de suporte
+     * @description Support categories
+     */
+    get: operations['supportCategoryList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/support/tickets': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Chamados de suporte da clínica
+     * @description The clinic’s support tickets
+     */
+    get: operations['supportTicketList'];
+    put?: never;
+    /**
+     * Abrir um chamado de suporte
+     * @description Open a support ticket
+     */
+    post: operations['supportTicketCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/support/tickets/{ticketId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Um chamado de suporte e a conversa
+     * @description A support ticket and its conversation
+     */
+    get: operations['supportTicketGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/support/tickets/{ticketId}/rating': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Avaliar o atendimento
+     * @description Rate the support
+     */
+    post: operations['supportTicketRate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/support/tickets/{ticketId}/messages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Responder ao suporte (reabre um chamado resolvido)
+     * @description Reply to support (reopens a resolved ticket)
+     */
+    post: operations['supportTicketReply'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/support/tickets/{ticketId}/resolve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Marcar o chamado como resolvido
+     * @description Mark the ticket as resolved
+     */
+    post: operations['supportTicketResolve'];
     delete?: never;
     options?: never;
     head?: never;
@@ -4621,6 +5293,161 @@ export interface operations {
             provider: {
               connected: boolean;
             };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  helpArticleGet: {
+    parameters: {
+      query?: {
+        locale?: 'pt-BR' | 'en' | 'es';
+      };
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            ref: string;
+            categoryId: string | null;
+            categoryKey: string | null;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            title: string;
+            summary: string;
+            publishedAt: string | null;
+            body: string;
+            locales: ('pt-BR' | 'en' | 'es')[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  helpArticleList: {
+    parameters: {
+      query?: {
+        q?: string;
+        locale?: 'pt-BR' | 'en' | 'es';
+        categoryId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              slug: string;
+              ref: string;
+              categoryId: string | null;
+              categoryKey: string | null;
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              title: string;
+              summary: string;
+              publishedAt: string | null;
+            }[];
+            total: number;
+            categories: {
+              /** Format: uuid */
+              id: string;
+              key: string;
+              name: string;
+              description: string | null;
+              /** @enum {string} */
+              defaultPriority: 'low' | 'normal' | 'high' | 'urgent';
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  helpTourGet: {
+    parameters: {
+      query?: {
+        tourKey?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            tourKey: string;
+            step: number;
+            steps: number;
+            /** @enum {string} */
+            state: 'not_started' | 'in_progress' | 'skipped' | 'completed';
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  helpTourUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @default help_first_access */
+          tourKey?: string;
+          /** @enum {string} */
+          action: 'advance' | 'back' | 'skip' | 'resume' | 'complete' | 'restart';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            tourKey: string;
+            step: number;
+            steps: number;
+            /** @enum {string} */
+            state: 'not_started' | 'in_progress' | 'skipped' | 'completed';
           };
         };
       };
@@ -7104,6 +7931,644 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  platformKbList: {
+    parameters: {
+      query?: {
+        view?: 'current' | 'deleted';
+        categoryId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              slug: string;
+              ref: string;
+              categoryId: string | null;
+              /** @enum {string} */
+              audience: 'public' | 'in_app' | 'both';
+              position: number;
+              viewCount: number;
+              deleted: boolean;
+              locales: {
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                published: {
+                  /** Format: uuid */
+                  id: string;
+                  /** @enum {string} */
+                  locale: 'pt-BR' | 'en' | 'es';
+                  version: number;
+                  /** @enum {string} */
+                  status: 'draft' | 'published' | 'superseded';
+                  title: string;
+                  summary: string;
+                  body: string;
+                  publishedAt: string | null;
+                  /** Format: date-time */
+                  updatedAt: string;
+                } | null;
+                draft: {
+                  /** Format: uuid */
+                  id: string;
+                  /** @enum {string} */
+                  locale: 'pt-BR' | 'en' | 'es';
+                  version: number;
+                  /** @enum {string} */
+                  status: 'draft' | 'published' | 'superseded';
+                  title: string;
+                  summary: string;
+                  body: string;
+                  publishedAt: string | null;
+                  /** Format: date-time */
+                  updatedAt: string;
+                } | null;
+              }[];
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformKbCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          slug: string;
+          /** @default null */
+          categoryId?: string | null;
+          /**
+           * @default both
+           * @enum {string}
+           */
+          audience?: 'public' | 'in_app' | 'both';
+          /** @default 1 */
+          position?: number;
+          /**
+           * @default pt-BR
+           * @enum {string}
+           */
+          locale?: 'pt-BR' | 'en' | 'es';
+          title: string;
+          /** @default  */
+          summary?: string;
+          body: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            ref: string;
+            categoryId: string | null;
+            /** @enum {string} */
+            audience: 'public' | 'in_app' | 'both';
+            position: number;
+            viewCount: number;
+            deleted: boolean;
+            locales: {
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              published: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                version: number;
+                /** @enum {string} */
+                status: 'draft' | 'published' | 'superseded';
+                title: string;
+                summary: string;
+                body: string;
+                publishedAt: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+              draft: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                version: number;
+                /** @enum {string} */
+                status: 'draft' | 'published' | 'superseded';
+                title: string;
+                summary: string;
+                body: string;
+                publishedAt: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+            }[];
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformKbDelete: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        articleId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformKbGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        articleId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            ref: string;
+            categoryId: string | null;
+            /** @enum {string} */
+            audience: 'public' | 'in_app' | 'both';
+            position: number;
+            viewCount: number;
+            deleted: boolean;
+            locales: {
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              published: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                version: number;
+                /** @enum {string} */
+                status: 'draft' | 'published' | 'superseded';
+                title: string;
+                summary: string;
+                body: string;
+                publishedAt: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+              draft: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                version: number;
+                /** @enum {string} */
+                status: 'draft' | 'published' | 'superseded';
+                title: string;
+                summary: string;
+                body: string;
+                publishedAt: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+            }[];
+            /** Format: date-time */
+            updatedAt: string;
+            history: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              version: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded';
+              title: string;
+              summary: string;
+              body: string;
+              publishedAt: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformKbUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        articleId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          slug?: string;
+          categoryId?: string | null;
+          /** @enum {string} */
+          audience?: 'public' | 'in_app' | 'both';
+          position?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            ref: string;
+            categoryId: string | null;
+            /** @enum {string} */
+            audience: 'public' | 'in_app' | 'both';
+            position: number;
+            viewCount: number;
+            deleted: boolean;
+            locales: {
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              published: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                version: number;
+                /** @enum {string} */
+                status: 'draft' | 'published' | 'superseded';
+                title: string;
+                summary: string;
+                body: string;
+                publishedAt: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+              draft: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                version: number;
+                /** @enum {string} */
+                status: 'draft' | 'published' | 'superseded';
+                title: string;
+                summary: string;
+                body: string;
+                publishedAt: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+            }[];
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformKbPublish: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        articleId: string;
+        locale: 'pt-BR' | 'en' | 'es';
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            ref: string;
+            categoryId: string | null;
+            /** @enum {string} */
+            audience: 'public' | 'in_app' | 'both';
+            position: number;
+            viewCount: number;
+            deleted: boolean;
+            locales: {
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              published: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                version: number;
+                /** @enum {string} */
+                status: 'draft' | 'published' | 'superseded';
+                title: string;
+                summary: string;
+                body: string;
+                publishedAt: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+              draft: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                version: number;
+                /** @enum {string} */
+                status: 'draft' | 'published' | 'superseded';
+                title: string;
+                summary: string;
+                body: string;
+                publishedAt: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+            }[];
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformKbRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        articleId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformKbSaveDraft: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        articleId: string;
+        locale: 'pt-BR' | 'en' | 'es';
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          title: string;
+          /** @default  */
+          summary?: string;
+          body: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            ref: string;
+            categoryId: string | null;
+            /** @enum {string} */
+            audience: 'public' | 'in_app' | 'both';
+            position: number;
+            viewCount: number;
+            deleted: boolean;
+            locales: {
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              published: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                version: number;
+                /** @enum {string} */
+                status: 'draft' | 'published' | 'superseded';
+                title: string;
+                summary: string;
+                body: string;
+                publishedAt: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+              draft: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                version: number;
+                /** @enum {string} */
+                status: 'draft' | 'published' | 'superseded';
+                title: string;
+                summary: string;
+                body: string;
+                publishedAt: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+            }[];
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformKbUnpublish: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        articleId: string;
+        locale: 'pt-BR' | 'en' | 'es';
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            ref: string;
+            categoryId: string | null;
+            /** @enum {string} */
+            audience: 'public' | 'in_app' | 'both';
+            position: number;
+            viewCount: number;
+            deleted: boolean;
+            locales: {
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              published: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                version: number;
+                /** @enum {string} */
+                status: 'draft' | 'published' | 'superseded';
+                title: string;
+                summary: string;
+                body: string;
+                publishedAt: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+              draft: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                version: number;
+                /** @enum {string} */
+                status: 'draft' | 'published' | 'superseded';
+                title: string;
+                summary: string;
+                body: string;
+                publishedAt: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+            }[];
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   platformKillSwitchActivate: {
     parameters: {
       query?: never;
@@ -7172,6 +8637,135 @@ export interface operations {
             reason: string | null;
             activatedAt: string | null;
             activatedBy: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformMacroDelete: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        macroId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @default false */
+          restore?: boolean;
+          reason?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            locale: string;
+            body: string;
+            categoryId: string | null;
+            setStatus: ('pending_customer' | 'resolved') | null;
+            usageCount: number;
+            deleted: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformMacroList: {
+    parameters: {
+      query?: {
+        view?: 'current' | 'deleted';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              locale: string;
+              body: string;
+              categoryId: string | null;
+              setStatus: ('pending_customer' | 'resolved') | null;
+              usageCount: number;
+              deleted: boolean;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformMacroSave: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          macroId?: string;
+          name: string;
+          /**
+           * @default pt-BR
+           * @enum {string}
+           */
+          locale?: 'pt-BR' | 'en' | 'es';
+          body: string;
+          /** @default null */
+          categoryId?: string | null;
+          /** @default null */
+          setStatus?: ('pending_customer' | 'resolved') | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            locale: string;
+            body: string;
+            categoryId: string | null;
+            setStatus: ('pending_customer' | 'resolved') | null;
+            usageCount: number;
+            deleted: boolean;
           };
         };
       };
@@ -9351,6 +10945,1460 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  platformSupportAgentRemove: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        userId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            reassigned: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformSupportAgentSet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        userId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /**
+           * @default available
+           * @enum {string}
+           */
+          status?: 'available' | 'paused' | 'offline';
+          /**
+           * @default agent
+           * @enum {string}
+           */
+          level?: 'agent' | 'lead' | 'manager';
+          /** @default null */
+          leadUserId?: string | null;
+          /** @default 20 */
+          maxOpen?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformSupportCategorySave: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          categoryId?: string;
+          key: string;
+          name: {
+            'pt-BR': string;
+            en: string;
+            es: string;
+          };
+          /**
+           * @default normal
+           * @enum {string}
+           */
+          defaultPriority?: 'low' | 'normal' | 'high' | 'urgent';
+          /** @default 0 */
+          displayOrder?: number;
+          /** @default true */
+          active?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformSupportOverview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            open: number;
+            unassigned: number;
+            breachedOpen: number;
+            metrics30d: {
+              firstResponseAvgSeconds: number | null;
+              satisfactionAvg: number | null;
+              ratings: number;
+              resolvedBp: number | null;
+              slaOnTimeBp: number | null;
+              tickets: number;
+            };
+            team: {
+              /** Format: uuid */
+              userId: string;
+              name: string;
+              /** @enum {string} */
+              level: 'agent' | 'lead' | 'manager';
+              /** @enum {string} */
+              status: 'available' | 'paused' | 'offline';
+              open: number;
+              leadUserId: string | null;
+              maxOpen: number;
+            }[];
+            helpCenter: {
+              articles: number;
+              locale: string;
+            };
+            everyoneAnswered: boolean;
+            suggestionsAvailable: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformSupportSettings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            categories: {
+              /** Format: uuid */
+              id: string;
+              key: string;
+              name: {
+                'pt-BR': string;
+                en: string;
+                es: string;
+              };
+              /** @enum {string} */
+              defaultPriority: 'low' | 'normal' | 'high' | 'urgent';
+              displayOrder: number;
+              active: boolean;
+            }[];
+            sla: {
+              /** @enum {string} */
+              priority: 'low' | 'normal' | 'high' | 'urgent';
+              firstResponseMinutes: number;
+              resolutionMinutes: number;
+              businessHours: boolean;
+              configured: boolean;
+            }[];
+            config: {
+              /** @enum {string} */
+              assignment: 'round_robin' | 'manual';
+              autoEscalate: boolean;
+              autoSuggestOnNewTicket: boolean;
+              reopenWindowDays: number;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformSupportSettingsSave: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          sla?: {
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            firstResponseMinutes: number;
+            resolutionMinutes: number;
+            businessHours: boolean;
+          }[];
+          config?: {
+            /** @enum {string} */
+            assignment: 'round_robin' | 'manual';
+            autoEscalate: boolean;
+            autoSuggestOnNewTicket: boolean;
+            reopenWindowDays: number;
+          };
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformTicketAssign: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ticketId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          userId: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            /** @enum {string} */
+            channel: 'app' | 'whatsapp' | 'chat' | 'email' | 'phone';
+            organizationId: string | null;
+            organizationName: string | null;
+            clinicName: string | null;
+            planName: string | null;
+            assigneeUserId: string | null;
+            assigneeName: string | null;
+            escalationLevel: number;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            /** @enum {string} */
+            firstResponseSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** @enum {string} */
+            resolutionSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** Format: date-time */
+            firstResponseDueAt: string;
+            /** Format: date-time */
+            resolutionDueAt: string;
+            /** Format: date-time */
+            lastActivityAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            locale: string;
+            clinicId: string | null;
+            requester: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            context: {
+              [key: string]: unknown;
+            };
+            diagnostics: string[];
+            attachments: {
+              name: string;
+              size: number;
+              type: string;
+            }[];
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfaction: {
+              score: number;
+              comment: string | null;
+              ratedAt: string | null;
+            } | null;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              authorType: 'customer' | 'agent' | 'system';
+              authorName: string | null;
+              /** @enum {string} */
+              visibility: 'public' | 'internal';
+              body: string;
+              attachments: {
+                name: string;
+                size: number;
+                type: string;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+              suggestionId: string | null;
+            }[];
+            suggestions: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'requested' | 'suggested' | 'approved' | 'edited' | 'discarded' | 'failed';
+              /** @enum {string} */
+              trigger: 'human' | 'rule';
+              body: string | null;
+              article: {
+                /** Format: uuid */
+                id: string;
+                slug: string;
+                title: string;
+                ref: string;
+              } | null;
+              failureCode: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            suggestionsAvailable: boolean;
+            relatedArticles: {
+              /** Format: uuid */
+              id: string;
+              slug: string;
+              title: string;
+              ref: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformTicketList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        view?: 'open' | 'mine' | 'unassigned' | 'breached' | 'resolved' | 'all';
+        channel?: 'app' | 'whatsapp' | 'chat' | 'email' | 'phone';
+        priority?: 'low' | 'normal' | 'high' | 'urgent';
+        organizationId?: string;
+        q?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              subject: string;
+              /** @enum {string} */
+              status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+              /** @enum {string} */
+              priority: 'low' | 'normal' | 'high' | 'urgent';
+              /** @enum {string} */
+              channel: 'app' | 'whatsapp' | 'chat' | 'email' | 'phone';
+              organizationId: string | null;
+              organizationName: string | null;
+              clinicName: string | null;
+              planName: string | null;
+              assigneeUserId: string | null;
+              assigneeName: string | null;
+              escalationLevel: number;
+              /** @enum {string} */
+              awaiting: 'agent' | 'customer' | 'none';
+              /** @enum {string} */
+              firstResponseSla: 'ok' | 'at_risk' | 'breached' | 'met';
+              /** @enum {string} */
+              resolutionSla: 'ok' | 'at_risk' | 'breached' | 'met';
+              /** Format: date-time */
+              firstResponseDueAt: string;
+              /** Format: date-time */
+              resolutionDueAt: string;
+              /** Format: date-time */
+              lastActivityAt: string;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            nextCursor: string | null;
+            counts: {
+              open: number;
+              byChannel: {
+                [key: string]: number;
+              };
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformTicketCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          organizationId: string | null;
+          /** Format: uuid */
+          clinicId?: string;
+          /** Format: uuid */
+          requesterUserId?: string;
+          /**
+           * @default phone
+           * @enum {string}
+           */
+          channel?: 'app' | 'whatsapp' | 'chat' | 'email' | 'phone';
+          /** Format: uuid */
+          categoryId?: string;
+          /** @enum {string} */
+          priority?: 'low' | 'normal' | 'high' | 'urgent';
+          subject: string;
+          body: string;
+          /** @enum {string} */
+          locale?: 'pt-BR' | 'en' | 'es';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            /** @enum {string} */
+            channel: 'app' | 'whatsapp' | 'chat' | 'email' | 'phone';
+            organizationId: string | null;
+            organizationName: string | null;
+            clinicName: string | null;
+            planName: string | null;
+            assigneeUserId: string | null;
+            assigneeName: string | null;
+            escalationLevel: number;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            /** @enum {string} */
+            firstResponseSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** @enum {string} */
+            resolutionSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** Format: date-time */
+            firstResponseDueAt: string;
+            /** Format: date-time */
+            resolutionDueAt: string;
+            /** Format: date-time */
+            lastActivityAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            locale: string;
+            clinicId: string | null;
+            requester: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            context: {
+              [key: string]: unknown;
+            };
+            diagnostics: string[];
+            attachments: {
+              name: string;
+              size: number;
+              type: string;
+            }[];
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfaction: {
+              score: number;
+              comment: string | null;
+              ratedAt: string | null;
+            } | null;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              authorType: 'customer' | 'agent' | 'system';
+              authorName: string | null;
+              /** @enum {string} */
+              visibility: 'public' | 'internal';
+              body: string;
+              attachments: {
+                name: string;
+                size: number;
+                type: string;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+              suggestionId: string | null;
+            }[];
+            suggestions: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'requested' | 'suggested' | 'approved' | 'edited' | 'discarded' | 'failed';
+              /** @enum {string} */
+              trigger: 'human' | 'rule';
+              body: string | null;
+              article: {
+                /** Format: uuid */
+                id: string;
+                slug: string;
+                title: string;
+                ref: string;
+              } | null;
+              failureCode: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            suggestionsAvailable: boolean;
+            relatedArticles: {
+              /** Format: uuid */
+              id: string;
+              slug: string;
+              title: string;
+              ref: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformTicketEscalate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ticketId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            /** @enum {string} */
+            channel: 'app' | 'whatsapp' | 'chat' | 'email' | 'phone';
+            organizationId: string | null;
+            organizationName: string | null;
+            clinicName: string | null;
+            planName: string | null;
+            assigneeUserId: string | null;
+            assigneeName: string | null;
+            escalationLevel: number;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            /** @enum {string} */
+            firstResponseSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** @enum {string} */
+            resolutionSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** Format: date-time */
+            firstResponseDueAt: string;
+            /** Format: date-time */
+            resolutionDueAt: string;
+            /** Format: date-time */
+            lastActivityAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            locale: string;
+            clinicId: string | null;
+            requester: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            context: {
+              [key: string]: unknown;
+            };
+            diagnostics: string[];
+            attachments: {
+              name: string;
+              size: number;
+              type: string;
+            }[];
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfaction: {
+              score: number;
+              comment: string | null;
+              ratedAt: string | null;
+            } | null;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              authorType: 'customer' | 'agent' | 'system';
+              authorName: string | null;
+              /** @enum {string} */
+              visibility: 'public' | 'internal';
+              body: string;
+              attachments: {
+                name: string;
+                size: number;
+                type: string;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+              suggestionId: string | null;
+            }[];
+            suggestions: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'requested' | 'suggested' | 'approved' | 'edited' | 'discarded' | 'failed';
+              /** @enum {string} */
+              trigger: 'human' | 'rule';
+              body: string | null;
+              article: {
+                /** Format: uuid */
+                id: string;
+                slug: string;
+                title: string;
+                ref: string;
+              } | null;
+              failureCode: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            suggestionsAvailable: boolean;
+            relatedArticles: {
+              /** Format: uuid */
+              id: string;
+              slug: string;
+              title: string;
+              ref: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformTicketGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        ticketId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            /** @enum {string} */
+            channel: 'app' | 'whatsapp' | 'chat' | 'email' | 'phone';
+            organizationId: string | null;
+            organizationName: string | null;
+            clinicName: string | null;
+            planName: string | null;
+            assigneeUserId: string | null;
+            assigneeName: string | null;
+            escalationLevel: number;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            /** @enum {string} */
+            firstResponseSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** @enum {string} */
+            resolutionSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** Format: date-time */
+            firstResponseDueAt: string;
+            /** Format: date-time */
+            resolutionDueAt: string;
+            /** Format: date-time */
+            lastActivityAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            locale: string;
+            clinicId: string | null;
+            requester: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            context: {
+              [key: string]: unknown;
+            };
+            diagnostics: string[];
+            attachments: {
+              name: string;
+              size: number;
+              type: string;
+            }[];
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfaction: {
+              score: number;
+              comment: string | null;
+              ratedAt: string | null;
+            } | null;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              authorType: 'customer' | 'agent' | 'system';
+              authorName: string | null;
+              /** @enum {string} */
+              visibility: 'public' | 'internal';
+              body: string;
+              attachments: {
+                name: string;
+                size: number;
+                type: string;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+              suggestionId: string | null;
+            }[];
+            suggestions: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'requested' | 'suggested' | 'approved' | 'edited' | 'discarded' | 'failed';
+              /** @enum {string} */
+              trigger: 'human' | 'rule';
+              body: string | null;
+              article: {
+                /** Format: uuid */
+                id: string;
+                slug: string;
+                title: string;
+                ref: string;
+              } | null;
+              failureCode: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            suggestionsAvailable: boolean;
+            relatedArticles: {
+              /** Format: uuid */
+              id: string;
+              slug: string;
+              title: string;
+              ref: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformTicketUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ticketId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          priority?: 'low' | 'normal' | 'high' | 'urgent';
+          categoryId?: string | null;
+          /** @enum {string} */
+          status?: 'open' | 'pending_internal' | 'resolved' | 'closed';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            /** @enum {string} */
+            channel: 'app' | 'whatsapp' | 'chat' | 'email' | 'phone';
+            organizationId: string | null;
+            organizationName: string | null;
+            clinicName: string | null;
+            planName: string | null;
+            assigneeUserId: string | null;
+            assigneeName: string | null;
+            escalationLevel: number;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            /** @enum {string} */
+            firstResponseSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** @enum {string} */
+            resolutionSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** Format: date-time */
+            firstResponseDueAt: string;
+            /** Format: date-time */
+            resolutionDueAt: string;
+            /** Format: date-time */
+            lastActivityAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            locale: string;
+            clinicId: string | null;
+            requester: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            context: {
+              [key: string]: unknown;
+            };
+            diagnostics: string[];
+            attachments: {
+              name: string;
+              size: number;
+              type: string;
+            }[];
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfaction: {
+              score: number;
+              comment: string | null;
+              ratedAt: string | null;
+            } | null;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              authorType: 'customer' | 'agent' | 'system';
+              authorName: string | null;
+              /** @enum {string} */
+              visibility: 'public' | 'internal';
+              body: string;
+              attachments: {
+                name: string;
+                size: number;
+                type: string;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+              suggestionId: string | null;
+            }[];
+            suggestions: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'requested' | 'suggested' | 'approved' | 'edited' | 'discarded' | 'failed';
+              /** @enum {string} */
+              trigger: 'human' | 'rule';
+              body: string | null;
+              article: {
+                /** Format: uuid */
+                id: string;
+                slug: string;
+                title: string;
+                ref: string;
+              } | null;
+              failureCode: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            suggestionsAvailable: boolean;
+            relatedArticles: {
+              /** Format: uuid */
+              id: string;
+              slug: string;
+              title: string;
+              ref: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformTicketReply: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ticketId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          body?: string;
+          /** Format: uuid */
+          macroId?: string;
+          /**
+           * @default public
+           * @enum {string}
+           */
+          visibility?: 'public' | 'internal';
+          /** @enum {string} */
+          status?: 'pending_customer' | 'pending_internal' | 'resolved';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            /** @enum {string} */
+            channel: 'app' | 'whatsapp' | 'chat' | 'email' | 'phone';
+            organizationId: string | null;
+            organizationName: string | null;
+            clinicName: string | null;
+            planName: string | null;
+            assigneeUserId: string | null;
+            assigneeName: string | null;
+            escalationLevel: number;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            /** @enum {string} */
+            firstResponseSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** @enum {string} */
+            resolutionSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** Format: date-time */
+            firstResponseDueAt: string;
+            /** Format: date-time */
+            resolutionDueAt: string;
+            /** Format: date-time */
+            lastActivityAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            locale: string;
+            clinicId: string | null;
+            requester: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            context: {
+              [key: string]: unknown;
+            };
+            diagnostics: string[];
+            attachments: {
+              name: string;
+              size: number;
+              type: string;
+            }[];
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfaction: {
+              score: number;
+              comment: string | null;
+              ratedAt: string | null;
+            } | null;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              authorType: 'customer' | 'agent' | 'system';
+              authorName: string | null;
+              /** @enum {string} */
+              visibility: 'public' | 'internal';
+              body: string;
+              attachments: {
+                name: string;
+                size: number;
+                type: string;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+              suggestionId: string | null;
+            }[];
+            suggestions: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'requested' | 'suggested' | 'approved' | 'edited' | 'discarded' | 'failed';
+              /** @enum {string} */
+              trigger: 'human' | 'rule';
+              body: string | null;
+              article: {
+                /** Format: uuid */
+                id: string;
+                slug: string;
+                title: string;
+                ref: string;
+              } | null;
+              failureCode: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            suggestionsAvailable: boolean;
+            relatedArticles: {
+              /** Format: uuid */
+              id: string;
+              slug: string;
+              title: string;
+              ref: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformTicketSuggest: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ticketId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            /** @enum {string} */
+            channel: 'app' | 'whatsapp' | 'chat' | 'email' | 'phone';
+            organizationId: string | null;
+            organizationName: string | null;
+            clinicName: string | null;
+            planName: string | null;
+            assigneeUserId: string | null;
+            assigneeName: string | null;
+            escalationLevel: number;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            /** @enum {string} */
+            firstResponseSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** @enum {string} */
+            resolutionSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** Format: date-time */
+            firstResponseDueAt: string;
+            /** Format: date-time */
+            resolutionDueAt: string;
+            /** Format: date-time */
+            lastActivityAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            locale: string;
+            clinicId: string | null;
+            requester: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            context: {
+              [key: string]: unknown;
+            };
+            diagnostics: string[];
+            attachments: {
+              name: string;
+              size: number;
+              type: string;
+            }[];
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfaction: {
+              score: number;
+              comment: string | null;
+              ratedAt: string | null;
+            } | null;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              authorType: 'customer' | 'agent' | 'system';
+              authorName: string | null;
+              /** @enum {string} */
+              visibility: 'public' | 'internal';
+              body: string;
+              attachments: {
+                name: string;
+                size: number;
+                type: string;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+              suggestionId: string | null;
+            }[];
+            suggestions: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'requested' | 'suggested' | 'approved' | 'edited' | 'discarded' | 'failed';
+              /** @enum {string} */
+              trigger: 'human' | 'rule';
+              body: string | null;
+              article: {
+                /** Format: uuid */
+                id: string;
+                slug: string;
+                title: string;
+                ref: string;
+              } | null;
+              failureCode: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            suggestionsAvailable: boolean;
+            relatedArticles: {
+              /** Format: uuid */
+              id: string;
+              slug: string;
+              title: string;
+              ref: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformTicketSuggestionDecide: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ticketId: string;
+        suggestionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          decision: 'send' | 'edit' | 'discard';
+          body?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            /** @enum {string} */
+            channel: 'app' | 'whatsapp' | 'chat' | 'email' | 'phone';
+            organizationId: string | null;
+            organizationName: string | null;
+            clinicName: string | null;
+            planName: string | null;
+            assigneeUserId: string | null;
+            assigneeName: string | null;
+            escalationLevel: number;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            /** @enum {string} */
+            firstResponseSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** @enum {string} */
+            resolutionSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** Format: date-time */
+            firstResponseDueAt: string;
+            /** Format: date-time */
+            resolutionDueAt: string;
+            /** Format: date-time */
+            lastActivityAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            locale: string;
+            clinicId: string | null;
+            requester: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            context: {
+              [key: string]: unknown;
+            };
+            diagnostics: string[];
+            attachments: {
+              name: string;
+              size: number;
+              type: string;
+            }[];
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfaction: {
+              score: number;
+              comment: string | null;
+              ratedAt: string | null;
+            } | null;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              authorType: 'customer' | 'agent' | 'system';
+              authorName: string | null;
+              /** @enum {string} */
+              visibility: 'public' | 'internal';
+              body: string;
+              attachments: {
+                name: string;
+                size: number;
+                type: string;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+              suggestionId: string | null;
+            }[];
+            suggestions: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'requested' | 'suggested' | 'approved' | 'edited' | 'discarded' | 'failed';
+              /** @enum {string} */
+              trigger: 'human' | 'rule';
+              body: string | null;
+              article: {
+                /** Format: uuid */
+                id: string;
+                slug: string;
+                title: string;
+                ref: string;
+              } | null;
+              failureCode: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            suggestionsAvailable: boolean;
+            relatedArticles: {
+              /** Format: uuid */
+              id: string;
+              slug: string;
+              title: string;
+              ref: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   platformUsagePriceList: {
     parameters: {
       query?: never;
@@ -9625,6 +12673,83 @@ export interface operations {
               /** @enum {string} */
               defaultLocale: 'pt-BR' | 'en' | 'es';
               currency: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicHelpArticleGet: {
+    parameters: {
+      query?: {
+        locale?: 'pt-BR' | 'en' | 'es';
+      };
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            ref: string;
+            categoryId: string | null;
+            categoryKey: string | null;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            title: string;
+            summary: string;
+            publishedAt: string | null;
+            body: string;
+            locales: ('pt-BR' | 'en' | 'es')[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicHelpArticleList: {
+    parameters: {
+      query?: {
+        locale?: 'pt-BR' | 'en' | 'es';
+        q?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              slug: string;
+              ref: string;
+              categoryId: string | null;
+              categoryKey: string | null;
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              title: string;
+              summary: string;
+              publishedAt: string | null;
             }[];
           };
         };
@@ -9945,6 +13070,455 @@ export interface operations {
               }[];
               nextCursor: string | null;
             };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  supportCategoryList: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              key: string;
+              name: string;
+              description: string | null;
+              /** @enum {string} */
+              defaultPriority: 'low' | 'normal' | 'high' | 'urgent';
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  supportTicketList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        view?: 'open' | 'all';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              subject: string;
+              /** @enum {string} */
+              status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+              /** @enum {string} */
+              priority: 'low' | 'normal' | 'high' | 'urgent';
+              channel: string;
+              category: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              clinicId: string | null;
+              requesterName: string | null;
+              assigneeName: string | null;
+              /** @enum {string} */
+              awaiting: 'agent' | 'customer' | 'none';
+              firstRespondedAt: string | null;
+              resolvedAt: string | null;
+              satisfactionScore: number | null;
+              canRate: boolean;
+              canReply: boolean;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  supportTicketCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          categoryId?: string;
+          /** @enum {string} */
+          priority?: 'low' | 'normal' | 'high' | 'urgent';
+          subject: string;
+          body: string;
+          /** @default [] */
+          attachments?: {
+            name: string;
+            size: number;
+            type: string;
+          }[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            channel: string;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            clinicId: string | null;
+            requesterName: string | null;
+            assigneeName: string | null;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfactionScore: number | null;
+            canRate: boolean;
+            canReply: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              authorType: 'customer' | 'agent' | 'system';
+              authorName: string | null;
+              body: string;
+              attachments: {
+                name: string;
+                size: number;
+                type: string;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  supportTicketGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        ticketId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            channel: string;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            clinicId: string | null;
+            requesterName: string | null;
+            assigneeName: string | null;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfactionScore: number | null;
+            canRate: boolean;
+            canReply: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              authorType: 'customer' | 'agent' | 'system';
+              authorName: string | null;
+              body: string;
+              attachments: {
+                name: string;
+                size: number;
+                type: string;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  supportTicketRate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ticketId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          score: number;
+          comment?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            channel: string;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            clinicId: string | null;
+            requesterName: string | null;
+            assigneeName: string | null;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfactionScore: number | null;
+            canRate: boolean;
+            canReply: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  supportTicketReply: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ticketId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          body: string;
+          /** @default [] */
+          attachments?: {
+            name: string;
+            size: number;
+            type: string;
+          }[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            channel: string;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            clinicId: string | null;
+            requesterName: string | null;
+            assigneeName: string | null;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfactionScore: number | null;
+            canRate: boolean;
+            canReply: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              authorType: 'customer' | 'agent' | 'system';
+              authorName: string | null;
+              body: string;
+              attachments: {
+                name: string;
+                size: number;
+                type: string;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  supportTicketResolve: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ticketId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            channel: string;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            clinicId: string | null;
+            requesterName: string | null;
+            assigneeName: string | null;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfactionScore: number | null;
+            canRate: boolean;
+            canReply: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
           };
         };
       };

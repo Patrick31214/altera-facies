@@ -162,7 +162,7 @@ export async function escalationTarget(tx: Tx, services: Services, current: stri
 }
 
 /** Ensures the ticket has a named owner; returns the assignee. */
-export async function assignTicket(tx: Tx, services: Services, ticket: TicketRow, to: string | null, by: 'rule' | string): Promise<string | null> {
+export async function assignTicket(tx: Tx, services: Services, ticket: TicketRow, to: string | null, by: string): Promise<string | null> {
   const config = await supportConfig(tx);
   let assignee = to;
   if (!assignee) assignee = config.assignment === 'round_robin' ? await pickAssignee(tx, services) : null;

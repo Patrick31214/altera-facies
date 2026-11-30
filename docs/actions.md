@@ -96,8 +96,20 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `platform.flag.list` | `GET /v1/founder/flags` | `platform.flag.manage` | session | none |  | read | none |  | Feature flags |
 | `platform.flag.override` | `PUT /v1/founder/flags/{key}/overrides` | `platform.flag.manage` | session | none |  | propose | mutation |  | Ativar ou desativar uma flag para uma organização ou pessoa |
 | `platform.flag.upsert` | `PUT /v1/founder/flags/{key}` | `platform.flag.manage` | session | none |  | propose | mutation |  | Criar ou editar uma feature flag |
+| `platform.kb.create` | `POST /v1/founder/help/articles` | `platform.kb.manage` | session | none |  | propose | mutation |  | Escrever um artigo (rascunho) |
+| `platform.kb.delete` | `POST /v1/founder/help/articles/{articleId}/delete` | `platform.kb.manage` | session | none |  | propose | mutation |  | Mover um artigo para a lixeira (recuperável) |
+| `platform.kb.get` | `GET /v1/founder/help/articles/{articleId}` | `platform.ticket.read` | session | none |  | read | none |  | Um artigo da central de ajuda, por idioma |
+| `platform.kb.list` | `GET /v1/founder/help/articles` | `platform.ticket.read` | session | none |  | read | none |  | Artigos da central de ajuda (rascunhos e publicados) |
+| `platform.kb.publish` | `POST /v1/founder/help/articles/{articleId}/locales/{locale}/publish` | `platform.kb.manage` | session | none |  | propose | mutation |  | Publicar o rascunho de um idioma (a versão anterior fica no histórico) |
+| `platform.kb.restore` | `POST /v1/founder/help/articles/{articleId}/restore` | `platform.kb.manage` | session | none |  | propose | mutation |  | Restaurar um artigo da lixeira |
+| `platform.kb.save_draft` | `PUT /v1/founder/help/articles/{articleId}/locales/{locale}` | `platform.kb.manage` | session | none |  | propose | mutation |  | Salvar o rascunho de um idioma |
+| `platform.kb.unpublish` | `POST /v1/founder/help/articles/{articleId}/locales/{locale}/unpublish` | `platform.kb.manage` | session | none |  | propose | mutation |  | Despublicar um idioma (volta a rascunho se não houver outro) |
+| `platform.kb.update` | `PATCH /v1/founder/help/articles/{articleId}` | `platform.kb.manage` | session | none |  | propose | mutation |  | Mudar categoria, público ou ordem de um artigo |
 | `platform.kill_switch.activate` | `POST /v1/founder/spend/kill-switch/activate` | `platform.kill_switch.manage` | session | none | yes | never | mutation |  | Pausar todos os gastos (kill switch) |
 | `platform.kill_switch.release` | `POST /v1/founder/spend/kill-switch/release` | `platform.kill_switch.manage` | session | none | yes | never | mutation |  | Retomar os gastos |
+| `platform.macro.delete` | `POST /v1/founder/support/macros/{macroId}/delete` | `platform.macro.manage` | session | none |  | propose | mutation |  | Mover uma macro para a lixeira (recuperável) |
+| `platform.macro.list` | `GET /v1/founder/support/macros` | `platform.ticket.read` | session | none |  | read | none |  | Macros de atendimento |
+| `platform.macro.save` | `POST /v1/founder/support/macros` | `platform.macro.manage` | session | none |  | propose | mutation |  | Criar ou editar uma macro |
 | `platform.organization.create` | `POST /v1/founder/organizations` | `platform.organization.manage` | session | none |  | propose | mutation |  | Cadastrar uma organização com suas unidades e convidar o proprietário |
 | `platform.organization.get` | `GET /v1/founder/organizations/{organizationId}` | `platform.organization.read` | session | none |  | read | none |  | Ver uma clínica assinante |
 | `platform.organization.list` | `GET /v1/founder/organizations` | `platform.organization.read` | session | none |  | read | none |  | Listar clínicas assinantes |
@@ -138,11 +150,35 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `platform.subscription.list` | `GET /v1/founder/subscriptions` | `platform.subscription.read` | session | none |  | read | none |  | Listar assinaturas das clínicas |
 | `platform.subscription.set_overrides` | `PUT /v1/founder/subscriptions/{subscriptionId}/overrides` | `platform.subscription.manage` | session | none | yes | propose | mutation |  | Ajustar recursos de uma assinatura |
 | `platform.subscription.set_status` | `POST /v1/founder/subscriptions/{subscriptionId}/status` | `platform.subscription.manage` | session | none | yes | propose | mutation |  | Pausar, retomar ou cancelar uma assinatura |
+| `platform.support_agent.remove` | `POST /v1/founder/support/team/{userId}/remove` | `platform.ticket.manage` | session | none |  | propose | mutation |  | Tirar uma pessoa da equipe de atendimento (os chamados dela são redistribuídos) |
+| `platform.support_agent.set` | `PUT /v1/founder/support/team/{userId}` | `platform.ticket.manage` | session | none |  | propose | mutation |  | Incluir ou ajustar uma pessoa na equipe de atendimento |
+| `platform.support_category.save` | `POST /v1/founder/support/categories` | `platform.macro.manage` | session | none |  | propose | mutation |  | Criar ou editar uma categoria de suporte |
+| `platform.support.overview` | `GET /v1/founder/support` | `platform.ticket.read` | session | none |  | read | none |  | Atendimento: métricas, equipe e central de ajuda |
+| `platform.support.settings` | `GET /v1/founder/support/settings` | `platform.ticket.read` | session | none |  | read | none |  | Configuração do atendimento: categorias, SLAs e regras |
+| `platform.support.settings_save` | `PUT /v1/founder/support/settings` | `platform.ticket.manage` | session | none |  | propose | mutation |  | Definir SLAs e regras do atendimento |
+| `platform.ticket.assign` | `POST /v1/founder/support/tickets/{ticketId}/assign` | `platform.ticket.manage` | session | none |  | propose | mutation |  | Atribuir um chamado (ou distribuir automaticamente) |
+| `platform.ticket.create` | `POST /v1/founder/support/tickets` | `platform.ticket.reply` | session | none |  | propose | mutation |  | Abrir um chamado em nome de uma clínica (telefone, WhatsApp, e-mail) |
+| `platform.ticket.escalate` | `POST /v1/founder/support/tickets/{ticketId}/escalate` | `platform.ticket.reply` | session | none |  | propose | mutation |  | Escalar para o líder |
+| `platform.ticket.get` | `GET /v1/founder/support/tickets/{ticketId}` | `platform.ticket.read` | session | none |  | read | read |  | Um chamado: conversa, notas internas, contexto e sugestões |
+| `platform.ticket.list` | `GET /v1/founder/support/tickets` | `platform.ticket.read` | session | none |  | read | none |  | Fila de atendimento |
+| `platform.ticket.reply` | `POST /v1/founder/support/tickets/{ticketId}/messages` | `platform.ticket.reply` | session | none |  | propose | mutation |  | Responder à clínica ou deixar uma nota interna |
+| `platform.ticket.suggest` | `POST /v1/founder/support/tickets/{ticketId}/suggestions` | `platform.ticket.reply` | session | none |  | never | mutation | ai.credit | Pedir à IA uma sugestão de resposta (uma pessoa aprova) |
+| `platform.ticket.suggestion_decide` | `POST /v1/founder/support/tickets/{ticketId}/suggestions/{suggestionId}/decide` | `platform.ticket.reply` | session | none |  | never | mutation |  | Enviar, editar ou descartar a resposta sugerida |
+| `platform.ticket.update` | `PATCH /v1/founder/support/tickets/{ticketId}` | `platform.ticket.manage` | session | none |  | propose | mutation |  | Mudar prioridade, categoria ou estado de um chamado |
 | `platform.usage_price.list` | `GET /v1/founder/usage-prices` | `platform.usage_price.read` | session | none |  | read | none |  | Preços de uso (WhatsApp, IA, 3D) |
 | `platform.usage_price.set` | `POST /v1/founder/usage-prices` | `platform.usage_price.manage` | session | none | yes | propose | mutation |  | Definir o preço de um medidor de uso |
 | `platform.user.list` | `GET /v1/founder/users` | `platform.user.read` | session | none |  | read | read |  | Listar contas |
 | `platform.user.manage` | `POST /v1/founder/users/{userId}/manage` | `platform.user.manage` | session | none | yes | never | mutation |  | Bloquear, desbloquear, desativar ou reativar uma conta |
 | `platform.user.reset_mfa` | `POST /v1/founder/users/{userId}/reset-mfa` | `platform.user.manage` | session | none | yes | never | mutation |  | Redefinir o segundo fator de uma conta (nova configuração obrigatória) |
+
+## help
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `help.article.get` | `GET /v1/help/articles/{slug}` | `help.article.read` | session | none |  | read | none |  | Um artigo da central de ajuda |
+| `help.article.list` | `GET /v1/help/articles` | `help.article.read` | session | none |  | read | none |  | Central de ajuda: artigos e busca |
+| `help.tour.get` | `GET /v1/help/tour` | `help.article.read` | session | none |  | never | none |  | Estado do tour guiado da ajuda |
+| `help.tour.update` | `POST /v1/help/tour` | `help.article.read` | session | none |  | never | mutation |  | Avançar, pular, retomar ou concluir o tour guiado |
 
 ## organization
 
@@ -184,6 +220,8 @@ Every capability is one action, defined once in packages/core with Zod input/out
 |---|---|---|---|---|---|---|---|---|---|
 | `promo.link.open` | `POST /v1/public/promo-links/{slug}/open` | — | public | none |  | never | none |  | Abrir um link promocional |
 | `public.country.list` | `GET /v1/public/countries` | — | public | none |  | never | none |  | Países e onde a plataforma já está disponível |
+| `public.help.article_get` | `GET /v1/public/help/articles/{slug}` | — | public | none |  | never | none |  | Um artigo público da central de ajuda |
+| `public.help.article_list` | `GET /v1/public/help/articles` | — | public | none |  | never | none |  | Artigos públicos da central de ajuda |
 | `public.payment_link.get` | `GET /v1/public/pay/{token}` | — | public | none |  | never | none |  | Página pública de pagamento de uma cobrança |
 | `public.payment_link.refresh` | `POST /v1/public/pay/{token}/refresh` | — | public | none |  | never | none |  | Atualizar o estado do pagamento (o pagador acabou de pagar) |
 
@@ -192,6 +230,18 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
 |---|---|---|---|---|---|---|---|---|---|
 | `spend.usage.get` | `GET /v1/org/spend` | `spend.usage.read` | session | organization |  | read | none |  | Consumo e gastos da organização |
+
+## support
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `support.category.list` | `GET /v1/org/support/categories` | `support.ticket.read` | session | organization |  | read | none |  | Categorias de suporte |
+| `support.ticket.create` | `POST /v1/org/support/tickets` | `support.ticket.create` | session | organization |  | propose | mutation |  | Abrir um chamado de suporte |
+| `support.ticket.get` | `GET /v1/org/support/tickets/{ticketId}` | `support.ticket.read` | session | organization |  | read | read |  | Um chamado de suporte e a conversa |
+| `support.ticket.list` | `GET /v1/org/support/tickets` | `support.ticket.read` | session | organization |  | read | none |  | Chamados de suporte da clínica |
+| `support.ticket.rate` | `POST /v1/org/support/tickets/{ticketId}/rating` | `support.ticket.create` | session | organization |  | never | mutation |  | Avaliar o atendimento |
+| `support.ticket.reply` | `POST /v1/org/support/tickets/{ticketId}/messages` | `support.ticket.create` | session | organization |  | propose | mutation |  | Responder ao suporte (reabre um chamado resolvido) |
+| `support.ticket.resolve` | `POST /v1/org/support/tickets/{ticketId}/resolve` | `support.ticket.create` | session | organization |  | propose | mutation |  | Marcar o chamado como resolvido |
 
 ## team
 

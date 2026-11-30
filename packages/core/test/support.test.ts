@@ -47,7 +47,10 @@ async function clinicOwner(name: string, email: string): Promise<{ orgId: string
 
 beforeAll(async () => {
   h = await createHarness('support');
-  bindNetworkNotifier(async (_tx, _s, n) => void notes.push(n));
+  bindNetworkNotifier((_tx, _s, n) => {
+    notes.push(n);
+    return Promise.resolve();
+  });
   founder = await makeFounder(h);
   ({ orgId, session: owner } = await clinicOwner('Aurora', 'owner@aurora.com.br'));
   ({ orgId: otherOrgId, session: otherOwner } = await clinicOwner('Sorriso', 'owner@sorriso.com.br'));
@@ -258,9 +261,9 @@ describe('AI-suggested replies (a person decides)', () => {
 
   it('suggests with the bound engine, meters credits, and only a person sends it', async () => {
     let seen: { articles: { ref: string }[] } | null = null;
-    bindSupportReplySuggester(async (req) => {
+    bindSupportReplySuggester((req) => {
       seen = req as never;
-      return { body: `Olá! ${req.articles[0]?.title ?? ''}: a Meta precisa verificar a empresa.`, articleId: req.articles[0]?.id ?? null, model: 'test-model', credits: 3 };
+      return Promise.resolve({ body: `Olá! ${req.articles[0]?.title ?? ''}: a Meta precisa verificar a empresa.`, articleId: req.articles[0]?.id ?? null, model: 'test-model', credits: 3 });
     });
     await stepUp(h, founder);
     await call(h, 'platform.usage_price.set', { meterKey: 'ai.credit', unitPriceCents: 10, unitCostCents: 4 }, { session: founder });
