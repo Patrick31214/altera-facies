@@ -16,3 +16,5 @@ infra/backups/
 *.log
 apps/web/AGENTS.md
 apps/web/next-env.d.ts
+# Build 2: generated service workers (packages/pwa build:sw)
+apps/*/public/sw.js

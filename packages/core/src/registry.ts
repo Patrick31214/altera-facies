@@ -13,6 +13,8 @@ import { teamActions } from './domain/team';
 import { face3dActions } from './domain/face3d';
 import { face3dPlatformActions } from './domain/face3d-platform';
 import type { AnyAction } from './actions/types';
+// Build 2
+import { BUILD2_ACTIONS, bindBuild2Registry } from './domain/build2';
 
 /** The single registry of every capability in the system (law 9). */
 export function buildRegistry(): ActionRegistry {
@@ -29,12 +31,15 @@ export function buildRegistry(): ActionRegistry {
     ...spendActions,
     ...flagActions,
     ...aiActions,
+    // Build 2: platform layer and clinic modules
+    ...BUILD2_ACTIONS,
     // Build 3B · 3D Studio, Face AI, scans, anatomy packs
     ...face3dActions,
     ...face3dPlatformActions,
   ] as unknown as AnyAction[];
   registry.register(...all);
   bindAiRegistry(registry);
+  bindBuild2Registry(registry);
   return registry;
 }
 

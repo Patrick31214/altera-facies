@@ -1,6 +1,7 @@
 import { envBool, envInt, nodeEnv, parseEnv } from '@af/config/env';
 import { parseKeyList } from '@af/core';
 import { z } from 'zod';
+import { platformEnvShape } from '@af/platform';
 
 const key32 = z
   .string()
@@ -49,6 +50,8 @@ export const apiEnvSchema = z.object({
   RATE_LIMIT_PER_MINUTE: envInt(600),
   /** Test stacks only: multiplies per-route limits (end-to-end suites sign in many times from one IP). */
   RATE_LIMIT_ROUTE_MULTIPLIER: envInt(1),
+  // Build 2 (platform layer)
+  ...platformEnvShape,
   // Build 3B · face engine (services/face-engine), HMAC service auth (contracts §4); optional: without it the 3D
   // actions answer face_engine_not_configured.
   FACE_ENGINE_URL: z.string().url().optional(),

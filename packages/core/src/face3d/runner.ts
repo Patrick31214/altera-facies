@@ -4,7 +4,8 @@ import { auditDetached } from '../actions/executor';
 import type { Services } from '../actions/types';
 import { AppError } from '../errors';
 import { FaceEngineError, type EngineFile, type EngineJobView } from './engine-client';
-import { PLATFORM_ENGINE_ORG, contentTypeOf, isEngineFileName } from './views';
+import { face3dEvents } from './events';
+import { PLATFORM_ENGINE_ORG, contentTypeOf, isEngineFileName, storageOf } from './views';
 
 /**
  * Runs one reconstruction on the face engine (the worker's face3d.reconstruction_run job):
@@ -52,9 +53,9 @@ const ACTIVE = new Set(['queued', 'submitted', 'running', 'storing']);
 export async function runReconstruction(services: Services, reconstructionId: string, options: RunOptions = {}): Promise<{ state: string }> {
   const face3d = services.face3d;
   if (!face3d?.engine) throw new AppError('face_engine_not_configured');
-  if (!face3d.storage) throw new AppError('face_storage_unavailable');
   const engine = face3d.engine;
-  const storage = face3d.storage;
+  const storage = storageOf(services);
+  const events = face3dEvents(services);
   const sleep = options.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
   const pollMs = Math.max(1000, options.pollMs ?? 2000);
   const deadline = Date.now() + (options.budgetMs ?? 20 * 60_000);
@@ -65,7 +66,7 @@ export async function runReconstruction(services: Services, reconstructionId: st
   const engineOrg = row.organizationId ?? PLATFORM_ENGINE_ORG;
 
   const progress = async (state: string, stage: string | null, fraction: number) => {
-    await face3d.events.reconstructionProgress({
+    await events.reconstructionProgress({
       reconstructionId,
       organizationId: row!.organizationId,
       clinicId: row!.clinicId,
@@ -76,7 +77,7 @@ export async function runReconstruction(services: Services, reconstructionId: st
   };
 
   const finish = async (state: 'succeeded' | 'failed' | 'cancelled', errorCode: string | null) => {
-    await face3d.events.reconstructionFinished({
+    await events.reconstructionFinished({
       reconstructionId,
       organizationId: row!.organizationId,
       clinicId: row!.clinicId,
@@ -201,7 +202,7 @@ export async function runReconstruction(services: Services, reconstructionId: st
 async function resubmit(services: Services, row: Row, reason: string, options: RunOptions): Promise<{ state: string }> {
   if (row.attempts >= MAX_RESUBMITS) {
     await update(services, row.id, { state: 'failed', errorCode: reason, finishedAt: new Date() });
-    await services.face3d?.events.reconstructionFinished({
+    await face3dEvents(services).reconstructionFinished({
       reconstructionId: row.id,
       organizationId: row.organizationId,
       clinicId: row.clinicId,
@@ -225,7 +226,7 @@ interface EngineSummary {
 async function storeResult(services: Services, row: Row, jobId: string, engineOrg: string): Promise<void> {
   const face3d = services.face3d!;
   const engine = face3d.engine!;
-  const storage = face3d.storage!;
+  const storage = storageOf(services);
   const result = await engine.result(jobId, engineOrg);
   const existing = await withContext(services.db, { scope: 'system' }, (tx) =>
     tx

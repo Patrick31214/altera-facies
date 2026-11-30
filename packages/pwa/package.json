@@ -1,0 +1,44 @@
+{
+  "name": "@af/pwa",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The PWA shell shared by apps/web and apps/portal: manifest, icons, service worker (offline shell, caches, outbox, push, share target, safe updates) and React parts (install guide, push opt-in, offline state).",
+  "exports": {
+    ".": "./src/index.ts",
+    "./react": "./src/react/index.ts",
+    "./manifest": "./src/manifest.ts",
+    "./styles.css": "./src/react/pwa.css"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "build:sw": "node scripts/build-sw.mjs",
+    "icons": "node scripts/icons.mjs"
+  },
+  "dependencies": {
+    "@af/config": "workspace:*",
+    "@af/ui": "workspace:*"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "esbuild": "0.28.2",
+    "eslint": "9.39.5",
+    "fake-indexeddb": "6.2.8",
+    "jsdom": "31.0.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "0.35.6",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ]
+}

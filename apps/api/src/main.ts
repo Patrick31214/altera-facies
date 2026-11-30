@@ -25,6 +25,7 @@ const app = await buildApp({
   routeRateLimitMultiplier: env.RATE_LIMIT_ROUTE_MULTIPLIER,
   version,
   metricsToken: env.METRICS_TOKEN,
+  realtimeSubscriber: runtime.subscriber,
 });
 
 closeWithGrace({ delay: 15_000 }, async ({ err }) => {

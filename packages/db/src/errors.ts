@@ -11,7 +11,9 @@ export type DbErrorCode =
   | 'check_violation'
   | 'not_null_violation'
   | 'serialization_failure'
-  | 'insufficient_privilege';
+  | 'insufficient_privilege'
+  // Build 2
+  | 'record_signed';
 
 interface PgLikeError {
   code?: string;
@@ -44,6 +46,8 @@ export function dbErrorCode(error: unknown): DbErrorCode | null {
       return 'serialization_failure';
     case '42501':
       return 'insufficient_privilege';
+    case 'AF201':
+      return 'record_signed';
     default:
       return null;
   }

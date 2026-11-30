@@ -8,7 +8,7 @@ import { requireEntitlement } from '../entitlements/resolve';
 import { L, registerMessages } from '../i18n/index';
 import { AR_PLATFORM_LAYOUT } from '../face3d/ar-pack';
 import { assertRecordAccess, holdsUnitWide, inClinic, ownInClinic, ownOrPlatform } from '../face3d/access';
-import { BUILTIN_IDS, FACE_SOURCES, LAYER_IDS, layerStatuses, requireFace3d, requireStorage, studioHeadView } from '../face3d/views';
+import { BUILTIN_IDS, FACE_SOURCES, LAYER_IDS, layerStatuses, requireFace3d, storageOf, studioHeadView } from '../face3d/views';
 import { S, iso, isoOrNull, pageLimit, pageOutput, readCursor, requireActor, zId, zIso, zPageInput, zReason } from './shared';
 
 /**
@@ -206,7 +206,7 @@ export const listLayerPacks = defineAction({
       .from(facePacks)
       .where(and(eq(facePacks.kind, 'ar_layer'), eq(facePacks.status, 'installed'), isNull(facePacks.deletedAt), sql`${facePacks.target} like ${`${layout}:%`}`));
     const byLayer = new Map(rows.map((r) => [r.target.split(':')[1], r]));
-    const storage = rows.length > 0 ? requireStorage(requireFace3d(ctx.services)) : null;
+    const storage = rows.length > 0 ? storageOf(ctx.services) : null;
     const ttl = ctx.services.face3d?.urlTtlSeconds ?? 600;
     return Promise.all(
       LAYER_IDS.map(async (layerId) => {
@@ -271,7 +271,7 @@ export const listBuiltinModels = defineAction({
         const ready = recons.find((r) => r.source === id && r.state === 'succeeded');
         const latest = recons.find((r) => r.source === id);
         if (ready) {
-          const head = input.include === 'head' && ctx.services.face3d?.storage ? await studioHeadView(ctx.tx, ctx.services.face3d, ready) : null;
+          const head = input.include === 'head' && ctx.services.face3d?.storage !== null ? await studioHeadView(ctx.tx, ctx.services, ready) : null;
           return { id, status: 'ready' as const, reconstruction: reconstructionOut(ready, sha), head };
         }
         if (latest && ['queued', 'submitted', 'running', 'storing'].includes(latest.state)) {
@@ -303,7 +303,7 @@ export const getReconstruction = defineAction({
     const done = row.state === 'succeeded';
     // The 3D viewer is a plan module; the data itself stays readable and exportable whatever the plan (LGPD).
     if (done && input.include === 'head') await requireEntitlement(ctx.tx, ctx.tenant.orgId as string, 'module.studio_3d');
-    const head = done && input.include === 'head' ? await studioHeadView(ctx.tx, requireFace3d(ctx.services), row) : null;
+    const head = done && input.include === 'head' ? await studioHeadView(ctx.tx, ctx.services, row) : null;
     const summary = done && row.summaryCt ? (JSON.parse(await ctx.services.crypto.decrypt(row.summaryCt, `face_reconstructions.summary_ct:${row.id}`)) as Record<string, unknown>) : null;
     await ctx.audit({ action: 'face3d.reconstruction.get', targetType: 'face_reconstruction', targetId: row.id, metadata: { include: input.include } });
     return { ...reconstructionOut(row, sha), head, summary };
@@ -478,7 +478,7 @@ export const exportReconstruction = defineAction({
     const row = await loadRecon(ctx, input.reconstructionId);
     assertReconAccess(ctx, 'face3d.reconstruction.export', row);
     const face3d = requireFace3d(ctx.services);
-    const storage = requireStorage(face3d);
+    const storage = storageOf(ctx.services);
     const files = await ctx.tx
       .select()
       .from(faceResultFiles)

@@ -10,6 +10,11 @@ import type { CoreConfig } from '../config';
 import type { SpendGuard } from '../spend/guard';
 import type { ChallengeStore } from '../auth/challenges';
 import type { PaymentProvider } from '../billing/provider';
+// Build 2 (platform)
+import type { ObjectStorage } from '../platform/storage';
+import type { JobEnqueuer } from '../platform/jobs';
+import type { RealtimePublisher } from '../platform/realtime';
+import type { AiModelClient } from '../ai/model';
 import type { Face3dServices } from '../face3d/ports';
 
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
@@ -50,6 +55,11 @@ export interface Services {
   readonly challenges: ChallengeStore;
   readonly payments: PaymentProvider;
   readonly now: () => Date;
+  // Build 2 (platform): object storage, background jobs, realtime, the AI model.
+  readonly storage: ObjectStorage;
+  readonly jobs: JobEnqueuer;
+  readonly realtime: RealtimePublisher;
+  readonly ai: AiModelClient;
   /** Build 3B · face engine, storage, jobs and events of the 3D modules (absent in processes that do not use them). */
   readonly face3d?: Face3dServices;
 }
@@ -86,6 +96,8 @@ export interface ActionContext {
   readonly dbScope: 'tenant' | 'platform' | 'system';
   readonly aiProposalId: string | null;
   readonly effects: Effects;
+  /** The raw request body of actions declared with `rawBody` (binary upload parts). */
+  readonly rawBody?: Buffer | null;
   /** Records an audit event in the same transaction as the change. */
   audit(record: AuditRecord): Promise<void>;
   /** Runs after the transaction commits (e-mails, cache refreshes). Failures are logged, not thrown. */
@@ -129,6 +141,8 @@ export interface ActionDefinition<I extends z.ZodObject = z.ZodObject, O extends
   readonly successStatus?: 200 | 201 | 202 | 204;
   /** Per-route rate limit (requests per window, keyed by IP or user). */
   readonly rateLimit?: { readonly max: number; readonly windowSeconds: number; readonly by: 'ip' | 'user' };
+  /** Binary request body (application/octet-stream) handed to the handler as `ctx.rawBody`. */
+  readonly rawBody?: { readonly maxBytes: number; /** input field → request header */ readonly headers?: Readonly<Record<string, string>> };
   readonly handler: (ctx: ActionContext, input: z.output<I>) => Promise<z.input<O>>;
 }
 

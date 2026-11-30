@@ -7,7 +7,7 @@ import type { ActionContext, Services } from '../actions/types';
 import { AppError } from '../errors';
 import { verifyArPack } from '../face3d/ar-pack';
 import { FaceEngineError, type PackReport } from '../face3d/engine-client';
-import { BUILTIN_IDS, requireFace3d, requireStorage } from '../face3d/views';
+import { BUILTIN_IDS, requireFace3d, storageOf } from '../face3d/views';
 import { installedAnatomySha, reconstructionOut, zReconstruction } from './face3d';
 import { S, iso, isoOrNull, pageLimit, pageOutput, readCursor, requireActor, zId, zIso, zPageInput, zReason } from './shared';
 
@@ -284,7 +284,7 @@ export const verifyPack = defineAction({
   handler: async (ctx, input) => {
     const pack = await loadPack(ctx, input.packId);
     if (!['uploaded', 'verified', 'rejected', 'failed'].includes(pack.status)) throw new AppError('face_pack_state', { details: { status: pack.status } });
-    const storage = requireStorage(requireFace3d(ctx.services));
+    const storage = storageOf(ctx.services);
     const zip = await storage.read(pack.storageRef);
     let report: Record<string, unknown>;
     let ok: boolean;
@@ -410,7 +410,7 @@ async function activatePack(tx: ActionContext['tx'], pack: PackRow, userId: stri
 export async function runPackInstall(services: Services, packId: string, requestedBy: string): Promise<{ status: string }> {
   const face3d = services.face3d;
   if (!face3d?.engine) throw new AppError('face_engine_not_configured');
-  const storage = requireStorage(face3d);
+  const storage = storageOf(services);
   const engine = face3d.engine;
   const [pack] = await withContext(services.db, { scope: 'system' }, (tx) => tx.select().from(facePacks).where(eq(facePacks.id, packId)).limit(1));
   if (!pack || pack.status !== 'installing') return { status: pack?.status ?? 'missing' };

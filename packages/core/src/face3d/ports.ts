@@ -49,10 +49,11 @@ export interface Face3dJobs {
 export interface Face3dServices {
   /** null when FACE_ENGINE_URL / FACE_ENGINE_HMAC_KEY are not configured (actions answer face_engine_not_configured). */
   readonly engine: FaceEngineClient | null;
-  /** null until object storage is configured (actions answer face_storage_unavailable). */
-  readonly storage: Face3dObjectStore | null;
+  /** Defaults to the platform's object storage (PlatformObjectStore); null = unavailable (face_storage_unavailable). */
+  readonly storage?: Face3dObjectStore | null;
   readonly jobs: Face3dJobs;
-  readonly events: Face3dEvents;
+  /** Defaults to the platform's realtime channels and notifications (face3d/events.ts). */
+  readonly events?: Face3dEvents;
   /** Signed URL lifetime for result files. */
   readonly urlTtlSeconds: number;
 }

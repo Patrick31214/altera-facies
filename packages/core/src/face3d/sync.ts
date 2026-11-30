@@ -3,6 +3,7 @@ import { facePacks, faceReconstructions, withContext } from '@af/db';
 import { auditDetached } from '../actions/executor';
 import type { Services } from '../actions/types';
 import { FaceEngineError } from './engine-client';
+import { storageOf } from './views';
 
 /**
  * The worker's periodic face3d.engine_sync: keeps the engine and the platform in step.
@@ -11,9 +12,9 @@ import { FaceEngineError } from './engine-client';
  */
 export async function syncFace3dEngine(services: Services): Promise<{ reinstalled: string[]; requeued: number; reachable: boolean }> {
   const face3d = services.face3d;
-  if (!face3d?.engine || !face3d.storage) return { reinstalled: [], requeued: 0, reachable: false };
+  if (!face3d?.engine || face3d.storage === null) return { reinstalled: [], requeued: 0, reachable: false };
   const engine = face3d.engine;
-  const storage = face3d.storage;
+  const storage = storageOf(services);
   const reinstalled: string[] = [];
   let info: Awaited<ReturnType<typeof engine.info>>;
   try {

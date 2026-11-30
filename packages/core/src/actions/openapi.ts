@@ -40,6 +40,13 @@ export function buildOpenApi(registry: ActionRegistry, options: { version: strin
         if (params.includes(name)) continue;
         parameters.push({ name, in: 'query', required: !schema.safeParse(undefined).success, schema: jsonSchema(schema, 'input') });
       }
+    } else if (action.rawBody) {
+      // Build 2: binary bodies (upload parts); the other inputs travel as headers.
+      for (const [name, header] of Object.entries(action.rawBody.headers ?? {})) {
+        const schema = shape[name] as z.ZodType;
+        parameters.push({ name: header, in: 'header', required: !schema.safeParse(undefined).success, schema: jsonSchema(schema, 'input') });
+      }
+      requestBody = { required: true, content: { 'application/octet-stream': { schema: { type: 'string', format: 'binary', maxLength: action.rawBody.maxBytes } } } };
     } else {
       requestBody = {
         required: true,

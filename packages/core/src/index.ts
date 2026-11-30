@@ -27,6 +27,8 @@ export { bootstrapFounder, FounderBootstrapError } from './domain/founder-bootst
 export { syncPermissionCatalog } from './permissions/sync';
 export { createPendingSession, upsertDevice, deviceNameFromUserAgent } from './auth/sessions';
 export { resolveTenant } from './auth/tenant';
+// Build 2 (platform layer)
+export * from './platform/index';
 // Build 3B · 3D faces
 export * from './face3d/engine-client';
 export * from './face3d/ports';
@@ -37,3 +39,5 @@ export { ZipReader, ZipError, writeZip } from './face3d/zip';
 export { PLATFORM_ENGINE_ORG } from './face3d/views';
 export { syncFace3dEngine } from './face3d/sync';
 export * from './face3d/analysis';
+export { PlatformObjectStore, concatParts, FACE3D_PACK_KIND, FACE3D_RESULT_KIND } from './face3d/platform-store';
+export { platformFace3dEvents, face3dEvents, setReconstructionLinkResolver, FACE3D_TOPIC, FACE3D_READY_CATEGORY } from './face3d/events';

@@ -25,21 +25,44 @@ No machine-learning models or datasets are used by this build.
 
 | Licence | Packages | Note |
 |---|---:|---|
-| MIT | 241 | permissive |
+| Apache-2.0 | 124 | permissive |
+| MIT | 267 | permissive |
 | OFL-1.1 | 2 | permissive |
-| Apache-2.0 | 97 | permissive |
 | LGPL-3.0-or-later | 2 | libvips, dynamically linked through sharp (Next.js image optimization); allowed for commercial use under the LGPL. |
-| ISC | 22 | permissive |
-| BSD-3-Clause | 15 | permissive |
+| ISC | 26 | permissive |
+| BSD-3-Clause | 17 | permissive |
 | CC-BY-4.0 | 1 | permissive |
+| Unlicense | 1 | permissive |
 | BlueOak-1.0.0 | 5 | permissive |
 | MIT-0 | 1 | permissive |
 | 0BSD | 1 | permissive |
+| MPL-2.0 | 1 | review |
 
 ## Packages
 
 | Package | Version(s) | Licence |
 |---|---|---|
+| @anthropic-ai/sdk | 1.14.0 | Apache-2.0 |
+| @aws-sdk/checksums | 3.1002.7 | Apache-2.0 |
+| @aws-sdk/client-s3 | 3.1180.0 | Apache-2.0 |
+| @aws-sdk/core | 3.981.2 | Apache-2.0 |
+| @aws-sdk/credential-provider-env | 3.972.86 | Apache-2.0 |
+| @aws-sdk/credential-provider-http | 3.972.88 | Apache-2.0 |
+| @aws-sdk/credential-provider-ini | 3.973.32 | Apache-2.0 |
+| @aws-sdk/credential-provider-login | 3.972.94 | Apache-2.0 |
+| @aws-sdk/credential-provider-node | 3.972.99 | Apache-2.0 |
+| @aws-sdk/credential-provider-process | 3.972.86 | Apache-2.0 |
+| @aws-sdk/credential-provider-sso | 3.973.30 | Apache-2.0 |
+| @aws-sdk/credential-provider-web-identity | 3.972.92 | Apache-2.0 |
+| @aws-sdk/lib-storage | 3.1180.0 | Apache-2.0 |
+| @aws-sdk/middleware-sdk-s3 | 3.972.92 | Apache-2.0 |
+| @aws-sdk/nested-clients | 3.998.5 | Apache-2.0 |
+| @aws-sdk/signature-v4-multi-region | 3.996.52 | Apache-2.0 |
+| @aws-sdk/token-providers | 3.1177.0 | Apache-2.0 |
+| @aws-sdk/types | 3.975.1 | Apache-2.0 |
+| @aws-sdk/xml-builder | 3.972.43 | Apache-2.0 |
+| @aws/lambda-invoke-store | 0.3.0 | Apache-2.0 |
+| @babel/runtime | 7.29.16 | MIT |
 | @embedded-postgres/linux-x64 | 17.12.0-beta.19 | MIT |
 | @fastify/ajv-compiler | 4.0.8 | MIT |
 | @fastify/cookie | 11.1.5 | MIT |
@@ -52,6 +75,7 @@ No machine-learning models or datasets are used by this build.
 | @fastify/merge-json-schemas | 0.2.2 | MIT |
 | @fastify/proxy-addr | 5.1.3 | MIT |
 | @fastify/rate-limit | 11.3.0 | MIT |
+| @fastify/websocket | 11.3.7 | MIT |
 | @floating-ui/core | 1.8.0 | MIT |
 | @floating-ui/dom | 1.8.0 | MIT |
 | @floating-ui/react-dom | 2.1.9 | MIT |
@@ -228,6 +252,13 @@ No machine-learning models or datasets are used by this build.
 | @radix-ui/rect | 1.1.3 | MIT |
 | @simplewebauthn/browser | 14.0.0 | MIT |
 | @simplewebauthn/server | 14.1.0 | MIT |
+| @smithy/core | 3.41.1 | Apache-2.0 |
+| @smithy/credential-provider-imds | 4.5.2 | Apache-2.0 |
+| @smithy/fetch-http-handler | 5.8.1 | Apache-2.0 |
+| @smithy/node-http-handler | 4.14.2 | Apache-2.0 |
+| @smithy/signature-v4 | 5.7.5 | Apache-2.0 |
+| @smithy/types | 4.20.0 | Apache-2.0 |
+| @stablelib/base64 | 1.0.1 | MIT |
 | @swc/helpers | 0.5.23 | Apache-2.0 |
 | @types/aws-lambda | 8.10.164 | MIT |
 | @types/connect | 3.4.38 | MIT |
@@ -238,20 +269,26 @@ No machine-learning models or datasets are used by this build.
 | @types/react | 19.3.3 | MIT |
 | @types/react-dom | 19.3.0 | MIT |
 | abstract-logging | 2.0.1 | MIT |
-| agent-base | 7.1.4 | MIT |
+| agent-base | 7.1.4, 9.0.0 | MIT |
 | ajv | 8.20.0 | MIT |
 | ajv-formats | 3.0.1 | MIT |
 | ansi-regex | 5.0.1, 6.6.0 | MIT |
 | ansi-styles | 4.3.0, 6.2.3 | MIT |
 | aria-hidden | 1.2.6 | MIT |
+| asn1.js | 5.4.1 | MIT |
 | asn1js | 3.1.0 | BSD-3-Clause |
 | atomic-sleep | 1.0.0 | MIT |
 | avvio | 9.3.1 | MIT |
 | balanced-match | 1.0.2 | MIT |
+| base64-js | 1.5.1 | MIT |
 | baseline-browser-mapping | 2.11.40 | Apache-2.0 |
 | bignumber.js | 9.3.1 | MIT |
 | bintrees | 1.0.2 | MIT |
+| bn.js | 4.12.5 | MIT |
+| bowser | 2.15.1 | MIT |
 | brace-expansion | 2.1.8 | MIT |
+| buffer | 5.6.0 | MIT |
+| buffer-equal-constant-time | 1.0.1 | BSD-3-Clause |
 | bullmq | 6.7.10 | MIT |
 | camelcase | 5.3.1 | MIT |
 | caniuse-lite | 1.0.30001829 | CC-BY-4.0 |
@@ -274,15 +311,20 @@ No machine-learning models or datasets are used by this build.
 | detect-node-es | 1.1.0 | MIT |
 | dijkstrajs | 1.0.3 | MIT |
 | drizzle-orm | 0.45.4 | Apache-2.0 |
+| duplexify | 4.1.3 | MIT |
 | eastasianwidth | 0.2.0 | MIT |
+| ecdsa-sig-formatter | 1.0.11 | Apache-2.0 |
 | emoji-regex | 8.0.0, 9.2.2 | MIT |
+| end-of-stream | 1.4.5 | MIT |
 | es-module-lexer | 3.0.5 | MIT |
 | escalade | 3.2.0 | MIT |
+| events | 3.3.0 | MIT |
 | extend | 3.0.2 | MIT |
 | fast-decode-uri-component | 1.0.1 | MIT |
 | fast-deep-equal | 3.1.3 | MIT |
 | fast-json-stringify | 7.3.11 | MIT |
 | fast-querystring | 1.1.2 | MIT |
+| fast-sha256 | 1.3.0 | Unlicense |
 | fast-uri | 3.1.9, 4.2.4 | BSD-3-Clause |
 | fastify | 5.12.8 | MIT |
 | fastify-plugin | 6.0.1 | MIT |
@@ -300,8 +342,11 @@ No machine-learning models or datasets are used by this build.
 | glob | 10.5.0 | ISC |
 | google-logging-utils | 1.1.3 | Apache-2.0 |
 | helmet | 8.3.0 | MIT |
-| https-proxy-agent | 7.0.6 | MIT |
+| http_ece | 1.2.1 | MIT |
+| https-proxy-agent | 7.0.6, 9.1.0 | MIT |
+| ieee754 | 1.2.1 | BSD-3-Clause |
 | import-in-the-middle | 3.7.0 | Apache-2.0 |
+| inherits | 2.0.4 | ISC |
 | ioredis | 6.1.0 | MIT |
 | ip-address | 10.7.7 | MIT |
 | ipaddr.js | 2.5.0 | MIT |
@@ -310,7 +355,10 @@ No machine-learning models or datasets are used by this build.
 | jackspeak | 3.4.3 | BlueOak-1.0.0 |
 | json-bigint | 1.0.0 | MIT |
 | json-schema-ref-resolver | 3.0.1 | MIT |
+| json-schema-to-ts | 3.1.1 | MIT |
 | json-schema-traverse | 1.0.0 | MIT |
+| jwa | 2.0.1 | MIT |
+| jws | 4.0.1 | MIT |
 | light-my-request | 6.8.1 | BSD-3-Clause |
 | locate-path | 5.0.0 | MIT |
 | lodash.camelcase | 4.3.0 | MIT |
@@ -319,6 +367,7 @@ No machine-learning models or datasets are used by this build.
 | lru-cache | 11.5.4 | BlueOak-1.0.0 |
 | luxon | 3.7.2 | MIT |
 | meshoptimizer | 1.3.0 | MIT |
+| minimalistic-assert | 1.0.1 | ISC |
 | minimatch | 9.0.9 | ISC |
 | minipass | 7.1.3 | BlueOak-1.0.0 |
 | module-details-from-path | 1.0.4 | MIT |
@@ -333,6 +382,7 @@ No machine-learning models or datasets are used by this build.
 | node-gyp-build-optional-packages | 5.2.2 | MIT |
 | nodemailer | 10.6.1 | MIT-0 |
 | on-exit-leak-free | 2.1.2 | MIT |
+| once | 1.4.0 | ISC |
 | openapi-fetch | 0.17.0 | MIT |
 | openapi-typescript-helpers | 0.1.0 | MIT |
 | otpauth | 9.6.0 | MIT |
@@ -366,6 +416,7 @@ No machine-learning models or datasets are used by this build.
 | process-warning | 5.1.1 | MIT |
 | prom-client | 15.1.3 | Apache-2.0 |
 | protobufjs | 7.6.6 | BSD-3-Clause |
+| proxy-agent-negotiate | 1.1.0 | MIT |
 | pvtsutils | 1.3.6 | MIT |
 | pvutils | 1.2.0 | MIT |
 | qrcode | 1.5.4 | MIT |
@@ -375,6 +426,7 @@ No machine-learning models or datasets are used by this build.
 | react-remove-scroll | 2.7.2 | MIT |
 | react-remove-scroll-bar | 2.3.8 | MIT |
 | react-style-singleton | 2.2.3 | MIT |
+| readable-stream | 3.6.2 | MIT |
 | real-require | 1.0.0 | MIT |
 | redis-errors | 1.2.0 | MIT |
 | reflect-metadata | 0.2.2 | Apache-2.0 |
@@ -386,8 +438,10 @@ No machine-learning models or datasets are used by this build.
 | reusify | 1.1.0 | MIT |
 | rfdc | 1.4.1 | MIT |
 | rimraf | 5.0.10 | ISC |
+| safe-buffer | 5.2.1 | MIT |
 | safe-regex2 | 5.1.2 | MIT |
 | safe-stable-stringify | 2.5.0 | MIT |
+| safer-buffer | 2.1.2 | MIT |
 | scheduler | 0.28.0 | MIT |
 | secure-json-parse | 4.1.1 | BSD-3-Clause |
 | semver | 7.8.6 | ISC |
@@ -402,6 +456,10 @@ No machine-learning models or datasets are used by this build.
 | source-map-js | 1.2.4 | BSD-3-Clause |
 | split2 | 4.2.0 | ISC |
 | standard-as-callback | 2.1.0 | MIT |
+| standardwebhooks | 1.3.0 | MIT |
+| stream-browserify | 3.0.0 | MIT |
+| stream-shift | 1.0.3 | MIT |
+| string_decoder | 1.4.0 | MIT |
 | string-width | 4.2.3, 5.1.2 | MIT |
 | strip-ansi | 6.0.1, 7.2.0 | MIT |
 | styled-jsx | 5.1.6 | MIT |
@@ -411,16 +469,21 @@ No machine-learning models or datasets are used by this build.
 | thread-stream | 4.2.1 | MIT |
 | three | 0.187.0 | MIT |
 | toad-cache | 3.7.4 | MIT |
+| ts-algebra | 2.0.0 | MIT |
 | tslib | 1.14.1, 2.9.1 | 0BSD |
 | tsyringe | 4.10.0 | MIT |
 | undici-types | 6.21.0 | MIT |
 | use-callback-ref | 1.3.3 | MIT |
 | use-sidecar | 1.1.3 | MIT |
+| util-deprecate | 1.0.2 | MIT |
 | uuidv7 | 1.2.1 | Apache-2.0 |
+| web-push | 4.0.0 | MPL-2.0 |
 | web-streams-polyfill | 3.3.3 | MIT |
 | which | 2.0.2 | ISC |
 | which-module | 2.0.1 | ISC |
 | wrap-ansi | 6.2.0, 7.0.0, 8.1.0 | MIT |
+| wrappy | 1.0.2 | ISC |
+| ws | 8.23.1 | MIT |
 | xtend | 4.0.2 | MIT |
 | y18n | 4.0.3, 5.0.8 | ISC |
 | yaml | 2.9.1 | ISC |

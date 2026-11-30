@@ -10,6 +10,11 @@ import {
 } from '@af/core';
 import { createDatabase, listen, type Database, type Listener } from '@af/db';
 import { JobQueues, emailSend, redisConnection, authCleanup, partitionsEnsure, proposalsExpire, reencrypt, spendAlerts } from '@af/jobs';
+// Build 2
+import { QueueJobEnqueuer, mediaProcess, notificationsDeliver, uploadsExpire } from '@af/jobs';
+import { createPlatformAdapters, checkPlatformEnv, type PlatformAdapters } from '@af/platform';
+import { Redis } from 'ioredis';
+import { mediaProcessHandler, notificationsDeliverHandler, uploadsExpireHandler } from './handlers/platform';
 import type { ConnectionOptions } from 'bullmq';
 import type { Logger } from 'pino';
 import { randomUUID } from 'node:crypto';
@@ -25,6 +30,7 @@ export interface WorkerRuntime {
   readonly database: Database;
   readonly queues: JobQueues;
   readonly jobs: JobRuntime;
+  readonly platform: PlatformAdapters;
   close(): Promise<void>;
 }
 
@@ -42,19 +48,27 @@ export async function createWorkerRuntime(env: WorkerEnv, log: Logger, opts: { p
   await crypto.init();
   const permissions = new PermissionEngine(database.db);
   const listener: Listener = listen(env.DATABASE_URL, 'af_perm_invalidate', (p) => permissions.invalidate(p), () => permissions.invalidate('*'), (err) => log.error({ err }, 'listener error'));
+  // Build 2: storage, realtime, AI, push and the malware scanner.
+  checkPlatformEnv(env, env.NODE_ENV);
+  const redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: 2 });
+  const platform = createPlatformAdapters(env, redis);
   const mailer: Mailer = { send: async (m) => void (await queues.enqueue(emailSend, { messageId: randomUUID(), to: m.to, subject: m.subject, text: m.text, kind: m.kind })) };
   const services: Services = {
     db: database.db,
     permissions,
     crypto,
     mailer,
-    config: defaultCoreConfig({ environment: env.NODE_ENV, appUrl: env.PUBLIC_APP_URL, secretKey: env.SECRET_KEY }),
+    config: defaultCoreConfig({ environment: env.NODE_ENV, appUrl: env.PUBLIC_APP_URL, secretKey: env.SECRET_KEY, webPushPublicKey: platform.webPushPublicKey, ...(env.PORTAL_URL ? { portalUrl: env.PORTAL_URL } : {}) }),
     spend: new SpendGuard(database.db),
     challenges: noChallenges,
     payments: new NotConnectedPaymentProvider(),
     now: () => new Date(),
+    storage: platform.storage,
+    jobs: new QueueJobEnqueuer(queues),
+    realtime: platform.realtime,
+    ai: platform.ai,
     // Build 3B · 3D faces
-    face3d: createFace3dServices(env, queues, null),
+    face3d: createFace3dServices(env, queues),
   };
   const jobs = new JobRuntime(services, queues, connection, log, { concurrency: env.WORKER_CONCURRENCY, prefix: opts.prefix });
   jobs
@@ -68,7 +82,11 @@ export async function createWorkerRuntime(env: WorkerEnv, log: Logger, opts: { p
       spendAlertsHandler(async (to, subject, text) => {
         await queues.enqueue(emailSend, { messageId: randomUUID(), to, subject, text, kind: 'spend_alert' });
       }),
-    );
+    )
+    // Build 2
+    .register(mediaProcess, mediaProcessHandler(platform.scanner))
+    .register(notificationsDeliver, notificationsDeliverHandler(platform.push))
+    .register(uploadsExpire, uploadsExpireHandler);
   // Build 3B · 3D faces
   registerFace3dJobs(jobs);
   return {
@@ -76,9 +94,12 @@ export async function createWorkerRuntime(env: WorkerEnv, log: Logger, opts: { p
     database,
     queues,
     jobs,
+    platform,
     close: async () => {
       await jobs.close();
       await queues.close();
+      redis.disconnect();
+      platform.storage.destroy();
       await listener.close();
       await database.close();
     },

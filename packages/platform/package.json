@@ -1,0 +1,35 @@
+{
+  "name": "@af/platform",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Build 2 platform adapters: S3-compatible storage, ClamAV, image processing, Web Push, the realtime bus.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@af/config": "workspace:*",
+    "@af/core": "workspace:*",
+    "@af/db": "workspace:*",
+    "@aws-sdk/client-s3": "3.1180.0",
+    "@aws-sdk/lib-storage": "3.1180.0",
+    "drizzle-orm": "0.45.4",
+    "ioredis": "6.1.0",
+    "sharp": "0.35.6",
+    "web-push": "4.0.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@af/testing": "workspace:*",
+    "@types/node": "22.20.7",
+    "@types/web-push": "3.6.4",
+    "eslint": "9.39.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

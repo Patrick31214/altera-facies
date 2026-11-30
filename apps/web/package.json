@@ -10,11 +10,14 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "test:e2e": "playwright test --trace off"
+    "test:e2e": "playwright test --trace off",
+    "predev": "node ../../packages/pwa/scripts/build-sw.mjs .",
+    "prebuild": "node ../../packages/pwa/scripts/build-sw.mjs ."
   },
   "dependencies": {
     "@af/config": "workspace:*",
     "@af/face3d": "workspace:*",
+    "@af/pwa": "workspace:*",
     "@af/sdk": "workspace:*",
     "@af/ui": "workspace:*",
     "@phosphor-icons/react": "2.1.10",

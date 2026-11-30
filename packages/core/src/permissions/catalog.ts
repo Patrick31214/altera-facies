@@ -1,4 +1,5 @@
 import { L, registerMessages, type LocalizedText } from '../i18n/index';
+import { BUILD2_PERMISSIONS, BUILD2_ROLE_ADDITIONS } from './catalog-build2';
 
 /**
  * The permission catalog: every permission in the system, defined once.
@@ -24,7 +25,7 @@ const O = 'organization' as const;
 const C = 'clinic' as const;
 const OWN = 'own' as const;
 
-type Def = [key: string, scopes: readonly ScopeType[], label: LocalizedText, flags?: { sensitive?: boolean; selfService?: boolean }];
+export type Def = [key: string, scopes: readonly ScopeType[], label: LocalizedText, flags?: { sensitive?: boolean; selfService?: boolean }];
 
 const DEFS: Def[] = [
   // Account (self-service)
@@ -82,6 +83,8 @@ const DEFS: Def[] = [
   ['platform.audit.read', [P], L('Ver a auditoria da plataforma', 'View the platform audit log', 'Ver la auditoría de la plataforma')],
   ['platform.flag.manage', [P], L('Gerenciar feature flags e configurações', 'Manage feature flags and settings', 'Gestionar feature flags y configuraciones')],
 
+  // Build 2: clinic modules and the platform layer (catalog-build2.ts)
+  ...BUILD2_PERMISSIONS,
   // ── Build 3B · 3D Studio, Face AI, Photo AI, AR mirror, scans, anatomy packs ──────────
   ['face3d.reconstruction.read', [P, O, C, OWN], L('Ver rostos 3D e seus resultados', 'View 3D faces and their results', 'Ver rostros 3D y sus resultados')],
   ['face3d.reconstruction.create', [O, C, OWN], L('Processar rostos 3D (fotos ou escaneamento; gera custo)', 'Process 3D faces (photos or scan; incurs cost)', 'Procesar rostros 3D (fotos o escaneo; genera costo)')],
@@ -148,7 +151,7 @@ const FACE3D_UNIT_MANAGER = all(['face3d.reconstruction.read', 'face3d.builtin.r
 const ORG_FULL = PERMISSIONS.filter((p) => !p.selfService && p.allowedScopes.includes('organization')).map((p) => p.key);
 
 /** Default templates created for every new organization (and the platform team); all editable. */
-export const ROLE_TEMPLATES: readonly RoleTemplate[] = [
+const BASE_ROLE_TEMPLATES: readonly RoleTemplate[] = [
   {
     systemKey: 'owner',
     space: 'organization',
@@ -219,6 +222,15 @@ export const ROLE_TEMPLATES: readonly RoleTemplate[] = [
     permissions: all(['platform.plan.read', 'platform.promo.read', 'platform.organization.read', 'platform.subscription.read'], 'platform'),
   },
 ];
+
+/** Each build adds its permissions to the default templates in its own block. */
+const ROLE_ADDITIONS: readonly Readonly<Record<string, readonly { key: string; scope: ScopeType }[]>>[] = [BUILD2_ROLE_ADDITIONS];
+
+/** Default templates created for every new organization (and the platform team); all editable. */
+export const ROLE_TEMPLATES: readonly RoleTemplate[] = BASE_ROLE_TEMPLATES.map((t) => ({
+  ...t,
+  permissions: [...t.permissions, ...ROLE_ADDITIONS.flatMap((a) => a[t.systemKey] ?? [])],
+}));
 
 /** Module-load invariant: every template permission exists and allows the template's scope. */
 export function validateRoleTemplates(templates: readonly RoleTemplate[]): void {

@@ -3,7 +3,7 @@ export interface MailMessage {
   readonly subject: string;
   readonly text: string;
   /** Purpose tag for logs/metrics (never the content). */
-  readonly kind: 'invitation' | 'password_reset' | 'security_notice';
+  readonly kind: 'invitation' | 'password_reset' | 'security_notice' | 'notification';
 }
 
 /** Outbound e-mail. apps/api enqueues on the worker's `email` queue; tests capture in memory. */

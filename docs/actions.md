@@ -72,6 +72,14 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `billing.entitlement.get` | `GET /v1/org/entitlements` | `billing.entitlement.read` | session | organization |  | read | none |  | Recursos do plano da organização |
 | `billing.subscription.get` | `GET /v1/org/subscription` | `billing.subscription.read` | session | organization |  | read | none |  | Assinatura da organização |
 
+## copilot
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `copilot.conversations.get` | `GET /v1/copilot/conversations/{conversationId}` | `copilot.conversation.use` | session | optional |  | never | none |  | Uma conversa com o Copilot |
+| `copilot.conversations.list` | `GET /v1/copilot/conversations` | `copilot.conversation.use` | session | optional |  | never | none |  | Minhas conversas com o Copilot |
+| `copilot.messages.create` | `POST /v1/copilot/messages` | `copilot.conversation.use` | session | optional |  | never | mutation | ai.tokens.output | Perguntar ao Copilot |
+
 ## face3d
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
@@ -85,6 +93,12 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `face3d.reconstruction.get` | `GET /v1/face3d/reconstructions/{reconstructionId}` | `face3d.reconstruction.read` | session | clinic |  | read | read |  | Rosto 3D: estado, medidas e arquivos |
 | `face3d.reconstruction.list` | `GET /v1/face3d/reconstructions` | `face3d.reconstruction.read` | session | clinic |  | read | none |  | Rostos 3D da unidade |
 | `face3d.reconstruction.restore` | `POST /v1/face3d/reconstructions/{reconstructionId}/restore` | `face3d.reconstruction.delete` | session | clinic | yes | propose | mutation |  | Restaurar um rosto 3D excluído |
+
+## files
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `files.link.create` | `POST /v1/files/{objectId}/link` | `files.link.create` | session | organization |  | never | read |  | Gerar um link temporário para um arquivo |
 
 ## founder
 
@@ -147,6 +161,22 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `platform.user.manage` | `POST /v1/founder/users/{userId}/manage` | `platform.user.manage` | session | none | yes | never | mutation |  | Bloquear, desbloquear, desativar ou reativar uma conta |
 | `platform.user.reset_mfa` | `POST /v1/founder/users/{userId}/reset-mfa` | `platform.user.manage` | session | none | yes | never | mutation |  | Redefinir o segundo fator de uma conta (nova configuração obrigatória) |
 
+## notifications
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `notifications.devices.list` | `GET /v1/notifications/devices` | `account.notification.manage` | session | none |  | never | none |  | Aparelhos com notificações |
+| `notifications.devices.remove` | `POST /v1/notifications/devices/{subscriptionId}/remove` | `account.notification.manage` | session | none |  | never | mutation |  | Remover este aparelho |
+| `notifications.devices.subscribe` | `POST /v1/notifications/devices` | `account.notification.manage` | session | none |  | never | mutation |  | Ativar notificações neste aparelho |
+| `notifications.devices.test` | `POST /v1/notifications/devices/{subscriptionId}/test` | `account.notification.manage` | session | none |  | never | mutation |  | Enviar notificação de teste |
+| `notifications.list` | `GET /v1/notifications` | `account.notification.manage` | session | none |  | read | none |  | Minhas notificações |
+| `notifications.preferences.get` | `GET /v1/notifications/preferences` | `account.notification.manage` | session | none |  | never | none |  | Preferências de notificação |
+| `notifications.preferences.update` | `PUT /v1/notifications/preferences` | `account.notification.manage` | session | none |  | never | mutation |  | Alterar preferências de notificação |
+| `notifications.push.config` | `GET /v1/notifications/push/config` | `account.notification.manage` | session | none |  | never | none |  | Configuração de notificações push |
+| `notifications.read` | `POST /v1/notifications/{notificationId}/read` | `account.notification.manage` | session | none |  | never | mutation |  | Marcar notificação como lida |
+| `notifications.read_all` | `POST /v1/notifications/read-all` | `account.notification.manage` | session | none |  | never | mutation |  | Marcar todas como lidas |
+| `notifications.unread_count` | `GET /v1/notifications/unread-count` | `account.notification.manage` | session | none |  | never | none |  | Notificações não lidas |
+
 ## organization
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
@@ -196,4 +226,13 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `team.role.list` | `GET /v1/team/roles` | `team.role.read` | session | optional |  | read | none |  | Listar funções (modelos) |
 | `team.role.restore` | `POST /v1/team/roles/{roleId}/restore` | `team.role.manage` | session | optional |  | propose | mutation |  | Restaurar uma função |
 | `team.role.update` | `PATCH /v1/team/roles/{roleId}` | `team.role.manage` | session | optional |  | propose | mutation |  | Editar uma função (modelo) |
+
+## uploads
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `uploads.complete` | `POST /v1/uploads/{uploadId}/complete` | `files.upload.start` | session | organization |  | never | mutation |  | Concluir o envio de um arquivo |
+| `uploads.create` | `POST /v1/uploads` | `files.upload.start` | session | organization |  | never | mutation |  | Iniciar o envio de um arquivo |
+| `uploads.get` | `GET /v1/uploads/{uploadId}` | `files.upload.start` | session | organization |  | never | none |  | Situação de um envio |
+| `uploads.parts.put` | `PUT /v1/uploads/{uploadId}/parts/{partNumber}` | `files.upload.start` | session | organization |  | never | mutation |  | Enviar uma parte de um arquivo |
 
