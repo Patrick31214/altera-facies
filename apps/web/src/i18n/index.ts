@@ -8,18 +8,19 @@ import * as team from './areas/team';
 import * as platform from './areas/platform';
 import * as face3d from './areas/face3d';
 import * as studio from './areas/studio';
+import * as camera from './areas/camera';
 import type { Locale } from './types';
 
 export * from './types';
 
-const ptBR = { ...common.ptBR, ...shell.ptBR, ...auth.ptBR, ...account.ptBR, ...team.ptBR, ...founder.ptBR, ...platform.ptBR, ...face3d.ptBR, ...studio.ptBR };
+const ptBR = { ...common.ptBR, ...shell.ptBR, ...auth.ptBR, ...account.ptBR, ...team.ptBR, ...founder.ptBR, ...platform.ptBR, ...face3d.ptBR, ...studio.ptBR, ...camera.ptBR };
 export type MessageKey = keyof typeof ptBR;
 export type Messages = Record<MessageKey, string>;
 
 export const catalogs: Record<Locale, Messages> = {
   'pt-BR': ptBR,
-  en: { ...common.en, ...shell.en, ...auth.en, ...account.en, ...team.en, ...founder.en, ...platform.en, ...face3d.en, ...studio.en },
-  es: { ...common.es, ...shell.es, ...auth.es, ...account.es, ...team.es, ...founder.es, ...platform.es, ...face3d.es, ...studio.es },
+  en: { ...common.en, ...shell.en, ...auth.en, ...account.en, ...team.en, ...founder.en, ...platform.en, ...face3d.en, ...studio.en, ...camera.en },
+  es: { ...common.es, ...shell.es, ...auth.es, ...account.es, ...team.es, ...founder.es, ...platform.es, ...face3d.es, ...studio.es, ...camera.es },
 };
 
 export type TParams = Record<string, string | number>;

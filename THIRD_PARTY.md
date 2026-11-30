@@ -25,8 +25,8 @@ No machine-learning models or datasets are used by this build.
 
 | Licence | Packages | Note |
 |---|---:|---|
-| Apache-2.0 | 124 | permissive |
-| MIT | 267 | permissive |
+| Apache-2.0 | 125 | permissive |
+| MIT | 268 | permissive |
 | OFL-1.1 | 2 | permissive |
 | LGPL-3.0-or-later | 2 | libvips, dynamically linked through sharp (Next.js image optimization); allowed for commercial use under the LGPL. |
 | ISC | 26 | permissive |
@@ -95,6 +95,7 @@ No machine-learning models or datasets are used by this build.
 | @js-sdsl/ordered-map | 4.4.2 | MIT |
 | @levischuck/tiny-cbor | 0.2.11 | MIT |
 | @lukeed/ms | 2.0.2 | MIT |
+| @mediapipe/tasks-vision | 1.2.3 | Apache-2.0 |
 | @msgpackr-extract/msgpackr-extract-linux-x64 | 3.0.7 | MIT |
 | @next/env | 16.4.6 | MIT |
 | @next/swc-linux-x64-gnu | 16.4.6 | MIT |
@@ -330,6 +331,7 @@ No machine-learning models or datasets are used by this build.
 | fastify-plugin | 6.0.1 | MIT |
 | fastq | 1.20.3 | ISC |
 | fetch-blob | 3.2.0 | MIT |
+| fflate | 0.8.3 | MIT |
 | find-my-way | 9.10.2 | MIT |
 | find-up | 4.1.0 | MIT |
 | foreground-child | 3.3.1 | ISC |
