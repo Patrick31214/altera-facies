@@ -47,6 +47,8 @@ export async function createRuntime(env: ApiEnv, log: (msg: string, err?: unknow
     config: defaultCoreConfig({
       environment: env.NODE_ENV,
       appUrl: env.PUBLIC_APP_URL,
+      // Build 4 — growth: the pre-marketing site (waitlist e-mail links).
+      ...(process.env.PUBLIC_SITE_URL ? { siteUrl: process.env.PUBLIC_SITE_URL } : {}),
       secretKey: env.SECRET_KEY,
       webauthn: { rpId: env.WEBAUTHN_RP_ID, rpName: (await import('@af/config/brand')).BRAND_NAME, origins: env.WEBAUTHN_ORIGINS.length ? env.WEBAUTHN_ORIGINS : [env.PUBLIC_APP_URL] },
     }),

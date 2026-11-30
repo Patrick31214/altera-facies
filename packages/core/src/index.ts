@@ -56,3 +56,4 @@ export { scanQueues, remindDemos, openQueueItem } from './growth/queues';
 export { rollupAnalytics } from './growth/analytics';
 export { purgeUnconfirmed, confirmationMail, aadWaitlist } from './growth/waitlist';
 export { loadGrowthSettings, defaultSiteContent } from './growth/content';
+export { sendConfirmationReminders, purgeWaitlist, analyticsRollup } from './growth/jobs';

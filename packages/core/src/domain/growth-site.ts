@@ -329,14 +329,14 @@ export const publicAnalytics = defineAction({
       .min(1)
       .max(20),
   }),
-  output: z.object({}).optional(),
+  output: okOutput,
   handler: async (ctx, input) => {
     await ingestEvents(
       ctx.tx,
       input.events.map((e) => ({ ...e, country: e.country?.toUpperCase() ?? null, locale: e.locale ?? null })),
       { ip: ctx.request.ip, userAgent: ctx.request.userAgent, now: ctx.services.now() },
     );
-    return undefined;
+    return OK;
   },
 });
 
@@ -556,7 +556,7 @@ async function entryOut(ctx: ActionContext, e: typeof waitlistEntries.$inferSele
   };
 }
 
-const marketingSql = sql<boolean | null>`(select c.granted from consent_records c where c.subject_type = 'waitlist_entry' and c.subject_id = ${waitlistEntries.id} and c.purpose = 'marketing' order by c.occurred_at desc limit 1)`;
+const marketingSql = sql<boolean | null>`(select c.granted from consent_records c where c.subject_type = 'waitlist_entry' and c.subject_id = waitlist_entries.id and c.purpose = 'marketing' order by c.occurred_at desc limit 1)`;
 
 const zWaitlistFilters = {
   countryCode: zCountryCode().optional(),

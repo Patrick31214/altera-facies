@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { defineJob } from './define';
+import { GROWTH_JOBS } from './jobs-growth';
 
 /** Transactional e-mail (invitations, password resets, security notices). */
 export const emailSend = defineJob({
@@ -117,6 +118,6 @@ export const paymentsPayoutSend = defineJob({
   audit: 'all',
 });
 
-export const BUILD4_JOBS = [paymentsEventProcess, paymentsEventsRetry, paymentsReconcile, paymentsAccountsSync, paymentsPayoutSend];
+export const BUILD4_JOBS = [paymentsEventProcess, paymentsEventsRetry, paymentsReconcile, paymentsAccountsSync, paymentsPayoutSend, ...GROWTH_JOBS];
 
 export const ALL_JOBS = [emailSend, partitionsEnsure, authCleanup, proposalsExpire, reencrypt, spendAlerts, ...BUILD4_JOBS];
