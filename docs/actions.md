@@ -112,6 +112,35 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `reference.country.list` | `GET /v1/countries` | `reference.country.read` | session | none |  | read | none |  | Países (ISO 3166-1) com moeda e códigos de telefone |
 | `reference.country.validate` | `POST /v1/countries/{countryCode}/validate` | `reference.country.read` | session | none |  | never | read |  | Validar e formatar documento fiscal, telefone e endereço de um país |
 
+## emergency
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `emergency.contacts.archive` | `POST /v1/emergency/contacts/{contactId}/archive` | `emergency.contact.manage` | session | clinic |  | propose | mutation |  | Arquivar contato de referência |
+| `emergency.contacts.create` | `POST /v1/emergency/contacts` | `emergency.contact.manage` | session | clinic |  | propose | mutation |  | Adicionar contato de referência |
+| `emergency.contacts.list` | `GET /v1/clinics/{clinicId}/referral-contacts` | `emergency.assist.use` | session | organization |  | read | none |  | Contatos de referência da unidade |
+| `emergency.contacts.manage_list` | `GET /v1/emergency/contacts` | `emergency.contact.manage` | session | clinic |  | read | none |  | Contatos de referência (gestão) |
+| `emergency.contacts.restore` | `POST /v1/emergency/contacts/{contactId}/restore` | `emergency.contact.manage` | session | clinic |  | propose | mutation |  | Restaurar contato de referência |
+| `emergency.contacts.update` | `PATCH /v1/emergency/contacts/{contactId}` | `emergency.contact.manage` | session | clinic |  | propose | mutation |  | Editar contato de referência |
+| `emergency.incidents.acknowledge` | `POST /v1/emergency/incidents/{incidentId}/acknowledge` | `emergency.incident.respond` | session | clinic |  | never | mutation |  | Assumir o atendimento da intercorrência |
+| `emergency.incidents.close` | `POST /v1/emergency/incidents/{incidentId}/close` | `emergency.assist.use` | session | clinic |  | never | mutation |  | Encerrar a intercorrência |
+| `emergency.incidents.events.append` | `POST /v1/incidents/{incidentId}/events` | `emergency.assist.use` | session | clinic |  | never | mutation |  | Registrar eventos da intercorrência |
+| `emergency.incidents.get` | `GET /v1/emergency/incidents/{incidentId}` | `emergency.assist.use` | session | clinic |  | read | read |  | Intercorrência e linha do tempo |
+| `emergency.incidents.list` | `GET /v1/emergency/incidents` | `emergency.incident.read` | session | clinic |  | read | read |  | Intercorrências da unidade |
+| `emergency.incidents.open` | `PUT /v1/incidents/{incidentId}` | `emergency.assist.use` | session | clinic |  | never | mutation |  | Registrar o início de uma intercorrência |
+| `emergency.protocols.archive` | `POST /v1/emergency/protocols/{protocolId}/archive` | `emergency.protocol.manage` | session | clinic |  | propose | mutation |  | Arquivar protocolo de emergência |
+| `emergency.protocols.create` | `POST /v1/emergency/protocols` | `emergency.protocol.manage` | session | clinic |  | propose | mutation |  | Escrever um protocolo de emergência da clínica |
+| `emergency.protocols.get` | `GET /v1/emergency/protocols/{protocolId}` | `emergency.protocol.read` | session | clinic |  | read | none |  | Protocolo de emergência |
+| `emergency.protocols.list` | `GET /v1/clinics/{clinicId}/emergency-protocols` | `emergency.assist.use` | session | organization |  | read | none |  | Protocolos de emergência aprovados da unidade |
+| `emergency.protocols.manage_list` | `GET /v1/emergency/protocols` | `emergency.protocol.read` | session | clinic |  | read | none |  | Protocolos de emergência (versões e rascunhos) |
+| `emergency.protocols.restore` | `POST /v1/emergency/protocols/{protocolId}/restore` | `emergency.protocol.manage` | session | clinic |  | propose | mutation |  | Restaurar protocolo de emergência |
+| `emergency.protocols.versions.approve` | `POST /v1/emergency/protocols/{protocolId}/versions/{versionId}/approve` | `emergency.protocol.approve` | session | clinic | yes | never | mutation |  | Aprovar a versão do protocolo (responsável técnico) |
+| `emergency.protocols.versions.create` | `POST /v1/emergency/protocols/{protocolId}/versions` | `emergency.protocol.manage` | session | clinic |  | propose | mutation |  | Editar o protocolo (nova versão para aprovação) |
+| `emergency.settings.get` | `GET /v1/emergency/settings` | `emergency.settings.manage` | session | clinic |  | read | none |  | Quem é acionado em uma intercorrência |
+| `emergency.settings.update` | `PUT /v1/emergency/settings` | `emergency.settings.manage` | session | clinic |  | propose | mutation |  | Definir quem é acionado e a escalada |
+| `emergency.templates.install` | `POST /v1/emergency/templates/install` | `emergency.protocol.manage` | session | clinic |  | propose | mutation |  | Instalar protocolos de referência (como rascunhos para aprovação) |
+| `emergency.templates.list` | `GET /v1/emergency/templates` | `emergency.protocol.read` | session | clinic |  | read | none |  | Protocolos de referência para instalar |
+
 ## files
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
@@ -339,4 +368,18 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `uploads.create` | `POST /v1/uploads` | `files.upload.start` | session | organization |  | never | mutation |  | Iniciar o envio de um arquivo |
 | `uploads.get` | `GET /v1/uploads/{uploadId}` | `files.upload.start` | session | organization |  | never | none |  | Situação de um envio |
 | `uploads.parts.put` | `PUT /v1/uploads/{uploadId}/parts/{partNumber}` | `files.upload.start` | session | organization |  | never | mutation |  | Enviar uma parte de um arquivo |
+
+## voice
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `records.drafts.structure` | `POST /v1/records/drafts/structure` | `voice.dictation.use` | session | clinic |  | never | mutation | ai.tokens.input | Estruturar o ditado em um rascunho de prontuário (IA) |
+| `voice.dictations.archive` | `POST /v1/voice/dictations/{dictationId}/archive` | `voice.dictation.use` | session | clinic |  | never | mutation |  | Arquivar ditado |
+| `voice.dictations.create` | `POST /v1/voice/dictations` | `voice.dictation.use` | session | clinic |  | never | mutation |  | Começar um ditado (Voice Clinic) |
+| `voice.dictations.get` | `GET /v1/voice/dictations/{dictationId}` | `voice.dictation.use` | session | clinic |  | never | read |  | Ditado |
+| `voice.dictations.list` | `GET /v1/voice/dictations` | `voice.dictation.use` | session | clinic |  | never | read |  | Meus ditados |
+| `voice.dictations.restore` | `POST /v1/voice/dictations/{dictationId}/restore` | `voice.dictation.use` | session | clinic |  | never | mutation |  | Restaurar ditado |
+| `voice.dictations.segments.add` | `POST /v1/voice/dictations/{dictationId}/segments` | `voice.dictation.use` | session | clinic |  | never | mutation | speech.transcription | Enviar uma gravação do ditado para transcrição |
+| `voice.dictations.segments.retry` | `POST /v1/voice/dictations/{dictationId}/segments/{segmentId}/retry` | `voice.dictation.use` | session | clinic |  | never | mutation | speech.transcription | Tentar transcrever de novo |
+| `voice.dictations.update` | `PATCH /v1/voice/dictations/{dictationId}` | `voice.dictation.use` | session | clinic |  | never | mutation |  | Corrigir o ditado |
 

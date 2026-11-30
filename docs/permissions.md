@@ -194,6 +194,25 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 | `plans.plan.read` | Ver Beauty Plans | platform, organization, unit (clinic), own records |  |  |
 | `plans.plan.write` | Criar e editar Beauty Plans | platform, organization, unit (clinic), own records |  |  |
 
+## voice
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `voice.dictation.use` | Ditar prontuários (Voice Clinic) e estruturá-los com IA | platform, organization, unit (clinic), own records |  |  |
+
+## emergency
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `emergency.assist.use` | Usar a Assistência de emergência (protocolos aprovados, contatos, registro da intercorrência) | platform, organization, unit (clinic) |  |  |
+| `emergency.protocol.read` | Ver os protocolos de emergência, versões e rascunhos | platform, organization, unit (clinic) |  |  |
+| `emergency.protocol.manage` | Instalar, escrever e arquivar protocolos de emergência | platform, organization, unit (clinic) |  |  |
+| `emergency.protocol.approve` | Aprovar protocolos de emergência (responsável técnico) | platform, organization, unit (clinic) | yes |  |
+| `emergency.contact.manage` | Gerenciar os contatos de referência | platform, organization, unit (clinic) |  |  |
+| `emergency.incident.read` | Ver intercorrências e suas linhas do tempo | platform, organization, unit (clinic), own records |  |  |
+| `emergency.incident.respond` | Ser acionado(a) em intercorrências e assumir o atendimento | platform, organization, unit (clinic) |  |  |
+| `emergency.settings.manage` | Definir quem é acionado e a escalada | platform, organization, unit (clinic) |  |  |
+
 ## reference
 
 | Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
@@ -315,6 +334,15 @@ Acesso completo à organização e a todas as unidades.
 - `stock.location.manage` — organization
 - `plans.plan.read` — organization
 - `plans.plan.write` — organization
+- `voice.dictation.use` — organization
+- `emergency.assist.use` — organization
+- `emergency.protocol.read` — organization
+- `emergency.protocol.manage` — organization
+- `emergency.protocol.approve` — organization
+- `emergency.contact.manage` — organization
+- `emergency.incident.read` — organization
+- `emergency.incident.respond` — organization
+- `emergency.settings.manage` — organization
 - `payments.account.read` — organization
 - `payments.account.manage` — organization
 - `payments.charge.read` — organization
@@ -365,6 +393,13 @@ Equipe e permissões da própria unidade.
 - `files.link.create` — unit (clinic)
 - `files.upload.start` — unit (clinic)
 - `files.clinic_asset.read` — unit (clinic)
+- `emergency.assist.use` — unit (clinic)
+- `emergency.protocol.read` — unit (clinic)
+- `emergency.protocol.manage` — unit (clinic)
+- `emergency.contact.manage` — unit (clinic)
+- `emergency.incident.read` — unit (clinic)
+- `emergency.incident.respond` — unit (clinic)
+- `emergency.settings.manage` — unit (clinic)
 
 ### Profissional (`professional`, organization)
 
@@ -414,6 +449,11 @@ Dentistas, médicos, biomédicos e outros profissionais.
 - `files.voice_audio.upload` — unit (clinic)
 - `files.clinic_asset.read` — unit (clinic)
 - `files.message_attachment.read` — unit (clinic)
+- `voice.dictation.use` — own records
+- `emergency.assist.use` — unit (clinic)
+- `emergency.protocol.read` — unit (clinic)
+- `emergency.incident.respond` — unit (clinic)
+- `emergency.incident.read` — own records
 
 ### Recepção e secretaria (`reception`, organization)
 
@@ -443,6 +483,8 @@ Atendimento, agenda e mensagens da unidade.
 - `files.message_attachment.upload` — unit (clinic)
 - `files.message_attachment.read` — unit (clinic)
 - `files.clinic_asset.read` — unit (clinic)
+- `emergency.assist.use` — unit (clinic)
+- `emergency.incident.read` — own records
 
 ### Financeiro (`finance`, organization)
 
@@ -545,6 +587,15 @@ Opera clínicas, planos e a equipe da plataforma.
 - `stock.location.manage` — platform
 - `plans.plan.read` — platform
 - `plans.plan.write` — platform
+- `voice.dictation.use` — platform
+- `emergency.assist.use` — platform
+- `emergency.protocol.read` — platform
+- `emergency.protocol.manage` — platform
+- `emergency.protocol.approve` — platform
+- `emergency.contact.manage` — platform
+- `emergency.incident.read` — platform
+- `emergency.incident.respond` — platform
+- `emergency.settings.manage` — platform
 - `platform.country.read` — platform
 - `platform.country.manage` — platform
 - `platform.payment_provider.read` — platform
