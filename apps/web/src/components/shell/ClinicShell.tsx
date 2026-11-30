@@ -50,6 +50,13 @@ export function ClinicShell({ children }: { children: ReactNode }) {
             {can('team.member.read') && (
               <SideNavItem icon={<NamedIcon name="UsersThree" />} label={t('shell.nav.team')} href="/equipe" active={active('/equipe')} />
             )}
+            {/* Build 4: receiving accounts and patient charges; the organization's subscription */}
+            {can('payments.account.read') && (
+              <SideNavItem icon={<NamedIcon name="Receipt" />} label={t('payments.nav')} href="/financeiro/recebimentos" active={active('/financeiro/recebimentos')} />
+            )}
+            {can('billing.subscription.read') && (
+              <SideNavItem icon={<NamedIcon name="CreditCard" />} label={t('billing.nav')} href="/assinatura" active={active('/assinatura')} />
+            )}
           </SideNavSection>
         </SideNav>
       }
