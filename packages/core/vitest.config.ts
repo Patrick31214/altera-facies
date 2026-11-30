@@ -17,6 +17,8 @@ export default vitestConfig({
       // Build 2: the permission code of the platform layer and the clinical modules.
       'src/platform/realtime.ts': { branches: 95, lines: 95 },
       'src/domain/clinical/shared.ts': { branches: 95, lines: 95 },
+      'src/domain/agenda/access.ts': { branches: 95, lines: 95 },
+      'src/domain/agenda/recurrence.ts': { branches: 95, lines: 95 },
     },
   },
 });
