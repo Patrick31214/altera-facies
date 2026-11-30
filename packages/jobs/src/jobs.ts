@@ -65,4 +65,58 @@ export const spendAlerts = defineJob({
   repeat: { pattern: '*/15 * * * *' },
 });
 
-export const ALL_JOBS = [emailSend, partitionsEnsure, authCleanup, proposalsExpire, reencrypt, spendAlerts];
+// ── Build 4: payments, subscription charging, growth and network ──────────────────
+/** Applies one verified payment-provider notification (stored in the inbox by the API). */
+export const paymentsEventProcess = defineJob({
+  name: 'payments.event_process',
+  queue: 'payments',
+  schema: z.object({ eventId: z.uuid() }),
+  idempotencyKey: (d) => d.eventId,
+  attempts: 10,
+  backoffMs: 15_000,
+});
+
+/** Retries notifications that could not be applied yet (e.g. they arrived before our own write). */
+export const paymentsEventsRetry = defineJob({
+  name: 'payments.events_retry',
+  queue: 'payments',
+  schema: z.object({ runAt: z.string() }),
+  idempotencyKey: (d) => d.runAt,
+  repeat: { pattern: '*/5 * * * *' },
+});
+
+/** Compares open charges with the providers and expires the ones past their expiry. */
+export const paymentsReconcile = defineJob({
+  name: 'payments.reconcile',
+  queue: 'payments',
+  schema: z.object({ runAt: z.string() }),
+  idempotencyKey: (d) => d.runAt,
+  repeat: { pattern: '*/15 * * * *' },
+  timeoutMs: 10 * 60_000,
+  audit: 'all',
+});
+
+/** Syncs clinic receiving accounts (verification status) and refreshes expiring OAuth tokens. */
+export const paymentsAccountsSync = defineJob({
+  name: 'payments.accounts_sync',
+  queue: 'payments',
+  schema: z.object({ runAt: z.string() }),
+  idempotencyKey: (d) => d.runAt,
+  repeat: { pattern: '23 * * * *' },
+  timeoutMs: 10 * 60_000,
+});
+
+/** Sends an approved payout (partners, affiliates, agents) through the payments layer. */
+export const paymentsPayoutSend = defineJob({
+  name: 'payments.payout_send',
+  queue: 'payments',
+  schema: z.object({ payoutId: z.uuid() }),
+  idempotencyKey: (d) => d.payoutId,
+  attempts: 5,
+  backoffMs: 60_000,
+  audit: 'all',
+});
+
+export const BUILD4_JOBS = [paymentsEventProcess, paymentsEventsRetry, paymentsReconcile, paymentsAccountsSync, paymentsPayoutSend];
+
+export const ALL_JOBS = [emailSend, partitionsEnsure, authCleanup, proposalsExpire, reencrypt, spendAlerts, ...BUILD4_JOBS];

@@ -30,3 +30,23 @@ export { resolveTenant } from './auth/tenant';
 // Build 4 — countries, payments, growth and network
 export * from './countries/index';
 export * from './payments/catalog';
+export * from './payments/types';
+export * from './payments/router';
+export { toDecimal, fromDecimal, ProviderHttpError, type FetchLike } from './payments/http';
+export {
+  receiveWebhook,
+  processPaymentEvent,
+  retryPaymentEvents,
+  reconcileCharges,
+  syncPaymentAccounts,
+  sendPayout,
+  onChargeStatus,
+  onSubscriptionEvent,
+  applyChargeSnapshot,
+  refreshCharge,
+  paymentsRouter,
+  gatewayOf,
+  accountContext,
+  type ChargeChange,
+} from './payments/service';
+export { chargeOut, zCharge } from './domain/payments';

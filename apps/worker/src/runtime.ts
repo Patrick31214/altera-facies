@@ -1,7 +1,8 @@
 import {
   FieldEncryption,
-  NotConnectedPaymentProvider,
+  PaymentsRouter,
   PermissionEngine,
+  paymentsConfigFromEnv,
   SpendGuard,
   defaultCoreConfig,
   type ChallengeStore,
@@ -18,6 +19,8 @@ import { JobRuntime } from './framework';
 import { emailHandler } from './handlers/email';
 import { authCleanupHandler, partitionsHandler, proposalsExpireHandler, reencryptHandler } from './handlers/maintenance';
 import { spendAlertsHandler } from './handlers/spend';
+// Build 4 — payments, subscription charging, growth and network
+import { registerNetworkJobs } from './handlers/network';
 
 export interface WorkerRuntime {
   readonly services: Services;
@@ -50,7 +53,8 @@ export async function createWorkerRuntime(env: WorkerEnv, log: Logger, opts: { p
     config: defaultCoreConfig({ environment: env.NODE_ENV, appUrl: env.PUBLIC_APP_URL, secretKey: env.SECRET_KEY }),
     spend: new SpendGuard(database.db),
     challenges: noChallenges,
-    payments: new NotConnectedPaymentProvider(),
+    // Build 4: the payments layer; provider credentials come from the environment only.
+    payments: new PaymentsRouter(paymentsConfigFromEnv(process.env)),
     now: () => new Date(),
   };
   const jobs = new JobRuntime(services, queues, connection, log, { concurrency: env.WORKER_CONCURRENCY, prefix: opts.prefix });
@@ -66,6 +70,7 @@ export async function createWorkerRuntime(env: WorkerEnv, log: Logger, opts: { p
         await queues.enqueue(emailSend, { messageId: randomUUID(), to, subject, text, kind: 'spend_alert' });
       }),
     );
+  registerNetworkJobs(jobs);
   return {
     services,
     database,

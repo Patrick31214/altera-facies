@@ -103,6 +103,11 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `platform.organization.list` | `GET /v1/founder/organizations` | `platform.organization.read` | session | none |  | read | none |  | Listar clínicas assinantes |
 | `platform.organization.set_status` | `POST /v1/founder/organizations/{organizationId}/status` | `platform.organization.manage` | session | none |  | propose | mutation |  | Suspender ou reativar uma organização |
 | `platform.overview.get` | `GET /v1/founder/overview` | `platform.overview.read` | session | none |  | read | none |  | Visão geral da plataforma |
+| `platform.payment.charges` | `GET /v1/founder/payments/charges` | `platform.payment.read` | session | none |  | read | none |  | Cobranças de todas as clínicas |
+| `platform.payment.event_replay` | `POST /v1/founder/payments/events/{eventId}/replay` | `platform.payment.manage` | session | none | yes | never | mutation |  | Reprocessar uma notificação de pagamento |
+| `platform.payment.events` | `GET /v1/founder/payments/events` | `platform.payment.read` | session | none |  | read | none |  | Notificações recebidas dos provedores de pagamento |
+| `platform.payment.overview` | `GET /v1/founder/payments` | `platform.payment.read` | session | none |  | read | none |  | Pagamentos da plataforma: provedores, volume, disputas e notificações |
+| `platform.payment.reconcile` | `POST /v1/founder/payments/reconcile` | `platform.payment.manage` | session | none | yes | never | mutation |  | Conciliar agora as cobranças abertas com os provedores |
 | `platform.plan.archive` | `POST /v1/founder/plans/{planId}/archive` | `platform.plan.manage` | session | none |  | propose | mutation |  | Arquivar um plano |
 | `platform.plan.create` | `POST /v1/founder/plans` | `platform.plan.manage` | session | none |  | propose | mutation |  | Criar um plano |
 | `platform.plan.delete` | `POST /v1/founder/plans/{planId}/delete` | `platform.plan.manage` | session | none |  | propose | mutation |  | Excluir um plano (vai para a lixeira, sempre recuperável) |
@@ -152,12 +157,35 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `org.organization.get` | `GET /v1/org` | `org.organization.read` | session | organization |  | read | none |  | Dados da organização |
 | `org.organization.update` | `PATCH /v1/org` | `org.organization.update` | session | organization |  | propose | mutation |  | Editar dados da organização |
 
+## payments
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `payments.account.connect` | `POST /v1/org/payments/accounts` | `payments.account.manage` | session | organization | yes | never | mutation |  | Conectar uma conta de recebimento (cadastro e verificação no provedor) |
+| `payments.account.disconnect` | `POST /v1/org/payments/accounts/{accountId}/disconnect` | `payments.account.manage` | session | organization | yes | never | mutation |  | Desconectar a conta de recebimento (o histórico fica) |
+| `payments.account.list` | `GET /v1/org/payments/accounts` | `payments.account.read` | session | organization |  | read | none |  | Contas de recebimento da clínica e provedores disponíveis |
+| `payments.account.oauth_complete` | `POST /v1/org/payments/accounts/oauth` | `payments.account.manage` | session | organization | yes | never | mutation |  | Concluir a conexão da conta pelo provedor (OAuth) |
+| `payments.account.onboarding_link` | `POST /v1/org/payments/accounts/{accountId}/onboarding-link` | `payments.account.manage` | session | organization | yes | never | mutation |  | Link para continuar a verificação da conta no provedor |
+| `payments.account.refresh` | `POST /v1/org/payments/accounts/{accountId}/refresh` | `payments.account.read` | session | organization |  | propose | mutation |  | Atualizar o estado da conta de recebimento |
+| `payments.account.set_default` | `POST /v1/org/payments/accounts/{accountId}/default` | `payments.account.manage` | session | organization | yes | propose | mutation |  | Usar esta conta para novas cobranças |
+| `payments.charge.cancel` | `POST /v1/org/payments/charges/{chargeId}/cancel` | `payments.charge.cancel` | session | organization |  | propose | mutation |  | Cancelar uma cobrança ainda não paga |
+| `payments.charge.create` | `POST /v1/org/payments/charges` | `payments.charge.create` | session | organization |  | propose | mutation |  | Criar uma cobrança e link de pagamento para um paciente |
+| `payments.charge.get` | `GET /v1/org/payments/charges/{chargeId}` | `payments.charge.read` | session | organization |  | read | none |  | Uma cobrança, com estornos e disputas |
+| `payments.charge.list` | `GET /v1/org/payments/charges` | `payments.charge.read` | session | organization |  | read | none |  | Cobranças da clínica |
+| `payments.charge.refresh` | `POST /v1/org/payments/charges/{chargeId}/refresh` | `payments.charge.read` | session | organization |  | propose | mutation |  | Consultar o provedor e atualizar a cobrança |
+| `payments.charge.refund` | `POST /v1/org/payments/charges/{chargeId}/refunds` | `payments.charge.refund` | session | organization | yes | propose | mutation |  | Estornar um pagamento (total ou parcial) |
+| `payments.dispute.list` | `GET /v1/org/payments/disputes` | `payments.dispute.read` | session | organization |  | read | none |  | Disputas e chargebacks da clínica |
+| `payments.dispute.respond` | `POST /v1/org/payments/disputes/{disputeId}/respond` | `payments.dispute.manage` | session | organization |  | propose | mutation |  | Responder a uma disputa (evidências enviadas ao provedor) |
+| `payments.payout.list` | `GET /v1/org/payments/payouts` | `payments.payout.read` | session | organization |  | read | none |  | Repasses recebidos pela clínica |
+
 ## public
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
 |---|---|---|---|---|---|---|---|---|---|
 | `promo.link.open` | `POST /v1/public/promo-links/{slug}/open` | — | public | none |  | never | none |  | Abrir um link promocional |
 | `public.country.list` | `GET /v1/public/countries` | — | public | none |  | never | none |  | Países e onde a plataforma já está disponível |
+| `public.payment_link.get` | `GET /v1/public/pay/{token}` | — | public | none |  | never | none |  | Página pública de pagamento de uma cobrança |
+| `public.payment_link.refresh` | `POST /v1/public/pay/{token}/refresh` | — | public | none |  | never | none |  | Atualizar o estado do pagamento (o pagador acabou de pagar) |
 
 ## spend
 

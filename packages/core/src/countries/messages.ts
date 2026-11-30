@@ -20,6 +20,7 @@ registerMessages({
   'validation.postal_code': L('Código postal inválido.', 'Invalid postal code.', 'Código postal inválido.'),
   'validation.region': L('Estado ou região inválidos.', 'Invalid state or region.', 'Estado o región inválidos.'),
   'validation.provider': L('Provedor de pagamento indisponível para este país ou finalidade.', 'Payment provider unavailable for this country or purpose.', 'Proveedor de pago no disponible para este país o finalidad.'),
+  'validation.payment_method': L('Nenhum meio de pagamento disponível para esta cobrança.', 'No payment method available for this charge.', 'Ningún medio de pago disponible para este cobro.'),
   'validation.time_zone': L('Fuso horário inválido para este país.', 'Invalid time zone for this country.', 'Zona horaria inválida para este país.'),
 });
 

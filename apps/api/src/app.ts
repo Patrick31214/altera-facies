@@ -6,6 +6,8 @@ import rateLimit from '@fastify/rate-limit';
 import {
   AppError,
   actorFromToken,
+  processPaymentEvent,
+  receiveWebhook,
   buildOpenApi,
   csrfTokenFor,
   executeAction,
@@ -43,6 +45,8 @@ export interface AppOptions {
   readonly routeRateLimitMultiplier?: number;
   readonly version: string;
   readonly metricsToken?: string | undefined;
+  /** Build 4: hands a stored payment notification to the worker (processed inline when absent). */
+  readonly onPaymentEvent?: (eventId: string) => Promise<void>;
 }
 
 declare module 'fastify' {
@@ -211,6 +215,25 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   });
   const openapi = buildOpenApi(registry, { version: opts.version, serverUrl: '/v1' });
   app.get('/v1/openapi.json', { config: { rateLimit: false } }, () => openapi);
+
+  // ── Build 4: payment-provider webhooks (raw body: signatures are computed over the exact bytes) ──
+  await app.register((scope, _opts, done) => {
+    scope.removeAllContentTypeParsers();
+    scope.addContentTypeParser('*', { parseAs: 'buffer', bodyLimit: 1024 * 1024 }, (_req, body, done) => done(null, body));
+    scope.post('/v1/webhooks/payments/:provider', { config: { rateLimit: { max: 1200, timeWindow: 60_000 } } }, async (req, reply) => {
+      const { provider } = req.params as { provider: string };
+      const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+      const headers: Record<string, string | undefined> = {};
+      for (const [k, v] of Object.entries(req.headers)) headers[k] = Array.isArray(v) ? v.join(',') : v;
+      const { eventId, duplicate } = await receiveWebhook(services, provider, raw, headers);
+      if (!duplicate) {
+        if (opts.onPaymentEvent) await opts.onPaymentEvent(eventId);
+        else await processPaymentEvent(services, eventId);
+      }
+      return reply.status(200).send({ received: true, duplicate });
+    });
+    done();
+  });
 
   // ── Every action becomes a route under /v1 ────────────────────────────────────────
   for (const action of registry.all()) {
