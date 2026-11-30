@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import pino from 'pino';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
-import { aadFor, registerPatientMessenger, type PatientMessage } from '@af/core';
+import { aadFor, AppError, registerPatientMessenger, type PatientMessage } from '@af/core';
 import { newId, withContext } from '@af/db';
 import { cloneTestDatabase } from '@af/db/test-clone';
 import { agendaJobs, BUILD2_JOBS } from '@af/jobs';
@@ -43,6 +43,8 @@ describe('agenda.reminders_dispatch', () => {
   });
 
   it('stops without a messaging channel and records nothing', async () => {
+    // A clinic with no channel that can reach the patient: the messenger refuses.
+    registerPatientMessenger({ send: () => Promise.reject(new AppError('channel_not_connected')) });
     const r = await run();
     expect(r).toMatchObject({ due: 1, sent: 0, stopped: 'channel_not_connected' });
     const n = await withContext(rt.services.db, { scope: 'system' }, (tx) => tx.execute<{ n: number }>(sql`select count(*)::int n from agenda_confirmation_requests`));
