@@ -22,10 +22,8 @@ export const LAYER_IDS = [
 export type LayerId = (typeof LAYER_IDS)[number];
 
 /** Layers that come from a licensed anatomy pack (everything except the reconstructed skin and clinic data). */
-export const PACK_LAYER_IDS = LAYER_IDS.filter((l) => l !== 'skin' && l !== 'planned_points') as Exclude<
-  LayerId,
-  'skin' | 'planned_points'
->[];
+export type PackLayerId = Exclude<LayerId, 'skin' | 'planned_points'>;
+export const PACK_LAYER_IDS: readonly PackLayerId[] = LAYER_IDS.filter((l): l is PackLayerId => l !== 'skin' && l !== 'planned_points');
 
 /**
  * `available`: always there (skin, planned points). `installed`: a licensed pack provides it.

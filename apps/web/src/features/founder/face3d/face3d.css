@@ -1,0 +1,63 @@
+/* Build 3B · Founder console: 3D engine and licensed packs. */
+.face3d-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px 20px;
+  margin: 0 0 12px;
+}
+.face3d-facts dt {
+  font-size: 12px;
+  color: var(--af-muted);
+}
+.face3d-facts dd {
+  margin: 2px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.face3d-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  word-break: break-all;
+}
+.face3d-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.face3d-builtin {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.face3d-builtin li {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+@media (max-width: 640px) {
+  .face3d-builtin li {
+    grid-template-columns: auto 1fr auto;
+  }
+  .face3d-builtin li > button {
+    grid-column: 1 / -1;
+  }
+}
+.face3d-pack-link {
+  display: grid;
+  gap: 2px;
+  min-height: 44px;
+  align-content: center;
+  color: inherit;
+}
+.face3d-problems ul {
+  margin: 8px 0 16px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  color: var(--af-danger-text);
+}
