@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { withContext } from '../src/client';
 import { dbErrorCode } from '../src/errors';
 import { newId } from '../src/ids';
-import { clinics, faceReconstructions, faceResultFiles, facePacks, organizations, users } from '../src/schema/index';
+import { clinics, faceReconstructions, faceResultFiles, facePacks, organizations, patients, users } from '../src/schema/index';
 import { createDatabase } from '../src/client';
 import { cloneTestDatabase } from './clone';
 
@@ -22,6 +22,8 @@ const reconA = newId();
 const reconB = newId();
 const builtin = newId();
 const sha = 'a'.repeat(64);
+const patientA = newId();
+const patientB = newId();
 
 beforeAll(async () => {
   await withContext(db, { scope: 'system' }, async (tx) => {
@@ -34,9 +36,13 @@ beforeAll(async () => {
       { id: clinicA, organizationId: orgA, name: 'Unit A', slug: 'unit-a' },
       { id: clinicB, organizationId: orgB, name: 'Unit B', slug: 'unit-b' },
     ]);
+    await tx.insert(patients).values([
+      { id: patientA, organizationId: orgA, recordNumber: 1, subjectRef: `subjA${patientA.replace(/-/g, '')}`, fullNameCiphertext: 'ct' },
+      { id: patientB, organizationId: orgB, recordNumber: 1, subjectRef: `subjB${patientB.replace(/-/g, '')}`, fullNameCiphertext: 'ct' },
+    ]);
     await tx.insert(faceReconstructions).values([
-      { id: reconA, organizationId: orgA, clinicId: clinicA, source: 'patient_photos', requestedBy: user },
-      { id: reconB, organizationId: orgB, clinicId: clinicB, source: 'patient_scan', requestedBy: user },
+      { id: reconA, organizationId: orgA, clinicId: clinicA, patientId: patientA, source: 'patient_photos', requestedBy: user },
+      { id: reconB, organizationId: orgB, clinicId: clinicB, patientId: patientB, source: 'patient_scan', requestedBy: user },
       { id: builtin, organizationId: null, clinicId: null, source: 'model_female', state: 'succeeded', fidelity: 'reference' },
     ]);
     await tx.insert(faceResultFiles).values([
@@ -73,13 +79,16 @@ describe('face3d tables', () => {
   it('refuses rows in another organization and patient rows without a clinic', async () => {
     await expect(
       withContext(db, { scope: 'tenant', userId: user, orgId: orgA }, (tx) =>
-        tx.insert(faceReconstructions).values({ id: newId(), organizationId: orgB, clinicId: clinicB, source: 'patient_photos' }),
+        tx.insert(faceReconstructions).values({ id: newId(), organizationId: orgB, clinicId: clinicB, patientId: patientB, source: 'patient_photos' }),
       ),
     ).rejects.toSatisfy((e: unknown) => dbErrorCode(e) === 'insufficient_privilege');
     await expect(
       withContext(db, { scope: 'system' }, (tx) =>
-        tx.insert(faceReconstructions).values({ id: newId(), organizationId: orgA, clinicId: null, source: 'patient_photos' }),
+        tx.insert(faceReconstructions).values({ id: newId(), organizationId: orgA, clinicId: null, patientId: patientA, source: 'patient_photos' }),
       ),
+    ).rejects.toSatisfy((e: unknown) => dbErrorCode(e) === 'check_violation');
+    await expect(
+      withContext(db, { scope: 'system' }, (tx) => tx.insert(faceReconstructions).values({ id: newId(), organizationId: orgA, clinicId: clinicA, source: 'patient_scan' })),
     ).rejects.toSatisfy((e: unknown) => dbErrorCode(e) === 'check_violation');
     await expect(
       withContext(db, { scope: 'system' }, (tx) => tx.insert(faceReconstructions).values({ id: newId(), organizationId: null, source: 'patient_scan' })),

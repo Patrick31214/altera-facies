@@ -36,6 +36,11 @@ export const faceReconstructions = pgTable('face_reconstructions', {
   finishedAt: tstz('finished_at'),
   cancelRequestedAt: tstz('cancel_requested_at'),
   cancelRequestedBy: uuid('cancel_requested_by'),
+  // 0302 · clinical links
+  patientId: uuid('patient_id'),
+  sessionId: uuid('session_id'),
+  consentId: uuid('consent_id'),
+  scanObjectId: uuid('scan_object_id'),
 });
 
 export const faceResultFiles = pgTable('face_result_files', {
@@ -80,4 +85,57 @@ export const facePacks = pgTable('face_packs', {
   uploadParts: jsonb('upload_parts').$type<{ partNumber: number; sha256: string; byteSize: number }[]>().notNull().default([]),
   stagingPrefix: text('staging_prefix'),
   uploadExpiresAt: tstz('upload_expires_at'),
+});
+
+// ── 0302 · Smart Face Map, Face AI, Beauty Evolution ──────────────────────────────────────────
+export type SurfaceAnchorJson = { vertices: [number, number, number]; barycentric: [number, number, number]; depthMm: number };
+
+export const facePlannedPoints = pgTable('face_planned_points', {
+  ...standardColumns(),
+  organizationId: uuid('organization_id').notNull(),
+  clinicId: uuid('clinic_id').notNull(),
+  patientId: uuid('patient_id').notNull(),
+  sessionId: uuid('session_id').notNull(),
+  reconstructionId: uuid('reconstruction_id'),
+  label: text('label').notNull(),
+  regionId: text('region_id').notNull(),
+  side: text('side').$type<'left' | 'right' | 'bilateral' | 'midline'>().notNull(),
+  productKind: text('product_kind').notNull(),
+  productId: uuid('product_id'),
+  lotId: uuid('lot_id'),
+  anchor: jsonb('anchor').$type<SurfaceAnchorJson>().notNull(),
+  contentCt: text('content_ct').notNull(),
+  status: text('status').$type<'planned' | 'applied'>().notNull().default('planned'),
+  appliedRecordId: uuid('applied_record_id'),
+  plannedBy: uuid('planned_by'),
+  position: integer('position').notNull().default(0),
+});
+
+export const faceAnalyses = pgTable('face_analyses', {
+  ...standardColumns(),
+  organizationId: uuid('organization_id').notNull(),
+  clinicId: uuid('clinic_id').notNull(),
+  patientId: uuid('patient_id').notNull(),
+  kind: text('kind').$type<'face_ai' | 'photo_check'>().notNull(),
+  reconstructionId: uuid('reconstruction_id'),
+  photoIds: jsonb('photo_ids').$type<Record<string, string>>().notNull().default({}),
+  state: text('state').$type<'queued' | 'running' | 'succeeded' | 'failed'>().notNull().default('queued'),
+  errorCode: text('error_code'),
+  reportCt: text('report_ct'),
+  explanationCt: text('explanation_ct'),
+  explainedAt: tstz('explained_at'),
+  requestedBy: uuid('requested_by'),
+  spendLedgerId: uuid('spend_ledger_id'),
+  finishedAt: tstz('finished_at'),
+});
+
+export const faceComparisons = pgTable('face_comparisons', {
+  ...standardColumns(),
+  organizationId: uuid('organization_id').notNull(),
+  patientId: uuid('patient_id').notNull(),
+  baselineId: uuid('baseline_id').notNull(),
+  compareId: uuid('compare_id').notNull(),
+  summaryCt: text('summary_ct').notNull(),
+  displacementRef: uuid('displacement_ref'),
+  method: text('method').notNull(),
 });

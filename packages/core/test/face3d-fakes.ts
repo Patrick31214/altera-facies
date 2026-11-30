@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { newId, patients, withContext, type Db } from '@af/db';
 import {
   FaceEngineClient,
   signRequest,
@@ -237,4 +238,14 @@ export function face3dFakes(): Face3dFakes {
       urlTtlSeconds: 600,
     },
   };
+}
+
+let patientSeq = 0;
+/** A minimal patient row (test data; real patients are created through the clinical actions). */
+export async function insertPatient(db: Db, organizationId: string): Promise<string> {
+  const id = newId();
+  await withContext(db, { scope: 'system' }, (tx) =>
+    tx.insert(patients).values({ id, organizationId, recordNumber: 900_000 + ++patientSeq, subjectRef: `test${id.replace(/-/g, '')}`, fullNameCiphertext: 'ct' }),
+  );
+  return id;
 }

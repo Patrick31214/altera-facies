@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { clinics, facePacks, faceReconstructions, newId, organizations, withContext } from '@af/db';
 import { failStalledReconstruction, RetryableRunError, runReconstruction, syncFace3dEngine, type Face3dServices } from '../src/index';
-import { face3dFakes, type Face3dFakes } from './face3d-fakes';
+import { face3dFakes, insertPatient, type Face3dFakes } from './face3d-fakes';
 import { createHarness, type Harness } from './harness';
 
 /** Build 3B · the reconstruction runner and the engine sync through every failure path (PostgreSQL 17). */
@@ -18,8 +18,9 @@ async function recon(extra: Partial<typeof faceReconstructions.$inferInsert> = {
   const bytes = new Uint8Array([4, 5, 6]);
   const ref = await f.storage.put({ organizationId: orgId, purpose: 'face3d_result', name: 'in/front.jpg', contentType: 'image/jpeg', bytes, sha256: sha(bytes) });
   const id = newId();
+  const patientId = await insertPatient(h.services.db, orgId);
   await withContext(h.services.db, { scope: 'system' }, (tx) =>
-    tx.insert(faceReconstructions).values({ id, organizationId: orgId, clinicId, source: 'patient_photos', inputs: [{ role: 'front', objectId: ref, sha256: sha(bytes), byteSize: 3 }], ...extra }),
+    tx.insert(faceReconstructions).values({ id, organizationId: orgId, clinicId, patientId, source: 'patient_photos', inputs: [{ role: 'front', objectId: ref, sha256: sha(bytes), byteSize: 3 }], ...extra }),
   );
   return id;
 }
