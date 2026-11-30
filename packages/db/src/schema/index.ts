@@ -6,3 +6,4 @@ export * from './platform';
 // Build 4 — countries, payments, growth and network
 export * from './countries';
 export * from './payments';
+export * from './partners';

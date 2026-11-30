@@ -21,6 +21,9 @@ const NO_SOFT_DELETE: Record<string, string> = {
   spend_counters: 'derived running totals',
   audit_events: 'append-only audit log',
   idempotency_keys: 'ephemeral request cache (24 h TTL)',
+  // Build 4 — partners and affiliates
+  partner_link_clicks: 'append-only event stream',
+  commission_entries: 'append-only ledger; corrections are reversing entries',
 };
 
 // Tables where hard deletes are allowed: security secrets and ephemeral caches only.
