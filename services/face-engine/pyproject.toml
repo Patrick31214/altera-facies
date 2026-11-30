@@ -23,6 +23,7 @@ dependencies = [
   "meshoptimizer==0.2.30a0",
   "cryptography>=43",
   "prometheus-client>=0.21,<1",
+  "assimp-py==1.2.0",
 ]
 
 [project.optional-dependencies]

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import itertools
 
 import cv2
 import numpy as np
@@ -139,7 +140,7 @@ def test_wrinkle_grades_follow_crease_strength() -> None:
         grades = [results[s][region]["grade"] for s in (0.0, 0.3, 0.6, 1.0)]
         scores = [results[s][region]["score"] for s in (0.0, 0.3, 0.6, 1.0)]
         assert grades == sorted(grades), (region, grades)
-        assert all(b > a for a, b in zip(scores, scores[1:], strict=False)), (region, scores)
+        assert all(b > a for a, b in itertools.pairwise(scores)), (region, scores)
         assert grades[0] == 0, region
         assert grades[-1] >= 3, (region, grades)
         assert results[1.0][region]["confidence"] == "ok", results[1.0][region]["reasons"]
