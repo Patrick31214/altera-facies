@@ -148,8 +148,10 @@ export async function countryReadiness(db: DbOrTx, settings: CountrySettings): P
     from plans p
     left join plan_country_prices pr on pr.plan_id = p.id and pr.country_code = ${settings.countryCode} and pr.deleted_at is null
     where p.deleted_at is null and p.status = 'active' and p.visibility <> 'hidden'`);
-  if (Number(r.rows[0]?.priced ?? 0) === 0) problems.push('no_priced_plan');
-  if (Number(r.rows[0]?.mismatched ?? 0) > 0) problems.push('currency_mismatch');
+  // An aggregate without group by always returns exactly one row.
+  const counts = r.rows[0]!;
+  if (Number(counts.priced) === 0) problems.push('no_priced_plan');
+  if (Number(counts.mismatched) > 0) problems.push('currency_mismatch');
   return problems;
 }
 

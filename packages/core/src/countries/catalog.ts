@@ -74,17 +74,18 @@ function names(locale: string, type: 'region' | 'currency' | 'language'): Intl.D
   return n;
 }
 
+// With `fallback: 'code'`, Intl.DisplayNames#of always returns a string (the code itself when CLDR has no name).
 export function countryName(code: string, locale = 'pt-BR'): string {
-  return names(locale, 'region').of(code) ?? code;
+  return names(locale, 'region').of(code) as string;
 }
 
 export function currencyName(code: string, locale = 'pt-BR'): string {
-  return names(locale, 'currency').of(code) ?? code;
+  return names(locale, 'currency').of(code) as string;
 }
 
 export function languageName(tag: string, locale = 'pt-BR'): string {
   try {
-    return names(locale, 'language').of(tag) ?? tag;
+    return names(locale, 'language').of(tag) as string;
   } catch {
     return tag;
   }
