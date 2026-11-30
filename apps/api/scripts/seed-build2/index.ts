@@ -12,11 +12,12 @@ import { seed as portal } from './portal';
 import { seed as passport } from './passport';
 import { seed as voice } from './voice';
 import { seed as emergency } from './emergency';
+import { seed as lgpd } from './lgpd';
 import type { SeedContext } from './types';
 
 export { seedActor, type SeedContext } from './types';
 
 /** Build 2 development data, module by module (the clinical core first). */
 export async function seedBuild2(ctx: SeedContext): Promise<void> {
-  for (const step of [clinical, agenda, anamnesis, documents, beautyplan, purchasing, finance, marketing, messaging, care, portal, passport, voice, emergency]) await step(ctx);
+  for (const step of [clinical, agenda, anamnesis, documents, beautyplan, purchasing, finance, marketing, messaging, care, portal, passport, voice, emergency, lgpd]) await step(ctx);
 }

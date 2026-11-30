@@ -14,8 +14,9 @@ import { jobs as portalJobs } from './build2/portal';
 import { jobs as passportJobs } from './build2/passport';
 import { jobs as voiceJobs } from './build2/voice';
 import { jobs as emergencyJobs } from './build2/emergency';
+import { jobs as lgpdJobs } from './build2/lgpd';
 
-const BUILD2_MODULE_JOBS = [...agendaJobs, ...anamnesisJobs, ...documentsJobs, ...beautyplanJobs, ...purchasingJobs, ...financeJobs, ...marketingJobs, ...messagingJobs, ...careJobs, ...portalJobs, ...passportJobs, ...voiceJobs, ...emergencyJobs];
+const BUILD2_MODULE_JOBS = [...agendaJobs, ...anamnesisJobs, ...documentsJobs, ...beautyplanJobs, ...purchasingJobs, ...financeJobs, ...marketingJobs, ...messagingJobs, ...careJobs, ...portalJobs, ...passportJobs, ...voiceJobs, ...emergencyJobs, ...lgpdJobs];
 
 /** Transactional e-mail (invitations, password resets, security notices). */
 export const emailSend = defineJob({

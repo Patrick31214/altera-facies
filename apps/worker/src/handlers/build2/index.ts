@@ -13,6 +13,7 @@ import { register as portal } from './portal';
 import { register as passport } from './passport';
 import { register as voice } from './voice';
 import { register as emergency } from './emergency';
+import { register as lgpd } from './lgpd';
 
 /** Every Build 2 scope module registers its own handlers (one file each). */
 export function registerBuild2Modules(jobs: JobRuntime, platform: PlatformAdapters): void {
@@ -29,4 +30,5 @@ export function registerBuild2Modules(jobs: JobRuntime, platform: PlatformAdapte
   passport(jobs, platform);
   voice(jobs, platform);
   emergency(jobs, platform);
+  lgpd(jobs, platform);
 }

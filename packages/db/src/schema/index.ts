@@ -21,6 +21,7 @@ export * from './b2-portal';
 export * from './b2-passport';
 export * from './b2-voice';
 export * from './b2-emergency';
+export * from './b2-lgpd';
 
 // Build 4 — countries, payments, growth and network
 export * from './countries';

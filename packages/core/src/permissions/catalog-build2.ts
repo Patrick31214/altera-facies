@@ -13,8 +13,9 @@ import { permissions as portalPermissions } from '../domain/portal/permissions';
 import { permissions as passportPermissions } from '../domain/passport/permissions';
 import { permissions as voicePermissions } from '../domain/voice/permissions';
 import { permissions as emergencyPermissions } from '../domain/emergency/permissions';
+import { permissions as lgpdPermissions } from '../domain/lgpd/permissions';
 
-const MODULE_PERMISSIONS = [agendaPermissions, anamnesisPermissions, documentsPermissions, beautyplanPermissions, purchasingPermissions, financePermissions, marketingPermissions, messagingPermissions, carePermissions, portalPermissions, passportPermissions, voicePermissions, emergencyPermissions];
+const MODULE_PERMISSIONS = [agendaPermissions, anamnesisPermissions, documentsPermissions, beautyplanPermissions, purchasingPermissions, financePermissions, marketingPermissions, messagingPermissions, carePermissions, portalPermissions, passportPermissions, voicePermissions, emergencyPermissions, lgpdPermissions];
 
 /**
  * Build 2's permissions (clinic modules and the platform layer). Same shape as the base

@@ -15,3 +15,4 @@ export { PART_SIZE, PROCESS_JOB, fileUrl } from '../domain/uploads';
 export * from '../domain/clinical/index';
 export * from './patient-session';
 export * from './patient-messenger';
+export * from './briefing';

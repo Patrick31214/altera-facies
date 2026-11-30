@@ -17,6 +17,7 @@ import { actions as portalActions } from './portal/index';
 import { actions as passportActions } from './passport/index';
 import { actions as voiceActions } from './voice/index';
 import { actions as emergencyActions } from './emergency/index';
+import { actions as lgpdActions } from './lgpd/index';
 
 /** Every Build 2 action (platform layer and clinic modules), registered by ../registry.ts. */
 export const BUILD2_ACTIONS = [
@@ -37,6 +38,7 @@ export const BUILD2_ACTIONS = [
   ...passportActions,
   ...voiceActions,
   ...emergencyActions,
+  ...lgpdActions,
 ];
 
 export function bindBuild2Registry(registry: ActionRegistry): void {

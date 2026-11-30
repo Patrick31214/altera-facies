@@ -13,6 +13,7 @@ import { register as portal } from './portal';
 import { register as passport } from './passport';
 import { register as voice } from './voice';
 import { register as emergency } from './emergency';
+import { register as lgpd } from './lgpd';
 
 /** Every Build 2 scope module registers its own non-action routes (one file each). */
 export async function registerBuild2Routes(app: FastifyInstance, opts: Build2RouteOptions): Promise<void> {
@@ -29,4 +30,5 @@ export async function registerBuild2Routes(app: FastifyInstance, opts: Build2Rou
   await passport(app, opts);
   await voice(app, opts);
   await emergency(app, opts);
+  await lgpd(app, opts);
 }
