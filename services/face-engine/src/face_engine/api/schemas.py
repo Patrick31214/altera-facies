@@ -175,3 +175,88 @@ class PackRetireResponse(Model):
     status: str = Field(
         description="Status after retirement (from the mounted directory, else not_installed)."
     )
+
+
+class AnalysisCheck(Model):
+    id: Literal[
+        "light",
+        "exposure",
+        "evenness",
+        "sharpness",
+        "angle",
+        "roll",
+        "pitch",
+        "framing",
+        "distance",
+        "single_face",
+        "expression",
+        "resolution",
+    ]
+    ok: bool
+    value: float | None
+    target: str
+    message: str = Field(description="pt-BR by default (Accept-Language: en, es).")
+
+
+class Pose2D(Model):
+    yawDeg: float | None
+    pitchDeg: float | None
+    rollDeg: float | None
+
+
+class Alignment(Model):
+    matrix: list[float] = Field(
+        description="2x3 similarity [a, b, c, d, e, f] mapping photo pixels to the canonical frame."
+    )
+    canonicalSize: list[int] = Field(description="[1024, 1280]: eye centres at (352, 540) and (672, 540).")
+    eyeLine: dict[str, Any] = Field(description="right/left eye centres in photo pixels and the line angle.")
+
+
+class PhotoAnalysisResponse(Model):
+    view: Literal["front", "left", "right", "frown", "raise_brows", "smile", "squint"]
+    passed: bool
+    checks: list[AnalysisCheck]
+    pose: Pose2D | None
+    imageSize: list[int]
+    landmarks: list[list[float]] = Field(
+        description="478 MediaPipe points [x, y] in pixels (empty without a face)."
+    )
+    alignment: Alignment | None
+    proportions: dict[str, Any] | None = Field(
+        description="Front view only: facialThirds, browHeight, lipRatio, intercanthalWidthMm, alarWidthMm, symmetry."
+    )
+    scaleMmPerPx: float | None = Field(description="From the iris diameter (11.7 mm).")
+
+
+class WrinkleReason(Model):
+    code: str
+    message: str
+
+
+class WrinkleRegion(Model):
+    id: Literal["glabella", "forehead", "periorbital_left", "periorbital_right"]
+    grade: int = Field(ge=0, le=4)
+    score: float = Field(description="Dynamic score: expressionScore - neutralScore.")
+    neutralScore: float
+    expressionScore: float
+    view: Literal["frown", "raise_brows", "smile", "squint"]
+    confidence: Literal["ok", "low"]
+    reasons: list[WrinkleReason]
+
+
+class WrinkleSkipped(Model):
+    id: str
+    reason: Literal["expression_photo_missing"]
+    message: str
+
+
+class WrinkleAnalysisResponse(Model):
+    regions: list[WrinkleRegion]
+    skipped: list[WrinkleSkipped]
+    method: Literal["ridge-energy-v1"]
+    scale: str
+    gradeLabels: list[str]
+    estimate: Literal[True]
+    labelKey: str
+    label: str
+    scaleMmPerPx: float

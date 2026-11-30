@@ -78,6 +78,7 @@ def client(tmp_path_factory: pytest.TempPathFactory) -> Iterator[TestClient]:
         texture_size=512,
         tenant_max_queued=50,
         max_upload_mb=20,
+        max_photo_mb=2,
         job_timeout_s=240,
     )
     manager = JobManager(settings, worker_env={"FACE_ENGINE_TEXTURE_SIZE": "512"})
@@ -442,3 +443,92 @@ def test_install_packs_over_the_api_and_jobs_use_them(client: TestClient, tmp_pa
     assert {i["id"]: i["status"] for i in layers["items"]}["muscles"] == "not_installed"
     job = submit(client, {"orgId": ORG, "source": "model_female"}).json()
     assert wait(client, job["jobId"])["error"]["code"] == "builtin_not_installed"
+
+
+def _post_multipart(
+    client: TestClient, path: str, fields: dict[str, str], files: dict, lang: str | None = None
+):
+    body, ctype = multipart(fields, files)
+    extra = {"Content-Type": ctype}
+    if lang:
+        extra["Accept-Language"] = lang
+    return client.post(path, content=body, headers=signed("POST", path, body, extra=extra))
+
+
+def test_photo_analysis_endpoint(client: TestClient) -> None:
+    from .helpers import jpeg, real_face_rgb
+
+    face = jpeg(real_face_rgb("man"))
+    r = _post_multipart(
+        client,
+        "/v1/photo-analysis",
+        {"orgId": ORG, "view": "front"},
+        {"photo": ("f.jpg", face, "image/jpeg")},
+        "en",
+    )
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["view"] == "front"
+    assert body["passed"] is True
+    assert len(body["checks"]) == 12
+    assert body["checks"][0]["message"] == "Good light."
+    assert len(body["landmarks"]) == 478
+    assert body["proportions"]["facialThirds"]["upperBoundary"] in ("hairline_detected", "forehead_landmark")
+    bad_view = _post_multipart(
+        client,
+        "/v1/photo-analysis",
+        {"orgId": ORG, "view": "selfie"},
+        {"photo": ("f.jpg", face, "image/jpeg")},
+    )
+    assert bad_view.status_code == 400
+    junk = _post_multipart(
+        client,
+        "/v1/photo-analysis",
+        {"orgId": ORG, "view": "front"},
+        {"photo": ("f.jpg", b"junk", "image/jpeg")},
+    )
+    assert junk.status_code == 400
+    assert junk.json()["error"]["code"] == "photo_unreadable"
+    big = _post_multipart(
+        client,
+        "/v1/photo-analysis",
+        {"orgId": ORG, "view": "front"},
+        {"photo": ("f.jpg", b"\xff" * (3 * 1024 * 1024), "image/jpeg")},
+    )
+    assert big.status_code == 413
+    assert big.json()["error"]["code"] == "photo_too_large"
+    assert big.json()["error"]["details"] == {"photo": "photo"}
+
+
+def test_wrinkle_analysis_endpoint(client: TestClient) -> None:
+    from .wrinkle_fixtures import wrinkle_case
+
+    photos, _ = wrinkle_case(0.8)
+    files = {k: (f"{k}.jpg", v, "image/jpeg") for k, v in photos.items()}
+    r = _post_multipart(client, "/v1/wrinkle-analysis", {"orgId": ORG}, files)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["method"] == "ridge-energy-v1"
+    assert {x["id"] for x in body["regions"]} == {
+        "glabella",
+        "forehead",
+        "periorbital_left",
+        "periorbital_right",
+    }
+    assert all(0 <= x["grade"] <= 4 for x in body["regions"])
+    assert body["label"].startswith("Estimativa")
+    only_neutral = _post_multipart(
+        client, "/v1/wrinkle-analysis", {"orgId": ORG}, {"neutral": files["neutral"]}
+    )
+    assert only_neutral.status_code == 400
+    blank = io.BytesIO()
+    Image.fromarray(np.full((1920, 1440, 3), 180, np.uint8)).save(blank, format="JPEG")
+    no_face = _post_multipart(
+        client,
+        "/v1/wrinkle-analysis",
+        {"orgId": ORG},
+        {"neutral": files["neutral"], "frown": ("b.jpg", blank.getvalue(), "image/jpeg")},
+    )
+    assert no_face.status_code == 422
+    assert no_face.json()["error"]["code"] == "face_not_found"
+    assert no_face.json()["error"]["details"] == {"photo": "frown"}

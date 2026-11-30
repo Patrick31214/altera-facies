@@ -1,6 +1,123 @@
 {
   "components": {
     "schemas": {
+      "Alignment": {
+        "additionalProperties": false,
+        "properties": {
+          "canonicalSize": {
+            "description": "[1024, 1280]: eye centres at (352, 540) and (672, 540).",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Canonicalsize",
+            "type": "array"
+          },
+          "eyeLine": {
+            "additionalProperties": true,
+            "description": "right/left eye centres in photo pixels and the line angle.",
+            "title": "Eyeline",
+            "type": "object"
+          },
+          "matrix": {
+            "description": "2x3 similarity [a, b, c, d, e, f] mapping photo pixels to the canonical frame.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Matrix",
+            "type": "array"
+          }
+        },
+        "required": [
+          "matrix",
+          "canonicalSize",
+          "eyeLine"
+        ],
+        "title": "Alignment",
+        "type": "object"
+      },
+      "AnalysisCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "enum": [
+              "light",
+              "exposure",
+              "evenness",
+              "sharpness",
+              "angle",
+              "roll",
+              "pitch",
+              "framing",
+              "distance",
+              "single_face",
+              "expression",
+              "resolution"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "message": {
+            "description": "pt-BR by default (Accept-Language: en, es).",
+            "title": "Message",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "id",
+          "ok",
+          "value",
+          "target",
+          "message"
+        ],
+        "title": "AnalysisCheck",
+        "type": "object"
+      },
+      "Body_photo_analysis_v1_photo_analysis_post": {
+        "properties": {
+          "orgId": {
+            "description": "Organisation (tenant) UUID.",
+            "title": "Orgid",
+            "type": "string"
+          },
+          "photo": {
+            "contentMediaType": "application/octet-stream",
+            "description": "JPEG, PNG or HEIC.",
+            "title": "Photo",
+            "type": "string"
+          },
+          "view": {
+            "description": "front | left | right | frown | raise_brows | smile | squint",
+            "title": "View",
+            "type": "string"
+          }
+        },
+        "required": [
+          "orgId",
+          "view",
+          "photo"
+        ],
+        "title": "Body_photo_analysis_v1_photo_analysis_post",
+        "type": "object"
+      },
       "Body_submit_v1_reconstructions_post": {
         "properties": {
           "front": {
@@ -71,6 +188,79 @@
           "source"
         ],
         "title": "Body_submit_v1_reconstructions_post",
+        "type": "object"
+      },
+      "Body_wrinkle_analysis_v1_wrinkle_analysis_post": {
+        "properties": {
+          "frown": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Frowning (glabella).",
+            "title": "Frown"
+          },
+          "neutral": {
+            "contentMediaType": "application/octet-stream",
+            "description": "Neutral frontal photo.",
+            "title": "Neutral",
+            "type": "string"
+          },
+          "orgId": {
+            "description": "Organisation (tenant) UUID.",
+            "title": "Orgid",
+            "type": "string"
+          },
+          "raise_brows": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Raised brows (forehead).",
+            "title": "Raise Brows"
+          },
+          "smile": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Smile (periorbital, when no squint photo).",
+            "title": "Smile"
+          },
+          "squint": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Squint (periorbital).",
+            "title": "Squint"
+          }
+        },
+        "required": [
+          "orgId",
+          "neutral"
+        ],
+        "title": "Body_wrinkle_analysis_v1_wrinkle_analysis_post",
         "type": "object"
       },
       "BuiltinModel": {
@@ -956,6 +1146,156 @@
         "title": "PackTemplate",
         "type": "object"
       },
+      "PhotoAnalysisResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "alignment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/AnalysisCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "imageSize": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Imagesize",
+            "type": "array"
+          },
+          "landmarks": {
+            "description": "478 MediaPipe points [x, y] in pixels (empty without a face).",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Landmarks",
+            "type": "array"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "pose": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pose2D"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "proportions": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Front view only: facialThirds, browHeight, lipRatio, intercanthalWidthMm, alarWidthMm, symmetry.",
+            "title": "Proportions"
+          },
+          "scaleMmPerPx": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From the iris diameter (11.7 mm).",
+            "title": "Scalemmperpx"
+          },
+          "view": {
+            "enum": [
+              "front",
+              "left",
+              "right",
+              "frown",
+              "raise_brows",
+              "smile",
+              "squint"
+            ],
+            "title": "View",
+            "type": "string"
+          }
+        },
+        "required": [
+          "view",
+          "passed",
+          "checks",
+          "pose",
+          "imageSize",
+          "landmarks",
+          "alignment",
+          "proportions",
+          "scaleMmPerPx"
+        ],
+        "title": "PhotoAnalysisResponse",
+        "type": "object"
+      },
+      "Pose2D": {
+        "additionalProperties": false,
+        "properties": {
+          "pitchDeg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pitchdeg"
+          },
+          "rollDeg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rolldeg"
+          },
+          "yawDeg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yawdeg"
+          }
+        },
+        "required": [
+          "yawDeg",
+          "pitchDeg",
+          "rollDeg"
+        ],
+        "title": "Pose2D",
+        "type": "object"
+      },
       "Progress": {
         "additionalProperties": false,
         "properties": {
@@ -1034,6 +1374,186 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "WrinkleAnalysisResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "estimate": {
+            "const": true,
+            "title": "Estimate",
+            "type": "boolean"
+          },
+          "gradeLabels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Gradelabels",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "labelKey": {
+            "title": "Labelkey",
+            "type": "string"
+          },
+          "method": {
+            "const": "ridge-energy-v1",
+            "title": "Method",
+            "type": "string"
+          },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/WrinkleRegion"
+            },
+            "title": "Regions",
+            "type": "array"
+          },
+          "scale": {
+            "title": "Scale",
+            "type": "string"
+          },
+          "scaleMmPerPx": {
+            "title": "Scalemmperpx",
+            "type": "number"
+          },
+          "skipped": {
+            "items": {
+              "$ref": "#/components/schemas/WrinkleSkipped"
+            },
+            "title": "Skipped",
+            "type": "array"
+          }
+        },
+        "required": [
+          "regions",
+          "skipped",
+          "method",
+          "scale",
+          "gradeLabels",
+          "estimate",
+          "labelKey",
+          "label",
+          "scaleMmPerPx"
+        ],
+        "title": "WrinkleAnalysisResponse",
+        "type": "object"
+      },
+      "WrinkleReason": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "WrinkleReason",
+        "type": "object"
+      },
+      "WrinkleRegion": {
+        "additionalProperties": false,
+        "properties": {
+          "confidence": {
+            "enum": [
+              "ok",
+              "low"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "expressionScore": {
+            "title": "Expressionscore",
+            "type": "number"
+          },
+          "grade": {
+            "maximum": 4.0,
+            "minimum": 0.0,
+            "title": "Grade",
+            "type": "integer"
+          },
+          "id": {
+            "enum": [
+              "glabella",
+              "forehead",
+              "periorbital_left",
+              "periorbital_right"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "neutralScore": {
+            "title": "Neutralscore",
+            "type": "number"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/WrinkleReason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "score": {
+            "description": "Dynamic score: expressionScore - neutralScore.",
+            "title": "Score",
+            "type": "number"
+          },
+          "view": {
+            "enum": [
+              "frown",
+              "raise_brows",
+              "smile",
+              "squint"
+            ],
+            "title": "View",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "grade",
+          "score",
+          "neutralScore",
+          "expressionScore",
+          "view",
+          "confidence",
+          "reasons"
+        ],
+        "title": "WrinkleRegion",
+        "type": "object"
+      },
+      "WrinkleSkipped": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "reason": {
+            "const": "expression_photo_missing",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "reason",
+          "message"
+        ],
+        "title": "WrinkleSkipped",
         "type": "object"
       }
     }
@@ -1792,6 +2312,94 @@
         "summary": "Engine, model and limits"
       }
     },
+    "/v1/photo-analysis": {
+      "post": {
+        "operationId": "photo_analysis_v1_photo_analysis_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_photo_analysis_v1_photo_analysis_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoAnalysisResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "invalid_request, photo_unreadable"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, expired or replayed service signature"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "photo_too_large (per-photo limit, 25 MB by default)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "tenant_limit_reached (concurrent analyses per organisation)"
+          }
+        },
+        "summary": "Photo AI: quality checks, pose, landmarks, alignment and proportions of one photo"
+      }
+    },
     "/v1/reconstructions": {
       "post": {
         "operationId": "submit_v1_reconstructions_post",
@@ -2315,6 +2923,94 @@
           }
         },
         "summary": "Result summary and file list"
+      }
+    },
+    "/v1/wrinkle-analysis": {
+      "post": {
+        "operationId": "wrinkle_analysis_v1_wrinkle_analysis_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_wrinkle_analysis_v1_wrinkle_analysis_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WrinkleAnalysisResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "invalid_request, photo_unreadable"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, expired or replayed service signature"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "photo_too_large (per-photo limit, 25 MB by default)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "face_not_found (details.photo names the photo)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "tenant_limit_reached (concurrent analyses per organisation)"
+          }
+        },
+        "summary": "Face AI: dynamic wrinkle scale (0-4) per region from a neutral and expression photos (estimate)"
       }
     }
   }

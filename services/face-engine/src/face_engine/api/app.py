@@ -23,6 +23,7 @@ from face_engine import __version__
 from face_engine.api.auth import HmacAuthMiddleware
 from face_engine.api.errors import error_payload
 from face_engine.api.middleware import RequestContextMiddleware
+from face_engine.api.routes_analysis import register_analysis_routes
 from face_engine.api.routes_anatomy import register_anatomy_routes
 from face_engine.api.routes_packs import register_pack_routes
 from face_engine.api.schemas import (
@@ -153,7 +154,12 @@ def create_app(settings: Settings | None = None, *, manager: JobManager | None =
     @app.exception_handler(EngineError)
     async def engine_error(request: Request, exc: EngineError) -> JSONResponse:
         payload = error_payload(
-            exc.code, _locale(request), _request_id(request), message_key=exc.message_key, **exc.params
+            exc.code,
+            _locale(request),
+            _request_id(request),
+            message_key=exc.message_key,
+            details=exc.details,
+            **exc.params,
         )
         return JSONResponse(payload, status_code=exc.status)
 
@@ -379,6 +385,7 @@ def create_app(settings: Settings | None = None, *, manager: JobManager | None =
 
     register_pack_routes(app)
     register_anatomy_routes(app)
+    register_analysis_routes(app)
 
     @app.get("/healthz", include_in_schema=False)
     async def healthz() -> dict[str, str]:

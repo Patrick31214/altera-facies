@@ -43,11 +43,20 @@ def _now_iso() -> str:
 class EngineError(Exception):
     """Business error with a stable code, mapped to the contract error format by the API."""
 
-    def __init__(self, code: str, status: int, *, message_key: str | None = None, **params: Any) -> None:
+    def __init__(
+        self,
+        code: str,
+        status: int,
+        *,
+        message_key: str | None = None,
+        details: dict[str, Any] | None = None,
+        **params: Any,
+    ) -> None:
         super().__init__(code)
         self.code = code
         self.status = status
         self.message_key = message_key or f"error.{code}"
+        self.details = details
         self.params = params
 
 
