@@ -1,7 +1,8 @@
 import {
   FieldEncryption,
-  NotConnectedPaymentProvider,
+  PaymentsRouter,
   PermissionEngine,
+  paymentsConfigFromEnv,
   SpendGuard,
   defaultCoreConfig,
   type ChallengeStore,
@@ -23,6 +24,8 @@ import { JobRuntime } from './framework';
 import { emailHandler } from './handlers/email';
 import { authCleanupHandler, partitionsHandler, proposalsExpireHandler, reencryptHandler } from './handlers/maintenance';
 import { spendAlertsHandler } from './handlers/spend';
+// Build 4 — payments, subscription charging, growth and network
+import { registerNetworkJobs } from './handlers/network';
 import { createFace3dServices, registerFace3dJobs } from './face3d';
 
 export interface WorkerRuntime {
@@ -61,7 +64,8 @@ export async function createWorkerRuntime(env: WorkerEnv, log: Logger, opts: { p
     config: defaultCoreConfig({ environment: env.NODE_ENV, appUrl: env.PUBLIC_APP_URL, secretKey: env.SECRET_KEY, webPushPublicKey: platform.webPushPublicKey, ...(env.PORTAL_URL ? { portalUrl: env.PORTAL_URL } : {}) }),
     spend: new SpendGuard(database.db),
     challenges: noChallenges,
-    payments: new NotConnectedPaymentProvider(),
+    // Build 4: the payments layer; provider credentials come from the environment only.
+    payments: new PaymentsRouter(paymentsConfigFromEnv(process.env)),
     now: () => new Date(),
     storage: platform.storage,
     jobs: new QueueJobEnqueuer(queues),
@@ -87,6 +91,7 @@ export async function createWorkerRuntime(env: WorkerEnv, log: Logger, opts: { p
     .register(mediaProcess, mediaProcessHandler(platform.scanner))
     .register(notificationsDeliver, notificationsDeliverHandler(platform.push))
     .register(uploadsExpire, uploadsExpireHandler);
+  registerNetworkJobs(jobs);
   // Build 3B · 3D faces
   registerFace3dJobs(jobs);
   return {

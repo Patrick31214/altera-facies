@@ -58,7 +58,6 @@ export const ptBR = {
   'errors.insufficient_stock': 'Não há estoque suficiente neste lote.',
   'errors.lot_expired': 'Este lote está vencido.',
   'errors.schedule_conflict': 'Este horário conflita com outro agendamento.',
-  'errors.invalid_state': 'Esta ação não é possível no estado atual.',
   'errors.otp_invalid': 'Código inválido ou expirado.',
   'errors.link_expired': 'Este link expirou.',
   'errors.link_revoked': 'Este link foi revogado.',
@@ -67,7 +66,6 @@ export const ptBR = {
   'errors.messaging_window_closed': 'Fora da janela de 24 horas: use um modelo aprovado.',
   'errors.signature_failed': 'A assinatura não pôde ser concluída. Tente novamente.',
   'errors.provider_error': 'O serviço externo não respondeu como esperado.',
-  'errors.webhook_invalid': 'Assinatura do webhook inválida.',
 
   // Validation messages
   'validation.required': 'Campo obrigatório.',

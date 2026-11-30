@@ -22,6 +22,7 @@ export interface Face3dViewProps {
 }
 
 export const PACK_STATUS_TONE: Record<FacePack['status'], PillTone> = {
+  uploading: 'warn',
   uploaded: 'line',
   verifying: 'warn',
   verified: 'ink',

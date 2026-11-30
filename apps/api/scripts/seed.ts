@@ -177,7 +177,7 @@ if (already.rows.length) {
   // ── Clínica Aurora with two units, owner invited and accepted ───────────────────
   const aurora = await run<{ organizationId: string; clinicIds: string[]; ownerInvitationLink: string }>('platform.organization.create', {
     name: 'Clínica Aurora', legalName: 'Clínica Aurora Estética Ltda', cnpj: '11.222.333/0001-81',
-    clinics: [{ name: 'Aurora Centro', city: 'São Paulo', state: 'SP' }, { name: 'Aurora Jardins', city: 'São Paulo', state: 'SP' }],
+    clinics: [{ name: 'Aurora Centro', city: 'São Paulo', region: 'SP' }, { name: 'Aurora Jardins', city: 'São Paulo', region: 'SP' }],
     owner: { email: 'marina@aurora.local', displayName: 'Dra. Marina Alves' },
   });
   const orgId = aurora.organizationId;
@@ -213,7 +213,7 @@ if (already.rows.length) {
   await run('platform.subscription.create', { organizationId: orgId, planId: pro.id, billingCycle: 'monthly', promoCode: 'FUNDADOR30', startTrial: false });
   // A second, smaller clinic on Solo (trial).
   const sorriso = await run<{ organizationId: string }>('platform.organization.create', {
-    name: 'Sorriso Vivo', clinics: [{ name: 'Sorriso Vivo Moema', city: 'São Paulo', state: 'SP' }], owner: { email: 'dono@sorriso.local', displayName: 'Dr. Paulo Souza' },
+    name: 'Sorriso Vivo', clinics: [{ name: 'Sorriso Vivo Moema', city: 'São Paulo', region: 'SP' }], owner: { email: 'dono@sorriso.local', displayName: 'Dr. Paulo Souza' },
   });
   await run('platform.subscription.create', { organizationId: sorriso.organizationId, planId: solo.id, billingCycle: 'annual' });
   console.log('Development data created.');

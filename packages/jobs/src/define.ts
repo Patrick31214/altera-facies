@@ -21,6 +21,8 @@ export const QUEUES = [
   'media',
   'clinical',
   'messaging',
+  /* Build 4 */ 'payments',
+  'network',
   // Build 3B
   'face3d',
 ] as const;

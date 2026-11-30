@@ -30,6 +30,20 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `account.session.revoke` | `POST /v1/account/sessions/{sessionId}/revoke` | `account.session.manage` | session | none |  | never | mutation |  | Encerrar uma sessão |
 | `account.session.revoke_others` | `POST /v1/account/sessions/revoke-others` | `account.session.manage` | session | none |  | never | mutation |  | Encerrar todas as outras sessões |
 
+## agenda
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `agenda.sessions.list` | `GET /v1/clinics/{clinicId}/sessions` | `clinical.session.read` | session | clinic |  | read | none |  | Sessões do dia |
+| `procedures.create` | `POST /v1/procedures` | `clinical.procedure.manage` | session | organization |  | propose | mutation |  | Criar procedimento |
+| `procedures.list` | `GET /v1/procedures` | `clinical.procedure.read` | session | organization |  | read | none |  | Procedimentos |
+| `procedures.update` | `PATCH /v1/procedures/{procedureId}` | `clinical.procedure.manage` | session | organization |  | propose | mutation |  | Editar procedimento |
+| `sessions.by_patient` | `GET /v1/patients/{patientId}/sessions` | `clinical.session.read` | session | organization |  | read | none |  | Sessões do paciente |
+| `sessions.checklist.update` | `PUT /v1/sessions/{sessionId}/checklist` | `clinical.session.manage` | session | organization |  | never | mutation |  | Atualizar o Checklist Clínico |
+| `sessions.create` | `POST /v1/sessions` | `clinical.session.manage` | session | clinic |  | propose | mutation |  | Abrir sessão de atendimento |
+| `sessions.get` | `GET /v1/sessions/{sessionId}` | `clinical.session.read` | session | organization |  | read | read |  | Sessão |
+| `sessions.status` | `POST /v1/sessions/{sessionId}/status` | `clinical.session.manage` | session | organization |  | propose | mutation |  | Iniciar, concluir ou cancelar a sessão |
+
 ## ai
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
@@ -65,6 +79,16 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `auth.step_up.passkey_options` | `POST /v1/auth/step-up/passkey/options` | `account.security.manage` | session | none |  | never | none |  | Opções para reconfirmar com passkey |
 | `auth.token.refresh` | `POST /v1/auth/token/refresh` | — | public | none |  | never | none |  | Renovar o token do aplicativo |
 
+## beauty_plans
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `beauty_plans.by_patient` | `GET /v1/patients/{patientId}/beauty-plans` | `plans.plan.read` | session | organization |  | read | none |  | Beauty Plans do paciente |
+| `beauty_plans.cancel` | `POST /v1/beauty-plans/{planId}/cancel` | `plans.plan.write` | session | organization |  | propose | mutation |  | Cancelar Beauty Plan |
+| `beauty_plans.create` | `POST /v1/beauty-plans` | `plans.plan.write` | session | clinic |  | propose | mutation |  | Criar Beauty Plan (rascunho) |
+| `beauty_plans.get` | `GET /v1/beauty-plans/{planId}` | `plans.plan.read` | session | organization |  | read | none |  | Beauty Plan |
+| `beauty_plans.update` | `PUT /v1/beauty-plans/{planId}` | `plans.plan.write` | session | organization |  | propose | mutation |  | Editar Beauty Plan (rascunho) |
+
 ## billing
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
@@ -79,6 +103,14 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `copilot.conversations.get` | `GET /v1/copilot/conversations/{conversationId}` | `copilot.conversation.use` | session | optional |  | never | none |  | Uma conversa com o Copilot |
 | `copilot.conversations.list` | `GET /v1/copilot/conversations` | `copilot.conversation.use` | session | optional |  | never | none |  | Minhas conversas com o Copilot |
 | `copilot.messages.create` | `POST /v1/copilot/messages` | `copilot.conversation.use` | session | optional |  | never | mutation | ai.tokens.output | Perguntar ao Copilot |
+
+## countries
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `reference.country.get` | `GET /v1/countries/{countryCode}` | `reference.country.read` | session | none |  | read | none |  | Formatos de um país (endereço, telefone, documento fiscal, moeda) |
+| `reference.country.list` | `GET /v1/countries` | `reference.country.read` | session | none |  | read | none |  | Países (ISO 3166-1) com moeda e códigos de telefone |
+| `reference.country.validate` | `POST /v1/countries/{countryCode}/validate` | `reference.country.read` | session | none |  | never | read |  | Validar e formatar documento fiscal, telefone e endereço de um país |
 
 ## face3d
 
@@ -106,6 +138,13 @@ Every capability is one action, defined once in packages/core with Zod input/out
 |---|---|---|---|---|---|---|---|---|---|
 | `platform.audit.list` | `GET /v1/founder/audit` | `platform.audit.read` | session | none |  | read | read |  | Auditoria da plataforma |
 | `platform.billing.provider_status` | `GET /v1/founder/billing/provider` | `platform.subscription.read` | session | none |  | read | none |  | Estado do provedor de pagamentos |
+| `platform.country.get` | `GET /v1/founder/countries/{countryCode}` | `platform.country.read` | session | none |  | read | none |  | Configuração de venda de um país |
+| `platform.country.list` | `GET /v1/founder/countries` | `platform.country.read` | session | none |  | read | none |  | Países: vendas ligadas, moedas, provedores e clínicas |
+| `platform.country.price_history` | `GET /v1/founder/countries/{countryCode}/price-history` | `platform.country.read` | session | none |  | read | none |  | Histórico de preços de um país |
+| `platform.country.set_plan_prices` | `PUT /v1/founder/countries/{countryCode}/plan-prices` | `platform.country.manage` | session | none | yes | propose | mutation |  | Definir os preços dos planos em um país |
+| `platform.country.set_sale` | `POST /v1/founder/countries/{countryCode}/sale` | `platform.country.manage` | session | none | yes | propose | mutation |  | Ligar ou desligar as vendas em um país |
+| `platform.country.set_usage_price` | `POST /v1/founder/countries/{countryCode}/usage-prices` | `platform.country.manage` | session | none | yes | propose | mutation |  | Definir o preço de WhatsApp, IA ou 3D em um país |
+| `platform.country.update` | `PATCH /v1/founder/countries/{countryCode}` | `platform.country.manage` | session | none | yes | propose | mutation |  | Configurar um país (idiomas, moeda, fuso, provedores, meios de pagamento) |
 | `platform.face_builtin.process` | `POST /v1/founder/face-builtin/{modelId}/process` | `platform.face_pack.manage` | session | none | yes | never | mutation | face3d.reconstruction | Processar um modelo 3D de referência |
 | `platform.face_engine.cancel_all` | `POST /v1/founder/face-engine/cancel-all` | `platform.face_engine.manage` | session | none | yes | never | mutation |  | Parar todos os processamentos 3D agora |
 | `platform.face_engine.intake` | `POST /v1/founder/face-engine/intake` | `platform.face_engine.manage` | session | none | yes | never | mutation |  | Pausar ou retomar novos processamentos 3D |
@@ -129,6 +168,11 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `platform.organization.list` | `GET /v1/founder/organizations` | `platform.organization.read` | session | none |  | read | none |  | Listar clínicas assinantes |
 | `platform.organization.set_status` | `POST /v1/founder/organizations/{organizationId}/status` | `platform.organization.manage` | session | none |  | propose | mutation |  | Suspender ou reativar uma organização |
 | `platform.overview.get` | `GET /v1/founder/overview` | `platform.overview.read` | session | none |  | read | none |  | Visão geral da plataforma |
+| `platform.payment.charges` | `GET /v1/founder/payments/charges` | `platform.payment.read` | session | none |  | read | none |  | Cobranças de todas as clínicas |
+| `platform.payment.event_replay` | `POST /v1/founder/payments/events/{eventId}/replay` | `platform.payment.manage` | session | none | yes | never | mutation |  | Reprocessar uma notificação de pagamento |
+| `platform.payment.events` | `GET /v1/founder/payments/events` | `platform.payment.read` | session | none |  | read | none |  | Notificações recebidas dos provedores de pagamento |
+| `platform.payment.overview` | `GET /v1/founder/payments` | `platform.payment.read` | session | none |  | read | none |  | Pagamentos da plataforma: provedores, volume, disputas e notificações |
+| `platform.payment.reconcile` | `POST /v1/founder/payments/reconcile` | `platform.payment.manage` | session | none | yes | never | mutation |  | Conciliar agora as cobranças abertas com os provedores |
 | `platform.plan.archive` | `POST /v1/founder/plans/{planId}/archive` | `platform.plan.manage` | session | none |  | propose | mutation |  | Arquivar um plano |
 | `platform.plan.create` | `POST /v1/founder/plans` | `platform.plan.manage` | session | none |  | propose | mutation |  | Criar um plano |
 | `platform.plan.delete` | `POST /v1/founder/plans/{planId}/delete` | `platform.plan.manage` | session | none |  | propose | mutation |  | Excluir um plano (vai para a lixeira, sempre recuperável) |
@@ -194,17 +238,100 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `org.organization.get` | `GET /v1/org` | `org.organization.read` | session | organization |  | read | none |  | Dados da organização |
 | `org.organization.update` | `PATCH /v1/org` | `org.organization.update` | session | organization |  | propose | mutation |  | Editar dados da organização |
 
+## patients
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `consents.list` | `GET /v1/patients/{patientId}/consents` | `patients.consent.read` | session | organization |  | read | none |  | Consentimentos do paciente |
+| `consents.record` | `POST /v1/patients/{patientId}/consents` | `patients.consent.record` | session | organization |  | never | mutation |  | Registrar o consentimento do paciente |
+| `consents.revoke` | `POST /v1/patients/{patientId}/consents/{consentId}/revoke` | `patients.consent.revoke` | session | organization |  | never | mutation |  | Registrar a revogação de um consentimento |
+| `patients.alerts.create` | `POST /v1/patients/{patientId}/alerts` | `patients.alert.manage` | session | organization |  | propose | mutation |  | Registrar alergia ou contraindicação |
+| `patients.alerts.list` | `GET /v1/patients/{patientId}/alerts` | `patients.alert.read` | session | organization |  | read | none |  | Alergias e contraindicações |
+| `patients.alerts.update` | `PATCH /v1/patients/{patientId}/alerts/{alertId}` | `patients.alert.manage` | session | organization |  | propose | mutation |  | Atualizar alergia ou contraindicação |
+| `patients.archive` | `POST /v1/patients/{patientId}/archive` | `patients.patient.archive` | session | organization | yes | never | mutation |  | Arquivar paciente |
+| `patients.contacts.add` | `POST /v1/patients/{patientId}/contacts` | `patients.patient.update` | session | organization |  | never | mutation |  | Adicionar telefone ou e-mail |
+| `patients.contacts.remove` | `POST /v1/patients/{patientId}/contacts/{contactId}/remove` | `patients.patient.update` | session | organization |  | never | mutation |  | Remover telefone ou e-mail |
+| `patients.create` | `POST /v1/patients` | `patients.patient.create` | session | organization |  | propose | mutation |  | Cadastrar paciente |
+| `patients.documents.add` | `POST /v1/patients/{patientId}/documents` | `patients.patient.update` | session | organization |  | never | mutation |  | Adicionar documento |
+| `patients.documents.remove` | `POST /v1/patients/{patientId}/documents/{documentId}/remove` | `patients.patient.update` | session | organization |  | never | mutation |  | Remover documento |
+| `patients.get` | `GET /v1/patients/{patientId}` | `patients.patient.read` | session | organization |  | read | read |  | Ficha do paciente |
+| `patients.list` | `GET /v1/patients` | `patients.patient.read` | session | organization |  | read | none |  | Pacientes |
+| `patients.restore` | `POST /v1/patients/{patientId}/restore` | `patients.patient.archive` | session | organization | yes | never | mutation |  | Restaurar paciente |
+| `patients.update` | `PATCH /v1/patients/{patientId}` | `patients.patient.update` | session | organization |  | propose | mutation |  | Corrigir dados do paciente |
+
+## payments
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `payments.account.connect` | `POST /v1/org/payments/accounts` | `payments.account.manage` | session | organization | yes | never | mutation |  | Conectar uma conta de recebimento (cadastro e verificação no provedor) |
+| `payments.account.disconnect` | `POST /v1/org/payments/accounts/{accountId}/disconnect` | `payments.account.manage` | session | organization | yes | never | mutation |  | Desconectar a conta de recebimento (o histórico fica) |
+| `payments.account.list` | `GET /v1/org/payments/accounts` | `payments.account.read` | session | organization |  | read | none |  | Contas de recebimento da clínica e provedores disponíveis |
+| `payments.account.oauth_complete` | `POST /v1/org/payments/accounts/oauth` | `payments.account.manage` | session | organization | yes | never | mutation |  | Concluir a conexão da conta pelo provedor (OAuth) |
+| `payments.account.onboarding_link` | `POST /v1/org/payments/accounts/{accountId}/onboarding-link` | `payments.account.manage` | session | organization | yes | never | mutation |  | Link para continuar a verificação da conta no provedor |
+| `payments.account.refresh` | `POST /v1/org/payments/accounts/{accountId}/refresh` | `payments.account.read` | session | organization |  | propose | mutation |  | Atualizar o estado da conta de recebimento |
+| `payments.account.set_default` | `POST /v1/org/payments/accounts/{accountId}/default` | `payments.account.manage` | session | organization | yes | propose | mutation |  | Usar esta conta para novas cobranças |
+| `payments.charge.cancel` | `POST /v1/org/payments/charges/{chargeId}/cancel` | `payments.charge.cancel` | session | organization |  | propose | mutation |  | Cancelar uma cobrança ainda não paga |
+| `payments.charge.create` | `POST /v1/org/payments/charges` | `payments.charge.create` | session | organization |  | propose | mutation |  | Criar uma cobrança e link de pagamento para um paciente |
+| `payments.charge.get` | `GET /v1/org/payments/charges/{chargeId}` | `payments.charge.read` | session | organization |  | read | none |  | Uma cobrança, com estornos e disputas |
+| `payments.charge.list` | `GET /v1/org/payments/charges` | `payments.charge.read` | session | organization |  | read | none |  | Cobranças da clínica |
+| `payments.charge.refresh` | `POST /v1/org/payments/charges/{chargeId}/refresh` | `payments.charge.read` | session | organization |  | propose | mutation |  | Consultar o provedor e atualizar a cobrança |
+| `payments.charge.refund` | `POST /v1/org/payments/charges/{chargeId}/refunds` | `payments.charge.refund` | session | organization | yes | propose | mutation |  | Estornar um pagamento (total ou parcial) |
+| `payments.dispute.list` | `GET /v1/org/payments/disputes` | `payments.dispute.read` | session | organization |  | read | none |  | Disputas e chargebacks da clínica |
+| `payments.dispute.respond` | `POST /v1/org/payments/disputes/{disputeId}/respond` | `payments.dispute.manage` | session | organization |  | propose | mutation |  | Responder a uma disputa (evidências enviadas ao provedor) |
+| `payments.payout.list` | `GET /v1/org/payments/payouts` | `payments.payout.read` | session | organization |  | read | none |  | Repasses recebidos pela clínica |
+
+## photos
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `patients.photos.archive` | `POST /v1/patients/{patientId}/photos/{photoId}/archive` | `patients.photo.archive` | session | organization |  | never | mutation |  | Arquivar foto |
+| `patients.photos.compare` | `GET /v1/patients/{patientId}/photos/comparison` | `patients.photo.read` | session | organization |  | never | read |  | Comparação antes e depois |
+| `patients.photos.create` | `POST /v1/patients/{patientId}/photos` | `patients.photo.create` | session | organization |  | never | mutation |  | Registrar foto padronizada |
+| `patients.photos.list` | `GET /v1/patients/{patientId}/photos` | `patients.photo.read` | session | organization |  | never | read |  | Fotos do paciente |
+
 ## public
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
 |---|---|---|---|---|---|---|---|---|---|
 | `promo.link.open` | `POST /v1/public/promo-links/{slug}/open` | — | public | none |  | never | none |  | Abrir um link promocional |
+| `public.country.list` | `GET /v1/public/countries` | — | public | none |  | never | none |  | Países e onde a plataforma já está disponível |
+| `public.payment_link.get` | `GET /v1/public/pay/{token}` | — | public | none |  | never | none |  | Página pública de pagamento de uma cobrança |
+| `public.payment_link.refresh` | `POST /v1/public/pay/{token}/refresh` | — | public | none |  | never | none |  | Atualizar o estado do pagamento (o pagador acabou de pagar) |
+
+## records
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `records.amend` | `POST /v1/records/{recordId}/amendments` | `clinical.record.amend` | session | organization |  | propose | mutation |  | Adicionar adendo ao prontuário |
+| `records.by_patient` | `GET /v1/patients/{patientId}/records` | `clinical.record.read` | session | organization |  | read | read |  | Prontuários do paciente |
+| `records.create` | `POST /v1/records` | `clinical.record.write` | session | clinic |  | propose | mutation |  | Salvar prontuário da sessão |
+| `records.get` | `GET /v1/records/{recordId}` | `clinical.record.read` | session | organization |  | read | read |  | Prontuário |
+| `records.sign` | `POST /v1/records/{recordId}/sign` | `clinical.record.sign` | session | organization | yes | never | mutation |  | Assinar prontuário |
+| `records.update` | `PATCH /v1/records/{recordId}` | `clinical.record.write` | session | organization |  | propose | mutation |  | Editar rascunho de prontuário |
 
 ## spend
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
 |---|---|---|---|---|---|---|---|---|---|
 | `spend.usage.get` | `GET /v1/org/spend` | `spend.usage.read` | session | organization |  | read | none |  | Consumo e gastos da organização |
+
+## stock
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `stock.locations.archive` | `POST /v1/stock/locations/{locationId}/archive` | `stock.location.manage` | session | clinic |  | never | mutation |  | Arquivar local de estoque |
+| `stock.locations.create` | `POST /v1/stock/locations` | `stock.location.manage` | session | clinic |  | propose | mutation |  | Criar local de estoque |
+| `stock.locations.list` | `GET /v1/stock/locations` | `stock.lot.read` | session | clinic |  | read | none |  | Locais de estoque |
+| `stock.lots.adjust` | `POST /v1/stock/lots/{lotId}/adjust` | `stock.lot.adjust` | session | clinic | yes | propose | mutation |  | Ajustar ou descartar estoque de um lote |
+| `stock.lots.get` | `GET /v1/stock/lots/{lotId}` | `stock.lot.read` | session | clinic |  | read | none |  | Lote e movimentações |
+| `stock.lots.list` | `GET /v1/clinics/{clinicId}/stock/lots` | `stock.lot.read` | session | clinic |  | read | none |  | Lotes em estoque |
+| `stock.lots.receive` | `POST /v1/stock/lots` | `stock.lot.receive` | session | clinic |  | propose | mutation |  | Receber mercadoria (lote) |
+| `stock.lots.search` | `GET /v1/stock/lots` | `stock.lot.read` | session | clinic |  | read | none |  | Lotes |
+| `stock.lots.status` | `POST /v1/stock/lots/{lotId}/status` | `stock.lot.adjust` | session | clinic | yes | propose | mutation |  | Bloquear ou liberar um lote (quarentena, recall) |
+| `stock.lots.transfer` | `POST /v1/stock/lots/{lotId}/transfer` | `stock.lot.adjust` | session | clinic | yes | propose | mutation |  | Transferir estoque para outra unidade |
+| `stock.products.create` | `POST /v1/products` | `stock.product.manage` | session | organization |  | propose | mutation |  | Cadastrar produto |
+| `stock.products.list` | `GET /v1/products` | `stock.product.read` | session | organization |  | read | none |  | Produtos |
+| `stock.products.update` | `PATCH /v1/products/{productId}` | `stock.product.manage` | session | organization |  | propose | mutation |  | Editar produto |
 
 ## team
 

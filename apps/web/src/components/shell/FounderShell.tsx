@@ -56,7 +56,7 @@ export function FounderShell({ children }: { children: ReactNode }) {
               {/* Build 3B · 3D engine and licensed packs */}
               {p('platform.face_engine.read') && <SideNavItem icon={<NamedIcon name="Cube" />} label={t('face3d.founder.nav')} href="/founder/motor-3d" active={active('/founder/motor-3d')} />}
               {p('platform.audit.read') && <SideNavItem icon={<NamedIcon name="ClipboardText" />} label={t('shell.founder.audit')} href="/founder/auditoria" active={active('/founder/auditoria')} />}
-              <SideNavItem icon={<NamedIcon name="Globe" />} label={t('shell.founder.countries')} href="/founder/paises" active={active('/founder/paises')} aside={soon} />
+              {p('platform.country.read') && <SideNavItem icon={<NamedIcon name="Globe" />} label={t('shell.founder.countries')} href="/founder/paises" active={active('/founder/paises')} />}
             </SideNavSection>
           </SideNav>
         </Theme>

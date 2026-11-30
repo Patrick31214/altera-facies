@@ -120,7 +120,9 @@ export class SpendGuard {
       select id, unit_price_cents, unit_cost_cents, per_quantity, currency from usage_prices
       where meter_key = ${usage.meter} and deleted_at is null
         and effective_from <= now() and (effective_until is null or effective_until > now())
-      order by effective_from desc limit 1`);
+        -- Build 4: the organization's country price first, then the default price.
+        and (country_code is null or country_code = (select country_code from organizations where id = ${usage.orgId}::uuid))
+      order by (country_code is not null) desc, effective_from desc limit 1`);
     const p = price.rows[0];
     const amount = p ? usageAmount(usage.quantity, Number(p.unit_price_cents), Number(p.per_quantity)) : 0;
     const cost = p ? usageAmount(usage.quantity, Number(p.unit_cost_cents), Number(p.per_quantity)) : 0;
