@@ -6,7 +6,7 @@ import { DEV, expect, signIn, test } from './fixtures';
  */
 test.use({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true });
 
-const PAGES = ['/inicio', '/agenda', '/pacientes', '/mensagens', '/estoque', '/equipe', '/conta', '/conta/notificacoes'];
+const PAGES = ['/inicio', '/agenda', '/pacientes', '/mensagens', '/estoque', '/equipe', '/conta', '/conta/notificacoes', '/voz', '/emergencia', '/cuidados'];
 
 test('clinic pages never scroll sideways on a 360 px phone', async ({ page }) => {
   await signIn(page, DEV.owner);

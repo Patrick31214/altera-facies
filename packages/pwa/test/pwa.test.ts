@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import { buildManifest, notificationUrl, parsePushPayload, pushReadiness, urlBase64ToUint8Array, isIos, type BrowserEnv } from '../src/index';
 import { flushOutbox, listOutbox, queueRequest, sendOrQueue } from '../src/outbox';
+import { openOutbox, outboxAll, outboxDelete } from '../src/outbox-core';
+
+async function clearOutbox(): Promise<void> {
+  const db = await openOutbox();
+  for (const e of await outboxAll(db)) await outboxDelete(db, e.id);
+  db.close();
+}
 
 const env = (o: Partial<BrowserEnv>): BrowserEnv => ({ userAgent: 'Mozilla/5.0 (Linux; Android 14) Chrome/130 Mobile', maxTouchPoints: 5, standalone: false, hasServiceWorker: true, hasPush: true, hasNotification: true, ...o });
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Version/18.1 Mobile/15E148 Safari/604.1';
@@ -67,6 +74,44 @@ describe('outbox (offline actions)', () => {
     expect(await flushOutbox(busy as unknown as typeof fetch)).toMatchObject({ sent: 0, failed: 0 });
     expect((await listOutbox()).find((e) => e.url === '/v1/fourth')?.state).toBe('pending');
   });
+  it('keeps an entry pending while the server is still processing the same request (idempotency_in_progress)', async () => {
+    await clearOutbox();
+    await queueRequest({ method: 'POST', url: '/v1/busy', headers: {}, body: {}, label: 'Busy' });
+    const inProgress = vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: { code: 'idempotency_in_progress' } }), { status: 409 }));
+    expect(await flushOutbox(inProgress as unknown as typeof fetch)).toEqual({ sent: 0, failed: 0, remaining: 1 });
+    expect((await listOutbox())[0]).toMatchObject({ state: 'pending', lastError: 'idempotency_in_progress' });
+    await clearOutbox();
+  });
+
+  it('runs one replay at a time across the page and the service worker, sending each entry once', async () => {
+    await clearOutbox();
+    for (const n of [1, 2, 3]) await queueRequest({ method: 'POST', url: `/v1/e${n}`, headers: {}, body: {}, label: `E${n}` });
+    // A minimal Web Locks implementation (exclusive, FIFO), as browsers and service workers provide.
+    let chain = Promise.resolve();
+    const locks = {
+      request: (_name: string, fn: () => Promise<unknown>) => {
+        const run = chain.then(fn);
+        chain = run.then(() => undefined, () => undefined);
+        return run;
+      },
+    };
+    vi.stubGlobal('navigator', Object.assign(Object.create(navigator) as Navigator, { locks }));
+    try {
+      const sent: string[] = [];
+      const slow = vi.fn(async (url: string) => {
+        sent.push(url);
+        await new Promise((r) => setTimeout(r, 5));
+        return new Response('{}', { status: 201 });
+      });
+      const [a, b] = await Promise.all([flushOutbox(slow as unknown as typeof fetch), flushOutbox(slow as unknown as typeof fetch)]);
+      expect(sent).toEqual(['/v1/e1', '/v1/e2', '/v1/e3']);
+      expect(a.sent + b.sent).toBe(3);
+      expect(await listOutbox()).toEqual([]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('sends directly when online', async () => {
     const ok = vi.fn().mockResolvedValue(new Response('{"id":"x"}', { status: 201 }));
     expect(await sendOrQueue({ method: 'POST', url: '/v1/x', headers: {}, body: {}, label: 'x' }, ok as unknown as typeof fetch)).toEqual({ status: 'sent', response: { id: 'x' } });

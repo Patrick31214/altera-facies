@@ -165,6 +165,9 @@ services:
       MAIL_TRANSPORT: smtp
       SMTP_URL: ${SMTP_URL}
       MAIL_FROM: ${MAIL_FROM}
+      # Build 2 · Voice Clinic: the speech service (HMAC with its own key)
+      SPEECH_URL: http://speech:8090
+      SPEECH_HMAC_KEY: ${SPEECH_HMAC_KEY}
     depends_on:
       migrate: { condition: service_completed_successfully }
       valkey: { condition: service_healthy }

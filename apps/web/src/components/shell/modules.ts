@@ -24,6 +24,9 @@ export const CLINIC_MODULES: readonly ModuleEntry[] = [
   { slug: 'estoque', label: 'shell.nav.stock', icon: 'Package', built: false },
   { slug: 'financeiro', label: 'shell.nav.finance', icon: 'Wallet', built: false },
   { slug: 'marketing', label: 'shell.nav.marketing', icon: 'Megaphone', built: false },
+  // Build 2 · Voice Clinic (screen 8) and Emergency Assist (screen 9)
+  { slug: 'voz', label: 'shell.nav.voice', icon: 'Microphone', built: true },
+  { slug: 'emergencia', label: 'shell.nav.emergency', icon: 'FirstAid', built: true },
 ];
 
 /** Pages of later builds that are reachable but not built yet. */

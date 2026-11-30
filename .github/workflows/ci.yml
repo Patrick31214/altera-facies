@@ -175,6 +175,9 @@ jobs:
       WHATSAPP_WABA_ID: waba-platform
       WHATSAPP_ACCESS_TOKEN: e2e-platform-token
       WHATSAPP_DISPLAY_PHONE_NUMBER: '+55 11 3000-0000'
+      # Build 2: Voice Clinic — b2-voice.spec.ts serves a fake, signature-checking speech service here
+      SPEECH_URL: http://127.0.0.1:3007
+      SPEECH_HMAC_KEY: e2e-speech-hmac-key-at-least-32-characters
       DATABASE_ADMIN_URL: postgres://postgres:postgres@127.0.0.1:5432/altera
       DATABASE_APP_USER: af_api
       DATABASE_APP_PASSWORD: af_api_ci
