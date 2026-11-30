@@ -755,11 +755,9 @@ export const updatePartnerLink = defineAction({
   handler: async (ctx, input) => {
     const [l] = await ctx.tx.select().from(partnerLinks).where(and(eq(partnerLinks.id, input.linkId), isNull(partnerLinks.deletedAt)));
     if (!l) throw new AppError('not_found', { details: { resource: 'partner_link' } });
-    const [row] = await ctx.tx
-      .update(partnerLinks)
-      .set({ ...(input.status ? { status: input.status } : {}), ...(input.label !== undefined ? { label: input.label } : {}) })
-      .where(eq(partnerLinks.id, l.id))
-      .returning();
+    const patch = { ...(input.status ? { status: input.status } : {}), ...(input.label !== undefined ? { label: input.label } : {}) };
+    // An empty edit changes nothing (and must not reach the database as an empty UPDATE).
+    const [row] = Object.keys(patch).length ? await ctx.tx.update(partnerLinks).set(patch).where(eq(partnerLinks.id, l.id)).returning() : [l];
     const out = linkOut(ctx, row!);
     await ctx.audit({ action: 'platform.partner.link_update', targetType: 'partner_link', targetId: l.id, before: linkOut(ctx, l), after: out });
     return out;

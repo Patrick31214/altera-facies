@@ -205,10 +205,11 @@ export async function attributeSubscription(tx: Tx, services: Services, e: Subsc
   await tx.insert(partnerAttributions).values({ ...base, status: 'active' });
   await tx.update(partnerLinks).set({ signupsCount: sql`${partnerLinks.signupsCount} + 1` }).where(eq(partnerLinks.id, link.id));
   const [org] = await tx.select({ name: organizations.name }).from(organizations).where(eq(organizations.id, e.organizationId));
+  const who = org ? { pt: org.name, en: org.name, es: org.name } : { pt: 'Uma clínica', en: 'A clinic', es: 'Una clínica' };
   await notifyPartner(tx, services, partner, {
     kind: 'referral.signup',
     title: L('Nova clínica indicada por você', 'A new clinic referred by you', 'Nueva clínica referida por usted'),
-    body: L(`${org?.name ?? 'Uma clínica'} entrou com o seu código ${link.code}.`, `${org?.name ?? 'A clinic'} joined with your code ${link.code}.`, `${org?.name ?? 'Una clínica'} entró con su código ${link.code}.`),
+    body: L(`${who.pt} entrou com o seu código ${link.code}.`, `${who.en} joined with your code ${link.code}.`, `${who.es} entró con su código ${link.code}.`),
     link: `/parceiro?aba=indicacoes`,
     dedupeKey: `referral:${base.id}`,
   });
@@ -240,7 +241,7 @@ export async function accrueInvoice(tx: Tx, services: Services, e: InvoiceEvent)
   if (!rule) return null;
   const sales = await tx.execute<{ n: number }>(sql`
     select count(*)::int as n from partner_attributions where partner_id = ${partner.id} and status = 'active' and first_paid_at is not null and deleted_at is null`);
-  const result = commissionFor(toRule(rule), { amountCents: e.amountCents, currency: e.currency, periodStart: e.periodStart, sequence: e.sequence }, { sales: Number(sales.rows[0]?.n ?? 0), firstPaidAt: firstPaid });
+  const result = commissionFor(toRule(rule), { amountCents: e.amountCents, currency: e.currency, periodStart: e.periodStart, sequence: e.sequence }, { sales: Number(sales.rows[0]!.n), firstPaidAt: firstPaid });
   if (!result) return null;
   const program = await loadProgram(tx);
   const entryId = newId();
@@ -278,7 +279,7 @@ export async function reverseInvoice(tx: Tx, _services: Services, e: InvoiceRefu
   for (const a of accruals) {
     const reversed = await tx.execute<{ n: number }>(sql`
       select coalesce(-sum(amount_cents), 0)::bigint as n from commission_entries where partner_id = ${a.partnerId} and invoice_id = ${e.invoiceId} and kind = 'reversal'`);
-    const amount = reversalFor(a.amountCents, a.baseCents ?? 0, e.refundedCents, Number(reversed.rows[0]?.n ?? 0));
+    const amount = reversalFor(a.amountCents, a.baseCents ?? 0, e.refundedCents, Number(reversed.rows[0]!.n));
     if (amount <= 0) continue;
     const inserted = await tx
       .insert(commissionEntries)
