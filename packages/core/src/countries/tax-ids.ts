@@ -24,7 +24,7 @@ export interface TaxIdType {
   readonly checksum: boolean;
 }
 
-type Spec = readonly [key: string, entity: TaxIdEntity, abbreviation?: string];
+type Spec = readonly [key: string, entity: TaxIdEntity, abbreviation: string];
 
 /** Tax identifiers only: passports, bank codes, health and social-security numbers are excluded on purpose. */
 const SPECS: Record<string, readonly Spec[]> = {
@@ -154,9 +154,9 @@ function typesFor(code: string): TaxIdType[] {
   const specs = SPECS[c] ?? [];
   const out: TaxIdType[] = [];
   for (const [key, entity, abbreviation] of specs) {
-    const v = lib[c]?.[key];
-    if (!v) continue;
-    out.push({ id: `${c.toLowerCase()}.${key}`, country: c, abbreviation: abbreviation ?? key.toUpperCase(), name: v.name, entity, checksum: true });
+    // Every curated key exists in stdnum (a unit test checks each one).
+    const v = lib[c]![key]!;
+    out.push({ id: `${c.toLowerCase()}.${key}`, country: c, abbreviation, name: v.name, entity, checksum: true });
   }
   out.push({ id: `${c.toLowerCase()}.${GENERIC_TAX_ID}`, country: c, abbreviation: 'Tax ID', name: 'Tax identification number', entity: 'any', checksum: false });
   return out;
@@ -199,9 +199,8 @@ export function normalizeTaxId(typeId: string, value: string): string | null {
     if (!GENERIC_RE.test(input)) return null;
     return input.replace(/[\s./-]/g, '');
   }
-  const key = type.id.slice(3);
-  const v = lib[type.country]?.[key];
-  if (!v) return null;
+  // Checksum types exist only for validators stdnum has (see typesFor).
+  const v = lib[type.country]![type.id.slice(3)]!;
   try {
     const r = v.validate(input);
     return r.isValid ? (r.compact ?? input).toUpperCase() : null;
@@ -216,9 +215,8 @@ export function formatTaxId(typeId: string, normalized: string): string {
   if (typeId === 'br.cpf') return formatCpf(normalized);
   const type = taxIdType(typeId);
   if (!type?.checksum) return normalized;
-  const v = lib[type.country]?.[type.id.slice(3)];
   try {
-    return v ? v.format(normalized) : normalized;
+    return lib[type.country]![type.id.slice(3)]!.format(normalized);
   } catch {
     return normalized;
   }

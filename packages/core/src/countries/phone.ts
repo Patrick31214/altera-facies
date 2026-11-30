@@ -46,11 +46,8 @@ export function phoneCountry(e164: string): string | null {
 export function examplePhone(countryCode: string): string | null {
   const c = countryCode.toUpperCase();
   if (c === 'BR') return '(11) 91234-5678';
-  try {
-    return getExampleNumber(c as CountryCode, examples)?.formatNational() ?? null;
-  } catch {
-    return null;
-  }
+  // libphonenumber answers undefined (never throws) for countries without an example.
+  return getExampleNumber(c as CountryCode, examples)?.formatNational() ?? null;
 }
 
 /** Zod schema that normalizes to E.164 in the context country. */

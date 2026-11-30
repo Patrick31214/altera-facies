@@ -155,7 +155,6 @@ export function parseMoney(input: string, currency: string = 'BRL'): number | nu
   const m = digits > 0 ? new RegExp(`^(.*?)[.,](\\d{1,${digits}})$`).exec(body) : null;
   const intPart = (m ? m[1] : body)!.replace(/[.,]/g, '');
   const fracPart = m ? m[2]!.padEnd(digits, '0') : '0'.repeat(digits);
-  if (!/^\d*$/.test(intPart)) return null;
   const minor = Number(intPart || '0') * 10 ** digits + Number(fracPart || '0');
   if (!Number.isSafeInteger(minor)) return null;
   return negative ? -minor : minor;

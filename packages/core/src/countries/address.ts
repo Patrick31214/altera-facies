@@ -63,7 +63,7 @@ export function addressLayout(code: string): AddressLayoutField[][] {
   return lines;
 }
 
-function labelKindOf(field: AddressField, a: ReturnType<typeof country>['address']): string {
+function labelKindOf(field: Exclude<AddressField, 'line1' | 'line2'>, a: ReturnType<typeof country>['address']): string {
   switch (field) {
     case 'district':
       return a.districtLabel;
@@ -75,9 +75,6 @@ function labelKindOf(field: AddressField, a: ReturnType<typeof country>['address
       return a.postalCodeLabel;
     case 'sortingCode':
       return 'cedex';
-    case 'line1':
-    case 'line2':
-      return 'street';
   }
 }
 
@@ -101,7 +98,7 @@ export interface AddressCheck {
 export function checkAddress(code: string, input: Partial<Address>, options: { partial?: boolean } = {}): AddressCheck {
   const c = country(code);
   const errors: Partial<Record<AddressField, string>> = {};
-  const used = new Set(c.address.format.match(/%([A-Z])/g)?.map((t) => t.slice(1)) ?? []);
+  const used = new Set(Array.from(c.address.format.matchAll(/%([A-Z])/g), (m) => m[1]));
   let postal = clean(input.postalCode);
   if (postal) postal = postal.toUpperCase();
   let region = clean(input.region);
@@ -126,8 +123,9 @@ export function checkAddress(code: string, input: Partial<Address>, options: { p
     sortingCode: used.has('X') ? clean(input.sortingCode) : null,
   };
   if (!options.partial) {
+    // Required tokens are always address tokens (A, D, C, S, Z, X) in the metadata.
     for (const token of c.address.required) {
-      for (const field of TOKEN_FIELDS[token] ?? []) {
+      for (const field of TOKEN_FIELDS[token]!) {
         if (field === 'line2') continue;
         if (!address[field] && !errors[field]) errors[field] = 'validation.required';
       }
