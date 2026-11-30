@@ -101,5 +101,28 @@
   "region.chin": "Chin",
   "region.jaw": "Jaw",
 
-  "measure.profile_not_visible": "Nasolabial angle unavailable: a profile view is missing."
+  "measure.profile_not_visible": "Nasolabial angle unavailable: a profile view is missing.",
+
+  "face_region.forehead": "Forehead",
+  "face_region.glabella": "Glabella",
+  "face_region.temple_left": "Left temple",
+  "face_region.temple_right": "Right temple",
+  "face_region.brow_left": "Left brow",
+  "face_region.brow_right": "Right brow",
+  "face_region.periorbital_left": "Left periorbital area",
+  "face_region.periorbital_right": "Right periorbital area",
+  "face_region.nose": "Nose",
+  "face_region.cheek_left": "Left cheek (malar)",
+  "face_region.cheek_right": "Right cheek (malar)",
+  "face_region.nasolabial_left": "Left nasolabial fold",
+  "face_region.nasolabial_right": "Right nasolabial fold",
+  "face_region.upper_lip": "Upper lip",
+  "face_region.lower_lip": "Lower lip",
+  "face_region.perioral": "Perioral area",
+  "face_region.chin": "Chin",
+  "face_region.jawline_left": "Left jawline",
+  "face_region.jawline_right": "Right jawline",
+  "face_region.submental": "Submental area",
+  "face_region.neck": "Neck",
+  "face_region.scalp_ears": "Scalp and ears"
 }

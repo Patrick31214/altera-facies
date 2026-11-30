@@ -101,5 +101,28 @@
   "region.chin": "Mento",
   "region.jaw": "Mandíbula",
 
-  "measure.profile_not_visible": "Ângulo nasolabial indisponível: falta uma vista de perfil."
+  "measure.profile_not_visible": "Ângulo nasolabial indisponível: falta uma vista de perfil.",
+
+  "face_region.forehead": "Testa",
+  "face_region.glabella": "Glabela",
+  "face_region.temple_left": "Têmpora esquerda",
+  "face_region.temple_right": "Têmpora direita",
+  "face_region.brow_left": "Sobrancelha esquerda",
+  "face_region.brow_right": "Sobrancelha direita",
+  "face_region.periorbital_left": "Região periorbital esquerda",
+  "face_region.periorbital_right": "Região periorbital direita",
+  "face_region.nose": "Nariz",
+  "face_region.cheek_left": "Malar esquerdo",
+  "face_region.cheek_right": "Malar direito",
+  "face_region.nasolabial_left": "Sulco nasogeniano esquerdo",
+  "face_region.nasolabial_right": "Sulco nasogeniano direito",
+  "face_region.upper_lip": "Lábio superior",
+  "face_region.lower_lip": "Lábio inferior",
+  "face_region.perioral": "Região perioral",
+  "face_region.chin": "Mento",
+  "face_region.jawline_left": "Contorno mandibular esquerdo",
+  "face_region.jawline_right": "Contorno mandibular direito",
+  "face_region.submental": "Região submentual",
+  "face_region.neck": "Pescoço",
+  "face_region.scalp_ears": "Couro cabeludo e orelhas"
 }

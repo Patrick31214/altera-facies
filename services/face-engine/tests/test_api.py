@@ -237,7 +237,15 @@ def test_photo_job_end_to_end(client: TestClient, photos) -> None:
     assert res.status_code == 200
     body = res.json()
     names = {f["name"] for f in body["files"]}
-    assert {"head.glb", "model_params.json", "landmarks.json", "measurements.json", "quality.json"} <= names
+    assert {
+        "head.glb",
+        "model_params.json",
+        "landmarks.json",
+        "measurements.json",
+        "quality.json",
+        "regions.json",
+        "regions.u8",
+    } <= names
     assert body["result"]["fidelity"] == "estimated"
     assert body["result"]["quality"]["processingMs"] > 0
     glb = get(client, f"/v1/reconstructions/{job['jobId']}/files/head.glb")

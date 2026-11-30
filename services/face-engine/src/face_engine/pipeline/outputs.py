@@ -14,7 +14,9 @@ from face_engine.anatomy.pack import AnatomyPack, layer_statuses
 from face_engine.anatomy.warp import warp_pack
 from face_engine.export.gltf import build_glb, head_lods
 from face_engine.geometry.camera import Intrinsics, Pose
+from face_engine.i18n import SUPPORTED_LOCALES, t
 from face_engine.landmarks.canonical import N_MESH
+from face_engine.landmarks.regions import FACE_REGIONS, REGIONS_VERSION
 from face_engine.measure.hairline import SurfacePoint
 from face_engine.measure.report import measure, named_landmarks
 from face_engine.morphable.assets import ModelAssets
@@ -38,6 +40,8 @@ FILE_ASYMMETRY = "asymmetry.f32"
 FILE_DISPLACEMENT = "displacement.png"
 FILE_OFFSETS = "vertex_offsets.f32"
 FILE_ANATOMY_PREFIX = "anatomy/"
+FILE_REGIONS = "regions.json"
+FILE_REGION_MAP = "regions.u8"
 
 
 ProgressFn = Callable[[str, float], None]
@@ -100,6 +104,22 @@ def _png16(img: Arr) -> bytes:
     return buf.getvalue()
 
 
+def regions_document() -> bytes:
+    """`regions.json`: the facial region ids, their labels and the per-vertex map file."""
+    return dumps(
+        {
+            "version": REGIONS_VERSION,
+            "regions": [
+                {"id": rid, "label": {loc: t(f"face_region.{rid}", loc) for loc in SUPPORTED_LOCALES}}
+                for rid in FACE_REGIONS
+            ],
+            "vertexRegion": FILE_REGION_MAP,
+            "none": 255,
+            "sides": "left and right are the subject's own sides",
+        }
+    )
+
+
 def finalize(
     assets: ModelAssets,
     head: HeadResult,
@@ -160,6 +180,9 @@ def finalize(
         files[FILE_OFFSETS] = np.asarray(head.vertex_offsets, dtype="<f4").tobytes()
         params["vertexOffsets"] = {"file": FILE_OFFSETS, "dtype": "float32", "shape": [model.n_vertices, 3]}
     files[FILE_PARAMS] = dumps(params)
+
+    files[FILE_REGIONS] = regions_document()
+    files[FILE_REGION_MAP] = np.ascontiguousarray(assets.face_regions, dtype=np.uint8).tobytes()
 
     lm = assets.landmarks(head.vertices)
     files[FILE_LANDMARKS] = dumps(

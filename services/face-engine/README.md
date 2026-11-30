@@ -114,6 +114,7 @@ identical request (for example a status poll) within the same second; poll every
 | `landmarks.json` | Named anatomical points (`NAMED` in `landmarks/canonical.py`, plus the detected `trichion`) and the 468 MediaPipe points on the head, in metres. |
 | `measurements.json` | See below. |
 | `asymmetry.f32` | Per-vertex asymmetry (mm, float32, NaN outside the face). |
+| `regions.json`, `regions.u8` | Facial regions (every source): `{"version": 1, "regions": [{"id", "label": {"pt-BR", "en", "es"}}], "vertexRegion": "regions.u8"}` and one uint8 per model vertex (index into `regions`, 255 = none: the eyeballs). Ids, in index order: `forehead`, `glabella`, `temple_left/right`, `brow_left/right`, `periorbital_left/right`, `nose`, `cheek_left/right` (malar), `nasolabial_left/right`, `upper_lip`, `lower_lip`, `perioral`, `chin`, `jawline_left/right`, `submental`, `neck`, `scalp_ears` (the rest). Left/right are the subject's own sides. Same map for every head of the model (computed once per model; used for per-region volume change between sessions and heat maps). |
 | `quality.json` | Gate results per photo with pt-BR reasons and metrics, fit residuals, texture coverage, scan fusion and registration statistics, measured accuracy, processing time. |
 | `anatomy/<layer>.glb`, `anatomy/anchors.json` | Only when a licensed pack is installed: each layer warped to the head, flagged `estimated` with the label key `label.anatomy_estimated`; anchors with surface point and depth. |
 
@@ -168,6 +169,11 @@ measured head pose.
 **Landmark embedding.** No third-party FLAME landmark embedding is used: the Apache-2.0 MediaPipe canonical face is
 registered to the model template (similarity ICP, then non-rigid ICP) once per model and each landmark is stored as
 a (triangle, barycentric) point valid for every shape.
+
+**Facial regions.** Every template skin vertex gets coordinates in the frame of the MediaPipe canonical face
+(through the registered canonical mesh inside the face, through the inverse similarity elsewhere); fixed rules
+anchored on canonical landmarks (canthi, brows, alae, lip contours, the face oval and the mandible line) assign one
+of the 22 regions, then a two-pass one-ring majority filter removes isolated vertices (`landmarks/regions.py`).
 
 **Anatomy warp.** Each layer point is embedded on the template skin (closest triangle, barycentrics, signed normal
 offset). On the patient it follows that triangle; within 6 mm of the skin it keeps its depth exactly (scaled with

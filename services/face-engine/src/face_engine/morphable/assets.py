@@ -12,9 +12,10 @@ from scipy.spatial import cKDTree
 from face_engine.geometry.mesh import MeshQuery, barycentric_interpolate
 from face_engine.landmarks.canonical import canonical_face
 from face_engine.landmarks.embedding import LandmarkEmbedding, build_landmark_embedding, skin_faces
+from face_engine.landmarks.regions import build_vertex_regions
 from face_engine.morphable.model import MorphableModel
 from face_engine.render.raster import rasterize
-from face_engine.types import F32, F64, I32, I64, Arr
+from face_engine.types import F32, F64, I32, I64, U8, Arr
 
 FACE_REGION_MAX_DISTANCE_M = 0.004
 
@@ -62,6 +63,8 @@ class ModelAssets:
     symmetric_vertex: I64
     """(V,) index of the mirror-image vertex."""
     skin_face_ids: I64
+    face_regions: U8
+    """(V,) index into `landmarks.regions.FACE_REGIONS` (255 = none): the `regions.u8` output."""
     _uv: dict[int, UVRaster] = field(default_factory=dict)
     _lock: threading.Lock = field(default_factory=threading.Lock)
 
@@ -139,6 +142,7 @@ def build_assets(model: MorphableModel) -> ModelAssets:
         vertex_region=region,
         symmetric_vertex=sym,
         skin_face_ids=tri_ids,
+        face_regions=build_vertex_regions(model, embedding, face_mask),
     )
 
 

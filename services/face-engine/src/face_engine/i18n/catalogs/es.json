@@ -101,5 +101,28 @@
   "region.chin": "Mentón",
   "region.jaw": "Mandíbula",
 
-  "measure.profile_not_visible": "Ángulo nasolabial no disponible: falta una vista de perfil."
+  "measure.profile_not_visible": "Ángulo nasolabial no disponible: falta una vista de perfil.",
+
+  "face_region.forehead": "Frente",
+  "face_region.glabella": "Glabela",
+  "face_region.temple_left": "Sien izquierda",
+  "face_region.temple_right": "Sien derecha",
+  "face_region.brow_left": "Ceja izquierda",
+  "face_region.brow_right": "Ceja derecha",
+  "face_region.periorbital_left": "Zona periorbitaria izquierda",
+  "face_region.periorbital_right": "Zona periorbitaria derecha",
+  "face_region.nose": "Nariz",
+  "face_region.cheek_left": "Pómulo izquierdo",
+  "face_region.cheek_right": "Pómulo derecho",
+  "face_region.nasolabial_left": "Surco nasogeniano izquierdo",
+  "face_region.nasolabial_right": "Surco nasogeniano derecho",
+  "face_region.upper_lip": "Labio superior",
+  "face_region.lower_lip": "Labio inferior",
+  "face_region.perioral": "Zona perioral",
+  "face_region.chin": "Mentón",
+  "face_region.jawline_left": "Contorno mandibular izquierdo",
+  "face_region.jawline_right": "Contorno mandibular derecho",
+  "face_region.submental": "Zona submentoniana",
+  "face_region.neck": "Cuello",
+  "face_region.scalp_ears": "Cuero cabelludo y orejas"
 }
