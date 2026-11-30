@@ -40,6 +40,8 @@ jobs:
         with: { node-version: '${{ env.NODE_VERSION }}', cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @af/web exec next typegen
+      # Build 4: the public site's route types (lint is type-aware)
+      - run: pnpm --filter @af/site exec next typegen
       - run: pnpm lint
       - run: pnpm typecheck
       - name: Generated docs and SDK are up to date
