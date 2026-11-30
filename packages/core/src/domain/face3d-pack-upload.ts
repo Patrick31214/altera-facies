@@ -100,7 +100,7 @@ export const putPackPart = defineAction({
   path: '/founder/face-packs/{packId}/parts/{partNumber}',
   summary: S('Enviar uma parte de um pacote licenciado', 'Upload one part of a licensed pack', 'Subir una parte de un paquete con licencia'),
   permission: 'platform.face_pack.manage',
-  audit: 'none',
+  audit: 'mutation',
   ai: 'never',
   successStatus: 200,
   rawBody: { maxBytes: PACK_PART_SIZE, headers: { sha256: 'X-Content-SHA256' } },
