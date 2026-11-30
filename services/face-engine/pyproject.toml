@@ -83,7 +83,7 @@ plugins = ["pydantic.mypy", "numpy.typing.mypy_plugin"]
 warn_unreachable = true
 
 [[tool.mypy.overrides]]
-module = ["scipy.*", "numba.*", "mediapipe.*", "skimage.*", "meshoptimizer.*", "pi_heif.*", "cupy.*", "prometheus_client.*"]
+module = ["scipy.*", "numba.*", "mediapipe.*", "skimage.*", "meshoptimizer.*", "pi_heif.*", "cupy.*", "prometheus_client.*", "assimp_py.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

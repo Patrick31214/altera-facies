@@ -70,6 +70,18 @@ class Landmark2D:
 
 
 @dataclass(frozen=True)
+class Landmark3D:
+    """3D landmark targets in the surface's space (asset conversion: lifted from renders or given by hand)."""
+
+    points: F64
+    """(468, 3) target positions; rows with weight 0 are ignored."""
+    weights: F64
+    """(468,) per-landmark weight in [0, 1]."""
+    sigma_m: float = 0.003
+    """Landmark noise scale in the coarse stage; the fine stage uses LANDMARK_FINE_SCALE times it."""
+
+
+@dataclass(frozen=True)
 class Registration:
     G: F64
     """4x4 model space -> fusion (face-anchor) space."""
@@ -117,12 +129,19 @@ def fit_to_surface(
     landmarks: Landmark2D | None,
     iterations: int = 30,
     beta0: F64 | None = None,
+    *,
+    data_mask: Arr | None = None,
+    landmarks3d: Landmark3D | None = None,
 ) -> tuple[F64, F64, F64, F64, float]:
-    """Returns (G, betas, psi, data mask, rms_mm)."""
+    """Returns (G, betas, psi, data mask, rms_mm).
+
+    `data_mask` selects the model vertices with surface data (default: the face region, as for TrueDepth);
+    `landmarks3d` adds 3D landmark targets (strong in the coarse stage, weak afterwards).
+    """
     model = assets.model
     nb = min(N_SHAPE_SCAN, model.n_shape)
     ne = min(N_EXPR_SCAN, model.n_expr)
-    ids = np.nonzero(assets.face_mask)[0]
+    ids = np.nonzero(assets.face_mask if data_mask is None else data_mask)[0]
     S = model.shapedirs[ids][:, :, :nb]
     E = model.exprdirs[ids][:, :, :ne]
     T0 = model.v_template[ids]
@@ -198,6 +217,30 @@ def fit_to_surface(
             Jl[:, :, nb + ne + 3 :] = dproj
             rows_r.append((res * rw[:, None]).reshape(-1))
             rows_J.append((Jl * rw[:, None, None]).reshape(-1, n_params))
+        if landmarks3d is not None:
+            Xl = barycentric_interpolate(
+                model.shaped(
+                    np.concatenate([beta, np.zeros(model.n_shape - nb)]),
+                    np.concatenate([psi, np.zeros(model.n_expr - ne)]),
+                ),
+                model.faces,
+                emb.face_index,
+                emb.bary,
+            )
+            Sl = (model.shapedirs[lm_tri][:, :, :, :nb] * emb.bary[:, :, None, None]).sum(axis=1)
+            El = (model.exprdirs[lm_tri][:, :, :, :ne] * emb.bary[:, :, None, None]).sum(axis=1)
+            sigma = landmarks3d.sigma_m * (1.0 if coarse else LANDMARK_FINE_SCALE)
+            RXl = Xl @ R.T
+            res3 = (RXl + t - landmarks3d.points) / sigma
+            norm3 = np.linalg.norm(res3, axis=1)
+            w3 = np.sqrt(landmarks3d.weights / (1.0 + (norm3 / (10.0 if coarse else 2.0)) ** 2))
+            J3 = np.zeros((len(Xl), 3, n_params))
+            J3[:, :, :nb] = np.einsum("ab,ibn->ian", R, Sl) / sigma
+            J3[:, :, nb : nb + ne] = np.einsum("ab,ibn->ian", R, El) / sigma
+            J3[:, :, nb + ne : nb + ne + 3] = -skew(RXl) / sigma
+            J3[:, :, nb + ne + 3 :] = np.eye(3)[None] / sigma
+            rows_r.append((res3 * w3[:, None]).reshape(-1))
+            rows_J.append((J3 * w3[:, None, None]).reshape(-1, n_params))
         prior_J = np.zeros((nb + ne + 3, n_params))
         prior_J[:nb, :nb] = np.eye(nb)
         prior_J[nb : nb + ne, nb : nb + ne] = np.eye(ne) * EXPR_PRIOR
@@ -249,11 +292,16 @@ def nonrigid_refine(
     surface_vertices: F64,
     surface_faces: I32,
     rounds: tuple[float, ...] = (8.0, 3.0, 1.2, 0.6),
+    *,
+    data_mask: Arr | None = None,
+    free_mask: Arr | None = None,
+    smooth_weight: F64 | None = None,
 ) -> tuple[F64, float, int]:
     """Per-vertex offsets (model space) pulling the face region onto the surface. Returns (offsets, rms, n).
 
-    Only the face region plus a margin of FREE_RING edges is free; the rest of the head keeps the model
-    surface (offset 0), which also anchors the smooth fall-off at the margin.
+    By default only the face region plus a margin of FREE_RING edges is free; the rest of the head keeps the model
+    surface (offset 0), which also anchors the smooth fall-off at the margin. Asset conversion passes the whole
+    skin as `data_mask` and `free_mask`, and a per-vertex Laplacian weight (`smooth_weight`, larger = stiffer).
     """
     model = assets.model
     Vn = model.n_vertices
@@ -262,15 +310,17 @@ def nonrigid_refine(
     query = MeshQuery(surface_vertices, surface_faces)
     s_normals = vertex_normals(surface_vertices, surface_faces)
     skin = ~model.eyeball_mask
-    free = _k_ring(Vn, model.faces, assets.face_mask, FREE_RING) & skin
+    free = (_k_ring(Vn, model.faces, assets.face_mask, FREE_RING) if free_mask is None else free_mask) & skin
     free_ids = np.nonzero(free)[0]
     local = np.full(Vn, -1, dtype=np.int64)
     local[free_ids] = np.arange(len(free_ids))
     nf = len(free_ids)
     L = uniform_laplacian(Vn, model.faces)
-    LtL = (L.T @ L).tocsr()[free_ids][:, free_ids]
+    LtL = (L.T @ L if smooth_weight is None else L.T @ sp.diags(smooth_weight) @ L).tocsr()[free_ids][
+        :, free_ids
+    ]
     LtL3 = sp.kron(LtL, sp.eye(3), format="csr")
-    data_ids = np.nonzero(assets.face_mask)[0]
+    data_ids = np.nonzero(assets.face_mask if data_mask is None else data_mask)[0]
     D = np.zeros((Vn, 3))  # fusion-space offsets
     base = base_vertices_model @ R.T + t
     rms = float("nan")

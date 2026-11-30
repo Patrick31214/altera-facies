@@ -165,6 +165,50 @@ def _cmd_ar_pack(args: argparse.Namespace) -> int:
     return 0
 
 
+def _converter_assets() -> object:
+    from face_engine.config import ModelSettings  # noqa: PLC0415
+    from face_engine.morphable.assets import assets_for  # noqa: PLC0415
+    from face_engine.runtime import load_model  # noqa: PLC0415
+
+    return assets_for(load_model(ModelSettings()))
+
+
+def _conversion_failed(exc: Exception, locale: str) -> int:
+    from face_engine.convert.scene import SceneError  # noqa: PLC0415
+    from face_engine.i18n import t  # noqa: PLC0415
+
+    assert isinstance(exc, SceneError)
+    print(f"{exc.code}: {t(f'convert.{exc.code}', locale, **exc.params)}", file=sys.stderr)
+    return 2
+
+
+def _cmd_convert_head(args: argparse.Namespace) -> int:
+    from face_engine.convert.head import convert_head  # noqa: PLC0415
+    from face_engine.convert.scene import SceneError  # noqa: PLC0415
+    from face_engine.morphable.assets import ModelAssets  # noqa: PLC0415
+
+    assets = _converter_assets()
+    assert isinstance(assets, ModelAssets)
+    try:
+        report = convert_head(
+            Path(args.input),
+            args.id,
+            Path(args.licence),
+            Path(args.output),
+            assets=assets,
+            zip_path=Path(args.zip) if args.zip else None,
+            scale=args.scale,
+            landmarks=Path(args.landmarks) if args.landmarks else None,
+            texture_size=args.texture_size,
+            normal_map=args.normal_map,
+        )
+    except SceneError as exc:
+        return _conversion_failed(exc, args.locale)
+    summary = {k: report[k] for k in ("headId", "placement", "landmarks", "fit", "residuals", "texture")}
+    print(json.dumps(summary, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="face-engine")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -198,6 +242,21 @@ def main(argv: list[str] | None = None) -> int:
         "--size", type=int, help="texture size (power of two; default FACE_ENGINE_AR_TEXTURE_SIZE)"
     )
     p.set_defaults(func=_cmd_ar_pack)
+    p = sub.add_parser(
+        "convert-head",
+        help="convert a licensed textured head scan (OBJ, glTF/GLB, FBX) to an af-builtin-head v1",
+    )
+    p.add_argument("input", help="the head mesh (OBJ with its MTL and textures, glTF/GLB, or FBX)")
+    p.add_argument("--id", required=True, choices=("model_female", "model_male"))
+    p.add_argument("--licence", required=True, help="licence.json: id, commercialUse: true, attribution")
+    p.add_argument("--output", required=True, help="directory; the head is written to <output>/<id>/")
+    p.add_argument("--zip", help="also write the installable archive (PUT /v1/admin/builtin-heads/{id})")
+    p.add_argument("--scale", type=float, help="metres per file unit (default: detected)")
+    p.add_argument("--landmarks", help="manual 3D landmark correspondences (JSON) when detection fails")
+    p.add_argument("--texture-size", type=int, default=2048)
+    p.add_argument("--normal-map", action="store_true", help="also bake a tangent-space normal map")
+    p.add_argument("--locale", default="pt-BR", choices=("pt-BR", "en", "es"))
+    p.set_defaults(func=_cmd_convert_head)
     args = parser.parse_args(argv)
     result: int = args.func(args)
     return result

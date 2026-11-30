@@ -12,7 +12,7 @@ import numpy as np
 
 from face_engine.anatomy.pack import AnatomyPack, AnatomyPackIncompatibleError, layer_statuses, load_pack
 from face_engine.builtin.heads import BUILTIN_IDS, head_status, load_builtin, reconstruct_builtin
-from face_engine.config import ModelBackend, Settings
+from face_engine.config import ModelBackend, ModelSettings, Settings
 from face_engine.device import Device, detect_device
 from face_engine.i18n import t
 from face_engine.morphable.assets import ModelAssets, assets_for
@@ -94,7 +94,7 @@ class EngineContext:
         }
 
 
-def load_model(settings: Settings) -> MorphableModel:
+def load_model(settings: ModelSettings) -> MorphableModel:
     if settings.model_backend is ModelBackend.FLAME:
         return load_flame(
             settings.flame_model_path,

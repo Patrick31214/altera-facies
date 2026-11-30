@@ -204,14 +204,16 @@ def _cast_kernel(
             out_v[r] = best_v
 
 
-class RayCaster:
-    """Nearest ray hits against one fixed triangle mesh."""
+class TriangleGrid:
+    """Triangles binned into a uniform grid by their bounding boxes (CSR cell lists)."""
 
-    def __init__(self, vertices: F64, faces: I32 | I64) -> None:
+    def __init__(
+        self, vertices: F64, faces: I32 | I64, target_per_cell: float = TARGET_TRIANGLES_PER_CELL
+    ) -> None:
         V = np.ascontiguousarray(vertices, dtype=np.float64)
         F = np.ascontiguousarray(faces, dtype=np.int64)
         if F.ndim != 2 or F.shape[1] != 3 or len(F) == 0:
-            raise ValueError("RayCaster needs a non-empty triangle mesh")
+            raise ValueError("a non-empty triangle mesh is required")
         self.vertices = V
         self.faces = F
         tri = V[F]
@@ -223,7 +225,7 @@ class RayCaster:
         pad = ext * 1e-6 + 1e-9
         lo = lo - pad
         ext = ext + 2 * pad
-        cell = float(np.cbrt(np.prod(ext) * TARGET_TRIANGLES_PER_CELL / len(F)))
+        cell = float(np.cbrt(np.prod(ext) * target_per_cell / len(F)))
         dims = np.clip(np.ceil(ext / max(cell, 1e-12)), 1, MAX_GRID_DIM).astype(np.int64)
         cs = ext / dims
         lo_idx = np.clip(np.floor((tlo - lo) / cs), 0, dims - 1).astype(np.int64)
@@ -245,11 +247,25 @@ class RayCaster:
         np.cumsum(counts, out=start[1:])
         items = np.zeros(int(per_tri.sum()), dtype=np.int64)
         _fill_cells(lo_idx, hi_idx, dims, start, items)
-        self._lo = lo
-        self._cs = cs
-        self._dims = dims
-        self._start = start
-        self._items = items
+        self.lo = lo
+        self.cs = cs
+        self.dims = dims
+        self.start = start
+        self.items = items
+
+
+class RayCaster:
+    """Nearest ray hits against one fixed triangle mesh."""
+
+    def __init__(self, vertices: F64, faces: I32 | I64) -> None:
+        grid = TriangleGrid(vertices, faces)
+        self.vertices = grid.vertices
+        self.faces = grid.faces
+        self._lo = grid.lo
+        self._cs = grid.cs
+        self._dims = grid.dims
+        self._start = grid.start
+        self._items = grid.items
 
     def cast(self, origins: F64, directions: F64, t_max: float | F64, t_min: float | F64 = 0.0) -> RayHits:
         o = np.ascontiguousarray(origins, dtype=np.float64).reshape(-1, 3)
