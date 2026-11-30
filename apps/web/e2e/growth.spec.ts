@@ -37,11 +37,11 @@ test('the Founder edits and publishes the pre-launch page, then sees the waitlis
   await expect(page.getByRole('heading', { name: title, level: 3 })).toBeVisible();
 
   await page.getByRole('button', { name: 'Salvar rascunho' }).click();
-  await expect(page.getByText('Alterações salvas')).toBeVisible();
+  await expect(page.getByText('Alterações salvas', { exact: true })).toBeVisible();
   await expect(page.getByText(/^rascunho v\d+$/)).toBeVisible();
 
   await page.getByRole('button', { name: 'Publicar', exact: true }).click();
-  await expect(page.getByText('Página publicada')).toBeVisible();
+  await expect(page.getByText('Página publicada', { exact: true })).toBeVisible();
   await expect(page.getByText(/^publicado v\d+$/).first()).toBeVisible();
   await expect(page.getByRole('textbox', { name: /^Título( \(obrigatório\))?$/ }).first()).toHaveValue(title);
 
@@ -60,7 +60,7 @@ test('the Founder edits and publishes the pre-launch page, then sees the waitlis
 test('the Founder creates a lead and moves it to a booked demo', async () => {
   await page.goto('/founder/agentes');
   await expect(page.getByRole('heading', { name: 'Agentes e equipe', level: 1 })).toBeVisible();
-  await expect(page.getByText('Equipe Altera · hierarquia')).toBeVisible();
+  await expect(page.getByText('Equipe Altera · hierarquia', { exact: true }).first()).toBeVisible();
   await page.getByRole('link', { name: 'Leads' }).first().click();
   await expect(page).toHaveURL(/\/founder\/agentes\/leads$/);
 
@@ -72,7 +72,7 @@ test('the Founder creates a lead and moves it to a booked demo', async () => {
   await sheet.getByRole('textbox', { name: 'Clínica' }).fill(clinic);
   await sheet.getByRole('textbox', { name: 'País (sigla)' }).fill('BR');
   await sheet.getByRole('button', { name: 'Criar lead' }).click();
-  await expect(page.getByText('Alterações salvas')).toBeVisible();
+  await expect(page.getByText('Alterações salvas', { exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/founder\/agentes\/leads$/);
 
   const newColumn = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: /^Novo/ }) });
@@ -83,7 +83,7 @@ test('the Founder creates a lead and moves it to a booked demo', async () => {
   await page.getByRole('option', { name: 'Demo marcada' }).click();
   await lead.getByLabel('Data e hora da demo').fill('2027-01-15T10:00');
   await lead.getByRole('button', { name: 'Salvar' }).first().click();
-  await expect(page.getByText('Alterações salvas')).toBeVisible();
+  await expect(page.getByText('Alterações salvas', { exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/founder\/agentes\/leads$/);
 
   const demoColumn = page

@@ -51,7 +51,7 @@ test('prices a plan in Japan, switches sales on and off, and closing returns to 
   const save = sheet.getByRole('button', { name: 'Salvar preços' });
   if (await save.isEnabled()) {
     await save.click();
-    await expect(page.getByText('Alterações salvas')).toBeVisible();
+    await expect(page.getByText('Alterações salvas', { exact: true })).toBeVisible();
     await expect(page).toHaveURL(/\/founder\/paises\?vendas=desligadas&q=JPY$|\/founder\/paises\?q=JPY&vendas=desligadas$/);
     await page.getByRole('link', { name: 'Abrir Japão' }).click();
     sheet = page.getByRole('dialog').filter({ hasText: 'Japão' });
@@ -64,7 +64,7 @@ test('prices a plan in Japan, switches sales on and off, and closing returns to 
   const confirm = page.getByRole('dialog', { name: 'Ligar vendas' });
   await confirm.getByRole('textbox').fill('Teste de lançamento no Japão');
   await confirm.getByRole('button', { name: 'Ligar vendas' }).click();
-  await expect(page.getByText('Alterações salvas')).toBeVisible();
+  await expect(page.getByText('Alterações salvas', { exact: true })).toBeVisible();
 
   await page.goto('/founder/paises/jp?aba=vendas');
   sheet = page.getByRole('dialog').filter({ hasText: 'Japão' });
@@ -72,7 +72,7 @@ test('prices a plan in Japan, switches sales on and off, and closing returns to 
   const off = page.getByRole('alertdialog', { name: 'Desligar vendas' });
   await off.getByRole('textbox').fill('Fim do teste no Japão');
   await off.getByRole('button', { name: 'Desligar vendas' }).click();
-  await expect(page.getByText('Alterações salvas')).toBeVisible();
+  await expect(page.getByText('Alterações salvas', { exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/founder\/paises$/);
 });
 

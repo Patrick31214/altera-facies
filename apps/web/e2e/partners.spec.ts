@@ -37,7 +37,7 @@ test('the Founder registers an affiliate with a referral code and sees it in the
   await field(sheet, 'Origem').fill('curso de HOF');
   await field(sheet, 'Código de indicação').fill(code);
   await sheet.getByRole('button', { name: 'Cadastrar' }).click();
-  await expect(page.getByText('Cadastrado. O convite foi enviado.')).toBeVisible();
+  await expect(page.getByText('Cadastrado. O convite foi enviado.', { exact: true })).toBeVisible();
   await expect(page).toHaveURL(/\/founder\/afiliados$/);
 
   const row = page.getByRole('row').filter({ hasText: name });
