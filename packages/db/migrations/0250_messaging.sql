@@ -371,3 +371,23 @@ select af_standard_table('whatsapp_webhook_events');
 select af_tenant_rls('whatsapp_webhook_events');
 create unique index whatsapp_webhook_events_body on whatsapp_webhook_events (body_sha256);
 create index whatsapp_webhook_events_pending_idx on whatsapp_webhook_events (received_at) where status <> 'processed';
+
+-- Every foreign key has an index (deletes and joins on the referenced rows stay fast).
+create index conversations_assigned_to_fk on conversations (assigned_to);
+create index conversations_contact_id_fk on conversations (contact_id);
+create index messages_author_user_id_fk on messages (author_user_id);
+create index messages_clinic_id_fk on messages (clinic_id);
+create index messages_template_id_fk on messages (template_id);
+create index messaging_contacts_clinic_id_fk on messaging_contacts (clinic_id);
+create index messaging_settings_default_assignee_id_fk on messaging_settings (default_assignee_id);
+create index messaging_suggestions_clinic_id_fk on messaging_suggestions (clinic_id);
+create index messaging_suggestions_decided_by_fk on messaging_suggestions (decided_by);
+create index messaging_suggestions_organization_id_fk on messaging_suggestions (organization_id);
+create index messaging_suggestions_requested_by_fk on messaging_suggestions (requested_by);
+create index messaging_suggestions_sent_message_id_fk on messaging_suggestions (sent_message_id);
+create index quick_replies_clinic_id_fk on quick_replies (clinic_id);
+create index whatsapp_accounts_connected_by_fk on whatsapp_accounts (connected_by);
+create index whatsapp_unrouted_messages_organization_id_fk on whatsapp_unrouted_messages (organization_id);
+create index whatsapp_unrouted_messages_routed_by_fk on whatsapp_unrouted_messages (routed_by);
+create index whatsapp_unrouted_messages_routed_clinic_id_fk on whatsapp_unrouted_messages (routed_clinic_id);
+create index whatsapp_webhook_events_organization_id_fk on whatsapp_webhook_events (organization_id);

@@ -564,7 +564,7 @@ export const markRead = defineAction({
   tenant: 'clinic',
   permission: 'messaging.conversation.read',
   scope: ownScope,
-  audit: 'none',
+  audit: 'mutation',
   ai: 'never',
   successStatus: 200,
   input: z.object({ conversationId: zId() }),

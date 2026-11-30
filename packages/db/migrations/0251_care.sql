@@ -156,6 +156,21 @@ create index care_assessments_open_idx on care_assessments (clinic_id, status, c
 create index care_assessments_escalation_idx on care_assessments (next_escalation_at) where status = 'open' and deleted_at is null;
 create unique index care_assessments_message on care_assessments (message_id) where message_id is not null and deleted_at is null;
 
+-- Every foreign key has an index (deletes and joins on the referenced rows stay fast).
+create index care_assessments_acknowledged_by_fk on care_assessments (acknowledged_by);
+create index care_assessments_assigned_user_id_fk on care_assessments (assigned_user_id);
+create index care_assessments_checkin_id_fk on care_assessments (checkin_id);
+create index care_assessments_holding_message_id_fk on care_assessments (holding_message_id);
+create index care_assessments_organization_id_fk on care_assessments (organization_id);
+create index care_assessments_patient_id_fk on care_assessments (patient_id);
+create index care_assessments_resolved_by_fk on care_assessments (resolved_by);
+create index care_checkins_message_id_fk on care_checkins (message_id);
+create index care_checkins_organization_id_fk on care_checkins (organization_id);
+create index care_plans_cancelled_by_fk on care_plans (cancelled_by);
+create index care_plans_conversation_id_fk on care_plans (conversation_id);
+create index care_plans_protocol_id_fk on care_plans (protocol_id);
+create index care_plans_session_id_fk on care_plans (session_id);
+
 -- Signing a record starts its follow-up plan (same transaction as the signature); the worker
 -- then checks the consent and schedules the check-ins.
 create or replace function af_care_on_record_signed() returns trigger
