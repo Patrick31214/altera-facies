@@ -8,7 +8,7 @@ import { AppError } from '../errors';
 import { aadFor } from '../crypto/fields';
 import { normalizeEmail } from '../validators/index';
 import { addressOf, checkTaxId, decodeTaxId, loadCountrySettings, normalizePhoneFor } from '../countries/index';
-import { PROVIDERS, isProviderId, providerDefinition, type ProviderId } from '../payments/catalog';
+import { PROVIDERS, isProviderId, methodsListed, providerDefinition, type ProviderId } from '../payments/catalog';
 import {
   accountContext,
   chargeMethods,
@@ -116,7 +116,7 @@ export const listAccounts = defineAction({
       accounts: rows.map(accountOut),
       available: settings.clinicProviders.map((p) => {
         const d = providerDefinition(p);
-        return { provider: p, name: d.name, onboarding: d.clinicOnboarding, methods: [...(d.methods[o.countryCode] ?? d.methods['*'] ?? [])], maxInstallments: d.installments[o.countryCode] ?? 1, configured: Boolean(router?.gateway(p)?.configured()) };
+        return { provider: p, name: d.name, onboarding: d.clinicOnboarding, methods: [...methodsListed(d, o.countryCode)], maxInstallments: d.installments[o.countryCode] ?? 1, configured: Boolean(router?.gateway(p)?.configured()) };
       }),
     };
   },

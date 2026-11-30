@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import { AppError } from '../errors';
 import { header, providerFailure, providerRequest, safeEqual, text, webhookInvalid, type FetchLike } from './http';
 import type {
   AccountContext,
@@ -210,7 +211,7 @@ export class StripeGateway implements PaymentGateway {
       const inv = await this.call<Obj>('POST', `/v1/invoices/${encodeURIComponent(ref)}/pay`, { account });
       return { status: inv.status === 'paid' ? 'paid' : 'open' };
     } catch (error) {
-      if (error instanceof Error && 'code' in error && (error as { code: string }).code === 'payment_failed') return { status: 'failed' };
+      if (error instanceof AppError && error.code === 'payment_failed') return { status: 'failed' };
       throw error;
     }
   }

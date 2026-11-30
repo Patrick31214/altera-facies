@@ -24,22 +24,22 @@ export interface PaymentsConfig {
  */
 export class PaymentsRouter implements PaymentProvider {
   readonly id = 'router';
-  private readonly gateways: Map<ProviderId, PaymentGateway>;
+  private readonly gateways: Readonly<Record<ProviderId, PaymentGateway>>;
 
   constructor(
     readonly config: PaymentsConfig,
     fetchFn: FetchLike = (url, init) => fetch(url, init),
   ) {
-    this.gateways = new Map<ProviderId, PaymentGateway>([
-      ['stripe', new StripeGateway(config.stripe ?? null, fetchFn)],
-      ['asaas', new AsaasGateway(config.asaas ? { ...config.asaas, webhookUrl: config.asaas.webhookUrl ?? `${config.publicUrl}/v1/webhooks/payments/asaas` } : null, fetchFn)],
-      ['pagarme', new PagarmeGateway(config.pagarme ?? null, fetchFn)],
-      ['mercadopago', new MercadoPagoGateway(config.mercadopago ?? null, fetchFn)],
-    ]);
+    this.gateways = {
+      stripe: new StripeGateway(config.stripe ?? null, fetchFn),
+      asaas: new AsaasGateway(config.asaas ? { ...config.asaas, webhookUrl: config.asaas.webhookUrl ?? `${config.publicUrl}/v1/webhooks/payments/asaas` } : null, fetchFn),
+      pagarme: new PagarmeGateway(config.pagarme ?? null, fetchFn),
+      mercadopago: new MercadoPagoGateway(config.mercadopago ?? null, fetchFn),
+    };
   }
 
   gateway(id: string): PaymentGateway | null {
-    return isProviderId(id) ? (this.gateways.get(id) ?? null) : null;
+    return isProviderId(id) ? this.gateways[id] : null;
   }
 
   /** The gateway, which must have its credentials configured. */
@@ -50,7 +50,7 @@ export class PaymentsRouter implements PaymentProvider {
   }
 
   configuredProviders(): ProviderId[] {
-    return PROVIDER_IDS.filter((id) => this.gateways.get(id)?.configured());
+    return PROVIDER_IDS.filter((id) => this.gateways[id].configured());
   }
 
   notificationUrl(provider: ProviderId): string {

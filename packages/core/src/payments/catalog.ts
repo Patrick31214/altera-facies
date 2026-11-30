@@ -90,10 +90,14 @@ export function providersFor(country: string, purpose: ProviderPurpose): Provide
   return PROVIDERS.filter((p) => p.purposes.includes(purpose) && p.countries.includes(country)).map((p) => p.id);
 }
 
+/** The methods a provider's table lists for a country (its own row, else the '*' row), without checking that it operates there. */
+export function methodsListed(p: ProviderDefinition, country: string): readonly MethodKind[] {
+  return p.methods[country] ?? p.methods['*'] ?? [];
+}
+
 export function methodsOf(id: ProviderId, country: string): readonly MethodKind[] {
   const p = providerDefinition(id);
-  if (!p.countries.includes(country)) return [];
-  return p.methods[country] ?? p.methods['*'] ?? [];
+  return p.countries.includes(country) ? methodsListed(p, country) : [];
 }
 
 export function maxInstallmentsOf(id: ProviderId, country: string): number {
