@@ -117,6 +117,16 @@ export const paymentsPayoutSend = defineJob({
   audit: 'all',
 });
 
-export const BUILD4_JOBS = [paymentsEventProcess, paymentsEventsRetry, paymentsReconcile, paymentsAccountsSync, paymentsPayoutSend];
+/** Partner program: sends approved payouts left unsent, settles finished ones, announces matured commissions. */
+export const partnersMaintenance = defineJob({
+  name: 'partners.maintenance',
+  queue: 'network',
+  schema: z.object({ runAt: z.string() }),
+  idempotencyKey: (d) => d.runAt,
+  repeat: { pattern: '*/10 * * * *' },
+  timeoutMs: 10 * 60_000,
+});
+
+export const BUILD4_JOBS = [paymentsEventProcess, paymentsEventsRetry, paymentsReconcile, paymentsAccountsSync, paymentsPayoutSend, partnersMaintenance];
 
 export const ALL_JOBS = [emailSend, partitionsEnsure, authCleanup, proposalsExpire, reencrypt, spendAlerts, ...BUILD4_JOBS];

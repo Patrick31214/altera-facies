@@ -207,6 +207,8 @@ if (already.rows.length) {
     name: 'Sorriso Vivo', clinics: [{ name: 'Sorriso Vivo Moema', city: 'São Paulo', region: 'SP' }], owner: { email: 'dono@sorriso.local', displayName: 'Dr. Paulo Souza' },
   });
   await run('platform.subscription.create', { organizationId: sorriso.organizationId, planId: solo.id, billingCycle: 'annual' });
+  // Build 4 — partners and affiliates (screen 16)
+  await (await import('./seed-partners')).seedPartners(run, { accept, enroll: async (email) => { const id = await withContext(rt.db, { scope: 'system' }, (tx) => findUserIdByEmail(tx, rt.crypto, email)); if (id) await enrollDevTotp(id); } });
   console.log('Development data created.');
 }
 

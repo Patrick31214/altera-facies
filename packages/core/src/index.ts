@@ -52,3 +52,4 @@ export {
 export { chargeOut, zCharge } from './domain/payments';
 export * from './billing/hooks';
 export * from './network/notify';
+export { partnersMaintenance, sendPartnerPayout, registerPartnerHooks } from './partners/program';
