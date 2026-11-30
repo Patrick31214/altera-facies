@@ -51,7 +51,7 @@ export function FounderShell({ children }: { children: ReactNode }) {
             </SideNavSection>
             <SideNavSection title={t('shell.founder.operation')}>
               {p('team.member.read') && <SideNavItem icon={<NamedIcon name="UsersThree" />} label={t('shell.founder.team')} href="/founder/equipe" active={active('/founder/equipe')} />}
-              <SideNavItem icon={<NamedIcon name="Lifebuoy" />} label={t('shell.founder.support')} href="/founder/suporte" active={active('/founder/suporte')} aside={soon} />
+              {p('platform.ticket.read') && <SideNavItem icon={<NamedIcon name="Lifebuoy" />} label={t('shell.founder.support')} href="/founder/suporte" active={active('/founder/suporte')} />}
               {p('platform.spend.read') && <SideNavItem icon={<NamedIcon name="Coins" />} label={t('shell.founder.spend')} href="/founder/gastos" active={active('/founder/gastos')} />}
               {p('platform.audit.read') && <SideNavItem icon={<NamedIcon name="ClipboardText" />} label={t('shell.founder.audit')} href="/founder/auditoria" active={active('/founder/auditoria')} />}
               {p('platform.country.read') && <SideNavItem icon={<NamedIcon name="Globe" />} label={t('shell.founder.countries')} href="/founder/paises" active={active('/founder/paises')} />}

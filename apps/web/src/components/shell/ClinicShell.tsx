@@ -31,7 +31,7 @@ export function ClinicShell({ children }: { children: ReactNode }) {
               {session?.platformAccess && (
                 <SideNavItem icon={<NamedIcon name="Key" />} label={t('shell.nav.founderConsole')} href="/founder" />
               )}
-              <SideNavItem icon={<NamedIcon name="Question" />} label={t('shell.nav.help')} href="/ajuda" active={active('/ajuda')} aside={soon} />
+              <SideNavItem icon={<NamedIcon name="Question" />} label={t('shell.nav.help')} href="/ajuda" active={active('/ajuda')} />
               <SideNavItem icon={<NamedIcon name="GearSix" />} label={t('shell.nav.settings')} href="/conta" active={active('/conta')} />
             </SideNavSection>
           }
