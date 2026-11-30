@@ -10,7 +10,7 @@ export const emailSend = defineJob({
     to: z.email(),
     subject: z.string().min(1).max(300),
     text: z.string().min(1).max(20_000),
-    kind: z.enum(['invitation', 'password_reset', 'security_notice', 'spend_alert']),
+    kind: z.enum(['invitation', 'password_reset', 'security_notice', 'spend_alert', /* Build 4 */ 'waitlist']),
   }),
   idempotencyKey: (d) => d.messageId,
   attempts: 10,
