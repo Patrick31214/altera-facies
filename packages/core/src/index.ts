@@ -57,4 +57,9 @@ export { runDunning, dunningPolicyFor, markInvoicePaid, applySubscriptionEvent, 
 export * from './network/notify';
 // Binds Build 4's notifications to the platform's notifications (Build 2).
 import './network/notify-platform';
+// Binds support's suggested replies to the platform AI engine (Build 2).
+import './support/suggester-platform';
+export { platformReplySuggester } from './support/suggester-platform';
 export { partnersMaintenance, sendPartnerPayout, registerPartnerHooks } from './partners/program';
+export * from './support/index';
+export { autoSuggestNewTickets } from './domain/support-platform';

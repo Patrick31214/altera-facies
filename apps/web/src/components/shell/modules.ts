@@ -29,11 +29,9 @@ export const CLINIC_MODULES: readonly ModuleEntry[] = [
 /** Pages of later builds that are reachable but not built yet. */
 export const COMING_SOON_SLUGS = new Map<string, MessageKey>([
   ...CLINIC_MODULES.filter((m) => !m.built).map((m) => [m.slug, m.label] as const),
-  ['ajuda', 'shell.nav.help'],
 ]);
 
 export const FOUNDER_COMING_SOON = new Map<string, MessageKey>([
   ['agentes', 'shell.founder.agents'],
   ['pre-lancamento', 'shell.founder.prelaunch'],
-  ['suporte', 'shell.founder.support'],
 ]);

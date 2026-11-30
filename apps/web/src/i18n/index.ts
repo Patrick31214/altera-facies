@@ -10,18 +10,19 @@ import * as platform from './areas/platform';
 import * as countries from './areas/countries';
 import * as billing from './areas/billing';
 import * as partners from './areas/partners';
+import * as support from './areas/support';
 import type { Locale } from './types';
 
 export * from './types';
 
-const ptBR = { ...common.ptBR, ...shell.ptBR, ...auth.ptBR, ...account.ptBR, ...team.ptBR, ...founder.ptBR, ...platform.ptBR, ...countries.ptBR, ...billing.ptBR, ...partners.ptBR };
+const ptBR = { ...common.ptBR, ...shell.ptBR, ...auth.ptBR, ...account.ptBR, ...team.ptBR, ...founder.ptBR, ...platform.ptBR, ...countries.ptBR, ...billing.ptBR, ...partners.ptBR, ...support.ptBR };
 export type MessageKey = keyof typeof ptBR;
 export type Messages = Record<MessageKey, string>;
 
 export const catalogs: Record<Locale, Messages> = {
   'pt-BR': ptBR,
-  en: { ...common.en, ...shell.en, ...auth.en, ...account.en, ...team.en, ...founder.en, ...platform.en, ...countries.en, ...billing.en, ...partners.en },
-  es: { ...common.es, ...shell.es, ...auth.es, ...account.es, ...team.es, ...founder.es, ...platform.es, ...countries.es, ...billing.es, ...partners.es },
+  en: { ...common.en, ...shell.en, ...auth.en, ...account.en, ...team.en, ...founder.en, ...platform.en, ...countries.en, ...billing.en, ...partners.en, ...support.en },
+  es: { ...common.es, ...shell.es, ...auth.es, ...account.es, ...team.es, ...founder.es, ...platform.es, ...countries.es, ...billing.es, ...partners.es, ...support.es },
 };
 
 export type TParams = Record<string, string | number>;

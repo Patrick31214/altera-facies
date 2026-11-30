@@ -15,6 +15,9 @@ import type { AnyAction } from './actions/types';
 import { BUILD2_ACTIONS, bindBuild2Registry } from './domain/build2';
 // Build 4 — countries, payments, growth and network
 import { countryActions } from './domain/countries';
+import { supportClinicActions } from './domain/support';
+import { supportKbActions } from './domain/support-kb';
+import { supportPlatformActions } from './domain/support-platform';
 import { paymentActions } from './domain/payments';
 import { billingChargingActions } from './domain/billing-charging';
 import { partnerActions } from './domain/partners';
@@ -38,6 +41,9 @@ export function buildRegistry(): ActionRegistry {
     ...BUILD2_ACTIONS,
     // Build 4 — countries, payments, growth and network
     ...countryActions,
+    ...supportClinicActions,
+    ...supportPlatformActions,
+    ...supportKbActions,
     ...paymentActions,
     ...billingChargingActions,
     ...partnerActions,
