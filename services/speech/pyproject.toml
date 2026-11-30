@@ -1,0 +1,72 @@
+[project]
+name = "speech"
+version = "1.0.0"
+description = "Speech-to-text for Voice Clinic: Whisper (faster-whisper, CPU int8) on our own servers; audio never leaves our infrastructure."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "Proprietary" }
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn>=0.32,<1",
+  "pydantic>=2.9,<3",
+  "pydantic-settings>=2.6,<3",
+  # CTranslate2 Whisper inference (MIT); decodes audio in memory with PyAV.
+  "faster-whisper==1.2.1",
+  # faster-whisper 1.2 passes `metadata_errors` to av.open, which PyAV 16 removed.
+  "av>=14,<16",
+]
+
+[project.scripts]
+speech = "speech.cli:main"
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "pytest-cov>=6",
+  "httpx>=0.27",
+  "mypy>=1.13",
+  "ruff>=0.8",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/speech"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "S", "C4", "SIM", "RUF", "PL", "PT", "RET", "ARG", "PTH"]
+ignore = [
+  "PLR0913", "PLR2004", "PLR0911",
+  "S101",  # asserts in tests and internal invariants
+  "RUF001", "RUF002", "RUF003",  # pt-BR text
+  "PLC0415",  # heavy libraries (CTranslate2, PyAV, uvicorn) are imported only where they are used
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "PLR", "ARG", "PLC0415"]
+"src/speech/schemas.py" = ["N815"]
+"src/speech/auth.py" = ["PLR0912", "PLR0915"]  # one linear ASGI request check, kept in order on purpose  # JSON field names follow the platform API (camelCase)
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+packages = ["speech"]
+plugins = ["pydantic.mypy"]
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["faster_whisper.*", "av.*", "ctranslate2.*", "huggingface_hub.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = ["model: runs the real Whisper model (needs the converted model files; see README)"]
