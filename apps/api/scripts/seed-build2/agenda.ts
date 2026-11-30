@@ -21,7 +21,7 @@ export async function seed(ctx: SeedContext): Promise<void> {
     t.setUTCMinutes(Math.ceil(t.getUTCMinutes() / 15) * 15, 0, 0);
     return t.toISOString();
   };
-  const week = [1, 2, 3, 4, 5, 6].flatMap((weekday) => [
+  const week = [0, 1, 2, 3, 4, 5, 6].flatMap((weekday) => [
     { weekday, start: '08:00', end: '12:00', roomId: null },
     { weekday, start: '13:00', end: '20:00', roomId: null },
   ]);

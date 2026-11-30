@@ -13,7 +13,7 @@ export interface ModuleEntry {
 
 export const CLINIC_MODULES: readonly ModuleEntry[] = [
   { slug: 'inicio', label: 'shell.nav.home', icon: 'House', built: true },
-  { slug: 'agenda', label: 'shell.nav.agenda', icon: 'CalendarBlank', built: false },
+  { slug: 'agenda', label: 'shell.nav.agenda', icon: 'CalendarBlank', built: true },
   { slug: 'pacientes', label: 'shell.nav.patients', icon: 'Users', built: false },
   { slug: 'estudio-3d', label: 'shell.nav.studio', icon: 'Cube', built: false },
   { slug: 'face-ai', label: 'shell.nav.faceAi', icon: 'ScanSmiley', built: false },

@@ -34,7 +34,52 @@ Every capability is one action, defined once in packages/core with Zod input/out
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
 |---|---|---|---|---|---|---|---|---|---|
+| `agenda.appointments.book` | `POST /v1/agenda/appointments` | `agenda.appointment.book` | session | clinic |  | propose | mutation |  | Agendar consulta |
+| `agenda.appointments.cancel` | `POST /v1/agenda/appointments/{appointmentId}/cancel` | `agenda.appointment.cancel` | session | organization |  | propose | mutation |  | Cancelar consulta |
+| `agenda.appointments.check_in` | `POST /v1/agenda/appointments/{appointmentId}/check-in` | `agenda.attendance.manage` | session | organization |  | propose | mutation |  | Registrar chegada do paciente |
+| `agenda.appointments.get` | `GET /v1/agenda/appointments/{appointmentId}` | `agenda.appointment.read` | session | organization |  | read | read |  | Consulta |
+| `agenda.appointments.list` | `GET /v1/agenda/clinics/{clinicId}/appointments` | `agenda.appointment.read` | session | clinic |  | read | none |  | Agenda do dia ou da semana |
+| `agenda.appointments.no_show` | `POST /v1/agenda/appointments/{appointmentId}/no-show` | `agenda.attendance.manage` | session | organization |  | propose | mutation |  | Registrar falta (ou desfazer) |
+| `agenda.appointments.notes` | `PUT /v1/agenda/appointments/{appointmentId}/notes` | `agenda.appointment.book` | session | organization |  | never | mutation |  | Observações da consulta |
+| `agenda.appointments.reschedule` | `POST /v1/agenda/appointments/{appointmentId}/reschedule` | `agenda.appointment.book` | session | organization |  | propose | mutation |  | Remarcar consulta |
+| `agenda.appointments.restore` | `POST /v1/agenda/appointments/{appointmentId}/restore` | `agenda.appointment.cancel` | session | organization |  | propose | mutation |  | Restaurar consulta cancelada |
+| `agenda.confirmation_link.respond` | `POST /v1/agenda/confirmation-links/{token}` | — | public | none |  | never | mutation |  | Responder ao pedido de confirmação (link do paciente) |
+| `agenda.confirmation_link.view` | `GET /v1/agenda/confirmation-links/{token}` | — | public | none |  | never | none |  | Ver o pedido de confirmação (link do paciente) |
+| `agenda.confirmations.record` | `POST /v1/agenda/appointments/{appointmentId}/confirmation` | `agenda.confirmation.send` | session | organization |  | propose | mutation |  | Registrar confirmação (telefone ou presencial) |
+| `agenda.confirmations.request` | `POST /v1/agenda/appointments/{appointmentId}/confirmation-request` | `agenda.confirmation.send` | session | organization |  | propose | mutation |  | Pedir confirmação ao paciente |
+| `agenda.exceptions.create` | `POST /v1/agenda/professionals/{profileId}/exceptions` | `agenda.availability.manage` | session | clinic |  | propose | mutation |  | Bloquear horário ou abrir horário extra |
+| `agenda.exceptions.list` | `GET /v1/agenda/clinics/{clinicId}/exceptions` | `agenda.appointment.read` | session | clinic |  | read | none |  | Bloqueios e horários extras |
+| `agenda.exceptions.remove` | `POST /v1/agenda/exceptions/{exceptionId}/remove` | `agenda.availability.manage` | session | organization |  | propose | mutation |  | Remover bloqueio ou horário extra |
+| `agenda.exceptions.restore` | `POST /v1/agenda/exceptions/{exceptionId}/restore` | `agenda.availability.manage` | session | organization |  | propose | mutation |  | Restaurar bloqueio ou horário extra |
+| `agenda.month` | `GET /v1/agenda/clinics/{clinicId}/month` | `agenda.appointment.read` | session | clinic |  | read | none |  | Agenda do mês (resumo por dia) |
+| `agenda.patients.attendance` | `GET /v1/agenda/patients/{patientId}/attendance` | `agenda.appointment.read` | session | clinic |  | read | none |  | Faltas e cancelamentos do paciente |
+| `agenda.professionals.add` | `POST /v1/agenda/professionals` | `agenda.resource.manage` | session | clinic |  | propose | mutation |  | Incluir profissional na agenda |
+| `agenda.professionals.archive` | `POST /v1/agenda/professionals/{profileId}/archive` | `agenda.resource.manage` | session | clinic |  | propose | mutation |  | Retirar profissional da agenda |
+| `agenda.professionals.hours` | `PUT /v1/agenda/professionals/{profileId}/hours` | `agenda.resource.manage` | session | clinic |  | propose | mutation |  | Definir horários de atendimento |
+| `agenda.professionals.restore` | `POST /v1/agenda/professionals/{profileId}/restore` | `agenda.resource.manage` | session | clinic |  | propose | mutation |  | Devolver profissional à agenda |
+| `agenda.professionals.update` | `PATCH /v1/agenda/professionals/{profileId}` | `agenda.resource.manage` | session | clinic |  | propose | mutation |  | Editar profissional da agenda |
+| `agenda.reminder_rules.create` | `POST /v1/agenda/reminder-rules` | `agenda.reminder.manage` | session | clinic | yes | propose | mutation |  | Criar lembrete automático |
+| `agenda.reminder_rules.list` | `GET /v1/agenda/clinics/{clinicId}/reminder-rules` | `agenda.appointment.read` | session | clinic |  | read | none |  | Lembretes automáticos da unidade |
+| `agenda.reminder_rules.remove` | `POST /v1/agenda/reminder-rules/{ruleId}/remove` | `agenda.reminder.manage` | session | clinic | yes | propose | mutation |  | Remover lembrete automático |
+| `agenda.reminder_rules.restore` | `POST /v1/agenda/reminder-rules/{ruleId}/restore` | `agenda.reminder.manage` | session | clinic | yes | propose | mutation |  | Restaurar lembrete automático (desligado) |
+| `agenda.reminder_rules.update` | `PATCH /v1/agenda/reminder-rules/{ruleId}` | `agenda.reminder.manage` | session | clinic | yes | propose | mutation |  | Ligar, desligar ou ajustar lembrete |
+| `agenda.resources.get` | `GET /v1/agenda/clinics/{clinicId}/resources` | `agenda.appointment.read` | session | clinic |  | read | none |  | Profissionais e salas da agenda |
+| `agenda.rooms.archive` | `POST /v1/agenda/rooms/{roomId}/archive` | `agenda.resource.manage` | session | clinic |  | propose | mutation |  | Arquivar sala |
+| `agenda.rooms.create` | `POST /v1/agenda/rooms` | `agenda.resource.manage` | session | clinic |  | propose | mutation |  | Criar sala |
+| `agenda.rooms.restore` | `POST /v1/agenda/rooms/{roomId}/restore` | `agenda.resource.manage` | session | clinic |  | propose | mutation |  | Restaurar sala |
+| `agenda.rooms.update` | `PATCH /v1/agenda/rooms/{roomId}` | `agenda.resource.manage` | session | clinic |  | propose | mutation |  | Editar sala |
+| `agenda.series.create` | `POST /v1/agenda/series` | `agenda.appointment.book` | session | clinic |  | propose | mutation |  | Agendar consultas recorrentes |
+| `agenda.series.get` | `GET /v1/agenda/series/{seriesId}` | `agenda.appointment.read` | session | organization |  | read | none |  | Série de consultas |
 | `agenda.sessions.list` | `GET /v1/clinics/{clinicId}/sessions` | `clinical.session.read` | session | clinic |  | read | none |  | Sessões do dia |
+| `agenda.slots.find` | `GET /v1/agenda/clinics/{clinicId}/slots` | `agenda.appointment.read` | session | clinic |  | read | none |  | Horários livres de um profissional |
+| `agenda.staff.list` | `GET /v1/agenda/clinics/{clinicId}/staff` | `agenda.resource.manage` | session | clinic |  | read | none |  | Equipe que pode atender nesta unidade |
+| `agenda.waitlist.add` | `POST /v1/agenda/waitlist` | `agenda.waitlist.manage` | session | clinic |  | propose | mutation |  | Incluir na lista de espera |
+| `agenda.waitlist.book` | `POST /v1/agenda/waitlist/{entryId}/book` | `agenda.waitlist.manage` | session | clinic |  | propose | mutation |  | Encaixar paciente da lista de espera |
+| `agenda.waitlist.list` | `GET /v1/agenda/clinics/{clinicId}/waitlist` | `agenda.waitlist.read` | session | clinic |  | read | none |  | Lista de espera |
+| `agenda.waitlist.matches` | `GET /v1/agenda/clinics/{clinicId}/waitlist/matches` | `agenda.waitlist.read` | session | clinic |  | read | none |  | Quem da lista de espera cabe neste horário |
+| `agenda.waitlist.remove` | `POST /v1/agenda/waitlist/{entryId}/remove` | `agenda.waitlist.manage` | session | clinic |  | propose | mutation |  | Retirar da lista de espera |
+| `agenda.waitlist.restore` | `POST /v1/agenda/waitlist/{entryId}/restore` | `agenda.waitlist.manage` | session | clinic |  | propose | mutation |  | Devolver à lista de espera |
+| `agenda.waitlist.update` | `PATCH /v1/agenda/waitlist/{entryId}` | `agenda.waitlist.manage` | session | clinic |  | propose | mutation |  | Editar preferências da lista de espera |
 | `procedures.create` | `POST /v1/procedures` | `clinical.procedure.manage` | session | organization |  | propose | mutation |  | Criar procedimento |
 | `procedures.list` | `GET /v1/procedures` | `clinical.procedure.read` | session | organization |  | read | none |  | Procedimentos |
 | `procedures.update` | `PATCH /v1/procedures/{procedureId}` | `clinical.procedure.manage` | session | organization |  | propose | mutation |  | Editar procedimento |
@@ -95,6 +140,12 @@ Every capability is one action, defined once in packages/core with Zod input/out
 |---|---|---|---|---|---|---|---|---|---|
 | `billing.entitlement.get` | `GET /v1/org/entitlements` | `billing.entitlement.read` | session | organization |  | read | none |  | Recursos do plano da organização |
 | `billing.subscription.get` | `GET /v1/org/subscription` | `billing.subscription.read` | session | organization |  | read | none |  | Assinatura da organização |
+
+## briefing
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `briefing.daily` | `GET /v1/clinics/{clinicId}/briefing` | `briefing.daily.read` | session | clinic |  | read | none |  | Resumo do dia |
 
 ## copilot
 
@@ -261,6 +312,13 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `patients.photos.compare` | `GET /v1/patients/{patientId}/photos/comparison` | `patients.photo.read` | session | organization |  | never | read |  | Comparação antes e depois |
 | `patients.photos.create` | `POST /v1/patients/{patientId}/photos` | `patients.photo.create` | session | organization |  | never | mutation |  | Registrar foto padronizada |
 | `patients.photos.list` | `GET /v1/patients/{patientId}/photos` | `patients.photo.read` | session | organization |  | never | read |  | Fotos do paciente |
+
+## portal
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `agenda.portal.appointments` | `GET /v1/portal/agenda/appointments` | `agenda.portal.respond` | patient | none |  | never | none |  | Minhas próximas consultas |
+| `agenda.portal.respond` | `POST /v1/portal/agenda/appointments/{appointmentId}/respond` | `agenda.portal.respond` | patient | none |  | never | mutation |  | Confirmar ou avisar que não poderei ir |
 
 ## public
 

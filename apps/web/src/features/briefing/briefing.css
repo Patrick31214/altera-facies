@@ -1,0 +1,110 @@
+/* Daily Briefing (screen 1): today's agenda first, then alerts and the modules' cards. Mobile first. */
+.briefing-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+@media (min-width: 760px) {
+  .briefing-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .briefing-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .briefing-agenda {
+    grid-row: span 2;
+  }
+}
+.briefing-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  position: relative;
+}
+.briefing-timeline::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 14px;
+  bottom: 14px;
+  width: 1px;
+  background: var(--af-line);
+}
+.briefing-timeline li[data-status='cancelled'] {
+  opacity: 0.55;
+}
+.briefing-appt {
+  position: relative;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+  padding: 8px 0;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+}
+.briefing-appt:hover .briefing-appt__main strong,
+.briefing-appt:focus-visible .briefing-appt__main strong {
+  text-decoration: underline;
+}
+.briefing-appt__dot {
+  margin-top: 4px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid var(--af-ink);
+  background: var(--af-card);
+  z-index: 1;
+}
+.briefing-appt__main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.briefing-appt__main strong {
+  font-variant-numeric: tabular-nums;
+}
+.briefing-alerts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.briefing-alerts li {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  min-height: 36px;
+  font-size: 14px;
+}
+.briefing-alerts a {
+  color: inherit;
+  text-decoration: none;
+}
+.briefing-alerts a:hover,
+.briefing-alerts a:focus-visible {
+  text-decoration: underline;
+}
+.briefing-alerts__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--af-muted-2);
+}
+.briefing-alerts li[data-severity='urgent'] .briefing-alerts__dot {
+  background: var(--af-signal);
+}
+.briefing-alerts li[data-severity='attention'] .briefing-alerts__dot {
+  background: var(--af-amber);
+}
+.briefing-tz {
+  margin: 0;
+}
