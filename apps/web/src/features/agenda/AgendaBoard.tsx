@@ -234,7 +234,7 @@ export function AgendaBoard({ scope, resources, initial, params }: Props) {
         <>
           <p className="small muted agenda-count">{t('agenda.count', { count: counted })}</p>
           <AgendaList days={view === 'semana' ? Array.from({ length: 7 }, (_, i) => addDays(range.from, i)) : [date]} items={items} timeZone={scope.timeZone} loading={data.loading && data.items.length === 0} newHref={scope.caps.book ? newHref : null} pending={overrides} />
-          {pros.length === 0 && scope.caps.wide ? (
+          {view === 'dia' && dayColumns(pros, items, professionalId, scope).length === 0 && scope.caps.wide ? (
             <EmptyState
               icon={<Icon icon={UserCirclePlus} />}
               title={t('agenda.noProfessionals')}
@@ -253,7 +253,7 @@ export function AgendaBoard({ scope, resources, initial, params }: Props) {
               columns={
                 view === 'semana'
                   ? Array.from({ length: 7 }, (_, i) => addDays(range.from, i)).map((d) => ({ key: d, date: d, professional: null, label: f.dayShort(d), today: d === today }))
-                  : (pros.length ? pros : []).map((p) => ({ key: p.userId, date, professional: p, label: p.name, today: date === today }))
+                  : dayColumns(pros, items, professionalId, scope).map((p) => ({ key: p.userId, date, professional: p, label: p.name, today: date === today }))
               }
               items={items}
               canDrag={scope.caps.book}
@@ -297,6 +297,22 @@ export function AgendaBoard({ scope, resources, initial, params }: Props) {
       )}
     </div>
   );
+}
+
+/**
+ * Day columns: the professionals who attend here, plus anyone who has an appointment that day
+ * without (or no longer with) an agenda profile — no appointment is ever hidden from the grid.
+ */
+function dayColumns(pros: Professional[], items: readonly Appointment[], professionalId: string | null, scope: AgendaScope): Professional[] {
+  const extra = new Map<string, Professional>();
+  for (const a of items) {
+    const id = a.professional?.id;
+    if (!id || pros.some((p) => p.userId === id) || extra.has(id)) continue;
+    if (professionalId && id !== professionalId) continue;
+    if (!scope.caps.wide && id !== scope.userId) continue;
+    extra.set(id, { id, userId: id, name: a.professional?.name ?? '', color: null, defaultRoomId: null, slotMinutes: 15, active: true, archived: true, workingHours: [] });
+  }
+  return [...pros, ...extra.values()];
 }
 
 // ── Phone: a list per day ─────────────────────────────────────────────────────────────

@@ -30,9 +30,10 @@ const spTime = (iso: string) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Am
 /** Drags a grid block vertically by `dy` pixels with a mouse (1 minute = 1.2 px). */
 async function dragBlock(page: Page, testId: string, dy: number) {
   const block = page.getByTestId(testId);
-  await block.scrollIntoViewIfNeeded();
+  await block.evaluate((el) => el.scrollIntoView({ block: 'center' }));
   const box = (await block.boundingBox())!;
-  const x = box.x + box.width / 2;
+  // Grab near the left edge (toasts sit on the right).
+  const x = box.x + 16;
   const y = box.y + Math.min(12, box.height / 2);
   await page.mouse.move(x, y);
   await page.mouse.down();
@@ -57,7 +58,7 @@ test.describe('Agenda', () => {
     await expect(sheet).toBeVisible();
     await sheet.getByLabel('Buscar paciente pelo nome').fill('Fernanda');
     await sheet.getByRole('button', { name: 'Fernanda Lima' }).click();
-    await sheet.getByLabel('Horário', { exact: true }).fill('16:30');
+    await sheet.getByRole('textbox', { name: /^Horário/ }).fill('16:30');
     await sheet.getByRole('button', { name: 'Agendar', exact: true }).click();
     await expect(page.getByText('Alterações salvas').first()).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`/agenda\\?dia=${day}`));
@@ -75,7 +76,7 @@ test.describe('Agenda', () => {
     const again = page.getByRole('dialog', { name: 'Nova consulta' });
     await again.getByLabel('Buscar paciente pelo nome').fill('Helena');
     await again.getByRole('button', { name: 'Helena Duarte' }).click();
-    await again.getByLabel('Horário', { exact: true }).fill('16:30');
+    await again.getByRole('textbox', { name: /^Horário/ }).fill('16:30');
     await again.getByRole('button', { name: 'Agendar', exact: true }).click();
     await expect(again.getByText('Conflito de agenda')).toBeVisible();
     await expect(again.getByText(/O profissional já tem consulta/)).toBeVisible();
