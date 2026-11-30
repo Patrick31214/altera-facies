@@ -31,7 +31,7 @@ test('the Founder edits and publishes the pre-launch page, then sees the waitlis
   await expect(page.getByRole('heading', { name: 'Pré-lançamento', level: 1 })).toBeVisible();
 
   const title = `O rosto, em todas as camadas ${unique()}`;
-  const field = page.getByRole('textbox', { name: 'Título', exact: true }).first();
+  const field = page.getByRole('textbox', { name: /^Título( \(obrigatório\))?$/ }).first();
   await field.fill(title);
   // The preview follows the form.
   await expect(page.getByRole('heading', { name: title, level: 3 })).toBeVisible();
@@ -43,7 +43,7 @@ test('the Founder edits and publishes the pre-launch page, then sees the waitlis
   await page.getByRole('button', { name: 'Publicar', exact: true }).click();
   await expect(page.getByText('Página publicada')).toBeVisible();
   await expect(page.getByText(/^publicado v\d+$/).first()).toBeVisible();
-  await expect(page.getByRole('textbox', { name: 'Título', exact: true }).first()).toHaveValue(title);
+  await expect(page.getByRole('textbox', { name: /^Título( \(obrigatório\))?$/ }).first()).toHaveValue(title);
 
   // The waitlist: confirmed entries from the seed, with the tab in the URL.
   await page.getByRole('tab', { name: 'Lista de espera' }).click();

@@ -27,19 +27,19 @@ test('lists every country with Brazil on sale, and filters live in the URL', asy
   await expect(brazil.getByText('ligadas')).toBeVisible();
   await page.getByRole('radio', { name: 'Desligadas' }).click();
   await expect(page).toHaveURL(/vendas=desligadas/);
-  await page.getByRole('searchbox', { name: 'Buscar país, código ou moeda' }).fill('Chile');
+  await page.getByRole('searchbox', { name: 'Buscar país, código ou moeda' }).fill('JPY');
   await page.getByRole('searchbox', { name: 'Buscar país, código ou moeda' }).press('Enter');
-  await expect(page).toHaveURL(/q=Chile/);
-  await expect(page.getByRole('link', { name: 'Abrir Chile' })).toBeVisible();
+  await expect(page).toHaveURL(/q=JPY/);
+  await expect(page.getByRole('link', { name: 'Abrir Japão' })).toBeVisible();
 });
 
-test('prices a plan in Chile, switches sales on and off, and closing returns to the filtered list', async () => {
-  await page.getByRole('link', { name: 'Abrir Chile' }).click();
-  await expect(page).toHaveURL(/\/founder\/paises\/cl/);
-  let sheet = page.getByRole('dialog').filter({ hasText: 'Chile' });
-  await expect(sheet.getByText('CLP')).toBeVisible();
+test('prices a plan in Japan, switches sales on and off, and closing returns to the filtered list', async () => {
+  await page.getByRole('link', { name: 'Abrir Japão' }).click();
+  await expect(page).toHaveURL(/\/founder\/paises\/jp/);
+  let sheet = page.getByRole('dialog').filter({ hasText: 'Japão' });
+  await expect(sheet.getByText('JPY')).toBeVisible();
 
-  // Prices: the first plan gets a Chilean price (CLP has no minor units).
+  // Prices: the first plan gets a Japanese price (JPY has no minor units; Stripe bills there).
   await sheet.getByRole('tab', { name: 'Preços dos planos' }).click();
   await expect(page).toHaveURL(/aba=precos/);
   const monthly = sheet.getByRole('textbox', { name: /· Mensal$/ }).first();
@@ -52,9 +52,9 @@ test('prices a plan in Chile, switches sales on and off, and closing returns to 
   if (await save.isEnabled()) {
     await save.click();
     await expect(page.getByText('Alterações salvas')).toBeVisible();
-    await expect(page).toHaveURL(/\/founder\/paises\?vendas=desligadas&q=Chile$|\/founder\/paises\?q=Chile&vendas=desligadas$/);
-    await page.getByRole('link', { name: 'Abrir Chile' }).click();
-    sheet = page.getByRole('dialog').filter({ hasText: 'Chile' });
+    await expect(page).toHaveURL(/\/founder\/paises\?vendas=desligadas&q=JPY$|\/founder\/paises\?q=JPY&vendas=desligadas$/);
+    await page.getByRole('link', { name: 'Abrir Japão' }).click();
+    sheet = page.getByRole('dialog').filter({ hasText: 'Japão' });
   }
 
   // Sales: ready, switch on with a reason (audited), then off again.
@@ -62,15 +62,15 @@ test('prices a plan in Chile, switches sales on and off, and closing returns to 
   await expect(sheet.getByText('Pronto para vender.')).toBeVisible();
   await sheet.getByRole('button', { name: 'Ligar vendas' }).click();
   const confirm = page.getByRole('dialog', { name: 'Ligar vendas' });
-  await confirm.getByRole('textbox').fill('Teste de lançamento no Chile');
+  await confirm.getByRole('textbox').fill('Teste de lançamento no Japão');
   await confirm.getByRole('button', { name: 'Ligar vendas' }).click();
   await expect(page.getByText('Alterações salvas')).toBeVisible();
 
-  await page.goto('/founder/paises/cl?aba=vendas');
-  sheet = page.getByRole('dialog').filter({ hasText: 'Chile' });
+  await page.goto('/founder/paises/jp?aba=vendas');
+  sheet = page.getByRole('dialog').filter({ hasText: 'Japão' });
   await sheet.getByRole('button', { name: 'Desligar vendas' }).click();
   const off = page.getByRole('alertdialog', { name: 'Desligar vendas' });
-  await off.getByRole('textbox').fill('Fim do teste no Chile');
+  await off.getByRole('textbox').fill('Fim do teste no Japão');
   await off.getByRole('button', { name: 'Desligar vendas' }).click();
   await expect(page.getByText('Alterações salvas')).toBeVisible();
   await expect(page).toHaveURL(/\/founder\/paises$/);
