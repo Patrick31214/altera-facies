@@ -950,7 +950,7 @@ export const updateProgram = defineAction({
   output: zProgram,
   handler: async (ctx, input) => {
     const before = await loadProgram(ctx.tx);
-    const after = { ...DEFAULT_PROGRAM, ...before, ...Object.fromEntries(Object.entries(input).filter(([, v]) => v !== undefined)) } as typeof before;
+    const after = { ...DEFAULT_PROGRAM, ...before, ...Object.fromEntries(Object.entries(input).filter(([, v]) => v !== undefined)) };
     await saveProgram(ctx.tx, after);
     await ctx.audit({ action: 'platform.commission.program_update', targetType: 'partner_program', targetId: 'partners.program', before, after });
     return { ...after };
@@ -1262,7 +1262,7 @@ export const portalUpdateTax = defineAction({
     }
     await ctx.tx.update(partners).set(patch).where(eq(partners.id, p.id));
     await ctx.audit({ action: 'partner.portal.update_tax', targetType: 'partner', targetId: p.id, metadata: { taxIdType: tax.type.id, pixKeyType: input.pixKey?.type ?? null } });
-    return portalOut(ctx, { ...p, ...patch } as PartnerRow);
+    return portalOut(ctx, { ...p, ...patch });
   },
 });
 

@@ -51,7 +51,10 @@ const paid = (c: { orgId: string; subscriptionId: string }, invoiceId: string, a
 beforeAll(async () => {
   h = await createHarness('partners');
   Object.assign(h.services, { payments: new PaymentsRouter({ ...SECRETS, publicUrl: 'https://app.test' }, fake.fetch) });
-  bindNetworkNotifier(async (_tx, _s, n) => void notes.push(n));
+  bindNetworkNotifier((_tx, _s, n) => {
+    notes.push(n);
+    return Promise.resolve();
+  });
   founder = await makeFounder(h);
   const plan = await call<{ id: string }>(h, 'platform.plan.create', { code: 'solo', name: 'Solo', priceMonthlyCents: 29_900, priceAnnualCents: 299_000, status: 'active' }, { session: founder });
   planId = plan.id;
