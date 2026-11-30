@@ -7,7 +7,8 @@
 ## 2. IDs, time, money
 - IDs are UUIDv7 strings.
 - Times are ISO 8601 in UTC in every API. Each clinic has an IANA time zone (default `America/Sao_Paulo`).
-- Money is an integer number of cents plus an ISO 4217 currency (`BRL`).
+- Money is an integer number of minor units (the `amountCents` field: cents for BRL, USD and EUR; the exponent comes from ISO 4217) plus an ISO 4217 currency. A clinic's currency comes from its organization's country.
+- Countries are ISO 3166-1 alpha-2 codes; languages are BCP 47 tags; phone numbers are stored in E.164.
 
 ## 3. API conventions
 These apply to `apps/api` and to every client: web, iOS, AI tools.
@@ -105,3 +106,20 @@ These ids are shared by the engine, the 3D Studio and the AR mirror.
 | `model_male` | Modelo masculino |
 
 A layer pack that isn't installed is reported as `not_installed` and shown as "Em breve". It is never faked.
+
+## 8. Wave 2: hand-offs between parallel builds
+Builds 2, 3B and 4 run at the same time. A part another build needs is published early as a hand-off commit on the producer's branch; the consumer merges it as soon as it appears.
+
+| Hand-off | Producer (branch) | Contents | Consumers |
+|---|---|---|---|
+| `countries` | Build 4 (`claude/af-b4-network`), first | countries catalog and the Founder's switches; organization and clinic country; money in every ISO 4217 currency; tax-ID, phone and address validation and formatting per country | Build 2 |
+| `platform` | Build 2 (`claude/af-b2-clinic`), first | object storage and resumable uploads; realtime (WebSocket); notifications (Web Push, in-app, e-mail) with categories, preferences, quiet hours and deep links; the PWA shell (manifest, service worker, offline outbox, install guide); the AI engine (Claude tool use over the action registry, proposals, streaming, metering and limits) | Builds 3B and 4 |
+| `clinical` | Build 2 (`claude/af-b2-clinic`), second | patients, treatment sessions, products and stock lots, record applications, patient photos, Beauty Plan drafts (data model, permissions, actions, API, tests) | Build 3B |
+| `payments` | Build 4 (`claude/af-b4-network`), second | the payments layer (provider interface; Stripe, Asaas, Pagar.me and Mercado Pago adapters; routing per country), clinic receiving accounts, patient charges, refunds, webhooks, payouts | Build 2 |
+
+Rules:
+- **Publish:** when the part is complete and its tests pass, commit with a subject that starts with `Hand-off <name>:` (for example `Hand-off countries: …`) and push your branch. Keep working on top of it. A later fix to a published part is another commit whose subject starts with `Hand-off <name> (fix):`. Never rebase, amend or force-push anything already pushed.
+- **Consume:** while doing work that doesn't need it, check every few minutes with `git fetch origin <producer branch>` and `git log -1 --format=%H --grep='^Hand-off <name>' origin/<producer branch>`. When that commit appears or changes, `git merge` it into your branch (never rebase), resolve conflicts, regenerate generated files and run the tests. If everything else is done and a hand-off is still missing, keep checking every 5 minutes for up to 3 hours, then write it in your report.
+- **Migration versions:** Build 4 `0100`–`0199`, Build 2 `0200`–`0299`, Build 3B `0300`–`0399` (dependencies always sort first).
+- **Generated files** (`packages/sdk`, `docs/permissions.md`, `docs/actions.md`, `THIRD_PARTY.md`, `pnpm-lock.yaml`): never edit or merge them by hand; after every merge, regenerate them with the scripts.
+- **iOS contract:** the iPhone and iPad app already calls the API through `apps/ios/Packages/Networking/Sources/Networking/Endpoints/*.swift`, with the models in `apps/ios/Packages/Core/Sources/Core/Models` and the resumable upload protocol in `apps/ios/Packages/Networking/Sources/Networking/Upload/UploadService.swift`. Implement those endpoints with exactly those paths, methods and payloads, so Build 5B only switches the app from its mock to the real API. Build 2: sessions, patients, consents, uploads, photos, media, record drafts, emergency, stock lots, Copilot. Build 3B: scans, planned points, anatomy layer packs. Read `apps/ios`; never modify it.

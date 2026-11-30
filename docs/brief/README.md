@@ -1,7 +1,7 @@
 # Altera Facies — product and engineering brief
 
 ## 1. Product
-A premium SaaS for facial-aesthetics (HOF) clinics in Brazil. The entry price is R$ 299/month, but every plan, promotion and usage price is configured by the Founder in the Founder console; nothing commercial is hard-coded.
+A premium SaaS for facial-aesthetics (HOF) clinics, launching in Brazil and built for the whole world from day one: every country is fully built and the Founder switches it on when he launches there. The entry price in Brazil is R$ 299/month, but every plan, promotion and usage price is configured by the Founder in the Founder console, per country; nothing commercial is hard-coded.
 
 ### Users
 - **Founder** (Patrick): above everything, by code.
@@ -57,10 +57,15 @@ A premium SaaS for facial-aesthetics (HOF) clinics in Brazil. The entry price is
     - promo codes and promo links, promotional plans
     - usage prices for WhatsApp and AI
     - spend limits and the kill switch
+    - countries (Países): every country fully configured (currency, language, time zone, tax-ID, phone and address formats, payment providers, plan and usage prices) and switched on by the Founder at launch; Brazil first
     - overview
   - Partners, affiliates, sales agents and workers.
   - Support center.
   - Pre-marketing page with a waitlist.
+- **Payments, worldwide**
+  - One provider-agnostic payments layer: Stripe wherever it operates, plus Asaas, Pagar.me and Mercado Pago in Brazil. The Founder chooses the providers per country.
+  - Each clinic connects its own receiving account, so patients pay the clinic directly (Pix, boleto and cards in installments where the provider offers them).
+  - The platform charges the clinics' subscriptions and pays partners, affiliates and agents through the same layer. Card data never touches our servers.
 
 ## 2. Architecture (decided)
 - **Monorepo:** pnpm workspaces and Turborepo, Node.js 22 LTS, strict TypeScript.
@@ -93,28 +98,35 @@ A premium SaaS for facial-aesthetics (HOF) clinics in Brazil. The entry price is
   - The project is generated with XcodeGen, then built and tested on GitHub's macOS runners.
 - **Storage:** S3-compatible object storage (MinIO on the test server, managed in production) with private buckets, encryption and short-lived signed URLs.
 - **AI:** Claude through the Anthropic API, calling the action registry as tools. The AI proposes and a permitted human confirms. Every call is metered in the spend ledger.
-- **Locale:** pt-BR by default (en and es ready), BRL, a time zone per clinic (default America/Sao_Paulo).
+- **Speech-to-text:** open-source Whisper (faster-whisper) in `services/speech` on our own servers; audio never leaves our infrastructure.
+- **WhatsApp:** Meta's WhatsApp Business Cloud API directly; clinics connect their own numbers with Meta's Embedded Signup.
+- **E-signature:** professionals sign with ICP-Brasil certificates through the ITI standard cloud-signature API (any PSC: BirdID, VIDaaS, SafeID and others); patients sign with an advanced electronic signature (one-time code by WhatsApp or e-mail, with evidence: identity, time, IP, device, document hash). Documents are PAdES-signed PDF/A.
+- **Locale and countries:** pt-BR first (en and es ready, more languages addable). Every money value carries its ISO 4217 currency; each organization and clinic has its country and IANA time zone (default Brazil, America/Sao_Paulo).
 - **Hosting:** a single test server first (Docker Compose with Caddy and automatic HTTPS). Production goes on servers in Brazil, decided before launch.
 
 ## 3. Repository ownership (prevents conflicts between parallel builds)
 
 | Area | Owner build |
 |---|---|
-| Root config, `apps/web`, `apps/api`, `apps/worker`, `packages/*`, `infra/`, `.github/workflows/ci.yml`, `docs/` (except `brief` and `design`) | Build 1, then the clinic, network and 3D-web builds |
-| `services/face-engine/**`, `.github/workflows/face-engine.yml` | Build 3A (3D face engine) |
-| `apps/ios/**`, `.github/workflows/ios.yml` | Build 5A (iPhone and iPad core) |
+| Root config, `apps/web`, `apps/api`, `apps/worker`, `packages/*`, `infra/`, `.github/workflows/ci.yml`, `docs/` (except `brief` and `design`) | Build 1, then shared by the wave 2 builds (below) |
+| The PWA layer, realtime, notifications, object storage and uploads, the AI engine and Copilot; `apps/portal`; `services/speech`; the clinic modules (Daily Briefing, agenda, patients, sessions and records, consents and documents, photos, stock, finance, business and marketing AI, messages, care, Beauty Plan, Passport, Voice Clinic, Emergency Assist) | Build 2 |
+| 3D Studio, Face AI, Photo AI, Smart Face Map, Beauty Evolution, built-in models, anatomy packs, web AR mirror, 3D from photos, scan processing; `services/face-engine/**`, `.github/workflows/face-engine.yml` | Build 3B (takes over from 3A) |
+| `apps/site`; countries, money, payments, subscription charging, partners, affiliates, sales agents, workers, support center and help | Build 4 |
+| `apps/ios/**`, `.github/workflows/ios.yml` | Build 5A, then 5B |
 | `CLAUDE.md`, `docs/brief/**`, `docs/design/**` | Patrick's review chat only |
+
+Wave 2 builds share `apps/web`, `apps/api`, `apps/worker` and `packages/*`. Each build puts its modules in its own files. In shared files (the registry, the permission catalog, message catalogs, navigation and module flags, the schema index, API and worker wiring, `ci.yml`) it only adds its own entries, in its own block, and never reorders, reformats or removes another build's lines.
 
 ## 4. Build plan
 - **Wave 1 (in parallel):**
   - Build 1: Foundation and Founder console.
   - Build 3A: 3D face engine.
   - Build 5A: iPhone and iPad app core.
-- **Wave 2 (in parallel, after wave 1 is merged):**
-  - Build 2: Clinic and patients (including the PWA layer with push notifications, WhatsApp, the Secretary AI inbox, Care AI, Beauty Plan, the portal and the Passport).
-  - Build 3B: 3D Studio and Face AI on the web. It also moves the face engine to the newest MediaPipe, which
+- **Wave 2 (in parallel, after wave 1 is merged; hand-offs in contracts.md §8):**
+  - Build 2: Clinic and patients (including the PWA layer with push notifications, realtime, object storage, the AI engine and Copilot, WhatsApp, the Secretary AI inbox, Care AI, Beauty Plan, the portal, the Passport, Voice Clinic and Emergency Assist on the web, e-signature).
+  - Build 3B: 3D Studio and Face AI on the web (with Photo AI, the Smart Face Map, Beauty Evolution, built-in models, anatomy packs, the web AR mirror, 3D from photos and scan processing). It also moves the face engine to the newest MediaPipe, which
     removes the temporary PYSEC-2026-1805 audit exception Patrick approved on 30 Nov 2026.
-  - Build 4: Growth and network (pre-marketing, partners, affiliates, agents, workers, support).
+  - Build 4: Growth and network (countries, money in every currency, the payments layer with Stripe, Asaas, Pagar.me and Mercado Pago, subscription charging and payouts, pre-marketing, partners, affiliates, agents, workers, support).
 - **Wave 3:**
   - Build 5B: the iPhone and iPad app connected to the real API.
   - Build 6: Launch (security review, load tests, backups and restore drills, monitoring, production deploy, App Store).

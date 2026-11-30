@@ -1,6 +1,6 @@
 # Altera Facies — rules for every Claude Code session
 
-Altera Facies (working name; the product name lives in ONE brand config value and must stay swappable) is a premium platform for facial-aesthetics (HOF) clinics in Brazil: clinic management, the patient's face in 3D with the full facial anatomy (from photos or an iPhone TrueDepth scan), Face AI, Beauty Plans, WhatsApp with AI assistance, the patient portal, and the business network (partners, agents, affiliates, workers, support). The owner is Patrick, the Founder.
+Altera Facies (working name; the product name lives in ONE brand config value and must stay swappable) is a premium platform for facial-aesthetics (HOF) clinics, launching in Brazil and built for the whole world (every country ready to switch on): clinic management, the patient's face in 3D with the full facial anatomy (from photos or an iPhone TrueDepth scan), Face AI, Beauty Plans, WhatsApp with AI assistance, the patient portal, and the business network (partners, agents, affiliates, workers, support). The owner is Patrick, the Founder.
 
 Before writing any code, read:
 - `docs/brief/README.md` — product, architecture, repository ownership, build plan, quality bar
