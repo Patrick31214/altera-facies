@@ -60,6 +60,8 @@ import './network/notify-platform';
 // Binds support's suggested replies to the platform AI engine (Build 2).
 import './support/suggester-platform';
 export { platformReplySuggester } from './support/suggester-platform';
+// Support attachments are files of the platform's object storage (Build 2).
+export { SUPPORT_ATTACHMENT_KIND, SUPPORT_ATTACHMENT_MAX_BYTES, SUPPORT_ATTACHMENT_TYPES } from './support/files';
 export { partnersMaintenance, sendPartnerPayout, registerPartnerHooks } from './partners/program';
 export * from './support/index';
 export { autoSuggestNewTickets } from './domain/support-platform';

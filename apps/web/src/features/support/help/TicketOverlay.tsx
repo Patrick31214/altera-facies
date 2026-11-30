@@ -8,7 +8,9 @@ import { RouteSheet } from '@/components/overlay/RouteOverlay';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
 import { ActionError } from '../../founder/shared';
-import { Paragraphs, PriorityPill, StatusPill, useWhen } from '../parts';
+import type { UploadedFile } from '../../network/useUpload';
+import { AttachmentPicker } from '../AttachmentPicker';
+import { AttachmentList, Paragraphs, PriorityPill, StatusPill, useWhen } from '../parts';
 import type { ClinicTicket } from '../types';
 import { useHelpParent } from './NewTicketOverlay';
 
@@ -21,6 +23,7 @@ export function TicketOverlay({ mode, ticket: initial }: { mode: 'intercepted' |
   const when = useWhen();
   const [ticket, setTicket] = useState(initial);
   const [reply, setReply] = useState('');
+  const [files, setFiles] = useState<UploadedFile[]>([]);
   const [score, setScore] = useState<number | null>(null);
   const [comment, setComment] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
@@ -67,6 +70,7 @@ export function TicketOverlay({ mode, ticket: initial }: { mode: 'intercepted' |
                 <time dateTime={m.createdAt}>{when(m.createdAt)}</time>
               </div>
               <Paragraphs text={m.body} />
+              <AttachmentList items={m.attachments} />
             </li>
           ))}
         </ol>
@@ -79,15 +83,17 @@ export function TicketOverlay({ mode, ticket: initial }: { mode: 'intercepted' |
               e.preventDefault();
               if (!reply.trim()) return;
               run('reply', async () => {
-                const r = await call((api) => api.POST('/org/support/tickets/{ticketId}/messages', { params: { path: { ticketId: ticket.id } }, body: { body: reply.trim(), attachments: [] } }));
+                const r = await call((api) => api.POST('/org/support/tickets/{ticketId}/messages', { params: { path: { ticketId: ticket.id } }, body: { body: reply.trim(), attachments: files.map((f) => ({ objectId: f.objectId })) } }));
                 setTicket(r);
                 setReply('');
+                setFiles([]);
               });
             }}
           >
             <Field label={t('support.ticket.reply')}>
               <Textarea value={reply} rows={3} maxLength={20_000} placeholder={t('support.ticket.replyPlaceholder')} onChange={(e) => setReply(e.target.value)} />
             </Field>
+            <AttachmentPicker files={files} onChange={setFiles} disabled={busy === 'reply'} />
             <div className="sp-composer__bar">
               {(ticket.status === 'open' || ticket.status === 'pending_customer' || ticket.status === 'pending_internal') && (
                 <Button

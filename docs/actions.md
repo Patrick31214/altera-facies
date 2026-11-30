@@ -219,7 +219,7 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `platform.ticket.get` | `GET /v1/founder/support/tickets/{ticketId}` | `platform.ticket.read` | session | none |  | read | read |  | Um chamado: conversa, notas internas, contexto e sugestões |
 | `platform.ticket.list` | `GET /v1/founder/support/tickets` | `platform.ticket.read` | session | none |  | read | none |  | Fila de atendimento |
 | `platform.ticket.reply` | `POST /v1/founder/support/tickets/{ticketId}/messages` | `platform.ticket.reply` | session | none |  | propose | mutation |  | Responder à clínica ou deixar uma nota interna |
-| `platform.ticket.suggest` | `POST /v1/founder/support/tickets/{ticketId}/suggestions` | `platform.ticket.reply` | session | none |  | never | mutation | ai.credit | Pedir à IA uma sugestão de resposta (uma pessoa aprova) |
+| `platform.ticket.suggest` | `POST /v1/founder/support/tickets/{ticketId}/suggestions` | `platform.ticket.reply` | session | none |  | never | mutation | ai.tokens.output | Pedir à IA uma sugestão de resposta (uma pessoa aprova) |
 | `platform.ticket.suggestion_decide` | `POST /v1/founder/support/tickets/{ticketId}/suggestions/{suggestionId}/decide` | `platform.ticket.reply` | session | none |  | never | mutation |  | Enviar, editar ou descartar a resposta sugerida |
 | `platform.ticket.update` | `PATCH /v1/founder/support/tickets/{ticketId}` | `platform.ticket.manage` | session | none |  | propose | mutation |  | Mudar prioridade, categoria ou estado de um chamado |
 | `platform.usage_price.list` | `GET /v1/founder/usage-prices` | `platform.usage_price.read` | session | none |  | read | none |  | Preços de uso (WhatsApp, IA, 3D) |

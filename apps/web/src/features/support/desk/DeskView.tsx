@@ -9,7 +9,7 @@ import type { MessageKey } from '@/i18n';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
 import { ActionError, ReasonModal, useFmt, usePaged } from '../../founder/shared';
-import { Paragraphs, PriorityPill, StatusPill, durationLabel, useWhen } from '../parts';
+import { AttachmentList, Paragraphs, PriorityPill, StatusPill, durationLabel, useWhen } from '../parts';
 import { CHANNELS, PRIORITIES, type Channel, type DeskList, type DeskOverview, type DeskRow, type DeskTicket, type Macro } from '../types';
 import { viewSlug, type DeskParams } from './DeskScreen';
 import '../../founder/founder.css';
@@ -289,15 +289,11 @@ function Conversation({ ticket: initial, macros, team, backHref }: { ticket: Des
                 <time dateTime={m.createdAt}>{when(m.createdAt)}</time>
               </div>
               <Paragraphs text={m.body} />
+              <AttachmentList items={m.attachments} />
               {i === 0 && diagnostics && <p className="sp-diagnostic">{t('support.desk.diagnostic', { text: diagnostics })}</p>}
             </li>
           ))}
         </ol>
-        {ticket.attachments.length > 0 && (
-          <p className="muted small">
-            {t('support.desk.attachments')}: {ticket.attachments.map((a) => a.name).join(', ')}
-          </p>
-        )}
 
         {/* AI-suggested reply: proposed by the platform AI engine, always sent by a person. */}
         {pendingSuggestion ? (

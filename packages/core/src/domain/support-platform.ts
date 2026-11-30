@@ -34,6 +34,7 @@ import {
 } from '../support/service';
 import { DEFAULT_SLA, PRIORITIES, addSlaMinutes, slaState } from '../support/sla';
 import { AI_METERS } from '../ai/engine';
+import { supportAttachmentsOut } from '../support/files';
 import { supportReplySuggester, supportSuggestionsAvailable } from '../support/suggester';
 import { categoriesOut, publicMessages, zAttachment, zPriority, zTicketStatus } from './support';
 import { S, iso, isoOrNull, okOutput, OK, pageLimit, pageOutput, readCursor, requireActor, zId, zIso, zPageInput, zReason } from './shared';
@@ -222,7 +223,7 @@ async function ticketDetail(ctx: ActionContext, id: string): Promise<z.input<typ
     category: cat ? { id: cat.id, name: cat.name } : null,
     context: t.context,
     diagnostics: t.diagnostics,
-    attachments: t.attachments,
+    attachments: (await supportAttachmentsOut(ctx, [t.attachments]))[0]!,
     firstRespondedAt: isoOrNull(t.firstRespondedAt),
     resolvedAt: isoOrNull(t.resolvedAt),
     satisfaction:

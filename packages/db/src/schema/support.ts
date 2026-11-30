@@ -39,6 +39,8 @@ export const supportAgents = pgTable('support_agents', {
 });
 
 export interface SupportAttachment {
+  /** The file in the platform's object storage (stored_objects); absent for metadata-only entries. */
+  objectId?: string | null;
   name: string;
   size: number;
   type: string;
