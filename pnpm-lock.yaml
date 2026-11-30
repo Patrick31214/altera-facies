@@ -101,6 +101,9 @@ importers:
       ioredis:
         specifier: 6.1.0
         version: 6.1.0
+      libphonenumber-js:
+        specifier: 1.13.17
+        version: 1.13.17
       lru-cache:
         specifier: 11.5.4
         version: 11.5.4
@@ -122,6 +125,9 @@ importers:
       sharp:
         specifier: 0.35.6
         version: 0.35.6(@types/node@22.20.7)
+      stdnum:
+        specifier: 1.17.5
+        version: 1.17.5
       uuidv7:
         specifier: 1.2.1
         version: 1.2.1
@@ -271,6 +277,9 @@ importers:
       ioredis:
         specifier: 6.1.0
         version: 6.1.0
+      libphonenumber-js:
+        specifier: 1.13.17
+        version: 1.13.17
       lru-cache:
         specifier: 11.5.4
         version: 11.5.4
@@ -292,6 +301,9 @@ importers:
       sharp:
         specifier: 0.35.6
         version: 0.35.6(@types/node@22.20.7)
+      stdnum:
+        specifier: 1.17.5
+        version: 1.17.5
       uuidv7:
         specifier: 1.2.1
         version: 1.2.1
