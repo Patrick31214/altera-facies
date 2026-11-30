@@ -21,6 +21,13 @@ const NO_SOFT_DELETE: Record<string, string> = {
   spend_counters: 'derived running totals',
   audit_events: 'append-only audit log',
   idempotency_keys: 'ephemeral request cache (24 h TTL)',
+  // Build 4 — growth
+  consent_records: 'append-only consent history (withdrawals are new records)',
+  analytics_salts: 'daily analytics salts, destroyed after two days (security secret)',
+  site_events: 'append-only, anonymous analytics events',
+  site_metrics_daily: 'derived daily analytics rollups',
+  sales_commissions: 'append-only agent commission ledger; corrections are reversal entries',
+  sales_payout_items: 'append-only link between commissions and payouts',
 };
 
 // Tables where hard deletes are allowed: security secrets and ephemeral caches only.
@@ -33,6 +40,8 @@ const HARD_DELETE_ALLOWED = new Set([
   'encryption_keys',
   'idempotency_keys',
   'spend_counters',
+  // Build 4 — growth: the daily analytics salt is a security secret.
+  'analytics_salts',
 ]);
 
 describe('schema', () => {
