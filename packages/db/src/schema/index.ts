@@ -3,3 +3,7 @@ export * from './identity';
 export * from './tenancy';
 export * from './billing';
 export * from './platform';
+// Build 2 (platform)
+export * from './storage';
+export * from './notifications';
+export * from './ai';

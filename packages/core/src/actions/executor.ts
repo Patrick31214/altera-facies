@@ -15,6 +15,8 @@ export interface ExecutionBase {
   readonly request: RequestMeta;
   readonly locale: Locale;
   readonly aiProposalId?: string | null;
+  /** Binary body for actions declared with `rawBody` (Build 2: upload parts). */
+  readonly rawBody?: Buffer | null;
 }
 
 export interface ExecutionResult<T = unknown> {
@@ -151,6 +153,7 @@ export async function executeAction(action: AnyAction, rawInput: unknown, base: 
             dbScope,
             aiProposalId: base.aiProposalId ?? null,
             effects,
+            rawBody: base.rawBody ?? null,
             audit: async (record: AuditRecord) => {
               audited = true;
               await writeAudit(tx, toAuditEvent(action, record, actor, request, base.aiProposalId ?? null, orgForContext, targetClinic(target) ?? tenant.clinicId));
