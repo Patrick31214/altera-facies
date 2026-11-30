@@ -66,6 +66,13 @@ class Settings(BaseSettings):
     job_timeout_s: int = Field(300, ge=10, le=3600)
     result_ttl_s: int = Field(3600, ge=60, le=7 * 24 * 3600)
     max_upload_mb: int = Field(150, ge=1, le=150)
+    max_pack_mb: int = Field(512, ge=1, le=2048)
+    """Upload limit for pack archives (admin pack endpoints)."""
+    max_photo_mb: int = Field(25, ge=1, le=150)
+    """Per-photo limit of the synchronous analysis endpoints."""
+    tenant_max_sync: int = Field(4, ge=1, le=64)
+    """Concurrent synchronous analyses per organisation (429 beyond it)."""
+    ar_texture_size: int = Field(1024, ge=256, le=4096)
     signature_window_s: int = Field(300, ge=30, le=300)
     device: DevicePreference = DevicePreference.AUTO
     texture_size: int = Field(2048, ge=256, le=4096)
@@ -89,11 +96,11 @@ class Settings(BaseSettings):
             raise ValueError("FACE_ENGINE_RESULT_KEY must decode to exactly 32 bytes")
         return value
 
-    @field_validator("texture_size")
+    @field_validator("texture_size", "ar_texture_size")
     @classmethod
     def _power_of_two(cls, value: int) -> int:
         if value & (value - 1):
-            raise ValueError("FACE_ENGINE_TEXTURE_SIZE must be a power of two")
+            raise ValueError("FACE_ENGINE_TEXTURE_SIZE and FACE_ENGINE_AR_TEXTURE_SIZE must be powers of two")
         return value
 
     @field_validator("flame_model_sha256", "flame_uv_sha256")
@@ -127,6 +134,14 @@ class Settings(BaseSettings):
     @property
     def max_upload_bytes(self) -> int:
         return self.max_upload_mb * 1024 * 1024
+
+    @property
+    def max_pack_bytes(self) -> int:
+        return self.max_pack_mb * 1024 * 1024
+
+    @property
+    def max_photo_bytes(self) -> int:
+        return self.max_photo_mb * 1024 * 1024
 
 
 @lru_cache(maxsize=1)

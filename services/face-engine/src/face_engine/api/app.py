@@ -4,17 +4,18 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import re
 import tempfile
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Annotated, Any
 
 from fastapi import FastAPI, File, Form, Header, Request, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, PlainTextResponse, Response
-from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram, generate_latest
+from prometheus_client import generate_latest
 from prometheus_client.exposition import CONTENT_TYPE_LATEST
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -22,6 +23,7 @@ from face_engine import __version__
 from face_engine.api.auth import HmacAuthMiddleware
 from face_engine.api.errors import error_payload
 from face_engine.api.middleware import RequestContextMiddleware
+from face_engine.api.routes_packs import register_pack_routes
 from face_engine.api.schemas import (
     BuiltinModelsResponse,
     CancelAllResponse,
@@ -33,9 +35,10 @@ from face_engine.api.schemas import (
     JobView,
     LayersResponse,
 )
+from face_engine.api.state import EngineState, locale_of, request_id_of, require_org, state_of
 from face_engine.builtin.heads import BUILTIN_IDS
 from face_engine.config import Settings
-from face_engine.i18n import negotiate_locale, t
+from face_engine.i18n import t
 from face_engine.ids import is_uuid
 from face_engine.jobs.manager import EngineError, JobManager, JobRecord
 from face_engine.jobs.worker import RESULT_SUMMARY
@@ -52,54 +55,9 @@ ERRORS: dict[int | str, dict[str, Any]] = {
 }
 
 
-@dataclass
-class EngineState:
-    settings: Settings
-    manager: JobManager
-    info: dict[str, Any]
-    registry: CollectorRegistry = field(default_factory=CollectorRegistry)
-
-    def __post_init__(self) -> None:
-        self.jobs_finished = Counter(
-            "face_engine_jobs_finished_total", "Finished jobs", ["source", "status"], registry=self.registry
-        )
-        self.job_seconds = Histogram(
-            "face_engine_job_wall_seconds",
-            "Wall time of successful jobs",
-            ["source"],
-            buckets=(1, 2, 5, 10, 15, 20, 30, 60, 120, 300),
-            registry=self.registry,
-        )
-        self.job_cpu = Counter(
-            "face_engine_job_cpu_seconds_total",
-            "CPU seconds used by jobs",
-            ["source"],
-            registry=self.registry,
-        )
-        queue = Gauge("face_engine_jobs", "Jobs by state", ["state"], registry=self.registry)
-        queue.labels("queued").set_function(lambda: self.manager.queue_stats()["queued"])
-        queue.labels("running").set_function(lambda: self.manager.queue_stats()["running"])
-        self.manager.on_finish = self._on_finish
-
-    def _on_finish(self, rec: JobRecord) -> None:
-        self.jobs_finished.labels(rec.source, rec.status).inc()
-        if rec.usage:
-            self.job_cpu.labels(rec.source).inc(float(rec.usage.get("cpuSeconds", 0.0)))
-            if rec.status == "succeeded":
-                self.job_seconds.labels(rec.source).observe(float(rec.usage.get("wallSeconds", 0.0)))
-
-
-def _locale(request: Request) -> str:
-    return negotiate_locale(request.headers.get("accept-language"))
-
-
-def _request_id(request: Request) -> str:
-    return str(request.scope.get("state", {}).get("request_id", ""))
-
-
-def _state(request: Request) -> EngineState:
-    state: EngineState = request.app.state.engine
-    return state
+_locale = locale_of
+_request_id = request_id_of
+_state = state_of
 
 
 def _job_error(err: dict[str, Any] | None, locale: str) -> dict[str, Any] | None:
@@ -151,10 +109,8 @@ def _view(rec: JobRecord, locale: str) -> dict[str, Any]:
     }
 
 
-def _require_org(x_org_id: str | None) -> str:
-    if not x_org_id or not is_uuid(x_org_id):
-        raise EngineError("invalid_request", 400)
-    return x_org_id.lower()
+_require_org = require_org
+PACK_UPLOAD_PATH = re.compile(r"^/v1/admin/(packs/verify|anatomy-pack|builtin-heads/[^/]+)$")
 
 
 def create_app(settings: Settings | None = None, *, manager: JobManager | None = None) -> FastAPI:
@@ -172,7 +128,7 @@ def create_app(settings: Settings | None = None, *, manager: JobManager | None =
         ctx = load_context(settings)  # fails fast (clear error naming a missing model file)
         mgr = manager or JobManager(settings)
         mgr.start()
-        app.state.engine = EngineState(settings, mgr, ctx.info())
+        app.state.engine = EngineState(settings, mgr, ctx.info(), ctx)
         try:
             yield
         finally:
@@ -361,30 +317,27 @@ def create_app(settings: Settings | None = None, *, manager: JobManager | None =
 
     @app.get("/v1/anatomy/layers", response_model=LayersResponse, summary="Anatomy layer availability")
     async def layers(request: Request) -> dict[str, Any]:
-        info = _state(request).info["anatomy"]
+        state = _state(request)
+        await run_in_threadpool(state.refresh)
+        info = state.info["anatomy"]
         from face_engine.anatomy.pack import layer_statuses  # noqa: PLC0415
 
         statuses = {i["id"]: i["status"] for i in info["layers"]}
         items = [
             {**item, "status": statuses[item["id"]]} for item in layer_statuses(None, locale=_locale(request))
         ]
-        return {"items": items, "nextCursor": None, "pack": info["pack"]}
+        return {"items": items, "nextCursor": None, "pack": info["pack"], "sha256": info["sha256"]}
 
     @app.get("/v1/builtin-models", response_model=BuiltinModelsResponse, summary="Built-in reference heads")
     async def builtin_models(request: Request) -> dict[str, Any]:
         state = _state(request)
-        from face_engine.builtin.heads import head_status  # noqa: PLC0415
-
-        locale = _locale(request)
-        items = [
-            {"id": i, "label": t(f"source.{i}", locale), "status": head_status(state.settings.builtin_dir, i)}
-            for i in BUILTIN_IDS
-        ]
-        return {"items": items, "nextCursor": None}
+        await run_in_threadpool(state.refresh)
+        return {"items": state.ctx.builtin_models(_locale(request)), "nextCursor": None}
 
     @app.get("/v1/engine", response_model=EngineInfo, summary="Engine, model and limits")
     async def engine(request: Request) -> dict[str, Any]:
         state = _state(request)
+        await run_in_threadpool(state.refresh)
         s = state.settings
         return {
             "version": __version__,
@@ -396,6 +349,9 @@ def create_app(settings: Settings | None = None, *, manager: JobManager | None =
                 "jobTimeoutS": s.job_timeout_s,
                 "resultTtlS": s.result_ttl_s,
                 "maxUploadMb": s.max_upload_mb,
+                "maxPackMb": s.max_pack_mb,
+                "maxPhotoMb": s.max_photo_mb,
+                "tenantMaxSync": s.tenant_max_sync,
             },
             "intakePaused": state.manager.paused,
             "queue": state.manager.queue_stats(),
@@ -420,6 +376,8 @@ def create_app(settings: Settings | None = None, *, manager: JobManager | None =
         log.warning("all jobs cancelled", extra={"count": n, "requestId": _request_id(request)})
         return {"cancelled": n}
 
+    register_pack_routes(app)
+
     @app.get("/healthz", include_in_schema=False)
     async def healthz() -> dict[str, str]:
         return {"status": "ok", "time": datetime.now().astimezone().isoformat()}
@@ -443,6 +401,11 @@ def create_app(settings: Settings | None = None, *, manager: JobManager | None =
             window_s=settings.signature_window_s,
             max_body_bytes=settings.max_upload_bytes,
             spool_dir=str(settings.temp_dir),
+            body_limit=lambda method, path: (
+                settings.max_pack_bytes
+                if method in ("POST", "PUT") and PACK_UPLOAD_PATH.match(path)
+                else settings.max_upload_bytes
+            ),
         )
     app.add_middleware(RequestContextMiddleware)
     return app

@@ -71,6 +71,7 @@ class HmacAuthMiddleware:
         max_body_bytes: int,
         spool_dir: str | None,
         clock: Callable[[], float] = time.time,
+        body_limit: Callable[[str, str], int] | None = None,
     ) -> None:
         self.app = app
         self.key = key
@@ -78,6 +79,8 @@ class HmacAuthMiddleware:
         self.max_body = max_body_bytes
         self.spool_dir = spool_dir
         self.clock = clock
+        self.body_limit = body_limit
+        """Per-request limit by (METHOD, path), e.g. larger for pack uploads; `max_body_bytes` otherwise."""
         self.replay = ReplayCache(window_s)
 
     async def _reject(self, send: Send, scope: Scope, status: int, code: str, **params: object) -> None:
@@ -116,9 +119,14 @@ class HmacAuthMiddleware:
         if abs(now - ts_value) > self.window_s:
             await self._reject(send, scope, 401, "signature_expired")
             return
+        limit = (
+            self.body_limit(str(scope["method"]).upper(), str(scope["path"]))
+            if self.body_limit
+            else self.max_body
+        )
         declared = headers.get("content-length")
-        if declared is not None and declared.isdigit() and int(declared) > self.max_body:
-            await self._reject(send, scope, 413, "payload_too_large", limitMb=self.max_body // (1024 * 1024))
+        if declared is not None and declared.isdigit() and int(declared) > limit:
+            await self._reject(send, scope, 413, "payload_too_large", limitMb=limit // (1024 * 1024))
             return
         spool = tempfile.SpooledTemporaryFile(max_size=SPOOL_MEMORY_BYTES, dir=self.spool_dir)  # noqa: SIM115
         try:
@@ -131,10 +139,8 @@ class HmacAuthMiddleware:
                     return
                 chunk = message.get("body", b"")
                 size += len(chunk)
-                if size > self.max_body:
-                    await self._reject(
-                        send, scope, 413, "payload_too_large", limitMb=self.max_body // (1024 * 1024)
-                    )
+                if size > limit:
+                    await self._reject(send, scope, 413, "payload_too_large", limitMb=limit // (1024 * 1024))
                     return
                 digest.update(chunk)
                 spool.write(chunk)

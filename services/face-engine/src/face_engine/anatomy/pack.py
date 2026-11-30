@@ -27,6 +27,10 @@ structure id and `node.extras.label` holds {"pt-BR", "en", "es"} names (optional
 `anchors.json`: {"anchors": [{"id", "layer", "structure", "position": [x, y, z], "label": {...},
 "technique": "...", "riskLevel": "low|medium|high"}]}
 
+Structure ids match `^[a-z][a-z0-9_]*$` and are unique within a layer. Muscles use the catalog ids shared with the
+web and iOS AR mirrors (`MUSCLE_GROUPS_CENTRAL` as `<group>`, `MUSCLE_GROUPS_PAIRED` as `<group>_left` /
+`<group>_right`, left = the subject's own left); other muscles a vendor provides keep any snake_case id.
+
 Layer ids are those of contracts.md section 6. `skin` is the reconstructed surface itself (always available)
 and `planned_points` are clinic data anchored by the engine; every other layer is `not_installed` until a
 licensed pack provides it. Nothing is ever synthesised in their place.
@@ -37,6 +41,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Final
@@ -65,6 +70,35 @@ PACK_LAYER_IDS: Final = tuple(i for i in LAYER_IDS if i not in ("skin", "planned
 PACK_FORMAT: Final = "af-anatomy-pack"
 PACK_VERSION: Final = 1
 MAX_PACK_FILE_BYTES: Final = 512 * 1024 * 1024
+STRUCTURE_ID_PATTERN: Final = re.compile(r"^[a-z][a-z0-9_]*$")
+MUSCLE_GROUPS_CENTRAL: Final = ("procerus", "orbicularis_oris", "mentalis")
+MUSCLE_GROUPS_PAIRED: Final = (
+    "corrugator",
+    "frontalis",
+    "orbicularis_oculi",
+    "zygomaticus_major",
+    "zygomaticus_minor",
+    "levator_labii_alaeque_nasi",
+    "nasalis",
+    "risorius",
+    "depressor_anguli_oris",
+    "depressor_labii_inferioris",
+    "masseter",
+    "platysma",
+)
+
+
+def structure_id_problem(layer_id: str, structure_id: str) -> str | None:
+    """Why `structure_id` is not allowed in `layer_id` (None when it is valid)."""
+    if not STRUCTURE_ID_PATTERN.match(structure_id):
+        return "structure ids must match ^[a-z][a-z0-9_]*$"
+    if layer_id == "muscles":
+        base, _, side = structure_id.rpartition("_")
+        if structure_id in MUSCLE_GROUPS_PAIRED:
+            return f"paired muscle {structure_id} needs a side: {structure_id}_left or {structure_id}_right"
+        if side in ("left", "right") and base in MUSCLE_GROUPS_CENTRAL:
+            return f"central muscle {base} has no side: use {base}"
+    return None
 
 
 class AnatomyPackError(RuntimeError):
@@ -105,6 +139,8 @@ class AnatomyPack:
     template_sha256: str
     layers: dict[str, list[Structure]]
     anchors: list[Anchor]
+    manifest_sha256: str = ""
+    """SHA-256 of pack.json, which pins every other file by checksum: the pack's identity."""
     _cache: dict[str, object] = field(default_factory=dict, repr=False)
 
     def summary(self) -> dict[str, Any]:
@@ -115,6 +151,7 @@ class AnatomyPack:
             "licence": self.licence,
             "layers": sorted(self.layers),
             "anchors": len(self.anchors),
+            "manifestSha256": self.manifest_sha256,
         }
 
 
@@ -177,7 +214,14 @@ def load_pack(root: Path, *, model_name: str, model_sha256: str) -> AnatomyPack 
         if _sha256(path) != str(entry.get("sha256", "")).lower():
             raise AnatomyPackError(f"checksum mismatch for layer {layer_id}")
         structures = []
+        seen_ids: set[str] = set()
         for mesh in read_meshes(path.read_bytes()):
+            problem = structure_id_problem(layer_id, mesh.name)
+            if problem is not None:
+                raise AnatomyPackError(f"layer {layer_id}: structure {mesh.name!r}: {problem}")
+            if mesh.name in seen_ids:
+                raise AnatomyPackError(f"layer {layer_id}: duplicate structure id {mesh.name}")
+            seen_ids.add(mesh.name)
             if mesh.has_transform:
                 raise AnatomyPackError(f"layer {layer_id}: node transforms are not allowed ({mesh.name})")
             if len(mesh.faces) == 0:
@@ -234,6 +278,7 @@ def load_pack(root: Path, *, model_name: str, model_sha256: str) -> AnatomyPack 
         template_sha256=model_sha256,
         layers=layers,
         anchors=anchors,
+        manifest_sha256=_sha256(manifest_path),
     )
     log.info("anatomy pack loaded", extra={"pack": pack.pack_id, "layers": sorted(layers)})
     return pack

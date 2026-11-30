@@ -88,6 +88,28 @@
             "title": "Label",
             "type": "string"
           },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SHA-256 of the installed archive (overlay) or of the mounted head.json.",
+            "title": "Sha256"
+          },
+          "source": {
+            "description": "installed: uploaded through the admin API (overlay); mounted: FACE_ENGINE_BUILTIN_DIR.",
+            "enum": [
+              "installed",
+              "mounted",
+              "none"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
           "status": {
             "enum": [
               "installed",
@@ -100,7 +122,9 @@
         "required": [
           "id",
           "label",
-          "status"
+          "status",
+          "source",
+          "sha256"
         ],
         "title": "BuiltinModel",
         "type": "object"
@@ -545,6 +569,18 @@
               }
             ],
             "title": "Pack"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SHA-256 of the installed pack archive (overlay) or of the mounted pack.json.",
+            "title": "Sha256"
           }
         },
         "required": [
@@ -552,6 +588,372 @@
           "pack"
         ],
         "title": "LayersResponse",
+        "type": "object"
+      },
+      "PackFile": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "size",
+          "ok"
+        ],
+        "title": "PackFile",
+        "type": "object"
+      },
+      "PackInstallResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "commercialUse": {
+            "title": "Commercialuse",
+            "type": "boolean"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/PackFile"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "headId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Built-in heads only.",
+            "title": "Headid"
+          },
+          "installed": {
+            "const": true,
+            "title": "Installed",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "anatomy",
+              "builtin_head"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "layers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Layers",
+            "type": "array"
+          },
+          "licence": {
+            "additionalProperties": true,
+            "title": "Licence",
+            "type": "object"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "packId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Anatomy packs only.",
+            "title": "Packid"
+          },
+          "packVersion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Packversion"
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/PackProblem"
+            },
+            "title": "Problems",
+            "type": "array"
+          },
+          "sha256": {
+            "description": "SHA-256 of the uploaded archive.",
+            "title": "Sha256",
+            "type": "string"
+          },
+          "template": {
+            "$ref": "#/components/schemas/PackTemplate"
+          },
+          "vendor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor"
+          }
+        },
+        "required": [
+          "kind",
+          "ok",
+          "packVersion",
+          "vendor",
+          "licence",
+          "commercialUse",
+          "template",
+          "files",
+          "layers",
+          "problems",
+          "installed",
+          "sha256"
+        ],
+        "title": "PackInstallResponse",
+        "type": "object"
+      },
+      "PackProblem": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "description": "Stable snake_case problem code.",
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "PackProblem",
+        "type": "object"
+      },
+      "PackReport": {
+        "additionalProperties": false,
+        "properties": {
+          "commercialUse": {
+            "title": "Commercialuse",
+            "type": "boolean"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/PackFile"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "headId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Built-in heads only.",
+            "title": "Headid"
+          },
+          "kind": {
+            "enum": [
+              "anatomy",
+              "builtin_head"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "layers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Layers",
+            "type": "array"
+          },
+          "licence": {
+            "additionalProperties": true,
+            "title": "Licence",
+            "type": "object"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "packId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Anatomy packs only.",
+            "title": "Packid"
+          },
+          "packVersion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Packversion"
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/PackProblem"
+            },
+            "title": "Problems",
+            "type": "array"
+          },
+          "template": {
+            "$ref": "#/components/schemas/PackTemplate"
+          },
+          "vendor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor"
+          }
+        },
+        "required": [
+          "kind",
+          "ok",
+          "packVersion",
+          "vendor",
+          "licence",
+          "commercialUse",
+          "template",
+          "files",
+          "layers",
+          "problems"
+        ],
+        "title": "PackReport",
+        "type": "object"
+      },
+      "PackRetireResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "headId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headid"
+          },
+          "kind": {
+            "enum": [
+              "anatomy",
+              "builtin_head"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "retired": {
+            "const": true,
+            "title": "Retired",
+            "type": "boolean"
+          },
+          "retiredAs": {
+            "description": "Name of the retired record under <data_dir>/packs/retired/.",
+            "title": "Retiredas",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status after retirement (from the mounted directory, else not_installed).",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "retired",
+          "retiredAs",
+          "status"
+        ],
+        "title": "PackRetireResponse",
+        "type": "object"
+      },
+      "PackTemplate": {
+        "additionalProperties": false,
+        "properties": {
+          "matches": {
+            "title": "Matches",
+            "type": "boolean"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          }
+        },
+        "required": [
+          "model",
+          "sha256",
+          "matches"
+        ],
+        "title": "PackTemplate",
         "type": "object"
       },
       "Progress": {
@@ -643,6 +1045,304 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/v1/admin/anatomy-pack": {
+      "put": {
+        "operationId": "install_anatomy_v1_admin_anatomy_pack_put",
+        "requestBody": {
+          "content": {
+            "application/zip": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "description": "The pack archive (ZIP) exactly as `face-engine convert-anatomy/convert-head --zip` writes.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackInstallResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, expired or replayed service signature"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "pack_invalid: details hold the full verification report"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Archive larger than FACE_ENGINE_MAX_PACK_MB (512 MB)"
+          }
+        },
+        "summary": "Install an anatomy pack (verified, atomic; the previous one is retired, never deleted)"
+      }
+    },
+    "/v1/admin/anatomy-pack/retire": {
+      "post": {
+        "operationId": "retire_anatomy_v1_admin_anatomy_pack_retire_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackRetireResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, expired or replayed service signature"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "pack_not_installed"
+          }
+        },
+        "summary": "Retire the installed anatomy pack (moved to retired/, the mounted pack applies again)"
+      }
+    },
+    "/v1/admin/builtin-heads/{modelId}": {
+      "put": {
+        "operationId": "install_builtin_v1_admin_builtin_heads__modelId__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "modelId",
+            "required": true,
+            "schema": {
+              "title": "Modelid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/zip": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "description": "The pack archive (ZIP) exactly as `face-engine convert-anatomy/convert-head --zip` writes.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackInstallResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, expired or replayed service signature"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "pack_invalid: details hold the full verification report"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Archive larger than FACE_ENGINE_MAX_PACK_MB (512 MB)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Install a built-in head (model_female | model_male)"
+      }
+    },
+    "/v1/admin/builtin-heads/{modelId}/retire": {
+      "post": {
+        "operationId": "retire_builtin_v1_admin_builtin_heads__modelId__retire_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "modelId",
+            "required": true,
+            "schema": {
+              "title": "Modelid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackRetireResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, expired or replayed service signature"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "pack_not_installed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retire an installed built-in head"
+      }
+    },
     "/v1/admin/cancel-all": {
       "post": {
         "operationId": "cancel_all_v1_admin_cancel_all_post",
@@ -757,6 +1457,106 @@
           }
         },
         "summary": "Pause or resume new jobs (Founder control)"
+      }
+    },
+    "/v1/admin/packs/verify": {
+      "post": {
+        "operationId": "verify_pack_v1_admin_packs_verify_post",
+        "parameters": [
+          {
+            "description": "anatomy | builtin_head",
+            "in": "header",
+            "name": "X-Pack-Kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "anatomy | builtin_head",
+              "title": "X-Pack-Kind"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/zip": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "description": "The pack archive (ZIP) exactly as `face-engine convert-anatomy/convert-head --zip` writes.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, expired or replayed service signature"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Archive larger than FACE_ENGINE_MAX_PACK_MB (512 MB)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify a pack archive (dry run, nothing is installed)"
       }
     },
     "/v1/anatomy/layers": {

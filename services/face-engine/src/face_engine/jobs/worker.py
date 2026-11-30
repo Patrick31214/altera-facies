@@ -90,6 +90,8 @@ def worker_main(conn: Connection, env: dict[str, str]) -> None:  # pragma: no co
             _write_atomic(_path, json.dumps({"stage": stage, "fraction": round(fraction, 3)}).encode())
 
         try:
+            # Packs installed or retired since the last job apply from this job on.
+            ctx.refresh_packs()
             files, summary = run_job(ctx, spec, progress)
             out_dir = Path(spec["resultDir"])
             out_dir.mkdir(parents=True, exist_ok=True, mode=0o700)

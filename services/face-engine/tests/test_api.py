@@ -341,3 +341,89 @@ def test_founder_controls(client: TestClient) -> None:
     r = client.post("/v1/admin/cancel-all", headers=signed("POST", "/v1/admin/cancel-all"))
     assert r.status_code == 200
     assert "cancelled" in r.json()
+
+
+def _admin(
+    client: TestClient, method: str, path: str, body: bytes = b"", extra: dict[str, str] | None = None
+):
+    headers = signed(method, path, body, extra={"Content-Type": "application/zip", **(extra or {})})
+    return client.request(method, path, content=body, headers=headers)
+
+
+def test_pack_uploads_have_their_own_size_limit(client: TestClient) -> None:
+    # The fixture allows 20 MB uploads; pack archives may be up to 512 MB.
+    r = _admin(
+        client, "POST", "/v1/admin/packs/verify", b"\x00" * (21 * 1024 * 1024), {"X-Pack-Kind": "anatomy"}
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["ok"] is False
+    assert r.json()["problems"][0]["code"] == "zip_invalid"
+    bad_kind = _admin(client, "POST", "/v1/admin/packs/verify", b"x", {"X-Pack-Kind": "fonts"})
+    assert bad_kind.json()["error"]["code"] == "invalid_request"
+
+
+def test_install_packs_over_the_api_and_jobs_use_them(client: TestClient, tmp_path: Path) -> None:
+    import hashlib
+
+    from .test_packs import anatomy_zip, builtin_zip
+
+    anatomy = anatomy_zip(tmp_path)
+    r = _admin(client, "POST", "/v1/admin/packs/verify", anatomy, {"X-Pack-Kind": "anatomy"})
+    assert r.status_code == 200
+    assert r.json()["ok"] is True
+    rejected = _admin(client, "PUT", "/v1/admin/anatomy-pack", anatomy_zip(tmp_path / "nc", commercial=False))
+    assert rejected.status_code == 409
+    err = rejected.json()["error"]
+    assert err["code"] == "pack_invalid"
+    assert err["details"]["problems"][0]["code"] == "licence_not_commercial"
+
+    r = _admin(client, "PUT", "/v1/admin/anatomy-pack", anatomy)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["installed"] is True
+    assert body["sha256"] == hashlib.sha256(anatomy).hexdigest()
+    layers = client.get("/v1/anatomy/layers", headers=signed("GET", "/v1/anatomy/layers")).json()
+    assert {i["id"]: i["status"] for i in layers["items"]}["muscles"] == "installed"
+    assert layers["sha256"] == body["sha256"]
+    info = client.get("/v1/engine", headers=signed("GET", "/v1/engine")).json()
+    assert info["anatomy"]["sha256"] == body["sha256"]
+    assert info["anatomy"]["source"] == "installed"
+
+    wrong = _admin(client, "PUT", "/v1/admin/builtin-heads/model_male", builtin_zip(tmp_path, "model_female"))
+    assert wrong.status_code == 409
+    head = builtin_zip(tmp_path / "f", "model_female")
+    r = _admin(client, "PUT", "/v1/admin/builtin-heads/model_female", head)
+    assert r.status_code == 200, r.text
+    models = client.get("/v1/builtin-models", headers=signed("GET", "/v1/builtin-models")).json()
+    female = next(m for m in models["items"] if m["id"] == "model_female")
+    assert female["status"] == "installed"
+    assert female["sha256"] == hashlib.sha256(head).hexdigest()
+
+    # A job submitted afterwards runs on the new packs (the worker reloads them).
+    job = submit(client, {"orgId": ORG, "source": "model_female"}).json()
+    done = wait(client, job["jobId"])
+    assert done["status"] == "succeeded", done
+    names = {f["name"] for f in get(client, f"/v1/reconstructions/{job['jobId']}/result").json()["files"]}
+    assert {"anatomy/muscles.glb", "anatomy/anchors.json", "regions.u8"} <= names
+
+    r = client.post("/v1/admin/anatomy-pack/retire", headers=signed("POST", "/v1/admin/anatomy-pack/retire"))
+    assert r.status_code == 200
+    assert r.json()["status"] == "not_installed"
+    again = client.post(
+        "/v1/admin/anatomy-pack/retire", headers=signed("POST", "/v1/admin/anatomy-pack/retire")
+    )
+    assert again.status_code == 404
+    assert again.json()["error"]["code"] == "pack_not_installed"
+    path = "/v1/admin/builtin-heads/model_female/retire"
+    r = client.post(path, headers=signed("POST", path))
+    assert r.json() == {
+        "kind": "builtin_head",
+        "headId": "model_female",
+        "retired": True,
+        "retiredAs": r.json()["retiredAs"],
+        "status": "not_installed",
+    }
+    layers = client.get("/v1/anatomy/layers", headers=signed("GET", "/v1/anatomy/layers")).json()
+    assert {i["id"]: i["status"] for i in layers["items"]}["muscles"] == "not_installed"
+    job = submit(client, {"orgId": ORG, "source": "model_female"}).json()
+    assert wait(client, job["jobId"])["error"]["code"] == "builtin_not_installed"
