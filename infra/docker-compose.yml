@@ -155,6 +155,19 @@ services:
       api: { condition: service_healthy }
     networks: [internal]
 
+  # Build 4: the public pre-marketing site (served on SITE_DOMAIN by Caddy).
+  site:
+    build: { context: .., dockerfile: infra/docker/site.Dockerfile }
+    image: altera/site:${APP_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:4000
+      PUBLIC_SITE_URL: https://${SITE_DOMAIN:-site.localhost}
+      PUBLIC_APP_URL: https://${DOMAIN}
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [internal]
+
   caddy:
     image: caddy:2.10-alpine
     restart: unless-stopped
@@ -165,6 +178,7 @@ services:
     environment:
       DOMAIN: ${DOMAIN}
       ACME_EMAIL: ${ACME_EMAIL}
+      SITE_DOMAIN: ${SITE_DOMAIN:-site.localhost}
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddydata:/data

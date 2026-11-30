@@ -36,3 +36,29 @@
 		format json
 	}
 }
+
+# Build 4: the public pre-marketing site. Only the public API (/v1/public/*) is reachable from
+# this origin; everything else under /v1 stays on the app's origin.
+{$SITE_DOMAIN:site.localhost} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+		-Server
+	}
+
+	handle /v1/public/* {
+		reverse_proxy api:4000
+	}
+	handle /v1/* {
+		respond 404
+	}
+	handle {
+		reverse_proxy site:3001
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}
