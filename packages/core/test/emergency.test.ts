@@ -190,7 +190,7 @@ describe('incidents: offline-first, idempotent, timeline, escalation', () => {
     h.jobs.take('emergency.escalate');
     const hd = header();
     const first = await call<{ id: string; context: string }>(h, 'emergency.incidents.open', { incidentId, ...hd }, { session: pro, tenant: c.tenant });
-    const { __effects: _e, ...shape } = first as typeof first & { __effects: unknown };
+    const { __effects: _e, ...shape } = first;
     expect(shape).toEqual({ ...hd, startedAt: new Date(hd.startedAt).toISOString() });
     // A replay of the queued request is the same incident.
     expect(await call(h, 'emergency.incidents.open', { incidentId, ...hd }, { session: pro, tenant: c.tenant })).toMatchObject({ id: incidentId });

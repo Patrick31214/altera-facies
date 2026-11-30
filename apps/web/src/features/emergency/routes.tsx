@@ -6,7 +6,8 @@ import { getT } from '@/lib/locale';
 import { canHere } from '@/lib/permissions';
 import { ContactSheet, type ContactPrefill } from './ContactSheet';
 import { EmergencyAssist, type EmergencyContext } from './EmergencyAssist';
-import { EmergencyManage, MANAGE_TABS, type ManageTab } from './EmergencyManage';
+import { EmergencyManage } from './EmergencyManage';
+import { MANAGE_TABS, type ManageTab } from './tabs';
 import { ProtocolSheet } from './ProtocolSheet';
 
 /**

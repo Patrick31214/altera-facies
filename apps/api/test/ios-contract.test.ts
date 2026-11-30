@@ -102,7 +102,6 @@ const AcceptedEvents = z.object({ accepted: z.array(z.string()) });
 const StockLot = z.object({ id: id(), code: z.string(), productId: id(), productName: z.string(), productKind, remaining: z.object({ value: z.number(), unit: quantityUnit }), packages: int(), location: z.string().nullish(), expiresAt: date() });
 const CopilotBlock = z.object({ type: z.enum(['stock_check', 'metrics', 'list']), title: z.string() });
 const CopilotReply = z.object({ conversationId: id(), messageId: z.string(), text: z.string().nullish(), blocks: z.array(CopilotBlock), proposals: z.array(swift.AIProposal), suggestions: z.array(z.string()), cost: money.nullish() });
-const EmptyResponse = z.object({});
 
 // ── Requests exactly as the app encodes them (JSONCoding: ISO 8601 with whole seconds; nil keys omitted) ──
 const U = {
@@ -267,7 +266,7 @@ function compat(sw: Json, ours: Json, path: string, swiftOptional: boolean, erro
   if (ov.nullable && !swv.nullable && !swiftOptional) errors.push(`${path}: may be null, the app requires a value`);
   for (const o of ov.types) {
     if (Object.keys(o).length === 0) {
-      errors.push(`${path}: untyped in our schema, the app expects ${String(s.type)}`);
+      errors.push(`${path}: untyped in our schema, the app expects ${JSON.stringify(s.type)}`);
       continue;
     }
     switch (s.type) {

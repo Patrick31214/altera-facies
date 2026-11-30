@@ -17,8 +17,7 @@ type Contacts = paths['/emergency/contacts']['get']['responses']['200']['content
 type Settings = paths['/emergency/settings']['get']['responses']['200']['content']['application/json'];
 type Incidents = paths['/emergency/incidents']['get']['responses']['200']['content']['application/json'];
 
-export const MANAGE_TABS = ['protocolos', 'contatos', 'escala', 'intercorrencias'] as const;
-export type ManageTab = (typeof MANAGE_TABS)[number];
+import type { ManageTab } from './tabs';
 
 export interface ManageCaps {
   readonly protocolRead: boolean;

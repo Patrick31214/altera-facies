@@ -121,8 +121,16 @@ export const elapsedSince = (startedAt: string, now = Date.now()) => Math.max(0,
 /** Whole-second ISO 8601 in UTC, as the iPhone app encodes dates. */
 export const isoNow = (ms = Date.now()) => new Date(Math.floor(ms / 1000) * 1000).toISOString().replace('.000Z', 'Z');
 
+/**
+ * The outbox entry is written before the browser is asked for a Background Sync; where no service worker
+ * is active yet that request never settles, so a write still counts as queued after a short wait.
+ */
+function settle<T>(p: Promise<SendResult<T>>, ms = 4000): Promise<SendResult<T>> {
+  return Promise.race([p, new Promise<SendResult<T>>((resolve) => window.setTimeout(() => resolve({ status: 'queued', id: '' }), ms))]);
+}
+
 export async function sendHeader(t: Tenant, i: LocalIncident, label: string): Promise<SendResult<unknown>> {
-  return sendOrQueue(
+  return settle(sendOrQueue(
     {
       method: 'PUT',
       url: `/v1/incidents/${i.id}`,
@@ -130,12 +138,12 @@ export async function sendHeader(t: Tenant, i: LocalIncident, label: string): Pr
       body: { id: i.id, sessionId: i.sessionId, patientId: i.patientId, protocolId: i.protocol.id, protocolVersion: i.protocol.version, startedAt: i.startedAt, context: i.context },
       label,
       link: `/emergencia?intercorrencia=${i.id}`,
-    },
+    }),
   );
 }
 
 export async function sendEvents(t: Tenant, incidentId: string, events: LocalEvent[], label: string): Promise<SendResult<{ accepted: string[] }>> {
-  return sendOrQueue<{ accepted: string[] }>({
+  return settle(sendOrQueue<{ accepted: string[] }>({
     method: 'POST',
     url: `/v1/incidents/${incidentId}/events`,
     headers: { ...headersFor(t), 'idempotency-key': `events-${events.map((e) => e.id).join('.')}`.slice(0, 250) },
@@ -156,7 +164,7 @@ export async function sendEvents(t: Tenant, incidentId: string, events: LocalEve
     },
     label,
     link: `/emergencia?intercorrencia=${incidentId}`,
-  });
+  }));
 }
 
 /** Done/undone state of each step from the timeline (the last completion or reopening wins). */
