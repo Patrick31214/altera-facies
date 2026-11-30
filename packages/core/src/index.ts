@@ -29,6 +29,9 @@ export { createPendingSession, upsertDevice, deviceNameFromUserAgent } from './a
 export { resolveTenant } from './auth/tenant';
 // Build 2 (platform layer)
 export * from './platform/index';
+// Build 2 · Voice Clinic and Emergency Assist: the worker's entry points
+export * from './domain/voice/worker';
+export * from './domain/emergency/worker';
 // Build 4 — countries, payments, growth and network
 export * from './countries/index';
 export * from './payments/catalog';

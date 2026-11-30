@@ -66,6 +66,8 @@ export const ERROR_CODES = {
   messaging_window_closed: 409,
   signature_failed: 502,
   provider_error: 502,
+  // emergency
+  protocol_not_approved: 409,
   // Build 4 — countries, payments, growth and network
   country_not_ready: 409,
   country_not_for_sale: 409,
