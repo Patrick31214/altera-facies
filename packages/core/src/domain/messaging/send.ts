@@ -296,7 +296,7 @@ async function fallback(
   settings: Awaited<ReturnType<typeof loadSettings>>,
   reason: string,
   mediaObjectId: string | null,
-) {
+): Promise<{ message: MessageRow; channel: 'email' | 'portal' }> {
   const { conversation: conv, contact } = req;
   const text = req.text?.trim() ? req.text : null;
   if (!text) throw new AppError('channel_not_connected', { details: { reason } });
@@ -305,7 +305,7 @@ async function fallback(
     req.preferredChannel !== 'portal' && settings.emailFallback && contact.patientId
       ? await patientEmail(c, contact.patientId)
       : null;
-  const channel =
+  const channel: 'email' | 'portal' | null =
     req.preferredChannel === 'portal' && portalOk ? 'portal' : email ? 'email' : portalOk ? 'portal' : null;
   if (!channel) throw new AppError('channel_not_connected', { details: { reason } });
   const row = await appendMessage(c, conv, {
@@ -340,7 +340,7 @@ async function fallback(
       });
     });
   }
-  return { message: row!, channel: channel };
+  return { message: row!, channel };
 }
 
 async function afterOutbound(c: DbCtx, conv: ConversationRow, req: OutboundRequest) {
