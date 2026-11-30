@@ -1608,6 +1608,86 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/founder/face-packs/{packId}/complete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Concluir o envio de um pacote licenciado
+     * @description Complete the upload of a licensed pack
+     */
+    post: operations['platformFacePackUploadComplete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/face-packs/{packId}/upload': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Estado do envio de um pacote
+     * @description Upload state of a pack
+     */
+    get: operations['platformFacePackUploadGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/face-packs/{packId}/parts/{partNumber}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Enviar uma parte de um pacote licenciado
+     * @description Upload one part of a licensed pack
+     */
+    put: operations['platformFacePackUploadPart'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/face-packs/uploads': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Começar o envio de um pacote licenciado
+     * @description Start uploading a licensed pack
+     */
+    post: operations['platformFacePackUploadStart'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/founder/face-packs/{packId}/verify': {
     parameters: {
       query?: never;
@@ -6851,7 +6931,7 @@ export interface operations {
               [key: string]: unknown;
             };
             commercialUse: boolean;
-            sha256: string;
+            sha256: string | null;
             byteSize: number;
             fileName: string | null;
             verification: {
@@ -6859,6 +6939,7 @@ export interface operations {
             } | null;
             /** @enum {string} */
             status:
+              | 'uploading'
               | 'uploaded'
               | 'verifying'
               | 'verified'
@@ -6919,7 +7000,7 @@ export interface operations {
               [key: string]: unknown;
             };
             commercialUse: boolean;
-            sha256: string;
+            sha256: string | null;
             byteSize: number;
             fileName: string | null;
             verification: {
@@ -6927,6 +7008,7 @@ export interface operations {
             } | null;
             /** @enum {string} */
             status:
+              | 'uploading'
               | 'uploaded'
               | 'verifying'
               | 'verified'
@@ -6958,6 +7040,7 @@ export interface operations {
         cursor?: string;
         kind?: 'anatomy' | 'builtin_head' | 'ar_layer';
         status?:
+          | 'uploading'
           | 'uploaded'
           | 'verifying'
           | 'verified'
@@ -6993,7 +7076,7 @@ export interface operations {
                 [key: string]: unknown;
               };
               commercialUse: boolean;
-              sha256: string;
+              sha256: string | null;
               byteSize: number;
               fileName: string | null;
               verification: {
@@ -7001,6 +7084,7 @@ export interface operations {
               } | null;
               /** @enum {string} */
               status:
+                | 'uploading'
                 | 'uploaded'
                 | 'verifying'
                 | 'verified'
@@ -7065,7 +7149,7 @@ export interface operations {
               [key: string]: unknown;
             };
             commercialUse: boolean;
-            sha256: string;
+            sha256: string | null;
             byteSize: number;
             fileName: string | null;
             verification: {
@@ -7073,6 +7157,7 @@ export interface operations {
             } | null;
             /** @enum {string} */
             status:
+              | 'uploading'
               | 'uploaded'
               | 'verifying'
               | 'verified'
@@ -7091,6 +7176,228 @@ export interface operations {
             installedBy: string | null;
             retiredAt: string | null;
             retiredBy: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformFacePackUploadComplete: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        packId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'anatomy' | 'builtin_head' | 'ar_layer';
+            target: string;
+            packKey: string | null;
+            packVersion: string | null;
+            vendor: string | null;
+            licence: {
+              [key: string]: unknown;
+            };
+            commercialUse: boolean;
+            sha256: string | null;
+            byteSize: number;
+            fileName: string | null;
+            verification: {
+              [key: string]: unknown;
+            } | null;
+            /** @enum {string} */
+            status:
+              | 'uploading'
+              | 'uploaded'
+              | 'verifying'
+              | 'verified'
+              | 'rejected'
+              | 'installing'
+              | 'installed'
+              | 'failed'
+              | 'retired';
+            errorCode: string | null;
+            derivedFrom: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            createdBy: string | null;
+            verifiedAt: string | null;
+            installedAt: string | null;
+            installedBy: string | null;
+            retiredAt: string | null;
+            retiredBy: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformFacePackUploadGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        packId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            status: string;
+            partSize: number | null;
+            partCount: number | null;
+            receivedParts: {
+              partNumber: number;
+              sha256: string;
+            }[];
+            expiresAt: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformFacePackUploadPart: {
+    parameters: {
+      query?: never;
+      header: {
+        'X-Content-SHA256': string;
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        packId: string;
+        partNumber: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/octet-stream': string;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            partNumber: number;
+            sha256: string;
+            received: number;
+            partCount: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformFacePackUploadStart: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          kind: 'anatomy' | 'builtin_head' | 'ar_layer';
+          target: string;
+          fileName: string;
+          byteSize: number;
+          sha256?: string;
+          licence?: {
+            id: string;
+            attribution: string;
+            commercialUse: boolean;
+          };
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            pack: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'anatomy' | 'builtin_head' | 'ar_layer';
+              target: string;
+              packKey: string | null;
+              packVersion: string | null;
+              vendor: string | null;
+              licence: {
+                [key: string]: unknown;
+              };
+              commercialUse: boolean;
+              sha256: string | null;
+              byteSize: number;
+              fileName: string | null;
+              verification: {
+                [key: string]: unknown;
+              } | null;
+              /** @enum {string} */
+              status:
+                | 'uploading'
+                | 'uploaded'
+                | 'verifying'
+                | 'verified'
+                | 'rejected'
+                | 'installing'
+                | 'installed'
+                | 'failed'
+                | 'retired';
+              errorCode: string | null;
+              derivedFrom: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              createdBy: string | null;
+              verifiedAt: string | null;
+              installedAt: string | null;
+              installedBy: string | null;
+              retiredAt: string | null;
+              retiredBy: string | null;
+            };
+            partSize: number;
+            partCount: number;
+            /** Format: date-time */
+            expiresAt: string;
           };
         };
       };
@@ -7133,7 +7440,7 @@ export interface operations {
               [key: string]: unknown;
             };
             commercialUse: boolean;
-            sha256: string;
+            sha256: string | null;
             byteSize: number;
             fileName: string | null;
             verification: {
@@ -7141,6 +7448,7 @@ export interface operations {
             } | null;
             /** @enum {string} */
             status:
+              | 'uploading'
               | 'uploaded'
               | 'verifying'
               | 'verified'

@@ -4,15 +4,17 @@ import { auditDetached } from '../actions/executor';
 import type { Services } from '../actions/types';
 import { FaceEngineError } from './engine-client';
 import { storageOf } from './views';
+import { expirePackUploads } from '../domain/face3d-pack-upload';
 
 /**
  * The worker's periodic face3d.engine_sync: keeps the engine and the platform in step.
  * - An engine that lost an installed pack (new container or volume) gets it again from storage.
  * - Reconstructions queued but never picked up (the enqueue after commit failed) are enqueued again.
  */
-export async function syncFace3dEngine(services: Services): Promise<{ reinstalled: string[]; requeued: number; reachable: boolean }> {
+export async function syncFace3dEngine(services: Services): Promise<{ reinstalled: string[]; requeued: number; reachable: boolean; expiredUploads?: number }> {
+  const expiredUploads = await expirePackUploads(services);
   const face3d = services.face3d;
-  if (!face3d?.engine || face3d.storage === null) return { reinstalled: [], requeued: 0, reachable: false };
+  if (!face3d?.engine || face3d.storage === null) return { reinstalled: [], requeued: 0, reachable: false, expiredUploads };
   const engine = face3d.engine;
   const storage = storageOf(services);
   const reinstalled: string[] = [];
@@ -20,7 +22,7 @@ export async function syncFace3dEngine(services: Services): Promise<{ reinstalle
   try {
     info = await engine.info();
   } catch (error) {
-    if (error instanceof FaceEngineError) return { reinstalled, requeued: 0, reachable: false };
+    if (error instanceof FaceEngineError) return { reinstalled, requeued: 0, reachable: false, expiredUploads };
     throw error;
   }
   const installed = await withContext(services.db, { scope: 'system' }, (tx) =>
@@ -35,7 +37,7 @@ export async function syncFace3dEngine(services: Services): Promise<{ reinstalle
   );
   for (const pack of installed) {
     const engineSha = pack.kind === 'anatomy' ? engineAnatomySha : (engineBuiltins.get(pack.target) ?? null);
-    if (engineSha === pack.sha256) continue;
+    if (engineSha === pack.sha256 || !pack.storageRef) continue;
     const zip = await storage.read(pack.storageRef);
     if (pack.kind === 'anatomy') await engine.installAnatomyPack(zip);
     else await engine.installBuiltinHead(pack.target as 'model_female' | 'model_male', zip);
@@ -65,5 +67,5 @@ export async function syncFace3dEngine(services: Services): Promise<{ reinstalle
       .limit(500),
   );
   for (const r of stale) await face3d.jobs.reconstructionRun({ reconstructionId: r.id, organizationId: r.organizationId });
-  return { reinstalled, requeued: stale.length, reachable: true };
+  return { reinstalled, requeued: stale.length, reachable: true, expiredUploads };
 }

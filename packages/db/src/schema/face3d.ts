@@ -50,7 +50,7 @@ export const faceResultFiles = pgTable('face_result_files', {
 });
 
 export type FacePackKind = 'anatomy' | 'builtin_head' | 'ar_layer';
-export type FacePackStatus = 'uploaded' | 'verifying' | 'verified' | 'rejected' | 'installing' | 'installed' | 'failed' | 'retired';
+export type FacePackStatus = 'uploading' | 'uploaded' | 'verifying' | 'verified' | 'rejected' | 'installing' | 'installed' | 'failed' | 'retired';
 
 export const facePacks = pgTable('face_packs', {
   ...standardColumns(),
@@ -61,9 +61,9 @@ export const facePacks = pgTable('face_packs', {
   vendor: text('vendor'),
   licence: jsonb('licence').$type<Record<string, unknown>>().notNull().default({}),
   commercialUse: boolean('commercial_use').notNull().default(false),
-  sha256: text('sha256').notNull(),
+  sha256: text('sha256'),
   byteSize: bigint('byte_size', { mode: 'number' }).notNull(),
-  storageRef: text('storage_ref').notNull(),
+  storageRef: text('storage_ref'),
   fileName: text('file_name'),
   verification: jsonb('verification').$type<Record<string, unknown>>(),
   status: text('status').$type<FacePackStatus>().notNull().default('uploaded'),
@@ -74,4 +74,10 @@ export const facePacks = pgTable('face_packs', {
   installedBy: uuid('installed_by'),
   retiredAt: tstz('retired_at'),
   retiredBy: uuid('retired_by'),
+  // 0301 · resumable upload
+  uploadPartSize: integer('upload_part_size'),
+  uploadPartCount: integer('upload_part_count'),
+  uploadParts: jsonb('upload_parts').$type<{ partNumber: number; sha256: string; byteSize: number }[]>().notNull().default([]),
+  stagingPrefix: text('staging_prefix'),
+  uploadExpiresAt: tstz('upload_expires_at'),
 });

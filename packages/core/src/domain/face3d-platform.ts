@@ -160,7 +160,7 @@ export const engineCancelAll = defineAction({
 
 // ── Licensed packs ──────────────────────────────────────────────────────────────────────────────
 const zPackKind = z.enum(['anatomy', 'builtin_head', 'ar_layer']);
-const zPackStatus = z.enum(['uploaded', 'verifying', 'verified', 'rejected', 'installing', 'installed', 'failed', 'retired']);
+const zPackStatus = z.enum(['uploading', 'uploaded', 'verifying', 'verified', 'rejected', 'installing', 'installed', 'failed', 'retired']);
 
 export const zPack = z.object({
   id: zId(),
@@ -171,7 +171,7 @@ export const zPack = z.object({
   vendor: z.string().nullable(),
   licence: z.record(z.string(), z.unknown()),
   commercialUse: z.boolean(),
-  sha256: z.string(),
+  sha256: z.string().nullable(),
   byteSize: z.number().int(),
   fileName: z.string().nullable(),
   verification: z.record(z.string(), z.unknown()).nullable(),
@@ -212,6 +212,12 @@ export const packOut = (p: PackRow): z.input<typeof zPack> => ({
   retiredAt: isoOrNull(p.retiredAt),
   retiredBy: p.retiredBy,
 });
+
+/** The stored file of a pack (every status after `uploading` has one). */
+export function storedRef(pack: Pick<PackRow, 'storageRef' | 'status'>): string {
+  if (!pack.storageRef) throw new AppError('face_pack_state', { details: { status: pack.status } });
+  return pack.storageRef;
+}
 
 async function loadPack(ctx: Pick<ActionContext, 'tx'>, id: string): Promise<PackRow> {
   const [row] = await ctx.tx.select().from(facePacks).where(and(eq(facePacks.id, id), isNull(facePacks.deletedAt))).limit(1);
@@ -284,8 +290,7 @@ export const verifyPack = defineAction({
   handler: async (ctx, input) => {
     const pack = await loadPack(ctx, input.packId);
     if (!['uploaded', 'verified', 'rejected', 'failed'].includes(pack.status)) throw new AppError('face_pack_state', { details: { status: pack.status } });
-    const storage = storageOf(ctx.services);
-    const zip = await storage.read(pack.storageRef);
+    const zip = await storageOf(ctx.services).read(storedRef(pack));
     let report: Record<string, unknown>;
     let ok: boolean;
     let commercialUse: boolean;
@@ -414,7 +419,7 @@ export async function runPackInstall(services: Services, packId: string, request
   const engine = face3d.engine;
   const [pack] = await withContext(services.db, { scope: 'system' }, (tx) => tx.select().from(facePacks).where(eq(facePacks.id, packId)).limit(1));
   if (!pack || pack.status !== 'installing') return { status: pack?.status ?? 'missing' };
-  const zip = await storage.read(pack.storageRef);
+  const zip = await storage.read(storedRef(pack));
   let report: PackReport;
   try {
     report = pack.kind === 'anatomy' ? await engine.installAnatomyPack(zip) : await engine.installBuiltinHead(pack.target as 'model_female' | 'model_male', zip);

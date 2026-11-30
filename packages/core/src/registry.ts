@@ -12,6 +12,7 @@ import { orgActions } from './domain/org';
 import { teamActions } from './domain/team';
 import { face3dActions } from './domain/face3d';
 import { face3dPlatformActions } from './domain/face3d-platform';
+import { facePackUploadActions } from './domain/face3d-pack-upload';
 import type { AnyAction } from './actions/types';
 // Build 2
 import { BUILD2_ACTIONS, bindBuild2Registry } from './domain/build2';
@@ -36,6 +37,7 @@ export function buildRegistry(): ActionRegistry {
     // Build 3B · 3D Studio, Face AI, scans, anatomy packs
     ...face3dActions,
     ...face3dPlatformActions,
+    ...facePackUploadActions,
   ] as unknown as AnyAction[];
   registry.register(...all);
   bindAiRegistry(registry);

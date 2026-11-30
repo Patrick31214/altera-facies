@@ -211,7 +211,7 @@ export const listLayerPacks = defineAction({
     return Promise.all(
       LAYER_IDS.map(async (layerId) => {
         const row = byLayer.get(layerId);
-        if (!row || !storage) return { layerId, status: 'not_installed' as const };
+        if (!row?.storageRef || !storage) return { layerId, status: 'not_installed' as const };
         const signed = await storage.signedUrl(row.storageRef, { ttlSeconds: ttl, contentType: 'application/zip', downloadName: `${layerId}.zip` });
         return {
           layerId,

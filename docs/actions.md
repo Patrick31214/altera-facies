@@ -114,6 +114,10 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `platform.face_pack.install` | `POST /v1/founder/face-packs/{packId}/install` | `platform.face_pack.manage` | session | none | yes | never | mutation |  | Instalar um pacote licenciado verificado |
 | `platform.face_pack.list` | `GET /v1/founder/face-packs` | `platform.face_pack.read` | session | none |  | read | none |  | Pacotes licenciados de anatomia e modelos 3D |
 | `platform.face_pack.retire` | `POST /v1/founder/face-packs/{packId}/retire` | `platform.face_pack.manage` | session | none | yes | never | mutation |  | Retirar um pacote instalado (restaurável) |
+| `platform.face_pack.upload_complete` | `POST /v1/founder/face-packs/{packId}/complete` | `platform.face_pack.manage` | session | none | yes | never | mutation |  | Concluir o envio de um pacote licenciado |
+| `platform.face_pack.upload_get` | `GET /v1/founder/face-packs/{packId}/upload` | `platform.face_pack.manage` | session | none | yes | never | none |  | Estado do envio de um pacote |
+| `platform.face_pack.upload_part` | `PUT /v1/founder/face-packs/{packId}/parts/{partNumber}` | `platform.face_pack.manage` | session | none | yes | never | none |  | Enviar uma parte de um pacote licenciado |
+| `platform.face_pack.upload_start` | `POST /v1/founder/face-packs/uploads` | `platform.face_pack.manage` | session | none | yes | never | mutation |  | Começar o envio de um pacote licenciado |
 | `platform.face_pack.verify` | `POST /v1/founder/face-packs/{packId}/verify` | `platform.face_pack.manage` | session | none | yes | never | mutation |  | Verificar um pacote licenciado |
 | `platform.flag.list` | `GET /v1/founder/flags` | `platform.flag.manage` | session | none |  | read | none |  | Feature flags |
 | `platform.flag.override` | `PUT /v1/founder/flags/{key}/overrides` | `platform.flag.manage` | session | none |  | propose | mutation |  | Ativar ou desativar uma flag para uma organização ou pessoa |

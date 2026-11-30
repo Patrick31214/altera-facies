@@ -162,7 +162,7 @@ describe('engine sync', () => {
     // In step now: nothing to do.
     expect((await syncFace3dEngine(h.services)).reinstalled).toEqual([]);
     f.engine.down = true;
-    expect(await syncFace3dEngine(h.services)).toEqual({ reinstalled: [], requeued: 0, reachable: false });
+    expect(await syncFace3dEngine(h.services)).toMatchObject({ reinstalled: [], requeued: 0, reachable: false });
     f.engine.down = false;
     expect(await syncFace3dEngine({ ...h.services, face3d: { ...f.services, storage: null } })).toMatchObject({ reachable: false });
   });
