@@ -58,7 +58,7 @@ export async function seed(ctx: SeedContext): Promise<void> {
       'patients.create',
       { fullName, birthDate, documents: [{ country: 'BR', type: 'br.cpf', value: cpf }], contacts: [{ kind: 'phone', value: phone, isPrimary: true, whatsapp: true }, { kind: 'email', value: `${fullName.split(' ')[0]!.toLowerCase()}@example.com` }], responsibleProfessionalId: actors.professional.userId },
       centro,
-      actors.reception,
+      actors.owner,
     );
     patients[fullName] = p.id;
     for (const purpose of ['treatment', 'data_processing', 'photo_capture', 'face_capture', 'messaging', 'care_followup']) {
