@@ -29,6 +29,8 @@ const app = await buildApp({
   realtimeSubscriber: runtime.subscriber,
   // Build 4: payment notifications are applied by the worker (retries, dead-letter).
   onPaymentEvent: async (eventId) => void (await runtime.queues.enqueue(paymentsEventProcess, { eventId })),
+  // Build 4: the pre-marketing site posts its public forms from its own origin.
+  publicSiteOrigins: process.env.PUBLIC_SITE_URL ? [new URL(process.env.PUBLIC_SITE_URL).origin] : [],
 });
 
 closeWithGrace({ delay: 15_000 }, async ({ err }) => {

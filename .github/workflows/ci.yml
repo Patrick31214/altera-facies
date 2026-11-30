@@ -183,6 +183,8 @@ jobs:
       SEED_FOUNDER_EMAIL: founder@altera.local
       RATE_LIMIT_PER_MINUTE: '100000'
       RATE_LIMIT_ROUTE_MULTIPLIER: '50'
+      # Build 4: the public site's origin (waitlist e-mail links; the API accepts its public posts)
+      PUBLIC_SITE_URL: http://localhost:3001
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

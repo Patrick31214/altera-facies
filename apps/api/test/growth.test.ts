@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { ORIGIN, createTestApi, type TestApi } from './setup';
+import { ORIGIN, SITE_ORIGIN, createTestApi, type TestApi } from './setup';
 
 /** Build 4 — the public endpoints the pre-marketing site (apps/site) uses, exactly as contracted. */
 let api: TestApi;
@@ -51,5 +51,19 @@ describe('public growth endpoints', () => {
     expect(ok.body).toBe('');
     const many = Array.from({ length: 21 }, () => ({ type: 'pageview', path: '/', sessionId: 'abcdefgh12' }));
     expect((await post('/v1/public/analytics', { events: many })).statusCode).toBe(422);
+  });
+});
+
+describe('the public site posts from its own origin', () => {
+  it('accepts the site origin on public routes only, and never another origin', async () => {
+    const entry = { email: 'site@example.com', name: 'Bia Lima', countryCode: 'BR', locale: 'pt-BR', consent: { privacy: true, marketing: false, version: '2026-11' } };
+    const ok = await api.app.inject({ method: 'POST', url: '/v1/public/waitlist', payload: entry, remoteAddress: '10.9.1.1', headers: { origin: SITE_ORIGIN, 'content-type': 'application/json' } });
+    expect(ok.statusCode).toBe(202);
+    const evil = await api.app.inject({ method: 'POST', url: '/v1/public/waitlist', payload: entry, remoteAddress: '10.9.1.2', headers: { origin: 'https://evil.example', 'content-type': 'application/json' } });
+    expect(evil.statusCode).toBe(403);
+    expect(evil.json().error.code).toBe('csrf_invalid');
+    const signIn = await api.app.inject({ method: 'POST', url: '/v1/auth/sign-in', payload: { email: 'x@example.com', password: 'whatever whatever', client: 'web' }, remoteAddress: '10.9.1.3', headers: { origin: SITE_ORIGIN, 'content-type': 'application/json' } });
+    expect(signIn.statusCode).toBe(403);
+    expect(signIn.json().error.code).toBe('csrf_invalid');
   });
 });

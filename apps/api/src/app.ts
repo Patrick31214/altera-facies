@@ -52,6 +52,8 @@ export interface AppOptions {
   readonly realtimeSubscriber?: ValkeyRealtimeSubscriber;
   /** Build 4: hands a stored payment notification to the worker (processed inline when absent). */
   readonly onPaymentEvent?: (eventId: string) => Promise<void>;
+  /** Build 4: the public site's origins, accepted only on the cookie-less public routes (/v1/public/…). */
+  readonly publicSiteOrigins?: readonly string[];
 }
 
 declare module 'fastify' {
@@ -165,7 +167,10 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     if (!SAFE_METHODS.has(req.method)) {
       // Browser requests must come from the web app (login CSRF and cross-site posts).
       const origin = req.headers.origin;
-      if (typeof origin === 'string' && !opts.allowedOrigins.includes(origin)) throw new AppError('csrf_invalid', { details: { reason: 'origin' } });
+      // Build 4: the public site (another origin) may post the waitlist, referral and analytics
+      // forms; those routes are anonymous, so no session can ride along.
+      const sitePublic = typeof origin === 'string' && !req.actor && (opts.publicSiteOrigins ?? []).includes(origin) && req.url.startsWith('/v1/public/');
+      if (typeof origin === 'string' && !sitePublic && !opts.allowedOrigins.includes(origin)) throw new AppError('csrf_invalid', { details: { reason: 'origin' } });
       if (req.authMethod === 'cookie' && req.actor) {
         const header = req.headers['x-csrf-token'];
         if (!verifyCsrfToken(services.config.secretKey, req.actor.sessionId, typeof header === 'string' ? header : null)) {

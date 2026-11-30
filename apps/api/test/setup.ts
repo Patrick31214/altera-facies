@@ -11,6 +11,8 @@ configurePasswordHashing({ memoryCost: 4096, timeCost: 2 });
 
 const key = (n: number) => Buffer.alloc(32, n).toString('base64');
 export const ORIGIN = 'http://localhost:3000';
+/** Build 4: the public site's origin (accepted only on the public routes). */
+export const SITE_ORIGIN = 'http://localhost:3100';
 
 export interface TestApi {
   app: FastifyInstance;
@@ -56,6 +58,7 @@ export async function createTestApi(prefix: string, overrides: Record<string, st
     version: 'test',
     metricsToken: 'metrics-secret',
     realtimeSubscriber: runtime.subscriber,
+    publicSiteOrigins: [SITE_ORIGIN],
   });
   await runtime.platform.storage.ensureBucket();
   await app.ready();
