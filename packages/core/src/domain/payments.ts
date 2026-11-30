@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { clinics, encodeCursor, newId, organizations, paymentAccounts, paymentCharges, paymentDisputes, paymentEvents, paymentPayouts, paymentReconciliationRuns, paymentRefunds, type Tx } from '@af/db';
+import { clinics, encodeCursor, newId, organizations, paymentAccounts, paymentCharges, paymentDisputes, paymentEvents, paymentPayouts, paymentReconciliationRuns, paymentRefunds, withContext, type Tx } from '@af/db';
 import { defineAction } from '../actions/define';
 import type { ActionContext } from '../actions/types';
 import { AppError } from '../errors';
@@ -232,10 +232,13 @@ export const completeOauth = defineAction({
     const gateway = gatewayOf(ctx.services, a.provider);
     if (!gateway.exchangeAuthorizationCode) throw new AppError('provider_unavailable');
     const r = await gateway.exchangeAuthorizationCode({ code: input.code, redirectUri: `${ctx.services.config.appUrl}/financeiro/recebimentos/conectar` });
-    const [dup] = await ctx.tx
-      .select({ id: paymentAccounts.id })
-      .from(paymentAccounts)
-      .where(and(eq(paymentAccounts.provider, a.provider), eq(paymentAccounts.providerAccountRef, r.accountRef), isNull(paymentAccounts.deletedAt), sql`${paymentAccounts.status} <> 'disconnected'`));
+    // Another clinic's account is invisible inside this tenant (row-level security): the check reads across tenants.
+    const [dup] = await withContext(ctx.services.db, { scope: 'system' }, (tx) =>
+      tx
+        .select({ id: paymentAccounts.id })
+        .from(paymentAccounts)
+        .where(and(eq(paymentAccounts.provider, a.provider), eq(paymentAccounts.providerAccountRef, r.accountRef), isNull(paymentAccounts.deletedAt), sql`${paymentAccounts.status} <> 'disconnected'`)),
+    );
     if (dup && dup.id !== a.id) throw new AppError('conflict', { details: { reason: 'provider_account_in_use' } });
     const [row] = await ctx.tx
       .update(paymentAccounts)
