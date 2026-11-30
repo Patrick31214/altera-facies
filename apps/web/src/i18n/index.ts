@@ -5,18 +5,19 @@ import * as founder from './areas/founder';
 import * as shell from './areas/shell';
 import * as team from './areas/team';
 import * as face3d from './areas/face3d';
+import * as studio from './areas/studio';
 import type { Locale } from './types';
 
 export * from './types';
 
-const ptBR = { ...common.ptBR, ...shell.ptBR, ...auth.ptBR, ...account.ptBR, ...team.ptBR, ...founder.ptBR, ...face3d.ptBR };
+const ptBR = { ...common.ptBR, ...shell.ptBR, ...auth.ptBR, ...account.ptBR, ...team.ptBR, ...founder.ptBR, ...face3d.ptBR, ...studio.ptBR };
 export type MessageKey = keyof typeof ptBR;
 export type Messages = Record<MessageKey, string>;
 
 export const catalogs: Record<Locale, Messages> = {
   'pt-BR': ptBR,
-  en: { ...common.en, ...shell.en, ...auth.en, ...account.en, ...team.en, ...founder.en, ...face3d.en },
-  es: { ...common.es, ...shell.es, ...auth.es, ...account.es, ...team.es, ...founder.es, ...face3d.es },
+  en: { ...common.en, ...shell.en, ...auth.en, ...account.en, ...team.en, ...founder.en, ...face3d.en, ...studio.en },
+  es: { ...common.es, ...shell.es, ...auth.es, ...account.es, ...team.es, ...founder.es, ...face3d.es, ...studio.es },
 };
 
 export type TParams = Record<string, string | number>;

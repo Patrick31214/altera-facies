@@ -25,7 +25,7 @@ No machine-learning models or datasets are used by this build.
 
 | Licence | Packages | Note |
 |---|---:|---|
-| MIT | 239 | permissive |
+| MIT | 241 | permissive |
 | OFL-1.1 | 2 | permissive |
 | Apache-2.0 | 97 | permissive |
 | LGPL-3.0-or-later | 2 | libvips, dynamically linked through sharp (Next.js image optimization); allowed for commercial use under the LGPL. |
@@ -318,6 +318,7 @@ No machine-learning models or datasets are used by this build.
 | lru-cache | 10.4.3 | ISC |
 | lru-cache | 11.5.4 | BlueOak-1.0.0 |
 | luxon | 3.7.2 | MIT |
+| meshoptimizer | 1.3.0 | MIT |
 | minimatch | 9.0.9 | ISC |
 | minipass | 7.1.3 | BlueOak-1.0.0 |
 | module-details-from-path | 1.0.4 | MIT |
@@ -408,6 +409,7 @@ No machine-learning models or datasets are used by this build.
 | systeminformation | 5.33.30 | MIT |
 | tdigest | 0.1.3 | MIT |
 | thread-stream | 4.2.1 | MIT |
+| three | 0.187.0 | MIT |
 | toad-cache | 3.7.4 | MIT |
 | tslib | 1.14.1, 2.9.1 | 0BSD |
 | tsyringe | 4.10.0 | MIT |
