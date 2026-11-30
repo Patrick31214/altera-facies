@@ -10,6 +10,7 @@ import { openJson, sealJson } from './crypto';
 import { consentOut, patientDisplayName } from './patients';
 import { canOn, clinicOf, loadPatient, orgOf, ownScope, requireOn } from './shared';
 import { clinicTimeZone } from './stock';
+import { dayRange } from '../agenda/time';
 
 /**
  * Treatment sessions ("sessão 3" of a patient): the clinical side of an appointment, with the
@@ -93,18 +94,9 @@ export async function sessionViews(ctx: ActionContext, rows: SessionRow[]) {
   );
 }
 
-/** [start, end) instants of a local day in a time zone. */
+/** [start, end) instants of a local day in a time zone (DST days have 23 or 25 hours). */
 export function dayBounds(day: string, timeZone: string): [Date, Date] {
-  const [y, m, d] = day.split('-').map(Number) as [number, number, number];
-  const at = (yy: number, mm: number, dd: number) => {
-    const guess = new Date(Date.UTC(yy, mm - 1, dd, 0, 0, 0));
-    const parts = new Intl.DateTimeFormat('en-US', { timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(guess);
-    const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
-    const asLocal = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second'));
-    return new Date(guess.getTime() - (asLocal - guess.getTime()));
-  };
-  const next = new Date(Date.UTC(y, m - 1, d + 1));
-  return [at(y, m, d), at(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate())];
+  return dayRange(day, timeZone);
 }
 
 export const listClinicSessions = defineAction({
