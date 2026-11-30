@@ -89,7 +89,8 @@ export const networkOverview = defineAction({
     const { tx } = ctx;
     const now = ctx.services.now();
     const country = input.country ?? null;
-    const subCountry: SQL = country ? sql`and s.country_code = ${country}` : sql``;
+    // A subscription belongs to its clinic's country (older rows may not carry their own).
+    const subCountry: SQL = country ? sql`and coalesce(s.country_code, (select o2.country_code from organizations o2 where o2.id = s.organization_id)) = ${country}` : sql``;
     const orgCountry: SQL = country ? sql`and o.country_code = ${country}` : sql``;
 
     const chips = await tx.execute<{ code: string; subs: number; orgs: number }>(sql`
