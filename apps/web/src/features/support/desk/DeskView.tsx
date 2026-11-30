@@ -11,7 +11,7 @@ import { useApp } from '@/lib/app-context';
 import { ActionError, ReasonModal, useFmt, usePaged } from '../../founder/shared';
 import { AttachmentList, Paragraphs, PriorityPill, StatusPill, durationLabel, useWhen } from '../parts';
 import { CHANNELS, PRIORITIES, type Channel, type DeskList, type DeskOverview, type DeskRow, type DeskTicket, type Macro } from '../types';
-import { viewSlug, type DeskParams } from './DeskScreen';
+import { viewSlug, type DeskParams } from './params';
 import '../../founder/founder.css';
 
 const DESK_VIEW_ORDER = ['open', 'mine', 'unassigned', 'breached', 'resolved', 'all'] as const;
