@@ -1,7 +1,8 @@
 'use client';
 
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react';
-import { translator, type Locale, type TFunction } from '@/i18n';
+import type { Locale, Messages, TFunction } from '@/i18n';
+import { messagesTranslator } from '@/i18n/translate';
 import { can, canHere, type UiTarget } from './permissions';
 import type { Session, TenantSelection } from './session';
 
@@ -20,14 +21,17 @@ export function AppContextProvider({
   session,
   selection,
   locale,
+  messages,
   children,
 }: {
   session: Session | null;
   selection: TenantSelection;
   locale: Locale;
+  /** The active locale's catalog, sent by the server as data (never bundled). */
+  messages: Messages;
   children: ReactNode;
 }) {
-  const t = useMemo(() => translator(locale), [locale]);
+  const t = useMemo(() => messagesTranslator(messages), [messages]);
   const check = useCallback(
     (key: string, target?: UiTarget) => (target ? can(session, key, target) : canHere(session, key, selection)),
     [session, selection],

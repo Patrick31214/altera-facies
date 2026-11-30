@@ -26,8 +26,10 @@ import * as b2Lgpd from './areas/b2-lgpd';
 // Build 4 — countries, payments, growth and network
 import * as countries from './areas/countries';
 import type { Locale } from './types';
+import { messagesTranslator } from './translate';
 
 export * from './types';
+export { messagesTranslator } from './translate';
 
 const ptBR = { ...common.ptBR, ...shell.ptBR, ...auth.ptBR, ...account.ptBR, ...team.ptBR, ...founder.ptBR, ...platform.ptBR, ...b2Agenda.ptBR, ...b2Anamnesis.ptBR, ...b2Documents.ptBR, ...b2Beautyplan.ptBR, ...b2Purchasing.ptBR, ...b2Finance.ptBR, ...b2Marketing.ptBR, ...b2Messaging.ptBR, ...b2Care.ptBR, ...b2Portal.ptBR, ...b2Passport.ptBR, ...b2Voice.ptBR, ...b2Emergency.ptBR, ...b2Briefing.ptBR, ...b2Stock.ptBR, ...b2Patients.ptBR, ...b2Lgpd.ptBR, ...countries.ptBR };
 export type MessageKey = keyof typeof ptBR;
@@ -43,11 +45,15 @@ export type TParams = Record<string, string | number>;
 export type TFunction = (key: MessageKey, params?: TParams) => string;
 
 export function translator(locale: Locale): TFunction {
-  const messages = catalogs[locale];
-  return (key, params = {}) =>
-    (messages[key] ?? catalogs['pt-BR'][key] ?? key).replace(/\{(\w+)\}/g, (m, name: string) =>
-      Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : m,
-    );
+  return messagesTranslator(messagesFor(locale));
+}
+
+/**
+ * The active locale's catalog with pt-BR filling any gap. The server hands this to the client
+ * as data (one locale, never all three in the JavaScript bundle: design.md first-load budget).
+ */
+export function messagesFor(locale: Locale): Messages {
+  return locale === 'pt-BR' ? catalogs['pt-BR'] : { ...catalogs['pt-BR'], ...catalogs[locale] };
 }
 
 /** BCP 47 tag for Intl formatting. */

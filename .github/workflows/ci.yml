@@ -115,6 +115,9 @@ jobs:
         with: { node-version: '${{ env.NODE_VERSION }}', cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      # Build 2: first-load JavaScript budget per route (design.md "Mobile PWA": 170 KB gzipped).
+      - name: First-load JS budget (web)
+        run: node packages/pwa/scripts/js-budget.mjs apps/web 170
       - name: Validate the compose stack
         run: |
           sed 's/REPLACE_ME/ci-placeholder/' infra/.env.example > infra/.env

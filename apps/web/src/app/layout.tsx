@@ -7,6 +7,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { Providers } from '@/components/Providers';
 import { getSession, tenantSelection } from '@/lib/api/server';
+import { messagesFor } from '@/i18n';
 import { getLocale } from '@/lib/locale';
 
 export const metadata: Metadata = {
@@ -34,7 +35,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang={locale} data-theme="clinic">
       <body>
-        <Providers locale={locale} session={session} selection={selection} timeZone={session?.user.timeZone ?? 'America/Sao_Paulo'}>
+        <Providers locale={locale} messages={messagesFor(locale)} session={session} selection={selection} timeZone={session?.user.timeZone ?? 'America/Sao_Paulo'}>
           {children}
         </Providers>
       </body>
