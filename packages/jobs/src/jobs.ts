@@ -2,6 +2,8 @@ import { z } from 'zod';
 import { defineJob } from './define';
 import { SUPPORT_JOBS } from './jobs-support';
 import { GROWTH_JOBS } from './jobs-growth';
+// Build 3B · 3D faces
+import { FACE3D_JOBS } from './face3d';
 // Build 2 scope modules (one file each)
 import { jobs as agendaJobs } from './build2/agenda';
 import { jobs as anamnesisJobs } from './build2/anamnesis';
@@ -193,7 +195,7 @@ export const partnersMaintenance = defineJob({
 
 export const BUILD4_JOBS = [paymentsEventProcess, paymentsEventsRetry, paymentsReconcile, paymentsAccountsSync, paymentsPayoutSend, billingDunningRun, partnersMaintenance, ...SUPPORT_JOBS, ...GROWTH_JOBS];
 
-export const ALL_JOBS = [emailSend, partitionsEnsure, authCleanup, proposalsExpire, reencrypt, spendAlerts, ...BUILD2_JOBS, ...BUILD4_JOBS];
+export const ALL_JOBS = [emailSend, partitionsEnsure, authCleanup, proposalsExpire, reencrypt, spendAlerts, ...BUILD2_JOBS, ...BUILD4_JOBS, /* Build 3B */ ...FACE3D_JOBS];
 
 /** The job definition for a name (the domain enqueues by name through core's JobEnqueuer). */
 export function jobByName(name: string) {

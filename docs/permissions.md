@@ -200,6 +200,77 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 | `plans.plan.read` | Ver Beauty Plans | platform, organization, unit (clinic), own records |  |  |
 | `plans.plan.write` | Criar e editar Beauty Plans | platform, organization, unit (clinic), own records |  |  |
 
+## agenda
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `agenda.appointment.read` | Ver a agenda | platform, organization, unit (clinic), own records |  |  |
+| `agenda.appointment.book` | Agendar e remarcar consultas | platform, organization, unit (clinic), own records |  |  |
+| `agenda.appointment.cancel` | Cancelar e restaurar consultas | platform, organization, unit (clinic), own records |  |  |
+| `agenda.attendance.manage` | Registrar chegada e faltas | platform, organization, unit (clinic), own records |  |  |
+| `agenda.confirmation.send` | Pedir e registrar a confirmação do paciente | platform, organization, unit (clinic), own records |  |  |
+| `agenda.availability.manage` | Bloquear horários e liberar horários extras | platform, organization, unit (clinic), own records |  |  |
+| `agenda.resource.manage` | Gerenciar salas, profissionais e horários de atendimento | platform, organization, unit (clinic) |  |  |
+| `agenda.waitlist.read` | Ver a lista de espera | platform, organization, unit (clinic) |  |  |
+| `agenda.waitlist.manage` | Gerenciar a lista de espera e encaixes | platform, organization, unit (clinic) |  |  |
+| `agenda.reminder.manage` | Configurar lembretes e confirmações automáticas | platform, organization, unit (clinic) | yes |  |
+| `agenda.portal.respond` | Confirmar ou recusar as próprias consultas (paciente) | own records |  | yes |
+
+## briefing
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `briefing.daily.read` | Ver o resumo do dia (Início) | platform, organization, unit (clinic), own records |  |  |
+
+## messaging
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `messaging.conversation.read` | Ver conversas da caixa de mensagens | platform, organization, unit (clinic), own records |  |  |
+| `messaging.conversation.reply` | Responder pacientes e contatos | platform, organization, unit (clinic), own records |  |  |
+| `messaging.conversation.assign` | Atribuir conversas a outra pessoa | platform, organization, unit (clinic) |  |  |
+| `messaging.conversation.manage` | Encerrar, reabrir e vincular conversas a pacientes | platform, organization, unit (clinic) |  |  |
+| `messaging.note.write` | Escrever notas internas nas conversas | platform, organization, unit (clinic), own records |  |  |
+| `messaging.suggestion.use` | Pedir e usar sugestões da Secretária IA | platform, organization, unit (clinic), own records |  |  |
+| `messaging.media.send` | Enviar fotos, vídeos e documentos ao paciente | platform, organization, unit (clinic), own records |  |  |
+| `messaging.quick_reply.manage` | Gerenciar respostas rápidas | platform, organization, unit (clinic) |  |  |
+| `messaging.template.manage` | Gerenciar modelos de mensagem do WhatsApp | platform, organization, unit (clinic) |  |  |
+| `messaging.settings.read` | Ver configurações de mensagens | platform, organization, unit (clinic) |  |  |
+| `messaging.settings.manage` | Configurar automações, horários e escalonamento das mensagens | platform, organization, unit (clinic) | yes |  |
+| `messaging.channel.manage` | Conectar e desconectar números de WhatsApp | platform, organization | yes |  |
+| `messaging.unrouted.manage` | Encaminhar mensagens do número da plataforma sem clínica | platform |  |  |
+| `messaging.portal.use` | Ler e responder às próprias mensagens no portal | own records |  | yes |
+
+## care
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `care.plan.read` | Ver acompanhamentos pós-procedimento (Care AI) | platform, organization, unit (clinic), own records |  |  |
+| `care.plan.manage` | Iniciar, encerrar e reenviar acompanhamentos | platform, organization, unit (clinic), own records |  |  |
+| `care.alert.manage` | Assumir e resolver alertas do Care AI | platform, organization, unit (clinic), own records |  |  |
+| `care.protocol.read` | Ver protocolos de cuidados | platform, organization, unit (clinic) |  |  |
+| `care.protocol.manage` | Criar e editar protocolos de cuidados | platform, organization | yes |  |
+| `care.portal.use` | Responder ao próprio acompanhamento no portal | own records |  | yes |
+
+## voice
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `voice.dictation.use` | Ditar prontuários (Voice Clinic) e estruturá-los com IA | platform, organization, unit (clinic), own records |  |  |
+
+## emergency
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `emergency.assist.use` | Usar a Assistência de emergência (protocolos aprovados, contatos, registro da intercorrência) | platform, organization, unit (clinic) |  |  |
+| `emergency.protocol.read` | Ver os protocolos de emergência, versões e rascunhos | platform, organization, unit (clinic) |  |  |
+| `emergency.protocol.manage` | Instalar, escrever e arquivar protocolos de emergência | platform, organization, unit (clinic) |  |  |
+| `emergency.protocol.approve` | Aprovar protocolos de emergência (responsável técnico) | platform, organization, unit (clinic) | yes |  |
+| `emergency.contact.manage` | Gerenciar os contatos de referência | platform, organization, unit (clinic) |  |  |
+| `emergency.incident.read` | Ver intercorrências e suas linhas do tempo | platform, organization, unit (clinic), own records |  |  |
+| `emergency.incident.respond` | Ser acionado(a) em intercorrências e assumir o atendimento | platform, organization, unit (clinic) |  |  |
+| `emergency.settings.manage` | Definir quem é acionado e a escalada | platform, organization, unit (clinic) |  |  |
+
 ## reference
 
 | Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
@@ -346,6 +417,43 @@ Acesso completo à organização e a todas as unidades.
 - `stock.location.manage` — organization
 - `plans.plan.read` — organization
 - `plans.plan.write` — organization
+- `agenda.appointment.read` — organization
+- `agenda.appointment.book` — organization
+- `agenda.appointment.cancel` — organization
+- `agenda.attendance.manage` — organization
+- `agenda.confirmation.send` — organization
+- `agenda.availability.manage` — organization
+- `agenda.resource.manage` — organization
+- `agenda.waitlist.read` — organization
+- `agenda.waitlist.manage` — organization
+- `agenda.reminder.manage` — organization
+- `briefing.daily.read` — organization
+- `messaging.conversation.read` — organization
+- `messaging.conversation.reply` — organization
+- `messaging.conversation.assign` — organization
+- `messaging.conversation.manage` — organization
+- `messaging.note.write` — organization
+- `messaging.suggestion.use` — organization
+- `messaging.media.send` — organization
+- `messaging.quick_reply.manage` — organization
+- `messaging.template.manage` — organization
+- `messaging.settings.read` — organization
+- `messaging.settings.manage` — organization
+- `messaging.channel.manage` — organization
+- `care.plan.read` — organization
+- `care.plan.manage` — organization
+- `care.alert.manage` — organization
+- `care.protocol.read` — organization
+- `care.protocol.manage` — organization
+- `voice.dictation.use` — organization
+- `emergency.assist.use` — organization
+- `emergency.protocol.read` — organization
+- `emergency.protocol.manage` — organization
+- `emergency.protocol.approve` — organization
+- `emergency.contact.manage` — organization
+- `emergency.incident.read` — organization
+- `emergency.incident.respond` — organization
+- `emergency.settings.manage` — organization
 - `payments.account.read` — organization
 - `payments.account.manage` — organization
 - `payments.charge.read` — organization
@@ -362,6 +470,21 @@ Acesso completo à organização e a todas as unidades.
 - `support.ticket.create` — organization
 - `files.support_attachment.upload` — organization
 - `files.support_attachment.read` — organization
+- `face3d.reconstruction.read` — organization
+- `face3d.reconstruction.create` — organization
+- `face3d.reconstruction.cancel` — organization
+- `face3d.reconstruction.delete` — organization
+- `face3d.reconstruction.export` — organization
+- `face3d.scan.capture` — organization
+- `face3d.builtin.read` — organization
+- `face3d.map.read` — organization
+- `face3d.map.manage` — organization
+- `face3d.evolution.read` — organization
+- `face3d.ar_mirror.use` — organization
+- `face3d.ar_mirror.record` — organization
+- `face_ai.analysis.read` — organization
+- `face_ai.analysis.create` — organization
+- `face_ai.photo.check` — organization
 
 ### Gerente da unidade (`unit_manager`, organization)
 
@@ -672,6 +795,44 @@ Opera clínicas, planos e a equipe da plataforma.
 - `stock.location.manage` — platform
 - `plans.plan.read` — platform
 - `plans.plan.write` — platform
+- `agenda.appointment.read` — platform
+- `agenda.appointment.book` — platform
+- `agenda.appointment.cancel` — platform
+- `agenda.attendance.manage` — platform
+- `agenda.confirmation.send` — platform
+- `agenda.availability.manage` — platform
+- `agenda.resource.manage` — platform
+- `agenda.waitlist.read` — platform
+- `agenda.waitlist.manage` — platform
+- `agenda.reminder.manage` — platform
+- `briefing.daily.read` — platform
+- `messaging.conversation.read` — platform
+- `messaging.conversation.reply` — platform
+- `messaging.conversation.assign` — platform
+- `messaging.conversation.manage` — platform
+- `messaging.note.write` — platform
+- `messaging.suggestion.use` — platform
+- `messaging.media.send` — platform
+- `messaging.quick_reply.manage` — platform
+- `messaging.template.manage` — platform
+- `messaging.settings.read` — platform
+- `messaging.settings.manage` — platform
+- `messaging.channel.manage` — platform
+- `messaging.unrouted.manage` — platform
+- `care.plan.read` — platform
+- `care.plan.manage` — platform
+- `care.alert.manage` — platform
+- `care.protocol.read` — platform
+- `care.protocol.manage` — platform
+- `voice.dictation.use` — platform
+- `emergency.assist.use` — platform
+- `emergency.protocol.read` — platform
+- `emergency.protocol.manage` — platform
+- `emergency.protocol.approve` — platform
+- `emergency.contact.manage` — platform
+- `emergency.incident.read` — platform
+- `emergency.incident.respond` — platform
+- `emergency.settings.manage` — platform
 - `platform.country.read` — platform
 - `platform.country.manage` — platform
 - `platform.payment_provider.read` — platform

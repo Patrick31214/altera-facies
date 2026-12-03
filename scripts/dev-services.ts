@@ -69,7 +69,7 @@ const shared = [
   'S3_SECRET_KEY=minioadmin',
   'S3_SSE=none',
   'CLAMAV_URL=development',
-  'PORTAL_URL=http://localhost:3001',
+  'PORTAL_URL=http://localhost:3002',
 ];
 const files: [string, string[]][] = [
   ['apps/api/.env', [...shared, 'API_PORT=4000', 'WEBAUTHN_RP_ID=localhost', 'WEBAUTHN_ORIGINS=http://localhost:3000', 'COOKIE_SECURE=false', `METRICS_TOKEN=${keys.metrics}`]],

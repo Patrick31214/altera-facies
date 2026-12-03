@@ -14,7 +14,7 @@ import {
   receiveWhatsAppWebhook,
   registry,
   startPlans,
-  zonedInstant,
+  careZonedInstant,
 } from '../src/index';
 import { clinicFixture, type ClinicFixture } from './clinic-fixture';
 import { inboundWebhook, startFakeGraph, type FakeGraph } from './fake-graph';
@@ -205,10 +205,10 @@ describe('care protocols', () => {
   });
 
   it('local times in the clinic’s zone become exact instants (São Paulo is UTC−3)', () => {
-    expect(zonedInstant('2026-12-01', '09:00', 'America/Sao_Paulo').toISOString()).toBe(
+    expect(careZonedInstant('2026-12-01', '09:00', 'America/Sao_Paulo').toISOString()).toBe(
       '2026-12-01T12:00:00.000Z',
     );
-    expect(zonedInstant('2026-07-01', '09:00', 'Europe/Lisbon').toISOString()).toBe(
+    expect(careZonedInstant('2026-07-01', '09:00', 'Europe/Lisbon').toISOString()).toBe(
       '2026-07-01T08:00:00.000Z',
     );
   });

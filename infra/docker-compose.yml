@@ -202,6 +202,8 @@ services:
       PUBLIC_APP_URL: https://${DOMAIN}
     depends_on:
       api: { condition: service_healthy }
+    networks: [internal]
+
   # Build 2 · Voice Clinic: speech-to-text (Whisper on CPU). Only the worker calls it (HMAC, contracts §4);
   # the model is baked into the image; read-only root filesystem, audio kept in memory only.
   speech:
@@ -215,6 +217,8 @@ services:
       SPEECH_HMAC_KEY: ${SPEECH_HMAC_KEY}
       SPEECH_MAX_CONCURRENCY: ${SPEECH_MAX_CONCURRENCY:-1}
       SPEECH_CPU_THREADS: ${SPEECH_CPU_THREADS:-0}
+    networks: [internal]
+
   # Build 3B · the 3D face engine (services/face-engine): internal only, never exposed by Caddy. The licensed
   # FLAME 2023 Open file is mounted read-only from FACE_ENGINE_MODELS_DIR (see services/face-engine/README.md).
   face-engine:
