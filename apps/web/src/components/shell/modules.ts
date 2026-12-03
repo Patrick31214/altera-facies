@@ -21,7 +21,7 @@ export const CLINIC_MODULES: readonly ModuleEntry[] = [
   { slug: 'beauty-plans', label: 'shell.nav.beautyPlans', icon: 'Sparkle', built: false },
   { slug: 'mensagens', label: 'shell.nav.messages', icon: 'ChatCircle', built: true },
   { slug: 'cuidados', label: 'shell.nav.care', icon: 'Heartbeat', built: true },
-  { slug: 'estoque', label: 'shell.nav.stock', icon: 'Package', built: false },
+  { slug: 'estoque', label: 'shell.nav.stock', icon: 'Package', built: true },
   { slug: 'financeiro', label: 'shell.nav.finance', icon: 'Wallet', built: false },
   { slug: 'marketing', label: 'shell.nav.marketing', icon: 'Megaphone', built: false },
   // Build 2 · Voice Clinic (screen 8) and Emergency Assist (screen 9)
