@@ -215,6 +215,7 @@ export function StockHome() {
               situacao: null,
               arquivados: null,
               q: null,
+              lote: null,
               tipo: null,
               local: null,
               secao: null,

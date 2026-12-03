@@ -18,14 +18,14 @@ import {
 
 const ALL = 'todos';
 
-/** Debounced search text bound to `?q=` (one request per pause, not per key). */
-export function useSearchText(q: string, setUrl: (next: Record<string, string | null>) => void) {
+/** Debounced search text bound to `?<key>=` (`q` by default; one request per pause, not per key). */
+export function useSearchText(q: string, setUrl: (next: Record<string, string | null>) => void, key = 'q') {
   const [text, setText] = useState(q);
   useEffect(() => {
     if (text.trim() === q) return;
-    const id = setTimeout(() => setUrl({ q: text.trim() || null }), 300);
+    const id = setTimeout(() => setUrl({ [key]: text.trim() || null }), 300);
     return () => clearTimeout(id);
-  }, [text, q, setUrl]);
+  }, [text, q, setUrl, key]);
   return [text, setText] as const;
 }
 

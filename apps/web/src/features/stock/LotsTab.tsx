@@ -1,11 +1,12 @@
 'use client';
 
-import { DataTable, EmptyState, SegmentedControl, Select } from '@af/ui';
+import { DataTable, EmptyState, SearchField, SegmentedControl, Select } from '@af/ui';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
 import { ExpiryBadge, KindPill, LotStatusPill } from './Badges';
 import { addDays, withUnit } from './format';
 import { usePaged } from './hooks';
+import { useSearchText } from './OverviewTab';
 import {
   EXPIRY_FILTERS,
   HREF,
@@ -53,7 +54,11 @@ export function LotsTab({
   const locationId = parseUuid(params.get('local'));
   const state = parseLotState(params.get('situacao'));
   const status = LOT_STATES[state];
-  const list = usePaged<Lot>(`${today}|${expiry}|${kind}|${locationId}|${state}`, atHome, (cursor) =>
+  // `?lote=`: the start of a printed lot code (its own key, so the product search of the overview
+  // does not carry over).
+  const code = (params.get('lote') ?? '').slice(0, 80);
+  const [text, setText] = useSearchText(code, setUrl, 'lote');
+  const list = usePaged<Lot>(`${today}|${expiry}|${kind}|${locationId}|${state}|${code}`, atHome, (cursor) =>
     call((api) =>
       api.GET('/stock/lots', {
         params: {
@@ -62,6 +67,7 @@ export function LotsTab({
             ...(cursor ? { cursor } : {}),
             ...(kind ? { productKind: kind } : {}),
             ...(locationId ? { locationId } : {}),
+            ...(code.trim() ? { code: code.trim() } : {}),
             ...(expiry === 'vencidos'
               ? { expired: true }
               : expiry
@@ -78,6 +84,14 @@ export function LotsTab({
   return (
     <section className="stock-section" aria-label={t('stock.tab.lotes')}>
       <div className="stock-toolbar">
+        <SearchField
+          className="stock-toolbar__search"
+          value={text}
+          onValueChange={setText}
+          onSearch={(v) => setUrl({ lote: v.trim() || null })}
+          placeholder={t('stock.search.lot')}
+          aria-label={t('stock.search.lot')}
+        />
         <SegmentedControl
           size="sm"
           aria-label={t('stock.filter.expiry')}
