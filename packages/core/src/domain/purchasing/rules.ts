@@ -7,6 +7,7 @@ import { AppError } from '../../errors';
 import { productOut, zProduct } from '../clinical/catalog';
 import { requestStockCheck } from '../clinical/stock';
 import { clinicOf, orgOf, unitScope } from '../clinical/shared';
+import { organizationCurrency } from '../../countries/index';
 import { holdersAt } from '../emergency/people';
 import { OK, S, okOutput, requireActor, zId, zReason } from '../shared';
 import { PURCHASING_PERMISSIONS as P } from './permissions';
@@ -192,6 +193,8 @@ const zSettings = z.object({
   /** People who handle stock alerts in this unit (who may be named responsible). */
   candidates: z.array(z.object({ id: zId(), name: z.string() })),
   saved: z.boolean(),
+  /** The organization's currency (the default for costs typed in this unit). */
+  currency: z.string(),
 });
 
 async function settingsOut(ctx: ActionContext) {
@@ -209,6 +212,7 @@ async function settingsOut(ctx: ActionContext) {
     defaultLeadTimeDays: s.defaultLeadTimeDays,
     candidates: candidates.map((c) => ({ id: c.id, name: c.displayName })),
     saved: s.id !== null,
+    currency: await organizationCurrency(ctx.tx, orgOf(ctx)),
   };
 }
 

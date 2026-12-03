@@ -118,7 +118,7 @@ describe('the hyaluronidase safety rule', () => {
     await expectCode(call(h, 'stock.settings.update', { hyaluronidaseGuardianId: pro.userId }, as(c.owner)), 'validation_failed');
     await expectCode(call(h, 'stock.settings.update', { hyaluronidaseGuardianId: manager.userId }, as(pro)), 'permission_denied');
     const s = await call<{ hyaluronidaseGuardian: { id: string } | null; escalationMinutes: number; candidates: { id: string }[] }>(h, 'stock.settings.update', { hyaluronidaseGuardianId: manager.userId, escalationMinutes: 15 }, as(c.owner));
-    expect(s).toMatchObject({ hyaluronidaseGuardian: { id: manager.userId }, escalationMinutes: 15 });
+    expect(s).toMatchObject({ hyaluronidaseGuardian: { id: manager.userId }, escalationMinutes: 15, currency: 'BRL' });
     expect(s.candidates.map((x) => x.id).sort()).toEqual([c.owner.userId, manager.userId].sort());
     // The minimum is raised to 2 packages: one package is now a breach.
     await call(h, 'stock.rules.set', { productId: hyalId, minPackages: 2, reorderPointPackages: 2 }, as(manager));

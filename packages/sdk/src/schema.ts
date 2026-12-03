@@ -46536,6 +46536,7 @@ export interface operations {
               name: string;
             }[];
             saved: boolean;
+            currency: string;
           };
         };
       };
@@ -46591,6 +46592,7 @@ export interface operations {
               name: string;
             }[];
             saved: boolean;
+            currency: string;
           };
         };
       };

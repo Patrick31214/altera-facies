@@ -146648,6 +146648,9 @@
                     },
                     "saved": {
                       "type": "boolean"
+                    },
+                    "currency": {
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -146659,7 +146662,8 @@
                     "reviewDays",
                     "defaultLeadTimeDays",
                     "candidates",
-                    "saved"
+                    "saved",
+                    "currency"
                   ],
                   "additionalProperties": false
                 }
@@ -146854,6 +146858,9 @@
                     },
                     "saved": {
                       "type": "boolean"
+                    },
+                    "currency": {
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -146865,7 +146872,8 @@
                     "reviewDays",
                     "defaultLeadTimeDays",
                     "candidates",
-                    "saved"
+                    "saved",
+                    "currency"
                   ],
                   "additionalProperties": false
                 }
