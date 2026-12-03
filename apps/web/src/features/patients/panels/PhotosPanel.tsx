@@ -7,6 +7,8 @@ import { useApp } from '@/lib/app-context';
 import { useFmt } from '../../founder/shared';
 import type { PanelProps } from '../PatientRecord';
 import type { PatientPhoto } from '../types';
+// Build 2: the patient portal (the standardized photos the patient sees)
+import { PortalPhotoShareButton, usePortalPhotoShares } from '../../portal/PortalPhotoShare';
 
 const KINDS = ['all', 'standardized', 'clinical', 'incident', 'document'] as const;
 type Kind = (typeof KINDS)[number];
@@ -21,6 +23,7 @@ export function PhotosPanel({ patient }: PanelProps) {
   const photos = loaded?.kind === kind ? loaded.items : null;
   const [cursor, setCursor] = useState<string | null>(null);
   const [denied, setDenied] = useState(false);
+  const portalShares = usePortalPhotoShares(patient.id);
 
   useEffect(() => {
     let live = true;
@@ -95,6 +98,7 @@ export function PhotosPanel({ patient }: PanelProps) {
                 </span>
                 <span className="muted small">{fmt.date(p.takenAt)}</span>
               </a>
+              {p.kind === 'standardized' && p.status === 'available' && <PortalPhotoShareButton photoId={p.id} shares={portalShares} />}
             </li>
           ))}
         </ul>

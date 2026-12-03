@@ -3,6 +3,8 @@
 import { Button, Card, EmptyState, Pill, Timeline } from '@af/ui';
 import { useApp } from '@/lib/app-context';
 import { useFmt } from '../../founder/shared';
+// Build 2: the patient portal (invite, revoke)
+import { PortalAccessCard } from '../../portal/PortalAccessCard';
 import type { PanelProps } from '../PatientRecord';
 import { patientHref } from '../types';
 import { sessionItems } from './sessionItems';
@@ -99,6 +101,7 @@ export function SummaryPanel({ patient, anamnesis, sessions }: PanelProps) {
           </ul>
         )}
       </Card>
+      <PortalAccessCard patientId={patient.id} archived={patient.archived} />
     </div>
   );
 }
