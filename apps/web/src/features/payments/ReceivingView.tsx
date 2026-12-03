@@ -115,6 +115,16 @@ export function ReceivingView({ accounts, charges }: { accounts: ReceivingAccoun
                 ))}
             </div>
           )}
+          {manage && accounts.available.some((p) => !p.configured && !connected.has(p.provider)) && (
+            <p className="muted small">
+              {t('payments.notConfiguredHere', {
+                providers: accounts.available
+                  .filter((p) => !p.configured && !connected.has(p.provider))
+                  .map((p) => p.name)
+                  .join(', '),
+              })}
+            </p>
+          )}
           <ActionError error={error} />
         </div>
       </Card>
@@ -332,7 +342,7 @@ export function NewChargeOverlay({ mode, currency, methods }: { mode: 'intercept
       size="lg"
       eyebrow={t('payments.charges')}
       title={t('payments.newCharge')}
-      description={t('payments.newChargeBody', { methods: methods.map((m) => t(`countries.method.${m}` as MessageKey)).join(' · ') })}
+      description={methods.length ? t('payments.newChargeBody', { methods: methods.map((m) => t(`countries.method.${m}` as MessageKey)).join(' · ') }) : t('payments.newChargeNoAccount')}
       footer={
         <WithOverlay>
           {(overlay) => (

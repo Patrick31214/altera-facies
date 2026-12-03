@@ -129,7 +129,7 @@ export function PlansOverlay({ mode, offers, current, referralCode }: { mode: 'i
                     .map((e) => (
                       <span key={e.key} className="small">
                         {t(`billing.ent.${e.key.replace('.', '_')}` as MessageKey)}
-                        {e.limitValue !== null && e.key.startsWith('limit.') ? ` · ${fmt.int(e.limitValue)}` : ''}
+                        {e.key.startsWith('limit.') ? ` · ${e.limitValue !== null ? fmt.int(e.limitValue) : t('billing.unlimited')}` : ''}
                       </span>
                     ))}
                 </span>
