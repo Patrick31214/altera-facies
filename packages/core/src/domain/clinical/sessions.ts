@@ -302,6 +302,13 @@ export const updateSessionChecklist = defineAction({
   },
 });
 
+/** Listeners told (in the same transaction) when a session starts or ends, e.g. the Beauty Plan's progress. */
+type SessionStatusListener = (ctx: ActionContext, session: SessionRow, previous: SessionRow['status']) => Promise<void>;
+const statusListeners: SessionStatusListener[] = [];
+export function onSessionStatusChanged(fn: SessionStatusListener): void {
+  statusListeners.push(fn);
+}
+
 const transitions: Record<string, string[]> = {
   scheduled: ['in_progress', 'cancelled', 'no_show'],
   in_progress: ['completed', 'cancelled'],
@@ -337,6 +344,7 @@ export const setSessionStatus = defineAction({
       .returning();
     if (input.status === 'completed') await ctx.tx.update(patients).set({ lastVisitAt: now }).where(eq(patients.id, s.patientId));
     await ctx.audit({ action: 'sessions.status', targetType: 'treatment_session', targetId: s.id, before: { status: s.status }, after: { status: input.status }, reason: input.reason ?? null });
+    for (const fn of statusListeners) await fn(ctx, row!, s.status);
     publishAgenda(ctx, row!, input.status);
     return (await sessionViews(ctx, [row!]))[0]!;
   },

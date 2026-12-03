@@ -55,7 +55,7 @@ const zChannel = z.enum(['whatsapp', 'email', 'portal']);
 
 export const zRequest = z.object({
   id: zId(),
-  channel: z.enum(['whatsapp', 'email']),
+  channel: zChannel,
   status: zRequestStatus,
   sentAt: zIso(),
   sentBy: z.object({ id: zId(), name: z.string() }).nullable(),

@@ -104,6 +104,13 @@ export function onSubscriptionEvent(fn: SubscriptionListener): void {
   subscriptionListeners.push(fn);
 }
 
+/** Tells the charge's source module (and '*' listeners) that its status or refunds changed. */
+export async function runChargeListeners(tx: Tx, services: Services, charge: ChargeRow, previousStatus: ChargeStatus): Promise<void> {
+  for (const fn of [...(chargeListeners.get(charge.sourceType ?? '') ?? []), ...(chargeListeners.get('*') ?? [])]) {
+    await fn(tx, services, { charge, previousStatus });
+  }
+}
+
 const TERMINAL: readonly ChargeStatus[] = ['canceled', 'expired', 'refunded'];
 
 /** Applies the provider's truth to our charge (idempotent). Returns true when something changed. */
@@ -126,9 +133,7 @@ export async function applyChargeSnapshot(tx: Tx, services: Services, charge: Ch
   if (status === 'canceled' && !charge.canceledAt) patch.canceledAt = now;
   const [updated] = await tx.update(paymentCharges).set(patch).where(eq(paymentCharges.id, charge.id)).returning();
   if (updated && updated.status !== charge.status) {
-    for (const fn of [...(chargeListeners.get(updated.sourceType ?? '') ?? []), ...(chargeListeners.get('*') ?? [])]) {
-      await fn(tx, services, { charge: updated, previousStatus: charge.status });
-    }
+    await runChargeListeners(tx, services, updated, charge.status);
     await notifyChargeChange(tx, services, updated, charge.status);
     return true;
   }

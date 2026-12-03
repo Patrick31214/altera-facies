@@ -77,6 +77,68 @@ const codeHash = (services: Services, requestId: string, code: string) => hmacSh
 export const signingUrl = (appUrl: string, token: string) => new URL(`/assinar/${token}`, appUrl).toString();
 const documentLink = (d: Pick<DocumentRow, 'id' | 'patientId'>) => `/pacientes/${d.patientId}/documentos/${d.id}`;
 
+async function insertSigningRequest(tx: Tx, d: DocumentRow, o: { channel: RequestRow['channel']; expiresAt: Date; sentBy: string | null; now: Date }) {
+  const token = randomBytes(32).toString('base64url');
+  const id = newId();
+  await tx.insert(documentSigningRequests).values({ id, organizationId: d.organizationId, clinicId: d.clinicId, documentId: d.id, patientId: d.patientId, channel: o.channel, tokenHash: hashToken(token), expiresAt: o.expiresAt, sentBy: o.sentBy, sentAt: o.now });
+  return { id, token };
+}
+
+/**
+ * Opens a signing request for a document that needs the patient's signature, for another module
+ * that delivers the link itself (the Beauty Plan's link, or the patient portal where the patient
+ * asked for it). A pending request is replaced: only one link works at a time. The caller checks
+ * its own permissions; the document must be signable (not archived, not yet signed by the patient).
+ */
+export async function openSigningRequest(
+  ctx: Pick<ActionContext, 'tx' | 'services'>,
+  d: DocumentRow,
+  o: { channel: RequestRow['channel']; expiresAt: Date; sentBy: string | null; deliveryChannel?: RequestRow['deliveryChannel']; cancelledBy?: string | null },
+): Promise<{ id: string; token: string; expiresAt: Date }> {
+  sealCredentials();
+  const block = patientBlock(d);
+  if (block) throw new AppError('invalid_state', { details: { reason: block } });
+  const now = ctx.services.now();
+  if (o.expiresAt <= now) throw new AppError('validation_failed', { details: { fields: { expiresAt: 'in_the_past' } } });
+  await closePendingRequests(ctx, d.id, { reason: 'replaced', by: o.cancelledBy ?? o.sentBy });
+  const r = await insertSigningRequest(ctx.tx, d, { channel: o.channel, expiresAt: o.expiresAt, sentBy: o.sentBy, now });
+  if (o.deliveryChannel) await ctx.tx.update(documentSigningRequests).set({ deliveryChannel: o.deliveryChannel }).where(eq(documentSigningRequests.id, r.id));
+  return { ...r, expiresAt: o.expiresAt };
+}
+
+/** Cancels the document's pending request (expired ones become expired); its secrets are erased. */
+export async function closePendingRequests(ctx: Pick<ActionContext, 'tx' | 'services'>, documentId: string, o: { reason: string; by: string | null }): Promise<string[]> {
+  const now = ctx.services.now();
+  const t = documentSigningRequests;
+  const rows = await ctx.tx
+    .update(t)
+    .set({
+      status: sql`case when ${t.expiresAt} > ${now} then 'cancelled' else 'expired' end`,
+      cancelledAt: sql`case when ${t.expiresAt} > ${now} then ${now}::timestamptz else null end`,
+      cancelledBy: sql`case when ${t.expiresAt} > ${now} then ${o.by}::uuid else null end`,
+      cancellationReason: sql`case when ${t.expiresAt} > ${now} then ${o.reason} else null end`,
+      codeHash: null,
+      accessKeyHash: null,
+    })
+    .where(and(eq(t.documentId, documentId), eq(t.status, 'pending'), isNull(t.deletedAt)))
+    .returning({ id: t.id });
+  return rows.map((r) => r.id);
+}
+
+/** What another module learns when a patient signs a document (inside the signing transaction). */
+export interface PatientSignedEvent {
+  readonly document: DocumentRow;
+  readonly requestId: string;
+  readonly signedAt: Date;
+  readonly sha256: string;
+}
+type SignedListener = (ctx: ActionContext, e: PatientSignedEvent) => Promise<void>;
+const signedListeners: SignedListener[] = [];
+/** Runs `fn` in the same transaction whenever a patient signs a document (e.g. a Beauty Plan's acceptance). */
+export function onPatientDocumentSigned(fn: SignedListener): void {
+  signedListeners.push(fn);
+}
+
 // ── Staff: send and cancel ───────────────────────────────────────────────────────────
 export const sendForSignature = defineAction({
   tags: TAGS,
@@ -120,16 +182,14 @@ export const sendForSignature = defineAction({
     const email = input.channel === 'email' ? await patientEmail(c, patient.id) : null;
     if (input.channel === 'email' && !email) throw new AppError('validation_failed', { details: { fields: { channel: 'no_email' } } });
     if (input.channel === 'whatsapp' && !(await patientWhatsApp(c, patient.id))) throw new AppError('validation_failed', { details: { fields: { channel: 'no_whatsapp' } } });
-    const token = randomBytes(32).toString('base64url');
-    const id = newId();
     const expiresAt = new Date(now.getTime() + (input.expiresInDays ?? documentsConfig().requestTtlDays) * 86_400_000);
+    const { id, token } = await insertSigningRequest(ctx.tx, d, { channel: input.channel, expiresAt, sentBy: actor.userId, now });
     const url = signingUrl(ctx.services.config.appUrl, token);
     const party = await partyOf(ctx.tx, ctx.services, d.organizationId, d.clinicId);
     const content = await openContent(ctx.services, d);
     const locale = patient.preferredLocale;
     const params = { firstName: firstName(content.patientName), clinic: party.clinicName, title: d.title, url, expires: formatDateTime(expiresAt, locale, party.timeZone) };
     const text = fmt(TX.linkMessage, locale, params);
-    await ctx.tx.insert(documentSigningRequests).values({ id, organizationId: d.organizationId, clinicId: d.clinicId, documentId: d.id, patientId: patient.id, channel: input.channel, tokenHash: hashToken(token), expiresAt, sentBy: actor.userId, sentAt: now });
     let delivery: 'whatsapp' | 'email' | 'portal';
     if (email) {
       // Transactional: the document the patient is asked to sign (no marketing consent involved).
@@ -491,6 +551,21 @@ function assertAccess(r: RequestRow, accessKey: string, now: Date) {
   if (r.accessExpiresAt <= now) throw new AppError('otp_invalid', { details: { reason: 'access_expired' } });
 }
 
+/**
+ * A patient's signing link for another module's public page (the Beauty Plan's): row-level
+ * security switches to its organization. With `accessKey`, the link must still be open and the
+ * patient must have confirmed the one-time code (the same gate as reading the document).
+ */
+export async function signingLinkOf(ctx: ActionContext, token: string, accessKey?: string): Promise<{ request: RequestRow; document: DocumentRow; locale: Locale; status: RequestRow['status'] }> {
+  const l = await byToken(ctx, token);
+  const now = ctx.services.now();
+  if (accessKey !== undefined) {
+    assertOpen(l.req, now);
+    assertAccess(l.req, accessKey, now);
+  }
+  return { request: l.req, document: l.doc, locale: l.locale, status: effectiveStatus(l.req, now) };
+}
+
 export const readSigningDocument = defineAction({
   ...publicBase,
   id: 'documents.signing.read',
@@ -642,6 +717,7 @@ export const signAsPatient = defineAction({
       });
     }
     await patientAudit(ctx, l, 'documents.signing.sign', 'success', { after: { evidenceId, evidenceSha256, signatureId, sha256: stored.sha256, consents: d.consentPurposes } });
+    for (const fn of signedListeners) await fn(ctx, { document: { ...d, patientSignedAt: now, status: statusOf(next), currentObjectId: stored.objectId, currentSha256: stored.sha256 }, requestId: r.id, signedAt: now, sha256: stored.sha256 });
     const link = signFileUrl(ctx.services.config.secretKey, stored.objectId, 'original', now);
     return { status: 'signed' as const, signedAt: iso(now), downloadUrl: link.url, fileName: `${d.title.normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-').toLowerCase().slice(0, 60) || 'documento'}-assinado.pdf`, sha256: stored.sha256 };
   },
