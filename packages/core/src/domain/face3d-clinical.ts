@@ -85,14 +85,35 @@ export async function requireReconstructionAllowance(ctx: ActionContext): Promis
   if (Number(used.rows[0]?.n ?? 0) >= limit) throw new AppError('spend_limit_reached', { details: { entitlement: 'limit.reconstructions_3d_month', limit } });
 }
 
-async function estimatedCost(tx: Tx): Promise<{ amountCents: number; currency: string } | null> {
+/** What one unit of a meter costs the clinic now (the Founder's usage price), or null when no price is set. */
+export async function meterUnitPrice(tx: Tx, meter: string): Promise<{ amountCents: number; currency: string } | null> {
   const [p] = await tx
     .select()
     .from(usagePrices)
-    .where(and(eq(usagePrices.meterKey, 'face3d.reconstruction'), isNull(usagePrices.effectiveUntil), isNull(usagePrices.deletedAt)))
+    .where(and(eq(usagePrices.meterKey, meter), isNull(usagePrices.effectiveUntil), isNull(usagePrices.deletedAt)))
     .limit(1);
   return p ? { amountCents: Math.round(p.unitPriceCents / Math.max(1, p.perQuantity)), currency: p.currency } : null;
 }
+
+const estimatedCost = (tx: Tx) => meterUnitPrice(tx, 'face3d.reconstruction');
+
+export const zUnitPrice = z.object({ amountCents: z.number().int(), currency: z.string() }).nullable();
+
+/** The price shown next to "Gerar 3D estimado" before anyone taps it (law 15: costs are visible). */
+export const reconstructionPrice = defineAction({
+  ...unit,
+  id: 'face3d.reconstruction.price',
+  method: 'GET',
+  path: '/face3d/reconstructions/price',
+  summary: S('Quanto custa gerar um 3D estimado', 'What making an estimated 3D costs', 'Cuánto cuesta generar un 3D estimado'),
+  permission: 'face3d.reconstruction.create',
+  scope: ownTarget,
+  audit: 'none',
+  ai: 'read',
+  input: z.object({}),
+  output: z.object({ unitPrice: zUnitPrice }),
+  handler: async (ctx) => ({ unitPrice: await estimatedCost(ctx.tx) }),
+});
 
 async function sessionOfPatient(ctx: ActionContext, sessionId: string, patientId: string) {
   const [s] = await ctx.tx
@@ -455,5 +476,5 @@ setReconstructionLinkResolver(async (services, reconstructionId, organizationId)
   return r?.patientId ? `/estudio-3d/${r.patientId}?rosto=${r.source}&reconstrucao=${reconstructionId}` : `/estudio-3d?reconstrucao=${reconstructionId}`;
 });
 
-export const face3dClinicalActions = [createFromPhotos, processScan, listPatientReconstructions, patientStudio, evolution];
+export const face3dClinicalActions = [reconstructionPrice, createFromPhotos, processScan, listPatientReconstructions, patientStudio, evolution];
 

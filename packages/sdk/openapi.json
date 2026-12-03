@@ -45840,6 +45840,86 @@
         "x-audit": "read"
       }
     },
+    "/face-ai/photo-checks/price": {
+      "get": {
+        "operationId": "faceAiPhotoCheckPrice",
+        "summary": "Quanto custa a verificação de fotos (Photo AI)",
+        "description": "What the photo check (Photo AI) costs",
+        "tags": [
+          "face-ai"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrgId"
+          },
+          {
+            "$ref": "#/components/parameters/ClinicId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "unitPrice": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "amountCents": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "currency": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "amountCents",
+                            "currency"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "unitPrice"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          },
+          {
+            "bearerToken": [],
+            "deviceId": []
+          }
+        ],
+        "x-action-id": "face_ai.photo.check_price",
+        "x-permission": "face_ai.photo.check",
+        "x-step-up": false,
+        "x-ai-policy": "read",
+        "x-spend-meter": null,
+        "x-audit": "none"
+      }
+    },
     "/face-ai/analyses/{analysisId}/plan-draft": {
       "get": {
         "operationId": "faceAiProposalPlanDraft",
@@ -49508,6 +49588,86 @@
         ],
         "x-action-id": "face3d.reconstruction.list",
         "x-permission": "face3d.reconstruction.read",
+        "x-step-up": false,
+        "x-ai-policy": "read",
+        "x-spend-meter": null,
+        "x-audit": "none"
+      }
+    },
+    "/face3d/reconstructions/price": {
+      "get": {
+        "operationId": "face3dReconstructionPrice",
+        "summary": "Quanto custa gerar um 3D estimado",
+        "description": "What making an estimated 3D costs",
+        "tags": [
+          "face3d"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrgId"
+          },
+          {
+            "$ref": "#/components/parameters/ClinicId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "unitPrice": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "amountCents": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "currency": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "amountCents",
+                            "currency"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "unitPrice"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          },
+          {
+            "bearerToken": [],
+            "deviceId": []
+          }
+        ],
+        "x-action-id": "face3d.reconstruction.price",
+        "x-permission": "face3d.reconstruction.create",
         "x-step-up": false,
         "x-ai-policy": "read",
         "x-spend-meter": null,

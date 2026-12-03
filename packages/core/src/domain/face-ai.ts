@@ -12,7 +12,7 @@ import { signFileUrl } from '../platform/signed-urls';
 import type { Candidate } from '../face3d/analysis';
 import type { FaceAiDocument, PhotoCheck } from '../face3d/analysis-run';
 import { openJson, openText, sealText } from './clinical/crypto';
-import { patientFor } from './face3d-clinical';
+import { meterUnitPrice, patientFor, zUnitPrice } from './face3d-clinical';
 import { S, iso, isoOrNull, requireActor, zId, zIso } from './shared';
 
 /**
@@ -382,4 +382,20 @@ export const faceAiPlanDraft = defineAction({
   },
 });
 
-export const faceAiActions = [createFaceAnalysis, createPhotoCheck, getFaceAi, getPhotoChecks, explainFaceAnalysis, faceAiPlanDraft];
+/** The price shown next to the Photo AI check before anyone taps it (law 15: costs are visible). */
+export const photoCheckPrice = defineAction({
+  ...unit,
+  id: 'face_ai.photo.check_price',
+  method: 'GET',
+  path: '/face-ai/photo-checks/price',
+  summary: S('Quanto custa a verificação de fotos (Photo AI)', 'What the photo check (Photo AI) costs', 'Cuánto cuesta la verificación de fotos (Photo AI)'),
+  permission: 'face_ai.photo.check',
+  scope: ownTarget,
+  audit: 'none',
+  ai: 'read',
+  input: z.object({}),
+  output: z.object({ unitPrice: zUnitPrice }),
+  handler: async (ctx) => ({ unitPrice: await meterUnitPrice(ctx.tx, 'face_ai.analysis') }),
+});
+
+export const faceAiActions = [photoCheckPrice, createFaceAnalysis, createPhotoCheck, getFaceAi, getPhotoChecks, explainFaceAnalysis, faceAiPlanDraft];

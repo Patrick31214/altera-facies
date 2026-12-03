@@ -103,7 +103,12 @@ describe('3D from photos and scans', () => {
   });
 
   it('processes an iPhone TrueDepth scan exactly as the app calls it, once per scan', async () => {
+    // Before the price is set the screens can only say that it costs; afterwards they show the amount.
+    expect(await call(h, 'face3d.reconstruction.price', {}, { session: pro, tenant: c.tenant })).toMatchObject({ unitPrice: null });
     await call(h, 'platform.usage_price.set', { meterKey: 'face3d.reconstruction', unitPriceCents: 1500, perQuantity: 1 }, { session: c.founder });
+    expect(await call(h, 'face3d.reconstruction.price', {}, { session: pro, tenant: c.tenant })).toMatchObject({ unitPrice: { amountCents: 1500, currency: 'BRL' } });
+    await call(h, 'platform.usage_price.set', { meterKey: 'face_ai.analysis', unitPriceCents: 900, perQuantity: 3 }, { session: c.founder });
+    expect(await call(h, 'face_ai.photo.check_price', {}, { session: pro, tenant: c.tenant })).toMatchObject({ unitPrice: { amountCents: 300, currency: 'BRL' } });
     const scanId = await storedScan();
     const first = await call<{ jobId: string; scanId: string; state: string; estimatedCost: { amountCents: number; currency: string } }>(h, 'scans.process', { scanId }, { session: pro, tenant: c.tenant });
     expect(first).toMatchObject({ scanId, state: 'queued', estimatedCost: { amountCents: 1500, currency: 'BRL' } });

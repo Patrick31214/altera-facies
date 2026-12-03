@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CaptureProgress, CaptureView, CapturedPhoto, ServerGateResult } from '@/features/face-capture';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
+import { money } from '@/features/founder/format';
 import { apiUploadTransport, uploadBlob, type UploadSession } from '../upload';
 import { ActionError } from './ActionError';
 import { missingConsents, recordConsents, type ConsentPurpose, type ConsentRow } from './consents';
@@ -80,9 +81,26 @@ const RECON_POLL_MS = 10_000;
  */
 export function PhotosFlow(props: PhotosFlowProps) {
   const { mode, patientId, sessionId, can } = props;
-  const { t } = useApp();
+  const { t, locale } = useApp();
   const { call } = useApi();
   const transport = useMemo(() => apiUploadTransport(call), [call]);
+  // Costs are shown before anyone taps (law 15): the clinic's current unit price of each paid step.
+  type UnitPrice = { amountCents: number; currency: string } | null;
+  const [prices, setPrices] = useState<{ check: UnitPrice; generate: UnitPrice }>({ check: null, generate: null });
+  useEffect(() => {
+    if (can.photoCheck)
+      void call((api) => api.GET('/face-ai/photo-checks/price')).then(
+        (r) => setPrices((p) => ({ ...p, check: r.unitPrice })),
+        () => undefined,
+      );
+    if (mode === 'reconstruction' && can.reconstructionCreate)
+      void call((api) => api.GET('/face3d/reconstructions/price')).then(
+        (r) => setPrices((p) => ({ ...p, generate: r.unitPrice })),
+        () => undefined,
+      );
+  }, [call, can.photoCheck, can.reconstructionCreate, mode]);
+  const priceText = (price: UnitPrice, withPrice: 'face3dPages.photos.checkCostAmount' | 'face3dPages.photos.generateCostAmount', without: 'face3dPages.photos.checkCost' | 'face3dPages.photos.generateCost') =>
+    price ? t(withPrice, { amount: money(price.amountCents, locale, price.currency) }) : t(without);
   const [phase, setPhase] = useState<Phase>({ kind: 'capture' });
   const [gate, setGate] = useState<ServerGateResult[] | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -348,7 +366,7 @@ export function PhotosFlow(props: PhotosFlowProps) {
                   <Button variant="ghost" loading={phase.kind === 'checking'} leadingIcon={<Icon icon={ShieldCheck} />} onClick={() => void check()}>
                     {gate ? t('face3dPages.photos.checkAgain') : t('face3dPages.photos.check')}
                   </Button>
-                  <span className="f3p-cost">{t('face3dPages.photos.checkCost')}</span>
+                  <span className="f3p-cost">{priceText(prices.check, 'face3dPages.photos.checkCostAmount', 'face3dPages.photos.checkCost')}</span>
                 </div>
               )}
               {gate && (
@@ -373,7 +391,7 @@ export function PhotosFlow(props: PhotosFlowProps) {
                   {failedViews.length > 0 ? t('face3dPages.photos.generateAnyway') : t('face3dPages.photos.generate')}
                 </Button>
               </div>
-              <p className="f3p-cost">{t('face3dPages.photos.generateCost')}</p>
+              <p className="f3p-cost">{priceText(prices.generate, 'face3dPages.photos.generateCostAmount', 'face3dPages.photos.generateCost')}</p>
             </div>
           )}
 

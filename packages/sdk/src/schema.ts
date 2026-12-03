@@ -3320,6 +3320,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/face-ai/photo-checks/price': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Quanto custa a verificação de fotos (Photo AI)
+     * @description What the photo check (Photo AI) costs
+     */
+    get: operations['faceAiPhotoCheckPrice'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/face-ai/analyses/{analysisId}/plan-draft': {
     parameters: {
       query?: never;
@@ -3516,6 +3536,26 @@ export interface paths {
      * @description 3D faces of the unit
      */
     get: operations['face3dReconstructionList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/face3d/reconstructions/price': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Quanto custa gerar um 3D estimado
+     * @description What making an estimated 3D costs
+     */
+    get: operations['face3dReconstructionPrice'];
     put?: never;
     post?: never;
     delete?: never;
@@ -21647,6 +21687,35 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  faceAiPhotoCheckPrice: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            unitPrice: {
+              amountCents: number;
+              currency: string;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   faceAiProposalPlanDraft: {
     parameters: {
       query: {
@@ -22488,6 +22557,35 @@ export interface operations {
               deletionReason: string | null;
             }[];
             nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  face3dReconstructionPrice: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            unitPrice: {
+              amountCents: number;
+              currency: string;
+            } | null;
           };
         };
       };
