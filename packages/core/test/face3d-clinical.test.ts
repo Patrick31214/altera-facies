@@ -7,7 +7,7 @@ import { facePlannedPoints, newId, patientPhotos, storedObjects, withContext } f
 import { PlatformObjectStore, runAnalysis, runReconstruction, type Face3dServices } from '../src/index';
 import { clinicFixture, type ClinicFixture } from './clinic-fixture';
 import { face3dFakes, type Face3dFakes } from './face3d-fakes';
-import { call, createHarness, expectCode, type Harness, type Session } from './harness';
+import { auditCount, call, createHarness, expectCode, type Harness, type Session } from './harness';
 
 /**
  * Build 3B · the 3D modules on the clinical records (PostgreSQL 17): 3D from photos and TrueDepth scans with
@@ -181,6 +181,15 @@ describe('Smart Face Map', () => {
     expect(extra.label).toBe('F2');
     await call(h, 'treatment_plans.points.remove', { pointId: extra.id, reason: 'Paciente preferiu adiar' }, { session: pro, tenant: c.tenant });
     expect((await call<Point[]>(h, 'treatment_plans.points.list', { sessionId }, { session: pro, tenant: c.tenant })).map((p) => p.label)).toEqual(['T1', 'T2', 'F1']);
+    // A removal is undone with its own audited action; a point that is not removed cannot be restored.
+    const back = await call<Point>(h, 'treatment_plans.points.restore', { pointId: extra.id }, { session: pro, tenant: c.tenant });
+    expect(back).toMatchObject({ id: extra.id, label: 'F2' });
+    expect((await call<Point[]>(h, 'treatment_plans.points.list', { sessionId }, { session: pro, tenant: c.tenant })).map((p) => p.label)).toEqual(['T1', 'T2', 'F1', 'F2']);
+    await expectCode(call(h, 'treatment_plans.points.restore', { pointId: extra.id }, { session: pro, tenant: c.tenant }), 'invalid_state');
+    await expectCode(call(h, 'treatment_plans.points.restore', { pointId: '00000000-0000-4000-8000-000000000000' }, { session: pro, tenant: c.tenant }), 'not_found');
+    await expectCode(call(h, 'treatment_plans.points.remove', { pointId: extra.id }, { session: pro, tenant: c.tenant }), 'validation_failed');
+    await call(h, 'treatment_plans.points.remove', { pointId: extra.id, reason: 'Paciente preferiu adiar' }, { session: pro, tenant: c.tenant });
+    expect(await auditCount(h, { action: 'treatment_plans.points.restore', outcome: 'success' })).toBe(1);
   });
 
   it('becomes a record only through the clinical record the professional saves', async () => {

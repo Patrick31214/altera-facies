@@ -370,16 +370,43 @@ export const removePlannedPoint = defineAction({
   audit: 'mutation',
   ai: 'propose',
   successStatus: 200,
-  input: z.object({ pointId: zId(), reason: zReason().default('Removido do planejamento') }),
+  input: z.object({ pointId: zId(), reason: zReason() }),
   output: z.object({ ok: z.literal(true) }),
   handler: async (ctx, input) => {
     const actor = requireActor(ctx);
     const p = await loadPoint(ctx, input.pointId);
     await sessionFor(ctx, p.sessionId, 'face3d.map.manage');
     if (p.status === 'applied') throw new AppError('invalid_state', { details: { point: 'applied' } });
-    await ctx.tx.update(facePlannedPoints).set({ deletedAt: new Date(), deletedBy: actor.userId, deletionReason: input.reason }).where(eq(facePlannedPoints.id, p.id));
+    await ctx.tx.update(facePlannedPoints).set({ deletedAt: ctx.services.now(), deletedBy: actor.userId, deletionReason: input.reason }).where(eq(facePlannedPoints.id, p.id));
     await ctx.audit({ action: 'treatment_plans.points.remove', targetType: 'face_planned_point', targetId: p.id, reason: input.reason, before: { label: p.label } });
     return { ok: true as const };
+  },
+});
+
+export const restorePlannedPoint = defineAction({
+  ...unit,
+  id: 'treatment_plans.points.restore',
+  method: 'POST',
+  path: '/planned-points/{pointId}/restore',
+  summary: S('Restaurar um ponto planejado removido', 'Restore a removed planned point', 'Restaurar un punto planificado quitado'),
+  permission: 'face3d.map.manage',
+  scope: ownTarget,
+  audit: 'mutation',
+  ai: 'propose',
+  successStatus: 200,
+  input: z.object({ pointId: zId() }),
+  output: zPlannedPoint,
+  handler: async (ctx, input) => {
+    const [p] = await ctx.tx
+      .select()
+      .from(facePlannedPoints)
+      .where(and(eq(facePlannedPoints.id, input.pointId), eq(facePlannedPoints.organizationId, ctx.tenant.orgId as string)));
+    if (!p) throw new AppError('not_found', { details: { resource: 'planned_point' } });
+    if (!p.deletedAt) throw new AppError('invalid_state', { details: { point: 'not_removed' } });
+    await sessionFor(ctx, p.sessionId, 'face3d.map.manage');
+    const [restored] = await ctx.tx.update(facePlannedPoints).set({ deletedAt: null, deletedBy: null, deletionReason: null }).where(eq(facePlannedPoints.id, p.id)).returning();
+    await ctx.audit({ action: 'treatment_plans.points.restore', targetType: 'face_planned_point', targetId: p.id, before: { deletionReason: p.deletionReason } });
+    return pointOut(ctx, restored!, await plannerNames(ctx.tx, [restored!]), false);
   },
 });
 
@@ -464,4 +491,4 @@ onRecordCreated(async (ctx, record) => {
   }
 });
 
-export const face3dMapActions = [listPlannedPoints, createPlannedPoint, updatePlannedPoint, removePlannedPoint, plannedPointsRecordDraft];
+export const face3dMapActions = [listPlannedPoints, createPlannedPoint, updatePlannedPoint, removePlannedPoint, restorePlannedPoint, plannedPointsRecordDraft];

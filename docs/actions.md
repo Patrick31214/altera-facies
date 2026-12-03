@@ -276,6 +276,7 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `treatment_plans.points.list` | `GET /v1/sessions/{sessionId}/planned-points` | `face3d.map.read` | session | clinic |  | read | read |  | Pontos planejados da sessão (Smart Face Map) |
 | `treatment_plans.points.record_draft` | `GET /v1/sessions/{sessionId}/planned-points/record-draft` | `face3d.map.read` | session | clinic |  | read | none |  | Rascunho do prontuário a partir dos pontos planejados |
 | `treatment_plans.points.remove` | `POST /v1/planned-points/{pointId}/remove` | `face3d.map.manage` | session | clinic |  | propose | mutation |  | Remover um ponto planejado (restaurável) |
+| `treatment_plans.points.restore` | `POST /v1/planned-points/{pointId}/restore` | `face3d.map.manage` | session | clinic |  | propose | mutation |  | Restaurar um ponto planejado removido |
 | `treatment_plans.points.update` | `PATCH /v1/planned-points/{pointId}` | `face3d.map.manage` | session | clinic |  | propose | mutation |  | Alterar um ponto planejado |
 
 ## files

@@ -374,6 +374,18 @@ export function PatientStudio({ patientId, data, can, now }: PatientStudioProps)
               onRemovePoint: async (id: string) => {
                 await call((api) => api.POST('/planned-points/{pointId}/remove', { params: { path: { pointId: id } }, body: { reason: t('face3dPages.point.removeReason') } }));
                 changePoints((items) => items.filter((p) => p.id !== id));
+                // Nothing is lost: the removal can be undone right away (restored with its own audit).
+                toast.success(t('face3dPages.point.removed'), {
+                  action: {
+                    label: t('face3dPages.point.undo'),
+                    altText: t('face3dPages.point.undoAlt'),
+                    onClick: () =>
+                      void call((api) => api.POST('/planned-points/{pointId}/restore', { params: { path: { pointId: id } }, body: {} })).then(
+                        (restored) => changePoints((items) => [...items, restored].sort((a, b) => a.createdAt.localeCompare(b.createdAt))),
+                        () => toast.error(),
+                      ),
+                  },
+                });
               },
               onSaveMap: async () => {
                 // Every change is saved as it is made; "Salvar mapa" confirms the map as the server holds it.
