@@ -9,7 +9,8 @@
     "./react": "./src/react/index.ts",
     "./manifest": "./src/manifest.ts",
     "./styles.css": "./src/react/pwa.css",
-    "./messages": "./src/react/messages-all.ts"
+    "./messages": "./src/react/messages-all.ts",
+    "./offline-store": "./src/offline-store.ts"
   },
   "scripts": {
     "lint": "eslint .",

@@ -1,6 +1,5 @@
 'use client';
 
-import { clearOfflineData } from '@af/pwa';
 import { OfflineBanner, PwaProvider, UpdateBanner, usePwa, type PwaMessages } from '@af/pwa/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
@@ -45,7 +44,7 @@ function OfflineDataGuard({ userId }: { userId: string | null }) {
     }
     if (last && last !== userId) {
       clearUserData();
-      void clearOfflineData().catch(() => undefined);
+      void import('@af/pwa/offline-store').then((m) => m.clearOfflineData()).catch(() => undefined);
     }
     try {
       if (userId) localStorage.setItem(LAST_USER_KEY, userId);

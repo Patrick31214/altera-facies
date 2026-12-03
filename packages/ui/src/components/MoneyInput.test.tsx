@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { centsFromDigits, formatMoney, parseMoneyToCents } from '../lib/format';
 import { renderWithNacre } from '../test/render';
 import { Field } from './Field';
-import { MoneyInput, NumberInput } from './NumberInput';
+import { MoneyInput } from './MoneyInput';
+import { NumberInput } from './NumberInput';
 
 const NBSP = '\u00a0';
 const normalize = (text: string) => text.replace(/[\u00a0\u202f]/g, ' ');

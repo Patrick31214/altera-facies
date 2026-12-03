@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { flushOutbox, listOutbox, onOutboxChange, type OutboxEntry } from '../outbox';
+import type { OutboxEntry } from '../outbox';
 import { readBrowserEnv, type BrowserEnv } from '../platform';
 import { loadPwaMessages, pwaMessagesPtBR, type PwaLocale, type PwaMessages } from './messages';
 
@@ -21,6 +21,9 @@ export interface PwaState {
 }
 
 const Ctx = createContext<PwaState | null>(null);
+
+// The outbox (IndexedDB) loads after the page is interactive: no route pays for it in its first load.
+const outboxModule = () => import('../outbox');
 
 export function usePwa(): PwaState {
   const v = useContext(Ctx);
@@ -70,7 +73,7 @@ export function PwaProvider({ locale, messages, serviceWorkerUrl = '/sw.js', onN
 
   const refreshOutbox = useCallback(async () => {
     try {
-      setOutbox(await listOutbox());
+      setOutbox(await (await outboxModule()).listOutbox());
     } catch {
       setOutbox([]);
     }
@@ -80,7 +83,7 @@ export function PwaProvider({ locale, messages, serviceWorkerUrl = '/sw.js', onN
     if (!navigator.onLine) return;
     setSyncing(true);
     try {
-      await flushOutbox();
+      await (await outboxModule()).flushOutbox();
     } catch {
       // stays queued
     } finally {
@@ -104,8 +107,15 @@ export function PwaProvider({ locale, messages, serviceWorkerUrl = '/sw.js', onN
     window.addEventListener('online', goOnline);
     window.addEventListener('offline', goOffline);
     document.addEventListener('visibilitychange', visible);
-    const off = onOutboxChange(() => void refreshOutbox());
+    let live = true;
+    let off = () => {};
+    void outboxModule()
+      .then((m) => {
+        if (live) off = m.onOutboxChange(() => void refreshOutbox());
+      })
+      .catch(() => undefined);
     return () => {
+      live = false;
       window.removeEventListener('online', goOnline);
       window.removeEventListener('offline', goOffline);
       document.removeEventListener('visibilitychange', visible);
