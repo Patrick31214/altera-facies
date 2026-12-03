@@ -4264,6 +4264,674 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/marketing/ai-drafts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Pedir à IA um rascunho de campanha (tem custo)
+     * @description Ask the AI for a campaign draft (has a cost)
+     */
+    post: operations['marketingAiDraftCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/marketing/ai-drafts/estimate': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Custo máximo do rascunho da IA
+     * @description Maximum cost of the AI draft
+     */
+    post: operations['marketingAiDraftEstimate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/marketing/campaigns/{campaignId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar campanha
+     * @description Archive a campaign
+     */
+    post: operations['marketingCampaignsArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/marketing/campaigns/{campaignId}/confirm': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Confirmar e enviar campanha (tem custo)
+     * @description Confirm and send a campaign (has a cost)
+     */
+    post: operations['marketingCampaignsConfirm'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/marketing/campaigns': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Campanhas de marketing
+     * @description Marketing campaigns
+     */
+    get: operations['marketingCampaignsList'];
+    put?: never;
+    /**
+     * Criar rascunho de campanha
+     * @description Create a campaign draft
+     */
+    post: operations['marketingCampaignsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/marketing/campaigns/{campaignId}/estimate': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Quem vai receber e quanto custa
+     * @description Who will receive it and what it costs
+     */
+    get: operations['marketingCampaignsEstimate'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/marketing/campaigns/{campaignId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Campanha de marketing e seus resultados
+     * @description A marketing campaign and its results
+     */
+    get: operations['marketingCampaignsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Editar rascunho de campanha
+     * @description Edit a campaign draft
+     */
+    patch: operations['marketingCampaignsUpdate'];
+    trace?: never;
+  };
+  '/marketing/campaign-options': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Canais e modelos disponíveis para campanhas
+     * @description Channels and templates available for campaigns
+     */
+    get: operations['marketingCampaignsOptions'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/marketing/campaigns/{campaignId}/recipients': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Destinatários de uma campanha
+     * @description Recipients of a campaign
+     */
+    get: operations['marketingCampaignsRecipients'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/marketing/campaigns/{campaignId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar campanha arquivada
+     * @description Restore an archived campaign
+     */
+    post: operations['marketingCampaignsRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/marketing/campaigns/{campaignId}/resume': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Retomar campanha pausada (tem custo)
+     * @description Resume a paused campaign (has a cost)
+     */
+    post: operations['marketingCampaignsResume'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/marketing/campaigns/{campaignId}/resume-estimate': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Custo para retomar uma campanha pausada
+     * @description Cost of resuming a paused campaign
+     */
+    get: operations['marketingCampaignsResumeEstimate'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/marketing/campaigns/{campaignId}/return': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Devolver campanha para edição
+     * @description Return a campaign for editing
+     */
+    post: operations['marketingCampaignsReturnToDraft'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/marketing/campaigns/{campaignId}/stop': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Parar campanha
+     * @description Stop a campaign
+     */
+    post: operations['marketingCampaignsStop'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/marketing/campaigns/{campaignId}/submit': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Enviar campanha para revisão
+     * @description Submit a campaign for review
+     */
+    post: operations['marketingCampaignsSubmit'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/marketing/insights': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Insights do negócio (calculados dos dados reais)
+     * @description Business insights (computed from real data)
+     */
+    get: operations['marketingInsightsList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/marketing/insights/{key}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Trazer de volta um insight adiado
+     * @description Bring back a snoozed insight
+     */
+    post: operations['marketingInsightsRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/marketing/insights/{key}/snooze': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Adiar um insight
+     * @description Snooze an insight
+     */
+    post: operations['marketingInsightsSnooze'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/marketing/insights/narrative': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Última análise da IA
+     * @description Latest AI analysis
+     */
+    get: operations['marketingNarrativeLatest'];
+    put?: never;
+    /**
+     * Pedir à IA que explique os insights (tem custo)
+     * @description Ask the AI to explain the insights (has a cost)
+     */
+    post: operations['marketingNarrativeCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/marketing/insights/narrative/estimate': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Custo máximo da análise da IA
+     * @description Maximum cost of the AI analysis
+     */
+    get: operations['marketingNarrativeEstimate'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/marketing': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Minhas preferências de comunicação
+     * @description My communication preferences
+     */
+    get: operations['marketingPortalPreferences'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/marketing/{channel}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Aceitar ou recusar comunicações de marketing
+     * @description Accept or refuse marketing communications
+     */
+    put: operations['marketingPortalSetPreference'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/marketing': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Preferências de marketing do paciente
+     * @description The patient’s marketing preferences
+     */
+    get: operations['marketingPreferencesGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/marketing/{channel}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Registrar aceite ou recusa de marketing por canal
+     * @description Record marketing opt-in or opt-out for a channel
+     */
+    put: operations['marketingPreferencesSet'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/marketing/segments/{segmentId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar público de marketing
+     * @description Archive a marketing audience
+     */
+    post: operations['marketingSegmentsArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/marketing/segments/count': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Contar quem está em um público (ao vivo)
+     * @description Count who is in an audience (live)
+     */
+    post: operations['marketingSegmentsCount'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/marketing/segments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Públicos de marketing
+     * @description Marketing audiences
+     */
+    get: operations['marketingSegmentsList'];
+    put?: never;
+    /**
+     * Criar público de marketing
+     * @description Create a marketing audience
+     */
+    post: operations['marketingSegmentsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/marketing/segments/{segmentId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Público de marketing
+     * @description Marketing audience
+     */
+    get: operations['marketingSegmentsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Editar público de marketing
+     * @description Edit a marketing audience
+     */
+    patch: operations['marketingSegmentsUpdate'];
+    trace?: never;
+  };
+  '/marketing/segments/{segmentId}/members': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Pacientes de um público
+     * @description Patients in an audience
+     */
+    get: operations['marketingSegmentsMembers'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/marketing/segments/{segmentId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar público de marketing
+     * @description Restore a marketing audience
+     */
+    post: operations['marketingSegmentsRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/marketing/settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Configurações de marketing
+     * @description Marketing settings
+     */
+    get: operations['marketingSettingsGet'];
+    /**
+     * Salvar configurações de marketing
+     * @description Save marketing settings
+     */
+    put: operations['marketingSettingsUpdate'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/marketing/unsubscribe/{token}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Página para deixar de receber e-mails de marketing
+     * @description Page to stop receiving marketing e-mails
+     */
+    get: operations['marketingUnsubscribePreview'];
+    put?: never;
+    /**
+     * Deixar de receber e-mails de marketing
+     * @description Stop receiving marketing e-mails
+     */
+    post: operations['marketingUnsubscribeConfirm'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/messaging/assignees': {
     parameters: {
       query?: never;
@@ -25836,6 +26504,2691 @@ export interface operations {
             steps: number;
             /** @enum {string} */
             state: 'not_started' | 'in_progress' | 'skipped' | 'completed';
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingAiDraftCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          segmentId: string;
+          /** @enum {string} */
+          channel: 'whatsapp' | 'email';
+          goal: string;
+          acceptedMaxCents: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: 'completed' | 'failed';
+            errorCode: string | null;
+            costCents: number;
+            currency: string;
+            /** Format: date-time */
+            createdAt: string;
+            draft: {
+              name: string;
+              templateKey?: string | null;
+              templateParams?: string[];
+              emailSubject?: string | null;
+              emailBody?: string | null;
+              rationale: string;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingAiDraftEstimate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          segmentId: string;
+          /** @enum {string} */
+          channel: 'whatsapp' | 'email';
+          goal: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            maxAmountCents: number;
+            currency: string;
+            priced: boolean;
+            available: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingCampaignsArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        campaignId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            /** Format: uuid */
+            segmentId: string;
+            segmentName: string;
+            name: string;
+            /** @enum {string} */
+            channel: 'whatsapp' | 'email';
+            /** @enum {string} */
+            status: 'draft' | 'in_review' | 'scheduled' | 'sending' | 'paused' | 'completed' | 'stopped';
+            templateKey: string | null;
+            templateParams: string[];
+            emailSubject: string | null;
+            emailBody: string | null;
+            contentHash: string;
+            aiAssisted: boolean;
+            scheduledAt: string | null;
+            submittedAt: string | null;
+            submittedBy: string | null;
+            returnedAt: string | null;
+            returnReason: string | null;
+            confirmedAt: string | null;
+            confirmedBy: string | null;
+            estimate: {
+              recipients: number;
+              excluded: {
+                [key: string]: number;
+              };
+              /** @enum {string} */
+              sender: 'platform' | 'own' | 'email' | 'none';
+              meter: string | null;
+              unitPriceCents: number;
+              perQuantity: number;
+              amountCents: number;
+              costCents: number;
+              currency: string;
+              priced: boolean;
+            } | null;
+            approvedAmountCents: number | null;
+            approvedCurrency: string | null;
+            recipientsTotal: number;
+            startedAt: string | null;
+            completedAt: string | null;
+            pausedAt: string | null;
+            pausedReason: string | null;
+            stoppedAt: string | null;
+            stopReason: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            createdBy: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            metrics: {
+              total: number;
+              pending: number;
+              sent: number;
+              skipped: number;
+              failed: number;
+              cancelled: number;
+              delivered: number;
+              read: number | null;
+              replied: number;
+              booked: number;
+              billed: number;
+              skippedReasons: {
+                [key: string]: number;
+              };
+              attributionDays: number;
+              replyWindowDays: number;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingCampaignsConfirm: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        campaignId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          contentHash: string;
+          expectedRecipients: number;
+          expectedAmountCents: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            /** Format: uuid */
+            segmentId: string;
+            segmentName: string;
+            name: string;
+            /** @enum {string} */
+            channel: 'whatsapp' | 'email';
+            /** @enum {string} */
+            status: 'draft' | 'in_review' | 'scheduled' | 'sending' | 'paused' | 'completed' | 'stopped';
+            templateKey: string | null;
+            templateParams: string[];
+            emailSubject: string | null;
+            emailBody: string | null;
+            contentHash: string;
+            aiAssisted: boolean;
+            scheduledAt: string | null;
+            submittedAt: string | null;
+            submittedBy: string | null;
+            returnedAt: string | null;
+            returnReason: string | null;
+            confirmedAt: string | null;
+            confirmedBy: string | null;
+            estimate: {
+              recipients: number;
+              excluded: {
+                [key: string]: number;
+              };
+              /** @enum {string} */
+              sender: 'platform' | 'own' | 'email' | 'none';
+              meter: string | null;
+              unitPriceCents: number;
+              perQuantity: number;
+              amountCents: number;
+              costCents: number;
+              currency: string;
+              priced: boolean;
+            } | null;
+            approvedAmountCents: number | null;
+            approvedCurrency: string | null;
+            recipientsTotal: number;
+            startedAt: string | null;
+            completedAt: string | null;
+            pausedAt: string | null;
+            pausedReason: string | null;
+            stoppedAt: string | null;
+            stopReason: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            createdBy: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            metrics: {
+              total: number;
+              pending: number;
+              sent: number;
+              skipped: number;
+              failed: number;
+              cancelled: number;
+              delivered: number;
+              read: number | null;
+              replied: number;
+              booked: number;
+              billed: number;
+              skippedReasons: {
+                [key: string]: number;
+              };
+              attributionDays: number;
+              replyWindowDays: number;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingCampaignsList: {
+    parameters: {
+      query?: {
+        status?: 'draft' | 'in_review' | 'scheduled' | 'sending' | 'paused' | 'completed' | 'stopped';
+        archived?: 'true' | 'false';
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              clinicId: string;
+              /** Format: uuid */
+              segmentId: string;
+              segmentName: string;
+              name: string;
+              /** @enum {string} */
+              channel: 'whatsapp' | 'email';
+              /** @enum {string} */
+              status: 'draft' | 'in_review' | 'scheduled' | 'sending' | 'paused' | 'completed' | 'stopped';
+              templateKey: string | null;
+              templateParams: string[];
+              emailSubject: string | null;
+              emailBody: string | null;
+              contentHash: string;
+              aiAssisted: boolean;
+              scheduledAt: string | null;
+              submittedAt: string | null;
+              submittedBy: string | null;
+              returnedAt: string | null;
+              returnReason: string | null;
+              confirmedAt: string | null;
+              confirmedBy: string | null;
+              estimate: {
+                recipients: number;
+                excluded: {
+                  [key: string]: number;
+                };
+                /** @enum {string} */
+                sender: 'platform' | 'own' | 'email' | 'none';
+                meter: string | null;
+                unitPriceCents: number;
+                perQuantity: number;
+                amountCents: number;
+                costCents: number;
+                currency: string;
+                priced: boolean;
+              } | null;
+              approvedAmountCents: number | null;
+              approvedCurrency: string | null;
+              recipientsTotal: number;
+              startedAt: string | null;
+              completedAt: string | null;
+              pausedAt: string | null;
+              pausedReason: string | null;
+              stoppedAt: string | null;
+              stopReason: string | null;
+              archived: boolean;
+              /** Format: date-time */
+              createdAt: string;
+              createdBy: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingCampaignsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name: string;
+          /** Format: uuid */
+          segmentId: string;
+          /** @enum {string} */
+          channel: 'whatsapp' | 'email';
+          templateKey?: string | null;
+          templateParams?: string[];
+          emailSubject?: string | null;
+          emailBody?: string | null;
+          scheduledAt?: string | null;
+          aiRunId?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            /** Format: uuid */
+            segmentId: string;
+            segmentName: string;
+            name: string;
+            /** @enum {string} */
+            channel: 'whatsapp' | 'email';
+            /** @enum {string} */
+            status: 'draft' | 'in_review' | 'scheduled' | 'sending' | 'paused' | 'completed' | 'stopped';
+            templateKey: string | null;
+            templateParams: string[];
+            emailSubject: string | null;
+            emailBody: string | null;
+            contentHash: string;
+            aiAssisted: boolean;
+            scheduledAt: string | null;
+            submittedAt: string | null;
+            submittedBy: string | null;
+            returnedAt: string | null;
+            returnReason: string | null;
+            confirmedAt: string | null;
+            confirmedBy: string | null;
+            estimate: {
+              recipients: number;
+              excluded: {
+                [key: string]: number;
+              };
+              /** @enum {string} */
+              sender: 'platform' | 'own' | 'email' | 'none';
+              meter: string | null;
+              unitPriceCents: number;
+              perQuantity: number;
+              amountCents: number;
+              costCents: number;
+              currency: string;
+              priced: boolean;
+            } | null;
+            approvedAmountCents: number | null;
+            approvedCurrency: string | null;
+            recipientsTotal: number;
+            startedAt: string | null;
+            completedAt: string | null;
+            pausedAt: string | null;
+            pausedReason: string | null;
+            stoppedAt: string | null;
+            stopReason: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            createdBy: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            metrics: {
+              total: number;
+              pending: number;
+              sent: number;
+              skipped: number;
+              failed: number;
+              cancelled: number;
+              delivered: number;
+              read: number | null;
+              replied: number;
+              booked: number;
+              billed: number;
+              skippedReasons: {
+                [key: string]: number;
+              };
+              attributionDays: number;
+              replyWindowDays: number;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingCampaignsEstimate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        campaignId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            recipients: number;
+            excluded: {
+              [key: string]: number;
+            };
+            /** @enum {string} */
+            sender: 'platform' | 'own' | 'email' | 'none';
+            meter: string | null;
+            unitPriceCents: number;
+            perQuantity: number;
+            amountCents: number;
+            costCents: number;
+            currency: string;
+            priced: boolean;
+            matched: number;
+            /** @enum {string} */
+            payer: 'clinic_platform' | 'meta_direct' | 'free' | 'unavailable';
+            blockers: (
+              | 'segment_archived'
+              | 'channel_not_connected'
+              | 'template_unavailable'
+              | 'price_missing'
+              | 'no_recipients'
+              | 'spend_paused'
+              | 'spend_limit_reached'
+              | 'schedule_past'
+            )[];
+            contentHash: string;
+            /** Format: date-time */
+            computedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingCampaignsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        campaignId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            /** Format: uuid */
+            segmentId: string;
+            segmentName: string;
+            name: string;
+            /** @enum {string} */
+            channel: 'whatsapp' | 'email';
+            /** @enum {string} */
+            status: 'draft' | 'in_review' | 'scheduled' | 'sending' | 'paused' | 'completed' | 'stopped';
+            templateKey: string | null;
+            templateParams: string[];
+            emailSubject: string | null;
+            emailBody: string | null;
+            contentHash: string;
+            aiAssisted: boolean;
+            scheduledAt: string | null;
+            submittedAt: string | null;
+            submittedBy: string | null;
+            returnedAt: string | null;
+            returnReason: string | null;
+            confirmedAt: string | null;
+            confirmedBy: string | null;
+            estimate: {
+              recipients: number;
+              excluded: {
+                [key: string]: number;
+              };
+              /** @enum {string} */
+              sender: 'platform' | 'own' | 'email' | 'none';
+              meter: string | null;
+              unitPriceCents: number;
+              perQuantity: number;
+              amountCents: number;
+              costCents: number;
+              currency: string;
+              priced: boolean;
+            } | null;
+            approvedAmountCents: number | null;
+            approvedCurrency: string | null;
+            recipientsTotal: number;
+            startedAt: string | null;
+            completedAt: string | null;
+            pausedAt: string | null;
+            pausedReason: string | null;
+            stoppedAt: string | null;
+            stopReason: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            createdBy: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            metrics: {
+              total: number;
+              pending: number;
+              sent: number;
+              skipped: number;
+              failed: number;
+              cancelled: number;
+              delivered: number;
+              read: number | null;
+              replied: number;
+              booked: number;
+              billed: number;
+              skippedReasons: {
+                [key: string]: number;
+              };
+              attributionDays: number;
+              replyWindowDays: number;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingCampaignsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        campaignId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name?: string;
+          /** Format: uuid */
+          segmentId?: string;
+          /** @enum {string} */
+          channel?: 'whatsapp' | 'email';
+          templateKey?: string | null;
+          templateParams?: string[];
+          emailSubject?: string | null;
+          emailBody?: string | null;
+          scheduledAt?: string | null;
+          aiRunId?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            /** Format: uuid */
+            segmentId: string;
+            segmentName: string;
+            name: string;
+            /** @enum {string} */
+            channel: 'whatsapp' | 'email';
+            /** @enum {string} */
+            status: 'draft' | 'in_review' | 'scheduled' | 'sending' | 'paused' | 'completed' | 'stopped';
+            templateKey: string | null;
+            templateParams: string[];
+            emailSubject: string | null;
+            emailBody: string | null;
+            contentHash: string;
+            aiAssisted: boolean;
+            scheduledAt: string | null;
+            submittedAt: string | null;
+            submittedBy: string | null;
+            returnedAt: string | null;
+            returnReason: string | null;
+            confirmedAt: string | null;
+            confirmedBy: string | null;
+            estimate: {
+              recipients: number;
+              excluded: {
+                [key: string]: number;
+              };
+              /** @enum {string} */
+              sender: 'platform' | 'own' | 'email' | 'none';
+              meter: string | null;
+              unitPriceCents: number;
+              perQuantity: number;
+              amountCents: number;
+              costCents: number;
+              currency: string;
+              priced: boolean;
+            } | null;
+            approvedAmountCents: number | null;
+            approvedCurrency: string | null;
+            recipientsTotal: number;
+            startedAt: string | null;
+            completedAt: string | null;
+            pausedAt: string | null;
+            pausedReason: string | null;
+            stoppedAt: string | null;
+            stopReason: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            createdBy: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            metrics: {
+              total: number;
+              pending: number;
+              sent: number;
+              skipped: number;
+              failed: number;
+              cancelled: number;
+              delivered: number;
+              read: number | null;
+              replied: number;
+              booked: number;
+              billed: number;
+              skippedReasons: {
+                [key: string]: number;
+              };
+              attributionDays: number;
+              replyWindowDays: number;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingCampaignsOptions: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            whatsapp: {
+              /** @enum {string} */
+              sender: 'platform' | 'own' | 'none';
+              templates: {
+                key: string;
+                name: string;
+                language: string;
+                bodyText: string;
+                paramCount: number;
+              }[];
+            };
+            email: {
+              available: boolean;
+            };
+            variables: string[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingCampaignsRecipients: {
+    parameters: {
+      query?: {
+        status?: 'pending' | 'queued' | 'skipped' | 'failed' | 'cancelled';
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        campaignId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              patientId: string;
+              name: string;
+              /** @enum {string} */
+              status: 'pending' | 'queued' | 'skipped' | 'failed' | 'cancelled';
+              reason: string | null;
+              queuedAt: string | null;
+              messageStatus: string | null;
+              conversationId: string | null;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingCampaignsRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        campaignId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            /** Format: uuid */
+            segmentId: string;
+            segmentName: string;
+            name: string;
+            /** @enum {string} */
+            channel: 'whatsapp' | 'email';
+            /** @enum {string} */
+            status: 'draft' | 'in_review' | 'scheduled' | 'sending' | 'paused' | 'completed' | 'stopped';
+            templateKey: string | null;
+            templateParams: string[];
+            emailSubject: string | null;
+            emailBody: string | null;
+            contentHash: string;
+            aiAssisted: boolean;
+            scheduledAt: string | null;
+            submittedAt: string | null;
+            submittedBy: string | null;
+            returnedAt: string | null;
+            returnReason: string | null;
+            confirmedAt: string | null;
+            confirmedBy: string | null;
+            estimate: {
+              recipients: number;
+              excluded: {
+                [key: string]: number;
+              };
+              /** @enum {string} */
+              sender: 'platform' | 'own' | 'email' | 'none';
+              meter: string | null;
+              unitPriceCents: number;
+              perQuantity: number;
+              amountCents: number;
+              costCents: number;
+              currency: string;
+              priced: boolean;
+            } | null;
+            approvedAmountCents: number | null;
+            approvedCurrency: string | null;
+            recipientsTotal: number;
+            startedAt: string | null;
+            completedAt: string | null;
+            pausedAt: string | null;
+            pausedReason: string | null;
+            stoppedAt: string | null;
+            stopReason: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            createdBy: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            metrics: {
+              total: number;
+              pending: number;
+              sent: number;
+              skipped: number;
+              failed: number;
+              cancelled: number;
+              delivered: number;
+              read: number | null;
+              replied: number;
+              booked: number;
+              billed: number;
+              skippedReasons: {
+                [key: string]: number;
+              };
+              attributionDays: number;
+              replyWindowDays: number;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingCampaignsResume: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        campaignId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          expectedAmountCents: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            /** Format: uuid */
+            segmentId: string;
+            segmentName: string;
+            name: string;
+            /** @enum {string} */
+            channel: 'whatsapp' | 'email';
+            /** @enum {string} */
+            status: 'draft' | 'in_review' | 'scheduled' | 'sending' | 'paused' | 'completed' | 'stopped';
+            templateKey: string | null;
+            templateParams: string[];
+            emailSubject: string | null;
+            emailBody: string | null;
+            contentHash: string;
+            aiAssisted: boolean;
+            scheduledAt: string | null;
+            submittedAt: string | null;
+            submittedBy: string | null;
+            returnedAt: string | null;
+            returnReason: string | null;
+            confirmedAt: string | null;
+            confirmedBy: string | null;
+            estimate: {
+              recipients: number;
+              excluded: {
+                [key: string]: number;
+              };
+              /** @enum {string} */
+              sender: 'platform' | 'own' | 'email' | 'none';
+              meter: string | null;
+              unitPriceCents: number;
+              perQuantity: number;
+              amountCents: number;
+              costCents: number;
+              currency: string;
+              priced: boolean;
+            } | null;
+            approvedAmountCents: number | null;
+            approvedCurrency: string | null;
+            recipientsTotal: number;
+            startedAt: string | null;
+            completedAt: string | null;
+            pausedAt: string | null;
+            pausedReason: string | null;
+            stoppedAt: string | null;
+            stopReason: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            createdBy: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            metrics: {
+              total: number;
+              pending: number;
+              sent: number;
+              skipped: number;
+              failed: number;
+              cancelled: number;
+              delivered: number;
+              read: number | null;
+              replied: number;
+              booked: number;
+              billed: number;
+              skippedReasons: {
+                [key: string]: number;
+              };
+              attributionDays: number;
+              replyWindowDays: number;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingCampaignsResumeEstimate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        campaignId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            remaining: number;
+            alreadySent: number;
+            amountCents: number;
+            currency: string;
+            priced: boolean;
+            blockers: (
+              | 'segment_archived'
+              | 'channel_not_connected'
+              | 'template_unavailable'
+              | 'price_missing'
+              | 'no_recipients'
+              | 'spend_paused'
+              | 'spend_limit_reached'
+              | 'schedule_past'
+            )[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingCampaignsReturnToDraft: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        campaignId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            /** Format: uuid */
+            segmentId: string;
+            segmentName: string;
+            name: string;
+            /** @enum {string} */
+            channel: 'whatsapp' | 'email';
+            /** @enum {string} */
+            status: 'draft' | 'in_review' | 'scheduled' | 'sending' | 'paused' | 'completed' | 'stopped';
+            templateKey: string | null;
+            templateParams: string[];
+            emailSubject: string | null;
+            emailBody: string | null;
+            contentHash: string;
+            aiAssisted: boolean;
+            scheduledAt: string | null;
+            submittedAt: string | null;
+            submittedBy: string | null;
+            returnedAt: string | null;
+            returnReason: string | null;
+            confirmedAt: string | null;
+            confirmedBy: string | null;
+            estimate: {
+              recipients: number;
+              excluded: {
+                [key: string]: number;
+              };
+              /** @enum {string} */
+              sender: 'platform' | 'own' | 'email' | 'none';
+              meter: string | null;
+              unitPriceCents: number;
+              perQuantity: number;
+              amountCents: number;
+              costCents: number;
+              currency: string;
+              priced: boolean;
+            } | null;
+            approvedAmountCents: number | null;
+            approvedCurrency: string | null;
+            recipientsTotal: number;
+            startedAt: string | null;
+            completedAt: string | null;
+            pausedAt: string | null;
+            pausedReason: string | null;
+            stoppedAt: string | null;
+            stopReason: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            createdBy: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            metrics: {
+              total: number;
+              pending: number;
+              sent: number;
+              skipped: number;
+              failed: number;
+              cancelled: number;
+              delivered: number;
+              read: number | null;
+              replied: number;
+              booked: number;
+              billed: number;
+              skippedReasons: {
+                [key: string]: number;
+              };
+              attributionDays: number;
+              replyWindowDays: number;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingCampaignsStop: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        campaignId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            /** Format: uuid */
+            segmentId: string;
+            segmentName: string;
+            name: string;
+            /** @enum {string} */
+            channel: 'whatsapp' | 'email';
+            /** @enum {string} */
+            status: 'draft' | 'in_review' | 'scheduled' | 'sending' | 'paused' | 'completed' | 'stopped';
+            templateKey: string | null;
+            templateParams: string[];
+            emailSubject: string | null;
+            emailBody: string | null;
+            contentHash: string;
+            aiAssisted: boolean;
+            scheduledAt: string | null;
+            submittedAt: string | null;
+            submittedBy: string | null;
+            returnedAt: string | null;
+            returnReason: string | null;
+            confirmedAt: string | null;
+            confirmedBy: string | null;
+            estimate: {
+              recipients: number;
+              excluded: {
+                [key: string]: number;
+              };
+              /** @enum {string} */
+              sender: 'platform' | 'own' | 'email' | 'none';
+              meter: string | null;
+              unitPriceCents: number;
+              perQuantity: number;
+              amountCents: number;
+              costCents: number;
+              currency: string;
+              priced: boolean;
+            } | null;
+            approvedAmountCents: number | null;
+            approvedCurrency: string | null;
+            recipientsTotal: number;
+            startedAt: string | null;
+            completedAt: string | null;
+            pausedAt: string | null;
+            pausedReason: string | null;
+            stoppedAt: string | null;
+            stopReason: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            createdBy: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            metrics: {
+              total: number;
+              pending: number;
+              sent: number;
+              skipped: number;
+              failed: number;
+              cancelled: number;
+              delivered: number;
+              read: number | null;
+              replied: number;
+              booked: number;
+              billed: number;
+              skippedReasons: {
+                [key: string]: number;
+              };
+              attributionDays: number;
+              replyWindowDays: number;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingCampaignsSubmit: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        campaignId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            /** Format: uuid */
+            segmentId: string;
+            segmentName: string;
+            name: string;
+            /** @enum {string} */
+            channel: 'whatsapp' | 'email';
+            /** @enum {string} */
+            status: 'draft' | 'in_review' | 'scheduled' | 'sending' | 'paused' | 'completed' | 'stopped';
+            templateKey: string | null;
+            templateParams: string[];
+            emailSubject: string | null;
+            emailBody: string | null;
+            contentHash: string;
+            aiAssisted: boolean;
+            scheduledAt: string | null;
+            submittedAt: string | null;
+            submittedBy: string | null;
+            returnedAt: string | null;
+            returnReason: string | null;
+            confirmedAt: string | null;
+            confirmedBy: string | null;
+            estimate: {
+              recipients: number;
+              excluded: {
+                [key: string]: number;
+              };
+              /** @enum {string} */
+              sender: 'platform' | 'own' | 'email' | 'none';
+              meter: string | null;
+              unitPriceCents: number;
+              perQuantity: number;
+              amountCents: number;
+              costCents: number;
+              currency: string;
+              priced: boolean;
+            } | null;
+            approvedAmountCents: number | null;
+            approvedCurrency: string | null;
+            recipientsTotal: number;
+            startedAt: string | null;
+            completedAt: string | null;
+            pausedAt: string | null;
+            pausedReason: string | null;
+            stoppedAt: string | null;
+            stopReason: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            createdBy: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            metrics: {
+              total: number;
+              pending: number;
+              sent: number;
+              skipped: number;
+              failed: number;
+              cancelled: number;
+              delivered: number;
+              read: number | null;
+              replied: number;
+              booked: number;
+              billed: number;
+              skippedReasons: {
+                [key: string]: number;
+              };
+              attributionDays: number;
+              replyWindowDays: number;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingInsightsList: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: date-time */
+            generatedAt: string;
+            timeZone: string;
+            items: {
+              key: string;
+              /** @enum {string} */
+              kind:
+                | 'maintenance_due'
+                | 'churn_risk'
+                | 'returning_rate'
+                | 'no_show_trend'
+                | 'idle_capacity'
+                | 'top_procedures';
+              /** @enum {string} */
+              severity: 'info' | 'attention';
+              params: {
+                [key: string]: string | number;
+              };
+              evidence: {
+                key: string;
+                value: number;
+                /** @enum {string} */
+                format: 'count' | 'percent' | 'days' | 'hours' | 'money';
+                currency?: string;
+              }[];
+              items: {
+                label: string;
+                value: number;
+                amountCents?: number;
+                currency?: string;
+                href: string;
+              }[];
+              action: {
+                /** @enum {string} */
+                kind: 'create_campaign' | 'create_segment' | 'open_agenda' | 'open_agenda_settings';
+                href: string;
+              } | null;
+              snoozedUntil: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingInsightsRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        key: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingInsightsSnooze: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        key: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          days: number;
+          reason?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            key: string;
+            /** Format: date-time */
+            snoozedUntil: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingNarrativeLatest: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            run: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'completed' | 'failed';
+              errorCode: string | null;
+              costCents: number;
+              currency: string;
+              /** Format: date-time */
+              createdAt: string;
+              narrative: {
+                headline: string;
+                summary: string;
+                priorities: {
+                  insightKey: string;
+                  why: string;
+                }[];
+              } | null;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingNarrativeCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          acceptedMaxCents: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: 'completed' | 'failed';
+            errorCode: string | null;
+            costCents: number;
+            currency: string;
+            /** Format: date-time */
+            createdAt: string;
+            narrative: {
+              headline: string;
+              summary: string;
+              priorities: {
+                insightKey: string;
+                why: string;
+              }[];
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingNarrativeEstimate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            maxAmountCents: number;
+            currency: string;
+            priced: boolean;
+            available: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingPortalPreferences: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            patientId: string;
+            consent: {
+              /** Format: uuid */
+              id: string;
+              /** Format: date-time */
+              grantedAt: string;
+              method: string;
+              textVersion: string;
+            } | null;
+            channels: {
+              /** @enum {string} */
+              channel: 'whatsapp' | 'email';
+              /** @enum {string} */
+              status: 'opted_in' | 'opted_out' | 'none';
+              source: string | null;
+              recordedAt: string | null;
+              recordedBy: string | null;
+              hasContact: boolean;
+              keywordOptOut: boolean;
+              reachable: boolean;
+            }[];
+            history: {
+              /** @enum {string} */
+              channel: 'whatsapp' | 'email';
+              /** @enum {string} */
+              status: 'opted_in' | 'opted_out';
+              source: string;
+              /** Format: date-time */
+              recordedAt: string;
+              recordedBy: string | null;
+              current: boolean;
+            }[];
+            consentText: string;
+            consentVersion: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingPortalSetPreference: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+        channel: 'whatsapp' | 'email';
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          status: 'opted_in' | 'opted_out';
+          /** @constant */
+          textVersion?: '2026-12';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            patientId: string;
+            consent: {
+              /** Format: uuid */
+              id: string;
+              /** Format: date-time */
+              grantedAt: string;
+              method: string;
+              textVersion: string;
+            } | null;
+            channels: {
+              /** @enum {string} */
+              channel: 'whatsapp' | 'email';
+              /** @enum {string} */
+              status: 'opted_in' | 'opted_out' | 'none';
+              source: string | null;
+              recordedAt: string | null;
+              recordedBy: string | null;
+              hasContact: boolean;
+              keywordOptOut: boolean;
+              reachable: boolean;
+            }[];
+            history: {
+              /** @enum {string} */
+              channel: 'whatsapp' | 'email';
+              /** @enum {string} */
+              status: 'opted_in' | 'opted_out';
+              source: string;
+              /** Format: date-time */
+              recordedAt: string;
+              recordedBy: string | null;
+              current: boolean;
+            }[];
+            consentText: string;
+            consentVersion: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingPreferencesGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            patientId: string;
+            consent: {
+              /** Format: uuid */
+              id: string;
+              /** Format: date-time */
+              grantedAt: string;
+              method: string;
+              textVersion: string;
+            } | null;
+            channels: {
+              /** @enum {string} */
+              channel: 'whatsapp' | 'email';
+              /** @enum {string} */
+              status: 'opted_in' | 'opted_out' | 'none';
+              source: string | null;
+              recordedAt: string | null;
+              recordedBy: string | null;
+              hasContact: boolean;
+              keywordOptOut: boolean;
+              reachable: boolean;
+            }[];
+            history: {
+              /** @enum {string} */
+              channel: 'whatsapp' | 'email';
+              /** @enum {string} */
+              status: 'opted_in' | 'opted_out';
+              source: string;
+              /** Format: date-time */
+              recordedAt: string;
+              recordedBy: string | null;
+              current: boolean;
+            }[];
+            consentText: string;
+            consentVersion: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingPreferencesSet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+        channel: 'whatsapp' | 'email';
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          status: 'opted_in' | 'opted_out';
+          /** @enum {string} */
+          source: 'in_person' | 'signed_form' | 'phone' | 'import';
+          note?: string | null;
+          textVersion?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            patientId: string;
+            consent: {
+              /** Format: uuid */
+              id: string;
+              /** Format: date-time */
+              grantedAt: string;
+              method: string;
+              textVersion: string;
+            } | null;
+            channels: {
+              /** @enum {string} */
+              channel: 'whatsapp' | 'email';
+              /** @enum {string} */
+              status: 'opted_in' | 'opted_out' | 'none';
+              source: string | null;
+              recordedAt: string | null;
+              recordedBy: string | null;
+              hasContact: boolean;
+              keywordOptOut: boolean;
+              reachable: boolean;
+            }[];
+            history: {
+              /** @enum {string} */
+              channel: 'whatsapp' | 'email';
+              /** @enum {string} */
+              status: 'opted_in' | 'opted_out';
+              source: string;
+              /** Format: date-time */
+              recordedAt: string;
+              recordedBy: string | null;
+              current: boolean;
+            }[];
+            consentText: string;
+            consentVersion: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingSegmentsArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        segmentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingSegmentsCount: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          filters: {
+            lastVisit?: {
+              minDaysAgo?: number;
+              maxDaysAgo?: number;
+            };
+            procedureCategories?: (
+              | 'toxin'
+              | 'filler'
+              | 'biostimulator'
+              | 'skin'
+              | 'thread'
+              | 'peel'
+              | 'laser'
+              | 'consultation'
+              | 'follow_up'
+              | 'other'
+            )[];
+            procedureIds?: string[];
+            dueForMaintenance?: boolean;
+            churnRisk?: boolean;
+            noUpcomingAppointment?: boolean;
+            visits?: {
+              min?: number;
+              max?: number;
+            };
+            age?: {
+              min?: number;
+              max?: number;
+            };
+            newWithinDays?: number;
+            noShowWithinDays?: number;
+          };
+          clinicId?: string | null;
+          /** Format: uuid */
+          segmentId?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            matched: number;
+            eligible: {
+              whatsapp: number;
+              email: number;
+            };
+            excluded: {
+              whatsapp: {
+                [key: string]: number;
+              };
+              email: {
+                [key: string]: number;
+              };
+            };
+            /** Format: date-time */
+            countedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingSegmentsList: {
+    parameters: {
+      query?: {
+        archived?: 'true' | 'false';
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              description: string | null;
+              clinicId: string | null;
+              filters: {
+                lastVisit?: {
+                  minDaysAgo?: number;
+                  maxDaysAgo?: number;
+                };
+                procedureCategories?: (
+                  | 'toxin'
+                  | 'filler'
+                  | 'biostimulator'
+                  | 'skin'
+                  | 'thread'
+                  | 'peel'
+                  | 'laser'
+                  | 'consultation'
+                  | 'follow_up'
+                  | 'other'
+                )[];
+                procedureIds?: string[];
+                dueForMaintenance?: boolean;
+                churnRisk?: boolean;
+                noUpcomingAppointment?: boolean;
+                visits?: {
+                  min?: number;
+                  max?: number;
+                };
+                age?: {
+                  min?: number;
+                  max?: number;
+                };
+                newWithinDays?: number;
+                noShowWithinDays?: number;
+              };
+              lastCount: number | null;
+              lastEligible: {
+                whatsapp: number;
+                email: number;
+              } | null;
+              lastCountedAt: string | null;
+              archived: boolean;
+              campaigns: number;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingSegmentsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name: string;
+          description?: string | null;
+          clinicId: string | null;
+          filters: {
+            lastVisit?: {
+              minDaysAgo?: number;
+              maxDaysAgo?: number;
+            };
+            procedureCategories?: (
+              | 'toxin'
+              | 'filler'
+              | 'biostimulator'
+              | 'skin'
+              | 'thread'
+              | 'peel'
+              | 'laser'
+              | 'consultation'
+              | 'follow_up'
+              | 'other'
+            )[];
+            procedureIds?: string[];
+            dueForMaintenance?: boolean;
+            churnRisk?: boolean;
+            noUpcomingAppointment?: boolean;
+            visits?: {
+              min?: number;
+              max?: number;
+            };
+            age?: {
+              min?: number;
+              max?: number;
+            };
+            newWithinDays?: number;
+            noShowWithinDays?: number;
+          };
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            description: string | null;
+            clinicId: string | null;
+            filters: {
+              lastVisit?: {
+                minDaysAgo?: number;
+                maxDaysAgo?: number;
+              };
+              procedureCategories?: (
+                | 'toxin'
+                | 'filler'
+                | 'biostimulator'
+                | 'skin'
+                | 'thread'
+                | 'peel'
+                | 'laser'
+                | 'consultation'
+                | 'follow_up'
+                | 'other'
+              )[];
+              procedureIds?: string[];
+              dueForMaintenance?: boolean;
+              churnRisk?: boolean;
+              noUpcomingAppointment?: boolean;
+              visits?: {
+                min?: number;
+                max?: number;
+              };
+              age?: {
+                min?: number;
+                max?: number;
+              };
+              newWithinDays?: number;
+              noShowWithinDays?: number;
+            };
+            lastCount: number | null;
+            lastEligible: {
+              whatsapp: number;
+              email: number;
+            } | null;
+            lastCountedAt: string | null;
+            archived: boolean;
+            campaigns: number;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingSegmentsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        segmentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            description: string | null;
+            clinicId: string | null;
+            filters: {
+              lastVisit?: {
+                minDaysAgo?: number;
+                maxDaysAgo?: number;
+              };
+              procedureCategories?: (
+                | 'toxin'
+                | 'filler'
+                | 'biostimulator'
+                | 'skin'
+                | 'thread'
+                | 'peel'
+                | 'laser'
+                | 'consultation'
+                | 'follow_up'
+                | 'other'
+              )[];
+              procedureIds?: string[];
+              dueForMaintenance?: boolean;
+              churnRisk?: boolean;
+              noUpcomingAppointment?: boolean;
+              visits?: {
+                min?: number;
+                max?: number;
+              };
+              age?: {
+                min?: number;
+                max?: number;
+              };
+              newWithinDays?: number;
+              noShowWithinDays?: number;
+            };
+            lastCount: number | null;
+            lastEligible: {
+              whatsapp: number;
+              email: number;
+            } | null;
+            lastCountedAt: string | null;
+            archived: boolean;
+            campaigns: number;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingSegmentsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        segmentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name?: string;
+          description?: string | null;
+          filters?: {
+            lastVisit?: {
+              minDaysAgo?: number;
+              maxDaysAgo?: number;
+            };
+            procedureCategories?: (
+              | 'toxin'
+              | 'filler'
+              | 'biostimulator'
+              | 'skin'
+              | 'thread'
+              | 'peel'
+              | 'laser'
+              | 'consultation'
+              | 'follow_up'
+              | 'other'
+            )[];
+            procedureIds?: string[];
+            dueForMaintenance?: boolean;
+            churnRisk?: boolean;
+            noUpcomingAppointment?: boolean;
+            visits?: {
+              min?: number;
+              max?: number;
+            };
+            age?: {
+              min?: number;
+              max?: number;
+            };
+            newWithinDays?: number;
+            noShowWithinDays?: number;
+          };
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            description: string | null;
+            clinicId: string | null;
+            filters: {
+              lastVisit?: {
+                minDaysAgo?: number;
+                maxDaysAgo?: number;
+              };
+              procedureCategories?: (
+                | 'toxin'
+                | 'filler'
+                | 'biostimulator'
+                | 'skin'
+                | 'thread'
+                | 'peel'
+                | 'laser'
+                | 'consultation'
+                | 'follow_up'
+                | 'other'
+              )[];
+              procedureIds?: string[];
+              dueForMaintenance?: boolean;
+              churnRisk?: boolean;
+              noUpcomingAppointment?: boolean;
+              visits?: {
+                min?: number;
+                max?: number;
+              };
+              age?: {
+                min?: number;
+                max?: number;
+              };
+              newWithinDays?: number;
+              noShowWithinDays?: number;
+            };
+            lastCount: number | null;
+            lastEligible: {
+              whatsapp: number;
+              email: number;
+            } | null;
+            lastCountedAt: string | null;
+            archived: boolean;
+            campaigns: number;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingSegmentsMembers: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        segmentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              patientId: string;
+              name: string;
+              lastVisitAt: string | null;
+              /** @enum {string} */
+              whatsapp: 'consent_missing' | 'opted_out' | 'opt_in_missing' | 'contact_missing' | 'reachable';
+              /** @enum {string} */
+              email: 'consent_missing' | 'opted_out' | 'opt_in_missing' | 'contact_missing' | 'reachable';
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingSegmentsRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        segmentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingSettingsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            categoryIntervals: {
+              [key: string]: number;
+            };
+            procedureIntervals: {
+              [key: string]: number;
+            };
+            sendDays: number[];
+            sendFrom: string;
+            sendUntil: string;
+            ratePerMinute: number;
+            frequencyCapDays: number;
+            attributionDays: number;
+            updatedAt: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingSettingsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          categoryIntervals: {
+            [key: string]: number;
+          };
+          procedureIntervals: {
+            [key: string]: number;
+          };
+          sendDays: number[];
+          sendFrom: string;
+          sendUntil: string;
+          ratePerMinute: number;
+          frequencyCapDays: number;
+          attributionDays: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            categoryIntervals: {
+              [key: string]: number;
+            };
+            procedureIntervals: {
+              [key: string]: number;
+            };
+            sendDays: number[];
+            sendFrom: string;
+            sendUntil: string;
+            ratePerMinute: number;
+            frequencyCapDays: number;
+            attributionDays: number;
+            updatedAt: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingUnsubscribePreview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            clinicName: string;
+            /** @enum {string} */
+            channel: 'whatsapp' | 'email';
+            optedOut: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  marketingUnsubscribeConfirm: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            clinicName: string;
+            /** @enum {string} */
+            channel: 'whatsapp' | 'email';
+            optedOut: boolean;
           };
         };
       };

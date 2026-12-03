@@ -507,6 +507,46 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `help.tour.get` | `GET /v1/help/tour` | `help.article.read` | session | none |  | never | none |  | Estado do tour guiado da ajuda |
 | `help.tour.update` | `POST /v1/help/tour` | `help.article.read` | session | none |  | never | mutation |  | Avançar, pular, retomar ou concluir o tour guiado |
 
+## marketing
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `marketing.ai_draft.create` | `POST /v1/marketing/ai-drafts` | `marketing.ai.use` | session | clinic |  | never | mutation | ai.tokens.output | Pedir à IA um rascunho de campanha (tem custo) |
+| `marketing.ai_draft.estimate` | `POST /v1/marketing/ai-drafts/estimate` | `marketing.ai.use` | session | clinic |  | never | read |  | Custo máximo do rascunho da IA |
+| `marketing.campaigns.archive` | `POST /v1/marketing/campaigns/{campaignId}/archive` | `marketing.campaign.write` | session | clinic |  | never | mutation |  | Arquivar campanha |
+| `marketing.campaigns.confirm` | `POST /v1/marketing/campaigns/{campaignId}/confirm` | `marketing.campaign.send` | session | clinic | yes | never | mutation |  | Confirmar e enviar campanha (tem custo) |
+| `marketing.campaigns.create` | `POST /v1/marketing/campaigns` | `marketing.campaign.write` | session | clinic |  | propose | mutation |  | Criar rascunho de campanha |
+| `marketing.campaigns.estimate` | `GET /v1/marketing/campaigns/{campaignId}/estimate` | `marketing.campaign.read` | session | clinic |  | read | none |  | Quem vai receber e quanto custa |
+| `marketing.campaigns.get` | `GET /v1/marketing/campaigns/{campaignId}` | `marketing.campaign.read` | session | clinic |  | read | none |  | Campanha de marketing e seus resultados |
+| `marketing.campaigns.list` | `GET /v1/marketing/campaigns` | `marketing.campaign.read` | session | clinic |  | read | none |  | Campanhas de marketing |
+| `marketing.campaigns.options` | `GET /v1/marketing/campaign-options` | `marketing.campaign.read` | session | clinic |  | read | none |  | Canais e modelos disponíveis para campanhas |
+| `marketing.campaigns.recipients` | `GET /v1/marketing/campaigns/{campaignId}/recipients` | `marketing.audience.read` | session | clinic |  | never | read |  | Destinatários de uma campanha |
+| `marketing.campaigns.restore` | `POST /v1/marketing/campaigns/{campaignId}/restore` | `marketing.campaign.write` | session | clinic |  | never | mutation |  | Restaurar campanha arquivada |
+| `marketing.campaigns.resume` | `POST /v1/marketing/campaigns/{campaignId}/resume` | `marketing.campaign.send` | session | clinic | yes | never | mutation |  | Retomar campanha pausada (tem custo) |
+| `marketing.campaigns.resume_estimate` | `GET /v1/marketing/campaigns/{campaignId}/resume-estimate` | `marketing.campaign.read` | session | clinic |  | read | none |  | Custo para retomar uma campanha pausada |
+| `marketing.campaigns.return_to_draft` | `POST /v1/marketing/campaigns/{campaignId}/return` | `marketing.campaign.write` | session | clinic |  | never | mutation |  | Devolver campanha para edição |
+| `marketing.campaigns.stop` | `POST /v1/marketing/campaigns/{campaignId}/stop` | `marketing.campaign.stop` | session | clinic |  | never | mutation |  | Parar campanha |
+| `marketing.campaigns.submit` | `POST /v1/marketing/campaigns/{campaignId}/submit` | `marketing.campaign.write` | session | clinic |  | propose | mutation |  | Enviar campanha para revisão |
+| `marketing.campaigns.update` | `PATCH /v1/marketing/campaigns/{campaignId}` | `marketing.campaign.write` | session | clinic |  | propose | mutation |  | Editar rascunho de campanha |
+| `marketing.insights.list` | `GET /v1/marketing/insights` | `marketing.insight.read` | session | clinic |  | read | none |  | Insights do negócio (calculados dos dados reais) |
+| `marketing.insights.restore` | `POST /v1/marketing/insights/{key}/restore` | `marketing.insight.manage` | session | clinic |  | propose | mutation |  | Trazer de volta um insight adiado |
+| `marketing.insights.snooze` | `POST /v1/marketing/insights/{key}/snooze` | `marketing.insight.manage` | session | clinic |  | propose | mutation |  | Adiar um insight |
+| `marketing.narrative.create` | `POST /v1/marketing/insights/narrative` | `marketing.ai.use` | session | clinic |  | never | mutation | ai.tokens.output | Pedir à IA que explique os insights (tem custo) |
+| `marketing.narrative.estimate` | `GET /v1/marketing/insights/narrative/estimate` | `marketing.ai.use` | session | clinic |  | never | none |  | Custo máximo da análise da IA |
+| `marketing.narrative.latest` | `GET /v1/marketing/insights/narrative` | `marketing.insight.read` | session | clinic |  | never | none |  | Última análise da IA |
+| `marketing.preferences.get` | `GET /v1/patients/{patientId}/marketing` | `marketing.preference.read` | session | organization |  | read | read |  | Preferências de marketing do paciente |
+| `marketing.preferences.set` | `PUT /v1/patients/{patientId}/marketing/{channel}` | `marketing.preference.manage` | session | organization |  | never | mutation |  | Registrar aceite ou recusa de marketing por canal |
+| `marketing.segments.archive` | `POST /v1/marketing/segments/{segmentId}/archive` | `marketing.segment.manage` | session | organization |  | propose | mutation |  | Arquivar público de marketing |
+| `marketing.segments.count` | `POST /v1/marketing/segments/count` | `marketing.segment.read` | session | organization |  | propose | read |  | Contar quem está em um público (ao vivo) |
+| `marketing.segments.create` | `POST /v1/marketing/segments` | `marketing.segment.manage` | session | organization |  | propose | mutation |  | Criar público de marketing |
+| `marketing.segments.get` | `GET /v1/marketing/segments/{segmentId}` | `marketing.segment.read` | session | organization |  | read | none |  | Público de marketing |
+| `marketing.segments.list` | `GET /v1/marketing/segments` | `marketing.segment.read` | session | organization |  | read | none |  | Públicos de marketing |
+| `marketing.segments.members` | `GET /v1/marketing/segments/{segmentId}/members` | `marketing.audience.read` | session | organization |  | never | read |  | Pacientes de um público |
+| `marketing.segments.restore` | `POST /v1/marketing/segments/{segmentId}/restore` | `marketing.segment.manage` | session | organization |  | propose | mutation |  | Restaurar público de marketing |
+| `marketing.segments.update` | `PATCH /v1/marketing/segments/{segmentId}` | `marketing.segment.manage` | session | organization |  | propose | mutation |  | Editar público de marketing |
+| `marketing.settings.get` | `GET /v1/marketing/settings` | `marketing.insight.read` | session | organization |  | read | none |  | Configurações de marketing |
+| `marketing.settings.update` | `PUT /v1/marketing/settings` | `marketing.settings.manage` | session | organization |  | propose | mutation |  | Salvar configurações de marketing |
+
 ## messaging
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
@@ -655,6 +695,8 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `care.portal.photo` | `POST /v1/portal/patients/{patientId}/care/{planId}/photos` | `care.portal.use` | patient | none |  | never | mutation |  | Enviar foto ao acompanhamento |
 | `care.portal.plans` | `GET /v1/portal/patients/{patientId}/care` | `care.portal.use` | patient | none |  | never | read |  | Meu acompanhamento pós-procedimento |
 | `care.portal.reply` | `POST /v1/portal/patients/{patientId}/care/{planId}/replies` | `care.portal.use` | patient | none |  | never | mutation |  | Responder ao acompanhamento |
+| `marketing.portal.preferences` | `GET /v1/portal/patients/{patientId}/marketing` | `marketing.portal.preference` | patient | none |  | never | none |  | Minhas preferências de comunicação |
+| `marketing.portal.set_preference` | `PUT /v1/portal/patients/{patientId}/marketing/{channel}` | `marketing.portal.preference` | patient | none |  | never | mutation |  | Aceitar ou recusar comunicações de marketing |
 | `messaging.portal.messages` | `GET /v1/portal/patients/{patientId}/messages` | `messaging.portal.use` | patient | none |  | never | read |  | Minhas mensagens com a clínica |
 | `messaging.portal.send` | `POST /v1/portal/patients/{patientId}/messages` | `messaging.portal.use` | patient | none |  | never | mutation |  | Escrever para a clínica |
 
@@ -662,6 +704,8 @@ Every capability is one action, defined once in packages/core with Zod input/out
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
 |---|---|---|---|---|---|---|---|---|---|
+| `marketing.unsubscribe.confirm` | `POST /v1/public/marketing/unsubscribe/{token}` | — | public | none |  | never | mutation |  | Deixar de receber e-mails de marketing |
+| `marketing.unsubscribe.preview` | `GET /v1/public/marketing/unsubscribe/{token}` | — | public | none |  | never | none |  | Página para deixar de receber e-mails de marketing |
 | `promo.link.open` | `POST /v1/public/promo-links/{slug}/open` | — | public | none |  | never | none |  | Abrir um link promocional |
 | `public.analytics.collect` | `POST /v1/public/analytics` | — | public | none |  | never | none |  | Eventos anônimos da página de pré-lançamento (sem cookies) |
 | `public.country.list` | `GET /v1/public/countries` | — | public | none |  | never | none |  | Países e onde a plataforma já está disponível |
