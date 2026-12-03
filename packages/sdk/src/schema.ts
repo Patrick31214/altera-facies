@@ -1336,6 +1336,298 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/anamnesis/forms/{formId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar formulário de anamnese
+     * @description Archive an anamnesis form
+     */
+    post: operations['anamnesisFormsArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/anamnesis/forms': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Formulários de anamnese
+     * @description Anamnesis forms
+     */
+    get: operations['anamnesisFormsList'];
+    put?: never;
+    /**
+     * Criar formulário de anamnese
+     * @description Create an anamnesis form
+     */
+    post: operations['anamnesisFormsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/anamnesis/forms/{formId}/draft/discard': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Descartar rascunho do formulário
+     * @description Discard the form draft
+     */
+    post: operations['anamnesisFormsDiscardDraft'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/anamnesis/forms/{formId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Formulário de anamnese
+     * @description Anamnesis form
+     */
+    get: operations['anamnesisFormsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/anamnesis/forms/install': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Instalar modelo de anamnese
+     * @description Install an anamnesis template
+     */
+    post: operations['anamnesisFormsInstall'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/anamnesis/forms/{formId}/publish': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Publicar nova versão do formulário
+     * @description Publish the form’s new version
+     */
+    post: operations['anamnesisFormsPublish'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/anamnesis/forms/{formId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar formulário de anamnese
+     * @description Restore an anamnesis form
+     */
+    post: operations['anamnesisFormsRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/anamnesis/forms/{formId}/draft': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Salvar rascunho do formulário
+     * @description Save the form draft
+     */
+    put: operations['anamnesisFormsSaveDraft'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/anamnesis/forms/{formId}/default': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Usar como anamnese padrão
+     * @description Use as the default anamnesis
+     */
+    post: operations['anamnesisFormsSetDefault'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/anamnesis': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Anamneses do paciente
+     * @description The patient’s anamneses
+     */
+    get: operations['anamnesisResponsesByPatient'];
+    put?: never;
+    /**
+     * Iniciar anamnese
+     * @description Start an anamnesis
+     */
+    post: operations['anamnesisResponsesStart'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/anamnesis/responses/{responseId}/complete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Concluir anamnese
+     * @description Complete the anamnesis
+     */
+    post: operations['anamnesisResponsesComplete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/anamnesis/responses/{responseId}/correct': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Corrigir anamnese concluída
+     * @description Correct a completed anamnesis
+     */
+    post: operations['anamnesisResponsesCorrect'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/anamnesis/responses/{responseId}/discard': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Descartar rascunho de anamnese
+     * @description Discard an anamnesis draft
+     */
+    post: operations['anamnesisResponsesDiscard'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/anamnesis/responses/{responseId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Anamnese
+     * @description Anamnesis
+     */
+    get: operations['anamnesisResponsesGet'];
+    /**
+     * Salvar respostas da anamnese
+     * @description Save anamnesis answers
+     */
+    put: operations['anamnesisResponsesSave'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/anatomy/layer-packs': {
     parameters: {
       query?: never;
@@ -13815,6 +14107,1630 @@ export interface operations {
                 [key: string]: unknown;
               };
             }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  anamnesisFormsArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        formId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  anamnesisFormsList: {
+    parameters: {
+      query?: {
+        archived?: 'true' | 'false';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              templateKey: string | null;
+              isDefault: boolean;
+              archived: boolean;
+              publishedVersionId: string | null;
+              latestVersionId: string | null;
+              publishedNumber: number | null;
+              hasDraft: boolean;
+              questionCount: number;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+            templates: {
+              key: string;
+              name: string;
+              description: string;
+              installed: boolean;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  anamnesisFormsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name: string;
+          /** @enum {string} */
+          locale?: 'pt-BR' | 'en' | 'es';
+          sections?: {
+            id: string;
+            title: string;
+            questions: {
+              id: string;
+              /** @enum {string} */
+              kind: 'yes_no' | 'text' | 'long_text' | 'single' | 'multi' | 'number' | 'date';
+              label: string;
+              help?: string;
+              required: boolean;
+              options?: {
+                id: string;
+                label: string;
+              }[];
+              details?: {
+                when: boolean | string;
+                label: string;
+              };
+              alert?: {
+                when: boolean | string;
+                /** @enum {string} */
+                kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+                /** @enum {string} */
+                severity: 'low' | 'moderate' | 'high' | 'critical';
+                blocks?: string[];
+                flag?: string;
+              };
+              flag?: string;
+            }[];
+          }[];
+          /** Format: uuid */
+          copyFromFormId?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            templateKey: string | null;
+            isDefault: boolean;
+            archived: boolean;
+            publishedVersionId: string | null;
+            latestVersionId: string | null;
+            publishedNumber: number | null;
+            hasDraft: boolean;
+            questionCount: number;
+            /** Format: date-time */
+            updatedAt: string;
+            published: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              sections: {
+                id: string;
+                title: string;
+                questions: {
+                  id: string;
+                  /** @enum {string} */
+                  kind: 'yes_no' | 'text' | 'long_text' | 'single' | 'multi' | 'number' | 'date';
+                  label: string;
+                  help?: string;
+                  required: boolean;
+                  options?: {
+                    id: string;
+                    label: string;
+                  }[];
+                  details?: {
+                    when: boolean | string;
+                    label: string;
+                  };
+                  alert?: {
+                    when: boolean | string;
+                    /** @enum {string} */
+                    kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+                    /** @enum {string} */
+                    severity: 'low' | 'moderate' | 'high' | 'critical';
+                    blocks?: string[];
+                    flag?: string;
+                  };
+                  flag?: string;
+                }[];
+              }[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+            draft: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              sections: {
+                id: string;
+                title: string;
+                questions: {
+                  id: string;
+                  /** @enum {string} */
+                  kind: 'yes_no' | 'text' | 'long_text' | 'single' | 'multi' | 'number' | 'date';
+                  label: string;
+                  help?: string;
+                  required: boolean;
+                  options?: {
+                    id: string;
+                    label: string;
+                  }[];
+                  details?: {
+                    when: boolean | string;
+                    label: string;
+                  };
+                  alert?: {
+                    when: boolean | string;
+                    /** @enum {string} */
+                    kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+                    /** @enum {string} */
+                    severity: 'low' | 'moderate' | 'high' | 'critical';
+                    blocks?: string[];
+                    flag?: string;
+                  };
+                  flag?: string;
+                }[];
+              }[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  anamnesisFormsDiscardDraft: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        formId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            templateKey: string | null;
+            isDefault: boolean;
+            archived: boolean;
+            publishedVersionId: string | null;
+            latestVersionId: string | null;
+            publishedNumber: number | null;
+            hasDraft: boolean;
+            questionCount: number;
+            /** Format: date-time */
+            updatedAt: string;
+            published: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              sections: {
+                id: string;
+                title: string;
+                questions: {
+                  id: string;
+                  /** @enum {string} */
+                  kind: 'yes_no' | 'text' | 'long_text' | 'single' | 'multi' | 'number' | 'date';
+                  label: string;
+                  help?: string;
+                  required: boolean;
+                  options?: {
+                    id: string;
+                    label: string;
+                  }[];
+                  details?: {
+                    when: boolean | string;
+                    label: string;
+                  };
+                  alert?: {
+                    when: boolean | string;
+                    /** @enum {string} */
+                    kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+                    /** @enum {string} */
+                    severity: 'low' | 'moderate' | 'high' | 'critical';
+                    blocks?: string[];
+                    flag?: string;
+                  };
+                  flag?: string;
+                }[];
+              }[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+            draft: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              sections: {
+                id: string;
+                title: string;
+                questions: {
+                  id: string;
+                  /** @enum {string} */
+                  kind: 'yes_no' | 'text' | 'long_text' | 'single' | 'multi' | 'number' | 'date';
+                  label: string;
+                  help?: string;
+                  required: boolean;
+                  options?: {
+                    id: string;
+                    label: string;
+                  }[];
+                  details?: {
+                    when: boolean | string;
+                    label: string;
+                  };
+                  alert?: {
+                    when: boolean | string;
+                    /** @enum {string} */
+                    kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+                    /** @enum {string} */
+                    severity: 'low' | 'moderate' | 'high' | 'critical';
+                    blocks?: string[];
+                    flag?: string;
+                  };
+                  flag?: string;
+                }[];
+              }[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  anamnesisFormsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        formId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            templateKey: string | null;
+            isDefault: boolean;
+            archived: boolean;
+            publishedVersionId: string | null;
+            latestVersionId: string | null;
+            publishedNumber: number | null;
+            hasDraft: boolean;
+            questionCount: number;
+            /** Format: date-time */
+            updatedAt: string;
+            published: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              sections: {
+                id: string;
+                title: string;
+                questions: {
+                  id: string;
+                  /** @enum {string} */
+                  kind: 'yes_no' | 'text' | 'long_text' | 'single' | 'multi' | 'number' | 'date';
+                  label: string;
+                  help?: string;
+                  required: boolean;
+                  options?: {
+                    id: string;
+                    label: string;
+                  }[];
+                  details?: {
+                    when: boolean | string;
+                    label: string;
+                  };
+                  alert?: {
+                    when: boolean | string;
+                    /** @enum {string} */
+                    kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+                    /** @enum {string} */
+                    severity: 'low' | 'moderate' | 'high' | 'critical';
+                    blocks?: string[];
+                    flag?: string;
+                  };
+                  flag?: string;
+                }[];
+              }[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+            draft: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              sections: {
+                id: string;
+                title: string;
+                questions: {
+                  id: string;
+                  /** @enum {string} */
+                  kind: 'yes_no' | 'text' | 'long_text' | 'single' | 'multi' | 'number' | 'date';
+                  label: string;
+                  help?: string;
+                  required: boolean;
+                  options?: {
+                    id: string;
+                    label: string;
+                  }[];
+                  details?: {
+                    when: boolean | string;
+                    label: string;
+                  };
+                  alert?: {
+                    when: boolean | string;
+                    /** @enum {string} */
+                    kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+                    /** @enum {string} */
+                    severity: 'low' | 'moderate' | 'high' | 'critical';
+                    blocks?: string[];
+                    flag?: string;
+                  };
+                  flag?: string;
+                }[];
+              }[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  anamnesisFormsInstall: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          templateKey: string;
+          /** @enum {string} */
+          locale?: 'pt-BR' | 'en' | 'es';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            templateKey: string | null;
+            isDefault: boolean;
+            archived: boolean;
+            publishedVersionId: string | null;
+            latestVersionId: string | null;
+            publishedNumber: number | null;
+            hasDraft: boolean;
+            questionCount: number;
+            /** Format: date-time */
+            updatedAt: string;
+            published: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              sections: {
+                id: string;
+                title: string;
+                questions: {
+                  id: string;
+                  /** @enum {string} */
+                  kind: 'yes_no' | 'text' | 'long_text' | 'single' | 'multi' | 'number' | 'date';
+                  label: string;
+                  help?: string;
+                  required: boolean;
+                  options?: {
+                    id: string;
+                    label: string;
+                  }[];
+                  details?: {
+                    when: boolean | string;
+                    label: string;
+                  };
+                  alert?: {
+                    when: boolean | string;
+                    /** @enum {string} */
+                    kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+                    /** @enum {string} */
+                    severity: 'low' | 'moderate' | 'high' | 'critical';
+                    blocks?: string[];
+                    flag?: string;
+                  };
+                  flag?: string;
+                }[];
+              }[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+            draft: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              sections: {
+                id: string;
+                title: string;
+                questions: {
+                  id: string;
+                  /** @enum {string} */
+                  kind: 'yes_no' | 'text' | 'long_text' | 'single' | 'multi' | 'number' | 'date';
+                  label: string;
+                  help?: string;
+                  required: boolean;
+                  options?: {
+                    id: string;
+                    label: string;
+                  }[];
+                  details?: {
+                    when: boolean | string;
+                    label: string;
+                  };
+                  alert?: {
+                    when: boolean | string;
+                    /** @enum {string} */
+                    kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+                    /** @enum {string} */
+                    severity: 'low' | 'moderate' | 'high' | 'critical';
+                    blocks?: string[];
+                    flag?: string;
+                  };
+                  flag?: string;
+                }[];
+              }[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  anamnesisFormsPublish: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        formId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          contentHash: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            templateKey: string | null;
+            isDefault: boolean;
+            archived: boolean;
+            publishedVersionId: string | null;
+            latestVersionId: string | null;
+            publishedNumber: number | null;
+            hasDraft: boolean;
+            questionCount: number;
+            /** Format: date-time */
+            updatedAt: string;
+            published: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              sections: {
+                id: string;
+                title: string;
+                questions: {
+                  id: string;
+                  /** @enum {string} */
+                  kind: 'yes_no' | 'text' | 'long_text' | 'single' | 'multi' | 'number' | 'date';
+                  label: string;
+                  help?: string;
+                  required: boolean;
+                  options?: {
+                    id: string;
+                    label: string;
+                  }[];
+                  details?: {
+                    when: boolean | string;
+                    label: string;
+                  };
+                  alert?: {
+                    when: boolean | string;
+                    /** @enum {string} */
+                    kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+                    /** @enum {string} */
+                    severity: 'low' | 'moderate' | 'high' | 'critical';
+                    blocks?: string[];
+                    flag?: string;
+                  };
+                  flag?: string;
+                }[];
+              }[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+            draft: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              sections: {
+                id: string;
+                title: string;
+                questions: {
+                  id: string;
+                  /** @enum {string} */
+                  kind: 'yes_no' | 'text' | 'long_text' | 'single' | 'multi' | 'number' | 'date';
+                  label: string;
+                  help?: string;
+                  required: boolean;
+                  options?: {
+                    id: string;
+                    label: string;
+                  }[];
+                  details?: {
+                    when: boolean | string;
+                    label: string;
+                  };
+                  alert?: {
+                    when: boolean | string;
+                    /** @enum {string} */
+                    kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+                    /** @enum {string} */
+                    severity: 'low' | 'moderate' | 'high' | 'critical';
+                    blocks?: string[];
+                    flag?: string;
+                  };
+                  flag?: string;
+                }[];
+              }[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  anamnesisFormsRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        formId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  anamnesisFormsSaveDraft: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        formId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name?: string;
+          sections: {
+            id: string;
+            title: string;
+            questions: {
+              id: string;
+              /** @enum {string} */
+              kind: 'yes_no' | 'text' | 'long_text' | 'single' | 'multi' | 'number' | 'date';
+              label: string;
+              help?: string;
+              required: boolean;
+              options?: {
+                id: string;
+                label: string;
+              }[];
+              details?: {
+                when: boolean | string;
+                label: string;
+              };
+              alert?: {
+                when: boolean | string;
+                /** @enum {string} */
+                kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+                /** @enum {string} */
+                severity: 'low' | 'moderate' | 'high' | 'critical';
+                blocks?: string[];
+                flag?: string;
+              };
+              flag?: string;
+            }[];
+          }[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            templateKey: string | null;
+            isDefault: boolean;
+            archived: boolean;
+            publishedVersionId: string | null;
+            latestVersionId: string | null;
+            publishedNumber: number | null;
+            hasDraft: boolean;
+            questionCount: number;
+            /** Format: date-time */
+            updatedAt: string;
+            published: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              sections: {
+                id: string;
+                title: string;
+                questions: {
+                  id: string;
+                  /** @enum {string} */
+                  kind: 'yes_no' | 'text' | 'long_text' | 'single' | 'multi' | 'number' | 'date';
+                  label: string;
+                  help?: string;
+                  required: boolean;
+                  options?: {
+                    id: string;
+                    label: string;
+                  }[];
+                  details?: {
+                    when: boolean | string;
+                    label: string;
+                  };
+                  alert?: {
+                    when: boolean | string;
+                    /** @enum {string} */
+                    kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+                    /** @enum {string} */
+                    severity: 'low' | 'moderate' | 'high' | 'critical';
+                    blocks?: string[];
+                    flag?: string;
+                  };
+                  flag?: string;
+                }[];
+              }[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+            draft: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              sections: {
+                id: string;
+                title: string;
+                questions: {
+                  id: string;
+                  /** @enum {string} */
+                  kind: 'yes_no' | 'text' | 'long_text' | 'single' | 'multi' | 'number' | 'date';
+                  label: string;
+                  help?: string;
+                  required: boolean;
+                  options?: {
+                    id: string;
+                    label: string;
+                  }[];
+                  details?: {
+                    when: boolean | string;
+                    label: string;
+                  };
+                  alert?: {
+                    when: boolean | string;
+                    /** @enum {string} */
+                    kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+                    /** @enum {string} */
+                    severity: 'low' | 'moderate' | 'high' | 'critical';
+                    blocks?: string[];
+                    flag?: string;
+                  };
+                  flag?: string;
+                }[];
+              }[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  anamnesisFormsSetDefault: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        formId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  anamnesisResponsesByPatient: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            current: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              formId: string;
+              formName: string;
+              versionNumber: number;
+              /** @enum {string} */
+              status: 'draft' | 'completed' | 'superseded';
+              /** @enum {string} */
+              source: 'staff' | 'portal';
+              sessionId: string | null;
+              answeredCount: number;
+              requiredMissing: number;
+              flags: {
+                [key: string]: boolean;
+              };
+              completedAt: string | null;
+              completedBy: string | null;
+              supersedesId: string | null;
+              supersededById: string | null;
+              correctionReason: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+            } | null;
+            draft: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              formId: string;
+              formName: string;
+              versionNumber: number;
+              /** @enum {string} */
+              status: 'draft' | 'completed' | 'superseded';
+              /** @enum {string} */
+              source: 'staff' | 'portal';
+              sessionId: string | null;
+              answeredCount: number;
+              requiredMissing: number;
+              flags: {
+                [key: string]: boolean;
+              };
+              completedAt: string | null;
+              completedBy: string | null;
+              supersedesId: string | null;
+              supersededById: string | null;
+              correctionReason: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+            } | null;
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              formId: string;
+              formName: string;
+              versionNumber: number;
+              /** @enum {string} */
+              status: 'draft' | 'completed' | 'superseded';
+              /** @enum {string} */
+              source: 'staff' | 'portal';
+              sessionId: string | null;
+              answeredCount: number;
+              requiredMissing: number;
+              flags: {
+                [key: string]: boolean;
+              };
+              completedAt: string | null;
+              completedBy: string | null;
+              supersedesId: string | null;
+              supersededById: string | null;
+              correctionReason: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  anamnesisResponsesStart: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          formId?: string;
+          sessionId?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            formId: string;
+            formName: string;
+            versionNumber: number;
+            /** @enum {string} */
+            status: 'draft' | 'completed' | 'superseded';
+            /** @enum {string} */
+            source: 'staff' | 'portal';
+            sessionId: string | null;
+            answeredCount: number;
+            requiredMissing: number;
+            flags: {
+              [key: string]: boolean;
+            };
+            completedAt: string | null;
+            completedBy: string | null;
+            supersedesId: string | null;
+            supersededById: string | null;
+            correctionReason: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: uuid */
+            patientId: string;
+            version: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              locale: string;
+              sections: {
+                id: string;
+                title: string;
+                questions: {
+                  id: string;
+                  /** @enum {string} */
+                  kind: 'yes_no' | 'text' | 'long_text' | 'single' | 'multi' | 'number' | 'date';
+                  label: string;
+                  help?: string;
+                  required: boolean;
+                  options?: {
+                    id: string;
+                    label: string;
+                  }[];
+                  details?: {
+                    when: boolean | string;
+                    label: string;
+                  };
+                  alert?: {
+                    when: boolean | string;
+                    /** @enum {string} */
+                    kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+                    /** @enum {string} */
+                    severity: 'low' | 'moderate' | 'high' | 'critical';
+                    blocks?: string[];
+                    flag?: string;
+                  };
+                  flag?: string;
+                }[];
+              }[];
+            };
+            answers: {
+              [key: string]: {
+                value: boolean | number | string | string[] | null;
+                details?: string | null;
+              };
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  anamnesisResponsesComplete: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        responseId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          answers?: {
+            [key: string]: {
+              value: boolean | number | string | string[] | null;
+              details?: string | null;
+            };
+          };
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            formId: string;
+            formName: string;
+            versionNumber: number;
+            /** @enum {string} */
+            status: 'draft' | 'completed' | 'superseded';
+            /** @enum {string} */
+            source: 'staff' | 'portal';
+            sessionId: string | null;
+            answeredCount: number;
+            requiredMissing: number;
+            flags: {
+              [key: string]: boolean;
+            };
+            completedAt: string | null;
+            completedBy: string | null;
+            supersedesId: string | null;
+            supersededById: string | null;
+            correctionReason: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: uuid */
+            patientId: string;
+            version: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              locale: string;
+              sections: {
+                id: string;
+                title: string;
+                questions: {
+                  id: string;
+                  /** @enum {string} */
+                  kind: 'yes_no' | 'text' | 'long_text' | 'single' | 'multi' | 'number' | 'date';
+                  label: string;
+                  help?: string;
+                  required: boolean;
+                  options?: {
+                    id: string;
+                    label: string;
+                  }[];
+                  details?: {
+                    when: boolean | string;
+                    label: string;
+                  };
+                  alert?: {
+                    when: boolean | string;
+                    /** @enum {string} */
+                    kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+                    /** @enum {string} */
+                    severity: 'low' | 'moderate' | 'high' | 'critical';
+                    blocks?: string[];
+                    flag?: string;
+                  };
+                  flag?: string;
+                }[];
+              }[];
+            };
+            answers: {
+              [key: string]: {
+                value: boolean | number | string | string[] | null;
+                details?: string | null;
+              };
+            };
+            alertsRaised: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  anamnesisResponsesCorrect: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        responseId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          answers: {
+            [key: string]: {
+              value: boolean | number | string | string[] | null;
+              details?: string | null;
+            };
+          };
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            formId: string;
+            formName: string;
+            versionNumber: number;
+            /** @enum {string} */
+            status: 'draft' | 'completed' | 'superseded';
+            /** @enum {string} */
+            source: 'staff' | 'portal';
+            sessionId: string | null;
+            answeredCount: number;
+            requiredMissing: number;
+            flags: {
+              [key: string]: boolean;
+            };
+            completedAt: string | null;
+            completedBy: string | null;
+            supersedesId: string | null;
+            supersededById: string | null;
+            correctionReason: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: uuid */
+            patientId: string;
+            version: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              locale: string;
+              sections: {
+                id: string;
+                title: string;
+                questions: {
+                  id: string;
+                  /** @enum {string} */
+                  kind: 'yes_no' | 'text' | 'long_text' | 'single' | 'multi' | 'number' | 'date';
+                  label: string;
+                  help?: string;
+                  required: boolean;
+                  options?: {
+                    id: string;
+                    label: string;
+                  }[];
+                  details?: {
+                    when: boolean | string;
+                    label: string;
+                  };
+                  alert?: {
+                    when: boolean | string;
+                    /** @enum {string} */
+                    kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+                    /** @enum {string} */
+                    severity: 'low' | 'moderate' | 'high' | 'critical';
+                    blocks?: string[];
+                    flag?: string;
+                  };
+                  flag?: string;
+                }[];
+              }[];
+            };
+            answers: {
+              [key: string]: {
+                value: boolean | number | string | string[] | null;
+                details?: string | null;
+              };
+            };
+            alertsRaised: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  anamnesisResponsesDiscard: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        responseId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  anamnesisResponsesGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        responseId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            formId: string;
+            formName: string;
+            versionNumber: number;
+            /** @enum {string} */
+            status: 'draft' | 'completed' | 'superseded';
+            /** @enum {string} */
+            source: 'staff' | 'portal';
+            sessionId: string | null;
+            answeredCount: number;
+            requiredMissing: number;
+            flags: {
+              [key: string]: boolean;
+            };
+            completedAt: string | null;
+            completedBy: string | null;
+            supersedesId: string | null;
+            supersededById: string | null;
+            correctionReason: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: uuid */
+            patientId: string;
+            version: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              locale: string;
+              sections: {
+                id: string;
+                title: string;
+                questions: {
+                  id: string;
+                  /** @enum {string} */
+                  kind: 'yes_no' | 'text' | 'long_text' | 'single' | 'multi' | 'number' | 'date';
+                  label: string;
+                  help?: string;
+                  required: boolean;
+                  options?: {
+                    id: string;
+                    label: string;
+                  }[];
+                  details?: {
+                    when: boolean | string;
+                    label: string;
+                  };
+                  alert?: {
+                    when: boolean | string;
+                    /** @enum {string} */
+                    kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+                    /** @enum {string} */
+                    severity: 'low' | 'moderate' | 'high' | 'critical';
+                    blocks?: string[];
+                    flag?: string;
+                  };
+                  flag?: string;
+                }[];
+              }[];
+            };
+            answers: {
+              [key: string]: {
+                value: boolean | number | string | string[] | null;
+                details?: string | null;
+              };
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  anamnesisResponsesSave: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        responseId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          answers: {
+            [key: string]: {
+              value: boolean | number | string | string[] | null;
+              details?: string | null;
+            };
+          };
+          /** Format: date-time */
+          expectedUpdatedAt?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            formId: string;
+            formName: string;
+            versionNumber: number;
+            /** @enum {string} */
+            status: 'draft' | 'completed' | 'superseded';
+            /** @enum {string} */
+            source: 'staff' | 'portal';
+            sessionId: string | null;
+            answeredCount: number;
+            requiredMissing: number;
+            flags: {
+              [key: string]: boolean;
+            };
+            completedAt: string | null;
+            completedBy: string | null;
+            supersedesId: string | null;
+            supersededById: string | null;
+            correctionReason: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: uuid */
+            patientId: string;
+            version: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              locale: string;
+              sections: {
+                id: string;
+                title: string;
+                questions: {
+                  id: string;
+                  /** @enum {string} */
+                  kind: 'yes_no' | 'text' | 'long_text' | 'single' | 'multi' | 'number' | 'date';
+                  label: string;
+                  help?: string;
+                  required: boolean;
+                  options?: {
+                    id: string;
+                    label: string;
+                  }[];
+                  details?: {
+                    when: boolean | string;
+                    label: string;
+                  };
+                  alert?: {
+                    when: boolean | string;
+                    /** @enum {string} */
+                    kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+                    /** @enum {string} */
+                    severity: 'low' | 'moderate' | 'high' | 'critical';
+                    blocks?: string[];
+                    flag?: string;
+                  };
+                  flag?: string;
+                }[];
+              }[];
+            };
+            answers: {
+              [key: string]: {
+                value: boolean | number | string | string[] | null;
+                details?: string | null;
+              };
+            };
           };
         };
       };

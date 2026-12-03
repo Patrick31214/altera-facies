@@ -137,7 +137,9 @@ test.describe('Secretary AI inbox', () => {
       data: Buffer.from(w.body),
       headers: { 'content-type': 'application/json', 'x-hub-signature-256': 'sha256=00' },
     });
-    expect(forged.status()).toBe(400);
+    // A wrong signature is refused as unauthenticated, with the shared error code.
+    expect(forged.status()).toBe(401);
+    expect(((await forged.json()) as { error: { code: string } }).error.code).toBe('webhook_invalid');
 
     await page.goto('/mensagens?filtro=unassigned');
     await expect(page.getByRole('heading', { name: 'Mensagens', level: 1 })).toBeVisible();

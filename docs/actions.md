@@ -99,6 +99,28 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `ai.proposal.reject` | `POST /v1/ai/proposals/{proposalId}/reject` | `ai.proposal.read` | session | optional |  | never | mutation |  | Recusar uma proposta da IA |
 | `ai.tool.list` | `GET /v1/ai/tools` | `ai.proposal.create` | session | optional |  | never | none |  | Ferramentas que a IA pode usar para quem está conectado |
 
+## anamnesis
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `anamnesis.forms.archive` | `POST /v1/anamnesis/forms/{formId}/archive` | `anamnesis.form.manage` | session | organization |  | propose | mutation |  | Arquivar formulário de anamnese |
+| `anamnesis.forms.create` | `POST /v1/anamnesis/forms` | `anamnesis.form.manage` | session | organization |  | propose | mutation |  | Criar formulário de anamnese |
+| `anamnesis.forms.discard_draft` | `POST /v1/anamnesis/forms/{formId}/draft/discard` | `anamnesis.form.manage` | session | organization |  | propose | mutation |  | Descartar rascunho do formulário |
+| `anamnesis.forms.get` | `GET /v1/anamnesis/forms/{formId}` | `anamnesis.form.read` | session | organization |  | read | none |  | Formulário de anamnese |
+| `anamnesis.forms.install` | `POST /v1/anamnesis/forms/install` | `anamnesis.form.manage` | session | organization |  | propose | mutation |  | Instalar modelo de anamnese |
+| `anamnesis.forms.list` | `GET /v1/anamnesis/forms` | `anamnesis.form.read` | session | organization |  | read | none |  | Formulários de anamnese |
+| `anamnesis.forms.publish` | `POST /v1/anamnesis/forms/{formId}/publish` | `anamnesis.form.manage` | session | organization |  | propose | mutation |  | Publicar nova versão do formulário |
+| `anamnesis.forms.restore` | `POST /v1/anamnesis/forms/{formId}/restore` | `anamnesis.form.manage` | session | organization |  | propose | mutation |  | Restaurar formulário de anamnese |
+| `anamnesis.forms.save_draft` | `PUT /v1/anamnesis/forms/{formId}/draft` | `anamnesis.form.manage` | session | organization |  | propose | mutation |  | Salvar rascunho do formulário |
+| `anamnesis.forms.set_default` | `POST /v1/anamnesis/forms/{formId}/default` | `anamnesis.form.manage` | session | organization |  | propose | mutation |  | Usar como anamnese padrão |
+| `anamnesis.responses.by_patient` | `GET /v1/patients/{patientId}/anamnesis` | `anamnesis.response.read` | session | organization |  | read | none |  | Anamneses do paciente |
+| `anamnesis.responses.complete` | `POST /v1/anamnesis/responses/{responseId}/complete` | `anamnesis.response.write` | session | organization |  | propose | mutation |  | Concluir anamnese |
+| `anamnesis.responses.correct` | `POST /v1/anamnesis/responses/{responseId}/correct` | `anamnesis.response.correct` | session | organization | yes | propose | mutation |  | Corrigir anamnese concluída |
+| `anamnesis.responses.discard` | `POST /v1/anamnesis/responses/{responseId}/discard` | `anamnesis.response.write` | session | organization |  | propose | mutation |  | Descartar rascunho de anamnese |
+| `anamnesis.responses.get` | `GET /v1/anamnesis/responses/{responseId}` | `anamnesis.response.read` | session | organization |  | read | read |  | Anamnese |
+| `anamnesis.responses.save` | `PUT /v1/anamnesis/responses/{responseId}` | `anamnesis.response.write` | session | organization |  | propose | mutation |  | Salvar respostas da anamnese |
+| `anamnesis.responses.start` | `POST /v1/patients/{patientId}/anamnesis` | `anamnesis.response.write` | session | organization |  | propose | mutation |  | Iniciar anamnese |
+
 ## auth
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |

@@ -74,7 +74,7 @@ export async function assertPatientAccess(ctx: ActionContext, key: string, patie
   if (wide(ctx, key, null) || (patient.primaryClinicId && wide(ctx, key, patient.primaryClinicId)) || (ctx.tenant.clinicId && wide(ctx, key))) return;
   const userId = ctx.actor?.userId;
   if (!userId) throw new AppError('unauthenticated');
-  const own = await ctx.tx.execute(sql`select 1 from patients p where p.id = ${patient.id} and ${ownPatientSql(userId)}`);
+  const own = await ctx.tx.execute(sql`select 1 from patients where patients.id = ${patient.id} and ${ownPatientSql(userId)}`);
   if (own.rows.length === 0) throw new AppError('permission_denied', { details: { permission: key } });
 }
 

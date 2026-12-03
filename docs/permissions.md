@@ -222,6 +222,16 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 |---|---|---|---|---|
 | `briefing.daily.read` | Ver o resumo do dia (Início) | platform, organization, unit (clinic), own records |  |  |
 
+## anamnesis
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `anamnesis.form.read` | Ver formulários de anamnese | platform, organization, unit (clinic) |  |  |
+| `anamnesis.form.manage` | Criar, editar e publicar formulários de anamnese | platform, organization |  |  |
+| `anamnesis.response.read` | Ver anamneses dos pacientes | platform, organization, unit (clinic), own records |  |  |
+| `anamnesis.response.write` | Preencher e concluir anamneses | platform, organization, unit (clinic), own records |  |  |
+| `anamnesis.response.correct` | Corrigir anamneses concluídas (fica registrado) | platform, organization, unit (clinic), own records | yes |  |
+
 ## messaging
 
 | Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
@@ -428,6 +438,11 @@ Acesso completo à organização e a todas as unidades.
 - `agenda.waitlist.manage` — organization
 - `agenda.reminder.manage` — organization
 - `briefing.daily.read` — organization
+- `anamnesis.form.read` — organization
+- `anamnesis.form.manage` — organization
+- `anamnesis.response.read` — organization
+- `anamnesis.response.write` — organization
+- `anamnesis.response.correct` — organization
 - `messaging.conversation.read` — organization
 - `messaging.conversation.reply` — organization
 - `messaging.conversation.assign` — organization
@@ -537,6 +552,10 @@ Equipe e permissões da própria unidade.
 - `briefing.daily.read` — unit (clinic)
 - `agenda.resource.manage` — unit (clinic)
 - `agenda.reminder.manage` — unit (clinic)
+- `anamnesis.form.read` — unit (clinic)
+- `anamnesis.response.read` — unit (clinic)
+- `anamnesis.response.write` — unit (clinic)
+- `anamnesis.response.correct` — unit (clinic)
 - `messaging.conversation.read` — unit (clinic)
 - `messaging.conversation.reply` — unit (clinic)
 - `messaging.conversation.assign` — unit (clinic)
@@ -628,6 +647,10 @@ Dentistas, médicos, biomédicos e outros profissionais.
 - `agenda.confirmation.send` — own records
 - `agenda.availability.manage` — own records
 - `briefing.daily.read` — own records
+- `anamnesis.form.read` — unit (clinic)
+- `anamnesis.response.read` — own records
+- `anamnesis.response.write` — own records
+- `anamnesis.response.correct` — own records
 - `messaging.conversation.read` — own records
 - `messaging.conversation.reply` — own records
 - `messaging.note.write` — own records
@@ -680,6 +703,7 @@ Atendimento, agenda e mensagens da unidade.
 - `agenda.waitlist.read` — unit (clinic)
 - `agenda.waitlist.manage` — unit (clinic)
 - `briefing.daily.read` — unit (clinic)
+- `anamnesis.form.read` — unit (clinic)
 - `messaging.conversation.read` — unit (clinic)
 - `messaging.conversation.reply` — unit (clinic)
 - `messaging.conversation.assign` — unit (clinic)
@@ -806,6 +830,11 @@ Opera clínicas, planos e a equipe da plataforma.
 - `agenda.waitlist.manage` — platform
 - `agenda.reminder.manage` — platform
 - `briefing.daily.read` — platform
+- `anamnesis.form.read` — platform
+- `anamnesis.form.manage` — platform
+- `anamnesis.response.read` — platform
+- `anamnesis.response.write` — platform
+- `anamnesis.response.correct` — platform
 - `messaging.conversation.read` — platform
 - `messaging.conversation.reply` — platform
 - `messaging.conversation.assign` — platform

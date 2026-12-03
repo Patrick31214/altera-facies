@@ -1,10 +1,12 @@
 'use client';
 
-import { Avatar, Button, EmptyState, Icon, Pill, PillTabs, SearchField, Skeleton, Title, cx } from '@af/ui';
+import { Avatar, Button, EmptyState, Icon, Pill, PillTabs, SearchField, Skeleton, Title, TopBar, cx } from '@af/ui';
 import { GearSix, Plus } from '@af/ui/icons';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { ClinicTopActions } from '@/components/shell/ClinicShell';
+import { NotificationBell } from '@/features/platform/NotificationBell';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
 import { useChannel } from '@/lib/realtime';
@@ -114,6 +116,7 @@ export function InboxShell({ children }: { children: ReactNode }) {
   if (!selection.clinicId) {
     return (
       <div className="page">
+        <TopBar title={t('messaging.title')} actions={<ClinicTopActions />} />
         <EmptyState
           size="roomy"
           title={t('messaging.pickUnit.title')}
@@ -151,6 +154,7 @@ export function InboxShell({ children }: { children: ReactNode }) {
                 <Icon icon={Plus} />
               </Link>
             )}
+            <NotificationBell />
           </div>
         </header>
         <PillTabs

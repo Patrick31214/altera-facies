@@ -82,6 +82,6 @@ test('shows a country’s formats: tax IDs, phone, address and time zones', asyn
   await page.goto('/founder/paises/pt?aba=formatos');
   const sheet = page.getByRole('dialog').filter({ hasText: 'Portugal' });
   await expect(sheet.getByText('NIF', { exact: true })).toBeVisible();
-  await expect(sheet.getByText('+351')).toBeVisible();
+  await expect(sheet.getByText('+351', { exact: true })).toBeVisible();
   await expect(sheet.getByText('Europe/Lisbon', { exact: false })).toBeVisible();
 });
