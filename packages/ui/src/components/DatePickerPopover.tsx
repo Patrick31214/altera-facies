@@ -1,20 +1,23 @@
 'use client';
 
 import * as Popover from '@radix-ui/react-popover';
-import { useRef, type ReactNode, type RefObject } from 'react';
+import { useRef, type RefObject } from 'react';
+import type { IsoDate } from '../lib/date';
+import { Calendar, type CalendarProps } from './Calendar';
 
-export interface DatePickerPopoverProps {
+export interface DatePickerPopoverProps extends Pick<CalendarProps, 'min' | 'max' | 'isDateDisabled'> {
   anchorRef: RefObject<HTMLDivElement | null>;
   /** The calendar button: pressing it while open closes the popover (it is not "outside"). */
   buttonRef: RefObject<HTMLButtonElement | null>;
   theme: string | undefined;
   label: string;
   onClose: () => void;
-  children: ReactNode;
+  value: IsoDate | null;
+  onSelect: (value: IsoDate) => void;
 }
 
 /** The calendar popover of DatePicker, positioned on the date field (loaded on demand). */
-export default function DatePickerPopover({ anchorRef, buttonRef, theme, label, onClose, children }: DatePickerPopoverProps) {
+export default function DatePickerPopover({ anchorRef, buttonRef, theme, label, onClose, ...calendar }: DatePickerPopoverProps) {
   const contentRef = useRef<HTMLDivElement | null>(null);
   return (
     <Popover.Root open onOpenChange={(next) => !next && onClose()}>
@@ -42,7 +45,7 @@ export default function DatePickerPopover({ anchorRef, buttonRef, theme, label, 
             if (buttonRef.current?.contains(event.target as Node)) event.preventDefault();
           }}
         >
-          {children}
+          <Calendar {...calendar} />
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>

@@ -6,7 +6,8 @@ import { useState } from 'react';
 import { RouteSheet } from '@/components/overlay/RouteOverlay';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
-import { ActionError, ReasonModal, useFmt, WithOverlay } from '../shared';
+import { ActionError, useFmt, WithOverlay } from '../shared';
+import { ReasonModal } from '../ReasonModal';
 import { PACK_STATUS_TONE, packKindKey, packStatusKey } from './Face3dView';
 import type { FacePack } from './types';
 

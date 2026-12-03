@@ -7,7 +7,9 @@ import { RouteSheet } from '@/components/overlay/RouteOverlay';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
 import { endOfDayIso, isoToDate, startOfDayIso } from '../format';
-import { ActionError, ReasonModal, WithOverlay, fieldError, useBenefit, useFmt } from '../shared';
+import { ActionError, WithOverlay, fieldError, useFmt } from '../shared';
+import { useBenefit } from '../PlanStatusPill';
+import { ReasonModal } from '../ReasonModal';
 import type { Plan, PromoCode } from '../types';
 
 interface CodeDraft {

@@ -8,13 +8,15 @@ import {
   type PlannedPointView,
   type StudioHead,
 } from '@/features/face3d/model';
-import {
-  FaceStudio,
-  STUDIO_TABS,
-  type FaceStudioProps,
-  type PointFormValues,
-  type StudioTab,
-} from '@/features/face3d/studio';
+import { STUDIO_TABS, type FaceStudioProps, type PointFormValues, type StudioTab } from '@/features/face3d/studio/types';
+import dynamic from 'next/dynamic';
+import { EngineLoading } from '@/components/EngineLoading';
+
+// Client-only engine (WebGL): loaded after the page is interactive (first-load budget).
+const FaceStudio = dynamic(() => import('@/features/face3d/studio/FaceStudio').then((m) => m.FaceStudio), {
+  ssr: false,
+  loading: () => <EngineLoading height="100%" />,
+});
 import { useUrlParam } from '@/features/face3d/studio/urlState';
 
 /** DEVELOPMENT SEED of the Studio preview (in memory only, never product data). */

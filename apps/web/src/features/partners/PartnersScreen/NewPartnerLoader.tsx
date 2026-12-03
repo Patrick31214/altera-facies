@@ -1,4 +1,4 @@
-import { NewPartnerOverlay } from '../PartnerOverlays';
+import { NewPartnerOverlay } from '../NewPartnerOverlay';
 import type { PartnerKind } from '../shared';
 import { activeRules } from './shared';
 

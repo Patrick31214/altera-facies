@@ -9,7 +9,9 @@ import { useState } from 'react';
 import { FounderTopActions } from '@/components/shell/FounderShell';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
-import { ActionError, ReasonModal, useBenefit, useFmt, usePaged } from '../shared';
+import { ActionError, useFmt, usePaged } from '../shared';
+import { useBenefit } from '../PlanStatusPill';
+import { ReasonModal } from '../ReasonModal';
 import type { Plan, PromoCode, PromoCodePage, PromoLink, RedemptionPage } from '../types';
 import '../founder.css';
 

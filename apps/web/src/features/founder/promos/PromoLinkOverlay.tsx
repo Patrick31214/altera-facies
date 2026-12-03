@@ -5,7 +5,8 @@ import { useState } from 'react';
 import { RouteModal } from '@/components/overlay/RouteOverlay';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
-import { ActionError, CopyField, WithOverlay, fieldError } from '../shared';
+import { ActionError, WithOverlay, fieldError } from '../shared';
+import { CopyField } from '../CopyField';
 import type { Plan, PromoCode, PromoLink } from '../types';
 
 const TAG = /^[\w.\-:@ ]*$/;

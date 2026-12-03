@@ -6,7 +6,8 @@ import { useState } from 'react';
 import { RouteSheet } from '@/components/overlay/RouteOverlay';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
-import { ActionError, CopyField, WithOverlay, fieldError } from '../shared';
+import { ActionError, WithOverlay, fieldError } from '../shared';
+import { CopyField } from '../CopyField';
 import { useCountryDetail, useCountryList } from '../../network/useCountries';
 
 interface Unit {

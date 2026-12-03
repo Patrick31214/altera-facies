@@ -1,10 +1,11 @@
 'use client';
 
+import dynamic from 'next/dynamic';
+import { EngineLoading } from '@/components/EngineLoading';
 import { Button, EstimatedBadge, Icon, ProgressBar } from '@af/ui';
 import { ArrowRight, Cube, ShieldCheck, X } from '@af/ui/icons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  FaceCapture,
   type CaptureProgress,
   type CaptureView,
   type CapturedPhoto,
@@ -19,6 +20,12 @@ import { gateFromChecks, photosReady, reconstructionPhotos, VIEW_PHOTO } from '.
 import { reconstructionActive, stageKey } from './studioData';
 import { useFace3dEvents } from './useFace3dEvents';
 import './pages.css';
+
+// Client-only engine (camera, WebGL): loaded after the page is interactive (first-load budget).
+const FaceCapture = dynamic(() => import('@/features/face-capture').then((m) => m.FaceCapture), {
+  ssr: false,
+  loading: () => <EngineLoading height="100%" />,
+});
 
 export interface PhotosFlowProps {
   /** reconstruction: "3D estimado" from 1–3 photos; standardized: the clinical set with optional expressions. */

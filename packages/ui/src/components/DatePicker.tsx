@@ -14,11 +14,9 @@ import {
 } from '../lib/date';
 import { deferred, useDeferred } from '../lib/deferred';
 import { useTheme, useUiText } from '../provider/context';
-import { Calendar } from './Calendar';
 import { useField } from './field-context';
 import { Icon } from './Icon';
 
-export { Calendar, type CalendarProps } from './Calendar';
 
 // The popover (Radix + floating positioning) loads at the first hover, focus or press of the calendar
 // button; the typed field works without it.
@@ -171,21 +169,18 @@ export function DatePicker({
           theme={theme}
           label={t.date.calendar}
           onClose={() => setOpen(false)}
-        >
-          <Calendar
-            value={value}
-            min={min}
-            max={max}
-            isDateDisabled={isDateDisabled}
-            onSelect={(iso) => {
-              setDraft(null);
-              setError(null);
-              onValueChange(iso);
-              setOpen(false);
-              inputRef.current?.focus();
-            }}
-          />
-        </popover.default>
+          value={value}
+          min={min}
+          max={max}
+          isDateDisabled={isDateDisabled}
+          onSelect={(iso) => {
+            setDraft(null);
+            setError(null);
+            onValueChange(iso);
+            setOpen(false);
+            inputRef.current?.focus();
+          }}
+        />
       )}
       {error && (
         <p className="af-field__error" id={errorId} role="alert">

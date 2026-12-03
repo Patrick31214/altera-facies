@@ -30,7 +30,8 @@ import { downloadText } from '@/features/auth/useCopy';
 import type { MessageKey } from '@/i18n';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
-import { ActionError, ReasonModal, fieldError, useFmt, usePaged } from '../founder/shared';
+import { ActionError, fieldError, useFmt, usePaged } from '../founder/shared';
+import { ReasonModal } from '../founder/ReasonModal';
 import type {
   SiteAnalytics,
   SiteContent,

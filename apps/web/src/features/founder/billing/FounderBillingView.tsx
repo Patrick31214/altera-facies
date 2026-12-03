@@ -11,7 +11,8 @@ import { useApp } from '@/lib/app-context';
 import { INVOICE_STATUS } from '../../billing/status';
 import type { DunningRule, DunningRules, FounderInvoice, FounderInvoicePage, InvoiceDetail, PaymentEventPage, PaymentsOverview } from '../../billing/types';
 import { InvoiceOverlay } from '../../billing/BillingOverlays';
-import { ActionError, ReasonModal, WithOverlay, useFmt, usePaged } from '../shared';
+import { ActionError, WithOverlay, useFmt, usePaged } from '../shared';
+import { ReasonModal } from '../ReasonModal';
 import '../founder.css';
 import '../../billing/billing.css';
 

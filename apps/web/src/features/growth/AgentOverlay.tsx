@@ -6,7 +6,8 @@ import { useState } from 'react';
 import { RouteSheet } from '@/components/overlay/RouteOverlay';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
-import { ActionError, ReasonModal, WithOverlay, fieldError, useFmt } from '../founder/shared';
+import { ActionError, WithOverlay, fieldError, useFmt } from '../founder/shared';
+import { ReasonModal } from '../founder/ReasonModal';
 import type { Agent, Hierarchy, Performance } from '../founder/types';
 import './growth.css';
 

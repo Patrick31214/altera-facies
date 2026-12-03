@@ -1,5 +1,7 @@
 'use client';
 
+import dynamic from 'next/dynamic';
+import { EngineLoading } from '@/components/EngineLoading';
 import { useToast } from '@af/ui';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -7,14 +9,13 @@ import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
 import type { FaceSourceId, PlannedPointView, SurfaceAnchor } from '../model';
 import {
-  FaceStudio,
   STUDIO_TABS,
   type PointFormValues,
   type StudioEvolution,
   type StudioHistoryEntry,
   type StudioSafetyItem,
   type StudioTab,
-} from '../studio';
+} from '../studio/types';
 import { useUrlParam } from '../studio/urlState';
 import type { ApiEvolution, ApiPatientReconstruction, ApiPlannedPoint, ApiPlannedPointInput, ApiStudioHead, ApiStudioSession } from './apiTypes';
 import { depthChoices, muscleChoices, productChoices, techniqueChoices, treatmentRegionChoices, treatmentRegionLabel } from './choices';
@@ -38,6 +39,12 @@ import {
 import { suggestTreatmentRegion } from './treatmentRegions';
 import { useFace3dEvents } from './useFace3dEvents';
 import './pages.css';
+
+// Client-only engine (camera, WebGL): loaded after the page is interactive (first-load budget).
+const FaceStudio = dynamic(() => import('../studio/FaceStudio').then((m) => m.FaceStudio), {
+  ssr: false,
+  loading: () => <EngineLoading height="100%" />,
+});
 
 export interface PatientStudioProps {
   readonly patientId: string;

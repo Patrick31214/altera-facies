@@ -8,7 +8,9 @@ import { useState } from 'react';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
 import { windowState } from '../format';
-import { ActionError, CopyField, useBenefit, useFmt } from '../shared';
+import { ActionError, useFmt } from '../shared';
+import { useBenefit } from '../PlanStatusPill';
+import { CopyField } from '../CopyField';
 import type { Plan, PromoCode, PromoLink } from '../types';
 import { plansHref } from './PlanEditor';
 

@@ -7,7 +7,8 @@ import { RouteSheet } from '@/components/overlay/RouteOverlay';
 import type { MessageKey } from '@/i18n';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
-import { ActionError, ReasonModal, WithOverlay, fieldError } from '../../founder/shared';
+import { ActionError, WithOverlay, fieldError } from '../../founder/shared';
+import { ReasonModal } from '../../founder/ReasonModal';
 import { PRIORITIES, type DeskOverview, type Priority, type SupportSettings } from '../types';
 import '../support.css';
 

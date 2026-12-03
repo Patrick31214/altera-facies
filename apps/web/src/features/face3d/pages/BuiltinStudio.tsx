@@ -1,11 +1,13 @@
 'use client';
 
+import dynamic from 'next/dynamic';
+import { EngineLoading } from '@/components/EngineLoading';
 import { Button, GlassPanel, Icon, Sheet } from '@af/ui';
 import { MagnifyingGlass } from '@af/ui/icons';
 import { useMemo } from 'react';
 import { useApp } from '@/lib/app-context';
 import type { FaceSourceId } from '../model';
-import { FaceStudio, STUDIO_TABS, type StudioSource, type StudioTab } from '../studio';
+import { STUDIO_TABS, type StudioSource, type StudioTab } from '../studio/types';
 import { useUrlParam } from '../studio/urlState';
 import { ActionError } from './ActionError';
 import { muscleChoices } from './choices';
@@ -13,6 +15,12 @@ import { PatientSearch } from './PatientSearch';
 import { activeSourceOf, headOf } from './studioData';
 import type { ApiBuiltinList } from './apiTypes';
 import './pages.css';
+
+// Client-only engine (camera, WebGL): loaded after the page is interactive (first-load budget).
+const FaceStudio = dynamic(() => import('../studio/FaceStudio').then((m) => m.FaceStudio), {
+  ssr: false,
+  loading: () => <EngineLoading height="100%" />,
+});
 
 export interface BuiltinStudioProps {
   /** null: the person may not use the reference models (or the plan does not include the Studio). */

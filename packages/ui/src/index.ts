@@ -122,7 +122,8 @@ export {
   type SegmentedOption,
 } from './components/SegmentedControl';
 export { Select, type SelectProps, type SelectOption, type SelectGroup } from './components/Select';
-export { DatePicker, Calendar, type DatePickerProps, type CalendarProps } from './components/DatePicker';
+export { DatePicker, type DatePickerProps } from './components/DatePicker';
+export { Calendar, type CalendarProps } from './components/Calendar';
 export { Slider, type SliderProps } from './components/Slider';
 export { SearchField, type SearchFieldProps } from './components/SearchField';
 

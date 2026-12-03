@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { load, serverApi } from '@/lib/api/server';
-import { RulesOverlay } from '../PartnerOverlays';
+import { RulesOverlay } from '../RulesOverlay';
 import type { PartnerKind } from '../shared';
 import { activeRules } from './shared';
 

@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { load, serverApi } from '@/lib/api/server';
-import { PayoutOverlay } from '../PartnerOverlays';
+import { PayoutOverlay } from '../PayoutOverlay';
 import { UUID } from './shared';
 
 export async function PayoutLoader({ mode, payoutId }: { mode: 'intercepted' | 'page'; payoutId: string }) {

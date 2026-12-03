@@ -1,9 +1,11 @@
 'use client';
 
+import dynamic from 'next/dynamic';
+import { EngineLoading } from '@/components/EngineLoading';
+import type { ArMirrorPlan, ArMirrorRecordingMeta } from '@/features/ar-mirror';
 import { Button, GlassPanel, Icon, Modal, ProgressBar, useToast } from '@af/ui';
 import { ArrowCounterClockwise, CaretLeft } from '@af/ui/icons';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArMirror, type ArMirrorPlan, type ArMirrorRecordingMeta } from '@/features/ar-mirror';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
 import { apiUploadTransport, uploadBlob, type UploadSession } from '../upload';
@@ -13,6 +15,12 @@ import { treatmentRegionLabel } from './choices';
 import { hasValidConsent, recordConsents, type ConsentRow } from './consents';
 import { mirrorLayers, pointView } from './studioData';
 import './pages.css';
+
+// The ArMirror engine is client-only (camera, WebGL) and loads after the page is interactive (first-load budget).
+const ArMirror = dynamic(() => import('@/features/ar-mirror').then((m) => m.ArMirror), {
+  ssr: false,
+  loading: () => <EngineLoading height="100%" />,
+});
 
 export interface MirrorPageProps {
   readonly packs: readonly ApiLayerPack[];
