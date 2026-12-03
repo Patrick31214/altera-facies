@@ -292,6 +292,27 @@ export const listArchivedProducts = defineAction({
   },
 });
 
+export const getProduct = defineAction({
+  auth: 'session',
+  tenant: 'organization',
+  tags: TAGS,
+  id: 'stock.products.get',
+  method: 'GET',
+  path: '/products/{productId}',
+  summary: S('Produto do catálogo (também arquivado)', 'Catalog product (archived ones too)', 'Producto del catálogo (también archivado)'),
+  permission: 'stock.product.read',
+  scope: unitScope,
+  audit: 'none',
+  ai: 'read',
+  input: z.object({ productId: zId() }),
+  output: zProduct.extend({ archived: z.boolean(), archivedReason: z.string().nullable() }),
+  handler: async (ctx, input) => {
+    const [p] = await ctx.tx.select().from(products).where(and(eq(products.id, input.productId), eq(products.organizationId, orgOf(ctx))));
+    if (!p) throw new AppError('not_found', { details: { resource: 'product' } });
+    return { ...productOut(p), archived: p.deletedAt !== null, archivedReason: p.deletionReason };
+  },
+});
+
 export const archiveProduct = defineAction({
   auth: 'session',
   tenant: 'organization',
@@ -346,4 +367,4 @@ export const restoreProduct = defineAction({
   },
 });
 
-export const ruleActions = [listRules, setRule, removeRule, restoreRule, getSettings, updateSettings, listArchivedProducts, archiveProduct, restoreProduct];
+export const ruleActions = [listRules, setRule, removeRule, restoreRule, getSettings, updateSettings, listArchivedProducts, getProduct, archiveProduct, restoreProduct];

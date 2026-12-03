@@ -9732,6 +9732,30 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/products/{productId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Produto do catálogo (também arquivado)
+     * @description Catalog product (archived ones too)
+     */
+    get: operations['stockProductsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Editar produto
+     * @description Edit a product
+     */
+    patch: operations['stockProductsUpdate'];
+    trace?: never;
+  };
   '/products/{productId}/restore': {
     parameters: {
       query?: never;
@@ -9750,26 +9774,6 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
-    trace?: never;
-  };
-  '/products/{productId}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /**
-     * Editar produto
-     * @description Edit a product
-     */
-    patch: operations['stockProductsUpdate'];
     trace?: never;
   };
   '/stock/rules': {
@@ -46174,7 +46178,51 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
-  stockProductsRestore: {
+  stockProductsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        productId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind:
+              'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'skinbooster' | 'anesthetic' | 'other';
+            name: string;
+            manufacturer: string | null;
+            registration: string | null;
+            /** @enum {string} */
+            stockUnit: 'U' | 'ml' | 'vial';
+            quantityPerPackage: number;
+            openedStabilityHours: number | null;
+            minStockPackages: number;
+            reorderPackages: number;
+            substances: string[];
+            active: boolean;
+            archived: boolean;
+            archivedReason: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockProductsUpdate: {
     parameters: {
       query?: never;
       header?: {
@@ -46188,7 +46236,16 @@ export interface operations {
     };
     requestBody: {
       content: {
-        'application/json': Record<string, never>;
+        'application/json': {
+          name?: string;
+          manufacturer?: string | null;
+          registration?: string | null;
+          openedStabilityHours?: number | null;
+          minStockPackages?: number;
+          reorderPackages?: number;
+          substances?: string[];
+          active?: boolean;
+        };
       };
     };
     responses: {
@@ -46221,7 +46278,7 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
-  stockProductsUpdate: {
+  stockProductsRestore: {
     parameters: {
       query?: never;
       header?: {
@@ -46235,16 +46292,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        'application/json': {
-          name?: string;
-          manufacturer?: string | null;
-          registration?: string | null;
-          openedStabilityHours?: number | null;
-          minStockPackages?: number;
-          reorderPackages?: number;
-          substances?: string[];
-          active?: boolean;
-        };
+        'application/json': Record<string, never>;
       };
     };
     responses: {

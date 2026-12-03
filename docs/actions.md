@@ -696,6 +696,7 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `stock.products.archived` | `GET /v1/products/archived` | `stock.product.read` | session | organization |  | read | none |  | Produtos arquivados |
 | `stock.products.create` | `POST /v1/products` | `stock.product.manage` | session | organization |  | propose | mutation |  | Cadastrar produto |
 | `stock.products.forecast` | `GET /v1/stock/products/{productId}/forecast` | `stock.lot.read` | session | clinic |  | read | none |  | Consumo e previsão de estoque de um produto |
+| `stock.products.get` | `GET /v1/products/{productId}` | `stock.product.read` | session | organization |  | read | none |  | Produto do catálogo (também arquivado) |
 | `stock.products.list` | `GET /v1/products` | `stock.product.read` | session | organization |  | read | none |  | Produtos |
 | `stock.products.restore` | `POST /v1/products/{productId}/restore` | `stock.product.archive` | session | organization | yes | propose | mutation |  | Restaurar produto |
 | `stock.products.update` | `PATCH /v1/products/{productId}` | `stock.product.manage` | session | organization |  | propose | mutation |  | Editar produto |

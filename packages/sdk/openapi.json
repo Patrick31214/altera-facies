@@ -145374,11 +145374,11 @@
         "x-audit": "none"
       }
     },
-    "/products/{productId}/restore": {
-      "post": {
-        "operationId": "stockProductsRestore",
-        "summary": "Restaurar produto",
-        "description": "Restore a product",
+    "/products/{productId}": {
+      "get": {
+        "operationId": "stockProductsGet",
+        "summary": "Produto do catálogo (também arquivado)",
+        "description": "Catalog product (archived ones too)",
         "tags": [
           "stock",
           "purchasing"
@@ -145396,22 +145396,8 @@
           },
           {
             "$ref": "#/components/parameters/OrgId"
-          },
-          {
-            "$ref": "#/components/parameters/IdempotencyKey"
           }
         ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {}
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "OK",
@@ -145493,6 +145479,15 @@
                     },
                     "active": {
                       "type": "boolean"
+                    },
+                    "archived": {
+                      "type": "boolean"
+                    },
+                    "archivedReason": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -145507,7 +145502,9 @@
                     "minStockPackages",
                     "reorderPackages",
                     "substances",
-                    "active"
+                    "active",
+                    "archived",
+                    "archivedReason"
                   ],
                   "additionalProperties": false
                 }
@@ -145528,15 +145525,13 @@
             "deviceId": []
           }
         ],
-        "x-action-id": "stock.products.restore",
-        "x-permission": "stock.product.archive",
-        "x-step-up": true,
-        "x-ai-policy": "propose",
+        "x-action-id": "stock.products.get",
+        "x-permission": "stock.product.read",
+        "x-step-up": false,
+        "x-ai-policy": "read",
         "x-spend-meter": null,
-        "x-audit": "mutation"
-      }
-    },
-    "/products/{productId}": {
+        "x-audit": "none"
+      },
       "patch": {
         "operationId": "stockProductsUpdate",
         "summary": "Editar produto",
@@ -145753,6 +145748,168 @@
         "x-action-id": "stock.products.update",
         "x-permission": "stock.product.manage",
         "x-step-up": false,
+        "x-ai-policy": "propose",
+        "x-spend-meter": null,
+        "x-audit": "mutation"
+      }
+    },
+    "/products/{productId}/restore": {
+      "post": {
+        "operationId": "stockProductsRestore",
+        "summary": "Restaurar produto",
+        "description": "Restore a product",
+        "tags": [
+          "stock",
+          "purchasing"
+        ],
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/OrgId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "toxin",
+                        "filler",
+                        "biostimulator",
+                        "hyaluronidase",
+                        "skinbooster",
+                        "anesthetic",
+                        "other"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "manufacturer": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "registration": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "stockUnit": {
+                      "type": "string",
+                      "enum": [
+                        "U",
+                        "ml",
+                        "vial"
+                      ]
+                    },
+                    "quantityPerPackage": {
+                      "type": "number"
+                    },
+                    "openedStabilityHours": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "minStockPackages": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "reorderPackages": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "substances": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "active": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "name",
+                    "manufacturer",
+                    "registration",
+                    "stockUnit",
+                    "quantityPerPackage",
+                    "openedStabilityHours",
+                    "minStockPackages",
+                    "reorderPackages",
+                    "substances",
+                    "active"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          },
+          {
+            "bearerToken": [],
+            "deviceId": []
+          }
+        ],
+        "x-action-id": "stock.products.restore",
+        "x-permission": "stock.product.archive",
+        "x-step-up": true,
         "x-ai-policy": "propose",
         "x-spend-meter": null,
         "x-audit": "mutation"

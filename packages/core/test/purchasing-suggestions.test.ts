@@ -269,10 +269,13 @@ describe('archiving products', () => {
     await call(h, 'stock.products.archive', { productId: other.id, reason: 'Não usamos mais' }, as(c.owner));
     const archived = await call<{ items: { id: string }[] }>(h, 'stock.products.archived', {}, as(c.owner));
     expect(archived.items.map((p) => p.id)).toEqual([other.id]);
+    // The product itself stays readable (with the reason) so it can be restored from its sheet.
+    expect(await call(h, 'stock.products.get', { productId: other.id }, as(manager))).toMatchObject({ id: other.id, archived: true, archivedReason: 'Não usamos mais', active: false });
     const overview = await call<{ items: { id: string }[] }>(h, 'stock.overview', {}, as(c.owner));
     expect(overview.items.some((p) => p.id === other.id)).toBe(false);
     await call(h, 'stock.products.restore', { productId: other.id }, as(c.owner));
     expect((await call<{ items: unknown[] }>(h, 'stock.products.archived', {}, as(c.owner))).items).toHaveLength(0);
+    expect(await call(h, 'stock.products.get', { productId: other.id }, as(c.owner))).toMatchObject({ archived: false, archivedReason: null, active: true });
     const [row] = await sys<{ deleted_at: string | null; deletion_reason: string | null }>(sql`select deleted_at, deletion_reason from products where id = ${other.id}`);
     expect(row!.deleted_at).toBeNull();
     expect(await auditCount(h, { action: 'stock.products.archive', outcome: 'success' })).toBe(1);
