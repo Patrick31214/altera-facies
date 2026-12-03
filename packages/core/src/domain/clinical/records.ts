@@ -359,7 +359,7 @@ export const listPatientRecords = defineAction({
   scope: ownScope,
   audit: 'read',
   ai: 'read',
-  input: z.object({ patientId: zId(), ...zPageInput }),
+  input: z.object({ patientId: zId(), ...zPageInput, /** Only the records of one session (the session screen). */ sessionId: zId().optional() }),
   output: z.object({ items: z.array(zRecord), nextCursor: z.string().nullable() }),
   handler: async (ctx, input) => {
     const actor = requireActor(ctx);
@@ -376,6 +376,7 @@ export const listPatientRecords = defineAction({
         and(
           eq(clinicalRecords.patientId, p.id),
           isNull(clinicalRecords.deletedAt),
+          input.sessionId ? eq(clinicalRecords.sessionId, input.sessionId) : undefined,
           // Records travel with the patient across units of the organization; own-only readers see their own.
           orgWide || clinicWide ? undefined : eq(clinicalRecords.professionalId, actor.userId),
           cursor ? sql`(${clinicalRecords.createdAt}, ${clinicalRecords.id}) < (${cursor[0]}::timestamptz, ${cursor[1]}::uuid)` : undefined,

@@ -1,6 +1,6 @@
-import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { encodeCursor, newId, patientConsents, patients, procedures, treatmentSessions, users } from '@af/db';
+import { clinicalRecords, encodeCursor, newId, patientConsents, patients, procedures, products, recordApplications, stockLocations, stockLots, treatmentSessions, users } from '@af/db';
 import { defineAction } from '../../actions/define';
 import type { ActionContext } from '../../actions/types';
 import { AppError } from '../../errors';
@@ -9,7 +9,7 @@ import { S, iso, isoOrNull, pageLimit, readCursor, requireActor, zId, zIso, zPag
 import { openJson, sealJson } from './crypto';
 import { consentOut, patientDisplayName } from './patients';
 import { canOn, clinicOf, loadPatient, orgOf, ownScope, requireOn } from './shared';
-import { clinicTimeZone } from './stock';
+import { clinicTimeZone, expiryInstant, localDate } from './stock';
 import { dayRange } from '../agenda/time';
 
 /**
@@ -342,6 +342,97 @@ export const setSessionStatus = defineAction({
   },
 });
 
-export const sessionActions = [listClinicSessions, getSession, listPatientSessions, createSession, updateSessionChecklist, setSessionStatus];
+const zSafetyLot = z.object({
+  id: zId(),
+  code: z.string(),
+  productName: z.string(),
+  remaining: z.object({ value: z.number(), unit: z.enum(['U', 'ml', 'vial']) }),
+  expiresOn: z.string(),
+  expiresAt: zIso(),
+  expiringSoon: z.boolean(),
+  location: z.string().nullable(),
+});
+
+/**
+ * Safety of a session (screen 2, "Segurança desta sessão"): whether it involves a filler (by its
+ * procedure or by what the record applies) and the hyaluronidase on hand at the session's unit — lot,
+ * quantity and expiry of every usable lot, FEFO order. It is a safety element: anyone who can read the
+ * session sees it, even without access to the stock module.
+ */
+export const getSessionSafety = defineAction({
+  auth: 'session',
+  tenant: 'organization',
+  id: 'sessions.safety',
+  method: 'GET',
+  path: '/sessions/{sessionId}/safety',
+  summary: S('Segurança da sessão (hialuronidase disponível)', 'Session safety (hyaluronidase on hand)', 'Seguridad de la sesión (hialuronidasa disponible)'),
+  tags: TAGS,
+  permission: 'clinical.session.read',
+  scope: ownScope,
+  audit: 'none',
+  ai: 'read',
+  input: z.object({ sessionId: zId() }),
+  output: z.object({
+    sessionId: zId(),
+    clinicId: zId(),
+    filler: z.boolean(),
+    hyaluronidase: z.object({ available: z.boolean(), lots: z.array(zSafetyLot), totals: z.array(z.object({ value: z.number(), unit: z.enum(['U', 'ml', 'vial']) })) }),
+  }),
+  handler: async (ctx, input) => {
+    const s = await loadSession(ctx, input.sessionId);
+    requireOn(ctx, 'clinical.session.read', s.clinicId, s.professionalId);
+    const tz = await clinicTimeZone(ctx.tx, s.clinicId);
+    const now = ctx.services.now();
+    const today = localDate(now, tz);
+    const [proc, applied, lots] = await Promise.all([
+      s.procedureId ? ctx.tx.select({ category: procedures.category }).from(procedures).where(eq(procedures.id, s.procedureId)) : Promise.resolve([]),
+      ctx.tx
+        .select({ n: sql<number>`count(*)::int` })
+        .from(recordApplications)
+        .innerJoin(clinicalRecords, eq(clinicalRecords.id, recordApplications.recordId))
+        .where(and(eq(clinicalRecords.sessionId, s.id), isNull(clinicalRecords.deletedAt), isNull(recordApplications.deletedAt), eq(recordApplications.productKind, 'filler'))),
+      ctx.tx
+        .select({ lot: stockLots, product: products, location: stockLocations.name })
+        .from(stockLots)
+        .innerJoin(products, eq(products.id, stockLots.productId))
+        .leftJoin(stockLocations, eq(stockLocations.id, stockLots.locationId))
+        .where(
+          and(
+            eq(stockLots.clinicId, s.clinicId),
+            isNull(stockLots.deletedAt),
+            eq(products.kind, 'hyaluronidase'),
+            eq(stockLots.status, 'active'),
+            gt(stockLots.quantityRemaining, '0'),
+            sql`${stockLots.expiresOn} >= ${today}::date`,
+          ),
+        )
+        .orderBy(asc(stockLots.expiresOn), asc(stockLots.id))
+        .limit(50),
+    ]);
+    const usable = lots
+      .map((r) => ({ r, expiresAt: expiryInstant(r.lot.expiresOn, tz) }))
+      .filter((x) => x.expiresAt > now)
+      .map(({ r, expiresAt }) => ({
+        id: r.lot.id,
+        code: r.lot.code,
+        productName: r.product.name,
+        remaining: { value: Math.round(Number(r.lot.quantityRemaining) * 1000) / 1000, unit: r.product.stockUnit },
+        expiresOn: r.lot.expiresOn,
+        expiresAt: iso(expiresAt),
+        expiringSoon: expiresAt.getTime() - now.getTime() <= 60 * 86_400_000,
+        location: r.location,
+      }));
+    const totals = new Map<'U' | 'ml' | 'vial', number>();
+    for (const l of usable) totals.set(l.remaining.unit, Math.round(((totals.get(l.remaining.unit) ?? 0) + l.remaining.value) * 1000) / 1000);
+    return {
+      sessionId: s.id,
+      clinicId: s.clinicId,
+      filler: proc[0]?.category === 'filler' || (applied[0]?.n ?? 0) > 0,
+      hyaluronidase: { available: usable.length > 0, lots: usable, totals: [...totals].map(([unit, value]) => ({ value, unit })) },
+    };
+  },
+});
+
+export const sessionActions = [listClinicSessions, getSession, listPatientSessions, createSession, updateSessionChecklist, setSessionStatus, getSessionSafety];
 
 export { canOn };

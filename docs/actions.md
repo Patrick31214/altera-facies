@@ -87,6 +87,7 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `sessions.checklist.update` | `PUT /v1/sessions/{sessionId}/checklist` | `clinical.session.manage` | session | organization |  | never | mutation |  | Atualizar o Checklist Clínico |
 | `sessions.create` | `POST /v1/sessions` | `clinical.session.manage` | session | clinic |  | propose | mutation |  | Abrir sessão de atendimento |
 | `sessions.get` | `GET /v1/sessions/{sessionId}` | `clinical.session.read` | session | organization |  | read | read |  | Sessão |
+| `sessions.safety` | `GET /v1/sessions/{sessionId}/safety` | `clinical.session.read` | session | organization |  | read | none |  | Segurança da sessão (hialuronidase disponível) |
 | `sessions.status` | `POST /v1/sessions/{sessionId}/status` | `clinical.session.manage` | session | organization |  | propose | mutation |  | Iniciar, concluir ou cancelar a sessão |
 
 ## ai
@@ -600,6 +601,8 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `patients.photos.compare` | `GET /v1/patients/{patientId}/photos/comparison` | `patients.photo.read` | session | organization |  | never | read |  | Comparação antes e depois |
 | `patients.photos.create` | `POST /v1/patients/{patientId}/photos` | `patients.photo.create` | session | organization |  | never | mutation |  | Registrar foto padronizada |
 | `patients.photos.list` | `GET /v1/patients/{patientId}/photos` | `patients.photo.read` | session | organization |  | never | read |  | Fotos do paciente |
+| `patients.photos.restore` | `POST /v1/patients/{patientId}/photos/{photoId}/restore` | `patients.photo.archive` | session | organization |  | never | mutation |  | Restaurar foto arquivada |
+| `photos.sessions.list` | `GET /v1/photos/sessions` | `patients.photo.read` | session | clinic |  | never | read |  | Sessões de fotos recentes da unidade |
 
 ## portal
 
@@ -642,6 +645,13 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `records.get` | `GET /v1/records/{recordId}` | `clinical.record.read` | session | organization |  | read | read |  | Prontuário |
 | `records.sign` | `POST /v1/records/{recordId}/sign` | `clinical.record.sign` | session | organization | yes | never | mutation |  | Assinar prontuário |
 | `records.update` | `PATCH /v1/records/{recordId}` | `clinical.record.write` | session | organization |  | propose | mutation |  | Editar rascunho de prontuário |
+
+## sessions
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `sessions.checklist_template.get` | `GET /v1/checklist-template` | `clinical.session.read` | session | clinic |  | read | none |  | Modelo do Checklist Clínico da unidade |
+| `sessions.checklist_template.update` | `PUT /v1/checklist-template` | `clinical.checklist.manage` | session | clinic |  | propose | mutation |  | Salvar o modelo do Checklist Clínico |
 
 ## spend
 

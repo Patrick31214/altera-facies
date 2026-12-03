@@ -5064,6 +5064,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/patients/{patientId}/photos/{photoId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar foto arquivada
+     * @description Restore an archived photo
+     */
+    post: operations['patientsPhotosRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/patients/{patientId}/restore': {
     parameters: {
       query?: never;
@@ -5364,6 +5384,26 @@ export interface paths {
      * @description Payouts received by the clinic
      */
     get: operations['paymentsPayoutList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/photos/sessions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Sessões de fotos recentes da unidade
+     * @description Recent photo sessions of the unit
+     */
+    get: operations['photosSessionsList'];
     put?: never;
     post?: never;
     delete?: never;
@@ -8880,6 +8920,30 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/checklist-template': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Modelo do Checklist Clínico da unidade
+     * @description The unit’s Clinical Checklist template
+     */
+    get: operations['sessionsChecklistTemplateGet'];
+    /**
+     * Salvar o modelo do Checklist Clínico
+     * @description Save the Clinical Checklist template
+     */
+    put: operations['sessionsChecklistTemplateUpdate'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/sessions/{sessionId}/checklist': {
     parameters: {
       query?: never;
@@ -8932,6 +8996,26 @@ export interface paths {
      * @description Session
      */
     get: operations['sessionsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/sessions/{sessionId}/safety': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Segurança da sessão (hialuronidase disponível)
+     * @description Session safety (hyaluronidase on hand)
+     */
+    get: operations['sessionsSafety'];
     put?: never;
     post?: never;
     delete?: never;
@@ -27571,6 +27655,8 @@ export interface operations {
                 thumbnailUrl: string | null;
                 width: number | null;
                 height: number | null;
+                archivedAt: string | null;
+                archiveReason: string | null;
               } | null;
               after: {
                 /** Format: uuid */
@@ -27608,6 +27694,8 @@ export interface operations {
                 thumbnailUrl: string | null;
                 width: number | null;
                 height: number | null;
+                archivedAt: string | null;
+                archiveReason: string | null;
               } | null;
             }[];
           };
@@ -27626,6 +27714,7 @@ export interface operations {
         angle?:
           'front' | 'left_45' | 'right_45' | 'left_profile' | 'right_profile' | 'top' | 'bottom' | 'other';
         includeProcessing?: boolean;
+        archived?: 'true' | 'false';
       };
       header?: {
         'X-Org-Id'?: components['parameters']['OrgId'];
@@ -27680,6 +27769,8 @@ export interface operations {
               thumbnailUrl: string | null;
               width: number | null;
               height: number | null;
+              archivedAt: string | null;
+              archiveReason: string | null;
             }[];
             nextCursor: string | null;
           };
@@ -27768,6 +27859,70 @@ export interface operations {
             thumbnailUrl: string | null;
             width: number | null;
             height: number | null;
+            archivedAt: string | null;
+            archiveReason: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  patientsPhotosRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+        photoId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            sessionId: string | null;
+            /** Format: date-time */
+            takenAt: string;
+            /** @enum {string} */
+            angle:
+              | 'front'
+              | 'left_45'
+              | 'right_45'
+              | 'left_profile'
+              | 'right_profile'
+              | 'top'
+              | 'bottom'
+              | 'other';
+            url: string;
+            /** Format: date-time */
+            urlExpiresAt: string;
+            /** @enum {string} */
+            expression:
+              'neutral' | 'smile' | 'frown' | 'raised_brows' | 'eyes_closed' | 'pucker' | 'squint' | 'other';
+            /** @enum {string} */
+            kind: 'standardized' | 'clinical' | 'incident' | 'document';
+            /** @enum {string} */
+            status: 'processing' | 'available' | 'quarantined' | 'rejected';
+            thumbnailUrl: string | null;
+            width: number | null;
+            height: number | null;
+            archivedAt: string | null;
+            archiveReason: string | null;
           };
         };
       };
@@ -28919,6 +29074,113 @@ export interface operations {
               createdAt: string;
             }[];
             nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  photosSessionsList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        from?: string;
+        to?: string;
+        kind?: 'standardized' | 'clinical' | 'incident' | 'document';
+        angle?:
+          'front' | 'left_45' | 'right_45' | 'left_profile' | 'right_profile' | 'top' | 'bottom' | 'other';
+        patientId?: string;
+        professionalId?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              key: string;
+              patient: {
+                /** Format: uuid */
+                id: string;
+                displayName: string;
+              };
+              session: {
+                /** Format: uuid */
+                id: string;
+                number: number;
+                status: string;
+                professionalId: string | null;
+              } | null;
+              day: string;
+              /** Format: date-time */
+              lastTakenAt: string;
+              count: number;
+              angles: (
+                | 'front'
+                | 'left_45'
+                | 'right_45'
+                | 'left_profile'
+                | 'right_profile'
+                | 'top'
+                | 'bottom'
+                | 'other'
+              )[];
+              kinds: ('standardized' | 'clinical' | 'incident' | 'document')[];
+              previews: {
+                /** Format: uuid */
+                id: string;
+                sessionId: string | null;
+                /** Format: date-time */
+                takenAt: string;
+                /** @enum {string} */
+                angle:
+                  | 'front'
+                  | 'left_45'
+                  | 'right_45'
+                  | 'left_profile'
+                  | 'right_profile'
+                  | 'top'
+                  | 'bottom'
+                  | 'other';
+                url: string;
+                /** Format: date-time */
+                urlExpiresAt: string;
+                /** @enum {string} */
+                expression:
+                  | 'neutral'
+                  | 'smile'
+                  | 'frown'
+                  | 'raised_brows'
+                  | 'eyes_closed'
+                  | 'pucker'
+                  | 'squint'
+                  | 'other';
+                /** @enum {string} */
+                kind: 'standardized' | 'clinical' | 'incident' | 'document';
+                /** @enum {string} */
+                status: 'processing' | 'available' | 'quarantined' | 'rejected';
+                thumbnailUrl: string | null;
+                width: number | null;
+                height: number | null;
+                archivedAt: string | null;
+                archiveReason: string | null;
+              }[];
+            }[];
+            nextCursor: string | null;
+            from: string;
+            to: string;
           };
         };
       };
@@ -39092,6 +39354,7 @@ export interface operations {
       query?: {
         limit?: number;
         cursor?: string;
+        sessionId?: string;
       };
       header?: {
         'X-Org-Id'?: components['parameters']['OrgId'];
@@ -41401,6 +41664,105 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  sessionsChecklistTemplateGet: {
+    parameters: {
+      query?: {
+        level?: 'effective' | 'clinic' | 'organization';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            source: 'clinic' | 'organization' | 'builtin';
+            id: string | null;
+            version: number;
+            items: {
+              key: string;
+              /** @enum {string} */
+              phase: 'before' | 'during' | 'after';
+              label: string | null;
+              required: boolean;
+              position: number;
+              builtin: boolean;
+            }[];
+            updatedAt: string | null;
+            updatedBy: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  sessionsChecklistTemplateUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          level: 'clinic' | 'organization';
+          items: {
+            key: string;
+            /** @enum {string} */
+            phase: 'before' | 'during' | 'after';
+            label?: string | null;
+            /** @default false */
+            required?: boolean;
+          }[];
+          version: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            source: 'clinic' | 'organization' | 'builtin';
+            id: string | null;
+            version: number;
+            items: {
+              key: string;
+              /** @enum {string} */
+              phase: 'before' | 'during' | 'after';
+              label: string | null;
+              required: boolean;
+              position: number;
+              builtin: boolean;
+            }[];
+            updatedAt: string | null;
+            updatedBy: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   sessionsChecklistUpdate: {
     parameters: {
       query?: never;
@@ -41597,6 +41959,61 @@ export interface operations {
             completedAt: string | null;
             checklist: {
               [key: string]: unknown;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  sessionsSafety: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        sessionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            sessionId: string;
+            /** Format: uuid */
+            clinicId: string;
+            filler: boolean;
+            hyaluronidase: {
+              available: boolean;
+              lots: {
+                /** Format: uuid */
+                id: string;
+                code: string;
+                productName: string;
+                remaining: {
+                  value: number;
+                  /** @enum {string} */
+                  unit: 'U' | 'ml' | 'vial';
+                };
+                expiresOn: string;
+                /** Format: date-time */
+                expiresAt: string;
+                expiringSoon: boolean;
+                location: string | null;
+              }[];
+              totals: {
+                value: number;
+                /** @enum {string} */
+                unit: 'U' | 'ml' | 'vial';
+              }[];
             };
           };
         };
