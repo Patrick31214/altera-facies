@@ -232,6 +232,19 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 | `anamnesis.response.write` | Preencher e concluir anamneses | platform, organization, unit (clinic), own records |  |  |
 | `anamnesis.response.correct` | Corrigir anamneses concluídas (fica registrado) | platform, organization, unit (clinic), own records | yes |  |
 
+## documents
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `documents.template.read` | Ver modelos de documentos | platform, organization, unit (clinic) |  |  |
+| `documents.template.manage` | Criar, editar, publicar e vincular modelos de documentos | platform, organization |  |  |
+| `documents.document.read` | Ver e baixar documentos dos pacientes | platform, organization, unit (clinic), own records |  |  |
+| `documents.document.issue` | Emitir documentos para pacientes | platform, organization, unit (clinic), own records |  |  |
+| `documents.document.archive` | Arquivar e restaurar documentos (fica registrado) | platform, organization, unit (clinic) |  |  |
+| `documents.signature.request` | Enviar documentos para o paciente assinar e cancelar pedidos | platform, organization, unit (clinic), own records |  |  |
+| `documents.signature.professional` | Assinar documentos como profissional (ICP-Brasil) | platform, organization, unit (clinic), own records | yes |  |
+| `documents.evidence.read` | Ver as evidências das assinaturas (IP, aparelho, horários) | platform, organization, unit (clinic), own records |  |  |
+
 ## messaging
 
 | Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
@@ -443,6 +456,14 @@ Acesso completo à organização e a todas as unidades.
 - `anamnesis.response.read` — organization
 - `anamnesis.response.write` — organization
 - `anamnesis.response.correct` — organization
+- `documents.template.read` — organization
+- `documents.template.manage` — organization
+- `documents.document.read` — organization
+- `documents.document.issue` — organization
+- `documents.document.archive` — organization
+- `documents.signature.request` — organization
+- `documents.signature.professional` — organization
+- `documents.evidence.read` — organization
 - `messaging.conversation.read` — organization
 - `messaging.conversation.reply` — organization
 - `messaging.conversation.assign` — organization
@@ -556,6 +577,12 @@ Equipe e permissões da própria unidade.
 - `anamnesis.response.read` — unit (clinic)
 - `anamnesis.response.write` — unit (clinic)
 - `anamnesis.response.correct` — unit (clinic)
+- `documents.template.read` — unit (clinic)
+- `documents.document.read` — unit (clinic)
+- `documents.document.issue` — unit (clinic)
+- `documents.document.archive` — unit (clinic)
+- `documents.signature.request` — unit (clinic)
+- `documents.evidence.read` — unit (clinic)
 - `messaging.conversation.read` — unit (clinic)
 - `messaging.conversation.reply` — unit (clinic)
 - `messaging.conversation.assign` — unit (clinic)
@@ -651,6 +678,12 @@ Dentistas, médicos, biomédicos e outros profissionais.
 - `anamnesis.response.read` — own records
 - `anamnesis.response.write` — own records
 - `anamnesis.response.correct` — own records
+- `documents.template.read` — unit (clinic)
+- `documents.document.read` — unit (clinic)
+- `documents.document.issue` — unit (clinic)
+- `documents.signature.request` — unit (clinic)
+- `documents.signature.professional` — own records
+- `documents.evidence.read` — own records
 - `messaging.conversation.read` — own records
 - `messaging.conversation.reply` — own records
 - `messaging.note.write` — own records
@@ -704,6 +737,10 @@ Atendimento, agenda e mensagens da unidade.
 - `agenda.waitlist.manage` — unit (clinic)
 - `briefing.daily.read` — unit (clinic)
 - `anamnesis.form.read` — unit (clinic)
+- `documents.template.read` — unit (clinic)
+- `documents.document.read` — unit (clinic)
+- `documents.document.issue` — unit (clinic)
+- `documents.signature.request` — unit (clinic)
 - `messaging.conversation.read` — unit (clinic)
 - `messaging.conversation.reply` — unit (clinic)
 - `messaging.conversation.assign` — unit (clinic)
@@ -835,6 +872,14 @@ Opera clínicas, planos e a equipe da plataforma.
 - `anamnesis.response.read` — platform
 - `anamnesis.response.write` — platform
 - `anamnesis.response.correct` — platform
+- `documents.template.read` — platform
+- `documents.template.manage` — platform
+- `documents.document.read` — platform
+- `documents.document.issue` — platform
+- `documents.document.archive` — platform
+- `documents.signature.request` — platform
+- `documents.signature.professional` — platform
+- `documents.evidence.read` — platform
 - `messaging.conversation.read` — platform
 - `messaging.conversation.reply` — platform
 - `messaging.conversation.assign` — platform

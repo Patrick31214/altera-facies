@@ -2804,6 +2804,558 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/documents/{documentId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar documento
+     * @description Archive a document
+     */
+    post: operations['documentsArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/documents/{documentId}/download': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Baixar o PDF do documento
+     * @description Download the document PDF
+     */
+    post: operations['documentsDownload'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/documents/{documentId}/evidence': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Evidências da assinatura
+     * @description Signature evidence
+     */
+    get: operations['documentsEvidence'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/documents/{documentId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Documento do paciente
+     * @description Patient document
+     */
+    get: operations['documentsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/documents/icp/complete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Concluir a assinatura ICP-Brasil (retorno do PSC)
+     * @description Complete the ICP-Brasil signature (PSC return)
+     */
+    post: operations['documentsIcpComplete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/documents/icp/providers': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Provedores de assinatura ICP-Brasil
+     * @description ICP-Brasil signature providers
+     */
+    get: operations['documentsIcpProviders'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/documents/icp/sessions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Assinar com certificado ICP-Brasil
+     * @description Sign with an ICP-Brasil certificate
+     */
+    post: operations['documentsIcpStart'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/documents': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Documentos do paciente
+     * @description Patient documents
+     */
+    get: operations['documentsList'];
+    put?: never;
+    /**
+     * Emitir documento para o paciente
+     * @description Issue a document for the patient
+     */
+    post: operations['documentsIssue'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/documents/options': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Opções para emitir um documento
+     * @description Options to issue a document
+     */
+    get: operations['documentsIssueOptions'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/documents/{documentId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar documento
+     * @description Restore a document
+     */
+    post: operations['documentsRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/documents/{documentId}/signing-requests/{requestId}/cancel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Cancelar pedido de assinatura
+     * @description Cancel a signing request
+     */
+    post: operations['documentsSigningCancel'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/documents/signing/{token}/read': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Ler o documento a assinar (link do paciente)
+     * @description Read the document to sign (patient link)
+     */
+    post: operations['documentsSigningRead'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/documents/{documentId}/signing-requests': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Enviar documento para o paciente assinar
+     * @description Send the document for the patient to sign
+     */
+    post: operations['documentsSigningSend'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/documents/signing/{token}/code': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Enviar o código de assinatura (link do paciente)
+     * @description Send the signing code (patient link)
+     */
+    post: operations['documentsSigningSendCode'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/documents/signing/{token}/sign': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Assinar o documento (link do paciente)
+     * @description Sign the document (patient link)
+     */
+    post: operations['documentsSigningSign'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/documents/signing/{token}/verify': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Confirmar o código de assinatura (link do paciente)
+     * @description Confirm the signing code (patient link)
+     */
+    post: operations['documentsSigningVerifyCode'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/documents/signing/{token}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Ver o pedido de assinatura (link do paciente)
+     * @description View a signing request (patient link)
+     */
+    get: operations['documentsSigningView'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/documents/templates/{templateId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar modelo de documento
+     * @description Archive a document template
+     */
+    post: operations['documentsTemplatesArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/documents/templates': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Modelos de documentos
+     * @description Document templates
+     */
+    get: operations['documentsTemplatesList'];
+    put?: never;
+    /**
+     * Criar modelo de documento
+     * @description Create a document template
+     */
+    post: operations['documentsTemplatesCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/documents/templates/{templateId}/draft/discard': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Descartar rascunho do modelo
+     * @description Discard the template draft
+     */
+    post: operations['documentsTemplatesDiscardDraft'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/documents/templates/{templateId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Modelo de documento
+     * @description Document template
+     */
+    get: operations['documentsTemplatesGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Alterar dados do modelo de documento
+     * @description Change the document template’s settings
+     */
+    patch: operations['documentsTemplatesUpdate'];
+    trace?: never;
+  };
+  '/documents/templates/install': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Instalar modelo de documento
+     * @description Install a document template
+     */
+    post: operations['documentsTemplatesInstall'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/documents/templates/{templateId}/procedures': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Vincular modelo aos procedimentos
+     * @description Link the template to procedures
+     */
+    put: operations['documentsTemplatesLinkProcedures'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/documents/templates/{templateId}/publish': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Publicar nova versão do modelo
+     * @description Publish the template’s new version
+     */
+    post: operations['documentsTemplatesPublish'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/documents/templates/{templateId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar modelo de documento
+     * @description Restore a document template
+     */
+    post: operations['documentsTemplatesRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/documents/templates/{templateId}/draft': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Salvar rascunho do modelo
+     * @description Save the template draft
+     */
+    put: operations['documentsTemplatesSaveDraft'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/documents/{documentId}/verification': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Verificar a integridade e as assinaturas
+     * @description Verify integrity and signatures
+     */
+    get: operations['documentsVerify'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/emergency/contacts/{contactId}/archive': {
     parameters: {
       query?: never;
@@ -10047,7 +10599,8 @@ export interface components {
           | 'face_pack_licence'
           | 'face_pack_state'
           | 'reconstruction_state'
-          | 'builtin_not_installed';
+          | 'builtin_not_installed'
+          | 'signature_not_configured';
         message: string;
         details: {
           [key: string]: unknown;
@@ -19141,6 +19694,7 @@ export interface operations {
               /** @enum {string} */
               method: 'attested' | 'signed' | 'portal';
               sessionId: string | null;
+              documentId: string | null;
             }[];
           };
         };
@@ -19194,6 +19748,7 @@ export interface operations {
             /** @enum {string} */
             method: 'attested' | 'signed' | 'portal';
             sessionId: string | null;
+            documentId: string | null;
           };
         };
       };
@@ -19239,6 +19794,7 @@ export interface operations {
             /** @enum {string} */
             method: 'attested' | 'signed' | 'portal';
             sessionId: string | null;
+            documentId: string | null;
           };
         };
       };
@@ -19496,6 +20052,2360 @@ export interface operations {
               amountCents: number;
               currency: string;
             } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        documentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsDownload: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        documentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /**
+           * @default current
+           * @enum {string}
+           */
+          revision?: 'current' | 'original';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+            fileName: string;
+            sha256: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsEvidence: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        documentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              requestId: string;
+              /** Format: date-time */
+              createdAt: string;
+              sha256: string;
+              data: {
+                [key: string]: unknown;
+              };
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        documentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            patientId: string;
+            title: string;
+            /** @enum {string} */
+            kind:
+              'consent' | 'image_use' | 'treatment' | 'post_care' | 'contract' | 'other' | 'clinical_record';
+            /** @enum {string} */
+            status: 'issued' | 'partially_signed' | 'signed';
+            requiresPatientSignature: boolean;
+            requiresProfessionalSignature: boolean;
+            patientSignedAt: string | null;
+            professionalSignedAt: string | null;
+            /** Format: date-time */
+            issuedAt: string;
+            pendingRequest: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              channel: 'whatsapp' | 'email';
+              /** Format: date-time */
+              expiresAt: string;
+              openedAt: string | null;
+              codeSentAt: string | null;
+            } | null;
+            lastRequestStatus: ('pending' | 'signed' | 'cancelled' | 'expired' | 'locked') | null;
+            archived: boolean;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            template: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              version: number | null;
+            } | null;
+            procedure: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            sessionId: string | null;
+            recordId: string | null;
+            professional: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            issuedBy: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            pageCount: number;
+            sha256: string;
+            originalSha256: string;
+            consentPurposes: string[];
+            deletionReason: string | null;
+            content: {
+              header: {
+                name: string;
+                lines: string[];
+              };
+              facts: {
+                label: string;
+                value: string;
+              }[];
+              blocks: {
+                /** @enum {string} */
+                kind: 'heading' | 'paragraph' | 'bullets';
+                text?: string;
+                items?: string[];
+              }[];
+              closing: string | null;
+              signers: {
+                role: string;
+                name: string;
+                method: string;
+              }[];
+            };
+            signatures: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'patient_seal' | 'professional_icp';
+              signerName: string;
+              signerCpfHint: string | null;
+              certificateSubject: string;
+              certificateIssuer: string;
+              certificateSerial: string;
+              /** Format: date-time */
+              certificateNotAfter: string;
+              /** @enum {string} */
+              chainTrust: 'anchor' | 'shape' | 'platform';
+              pscId: string | null;
+              /** Format: date-time */
+              signedAt: string;
+              outputSha256: string;
+            }[];
+            requests: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              channel: 'whatsapp' | 'email';
+              /** @enum {string} */
+              status: 'pending' | 'signed' | 'cancelled' | 'expired' | 'locked';
+              /** Format: date-time */
+              sentAt: string;
+              sentBy: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              /** Format: date-time */
+              expiresAt: string;
+              deliveryChannel: ('whatsapp' | 'email' | 'portal') | null;
+              openedAt: string | null;
+              codeSentAt: string | null;
+              codeChannel: ('whatsapp' | 'email' | 'portal') | null;
+              codeDestinationHint: string | null;
+              codesSent: number;
+              failedAttempts: number;
+              signedAt: string | null;
+              cancelledAt: string | null;
+              cancellationReason: string | null;
+            }[];
+            capabilities: {
+              seal: {
+                available: boolean;
+                reason: ('seal_not_configured' | 'seal_invalid') | null;
+              };
+              pscs: {
+                id: string;
+                name: string;
+              }[];
+              icpReady: boolean;
+              canRequestPatientSignature: boolean;
+              patientBlock: ('not_required' | 'already_signed' | 'archived') | null;
+              professionalBlock:
+                | (
+                    | 'not_required'
+                    | 'already_signed'
+                    | 'patient_signature_pending'
+                    | 'other_professional'
+                    | 'archived'
+                  )
+                | null;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsIcpComplete: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          state: string;
+          code?: string;
+          error?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            status: 'signed' | 'failed';
+            reason: string | null;
+            documentId: string | null;
+            patientId: string | null;
+            recordId: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsIcpProviders: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            ready: boolean;
+            providers: {
+              id: string;
+              name: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsIcpStart: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          pscId: string;
+          /** Format: uuid */
+          documentId?: string;
+          /** Format: uuid */
+          recordId?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            sessionId: string;
+            authorizeUrl: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: uuid */
+            documentId: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsList: {
+    parameters: {
+      query: {
+        patientId: string;
+        archived?: 'true' | 'false';
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              patientId: string;
+              title: string;
+              /** @enum {string} */
+              kind:
+                | 'consent'
+                | 'image_use'
+                | 'treatment'
+                | 'post_care'
+                | 'contract'
+                | 'other'
+                | 'clinical_record';
+              /** @enum {string} */
+              status: 'issued' | 'partially_signed' | 'signed';
+              requiresPatientSignature: boolean;
+              requiresProfessionalSignature: boolean;
+              patientSignedAt: string | null;
+              professionalSignedAt: string | null;
+              /** Format: date-time */
+              issuedAt: string;
+              pendingRequest: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                channel: 'whatsapp' | 'email';
+                /** Format: date-time */
+                expiresAt: string;
+                openedAt: string | null;
+                codeSentAt: string | null;
+              } | null;
+              lastRequestStatus: ('pending' | 'signed' | 'cancelled' | 'expired' | 'locked') | null;
+              archived: boolean;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsIssue: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          patientId: string;
+          /** Format: uuid */
+          templateId: string;
+          sessionId?: string | null;
+          procedureId?: string | null;
+          professionalId?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            patientId: string;
+            title: string;
+            /** @enum {string} */
+            kind:
+              'consent' | 'image_use' | 'treatment' | 'post_care' | 'contract' | 'other' | 'clinical_record';
+            /** @enum {string} */
+            status: 'issued' | 'partially_signed' | 'signed';
+            requiresPatientSignature: boolean;
+            requiresProfessionalSignature: boolean;
+            patientSignedAt: string | null;
+            professionalSignedAt: string | null;
+            /** Format: date-time */
+            issuedAt: string;
+            pendingRequest: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              channel: 'whatsapp' | 'email';
+              /** Format: date-time */
+              expiresAt: string;
+              openedAt: string | null;
+              codeSentAt: string | null;
+            } | null;
+            lastRequestStatus: ('pending' | 'signed' | 'cancelled' | 'expired' | 'locked') | null;
+            archived: boolean;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            template: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              version: number | null;
+            } | null;
+            procedure: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            sessionId: string | null;
+            recordId: string | null;
+            professional: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            issuedBy: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            pageCount: number;
+            sha256: string;
+            originalSha256: string;
+            consentPurposes: string[];
+            deletionReason: string | null;
+            content: {
+              header: {
+                name: string;
+                lines: string[];
+              };
+              facts: {
+                label: string;
+                value: string;
+              }[];
+              blocks: {
+                /** @enum {string} */
+                kind: 'heading' | 'paragraph' | 'bullets';
+                text?: string;
+                items?: string[];
+              }[];
+              closing: string | null;
+              signers: {
+                role: string;
+                name: string;
+                method: string;
+              }[];
+            };
+            signatures: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'patient_seal' | 'professional_icp';
+              signerName: string;
+              signerCpfHint: string | null;
+              certificateSubject: string;
+              certificateIssuer: string;
+              certificateSerial: string;
+              /** Format: date-time */
+              certificateNotAfter: string;
+              /** @enum {string} */
+              chainTrust: 'anchor' | 'shape' | 'platform';
+              pscId: string | null;
+              /** Format: date-time */
+              signedAt: string;
+              outputSha256: string;
+            }[];
+            requests: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              channel: 'whatsapp' | 'email';
+              /** @enum {string} */
+              status: 'pending' | 'signed' | 'cancelled' | 'expired' | 'locked';
+              /** Format: date-time */
+              sentAt: string;
+              sentBy: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              /** Format: date-time */
+              expiresAt: string;
+              deliveryChannel: ('whatsapp' | 'email' | 'portal') | null;
+              openedAt: string | null;
+              codeSentAt: string | null;
+              codeChannel: ('whatsapp' | 'email' | 'portal') | null;
+              codeDestinationHint: string | null;
+              codesSent: number;
+              failedAttempts: number;
+              signedAt: string | null;
+              cancelledAt: string | null;
+              cancellationReason: string | null;
+            }[];
+            capabilities: {
+              seal: {
+                available: boolean;
+                reason: ('seal_not_configured' | 'seal_invalid') | null;
+              };
+              pscs: {
+                id: string;
+                name: string;
+              }[];
+              icpReady: boolean;
+              canRequestPatientSignature: boolean;
+              patientBlock: ('not_required' | 'already_signed' | 'archived') | null;
+              professionalBlock:
+                | (
+                    | 'not_required'
+                    | 'already_signed'
+                    | 'patient_signature_pending'
+                    | 'other_professional'
+                    | 'archived'
+                  )
+                | null;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsIssueOptions: {
+    parameters: {
+      query: {
+        patientId: string;
+        procedureId?: string;
+        sessionId?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            templates: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              /** @enum {string} */
+              kind: 'consent' | 'image_use' | 'treatment' | 'post_care' | 'contract' | 'other';
+              publishedNumber: number;
+              suggested: boolean;
+              requiresPatientSignature: boolean;
+              requiresProfessionalSignature: boolean;
+            }[];
+            sessions: {
+              /** Format: uuid */
+              id: string;
+              /** Format: date-time */
+              startsAt: string;
+              procedureId: string | null;
+              procedureName: string | null;
+              professionalId: string | null;
+              professionalName: string | null;
+            }[];
+            procedures: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              category: string;
+            }[];
+            professionals: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
+            defaultProfessionalId: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        documentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsSigningCancel: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        documentId: string;
+        requestId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            patientId: string;
+            title: string;
+            /** @enum {string} */
+            kind:
+              'consent' | 'image_use' | 'treatment' | 'post_care' | 'contract' | 'other' | 'clinical_record';
+            /** @enum {string} */
+            status: 'issued' | 'partially_signed' | 'signed';
+            requiresPatientSignature: boolean;
+            requiresProfessionalSignature: boolean;
+            patientSignedAt: string | null;
+            professionalSignedAt: string | null;
+            /** Format: date-time */
+            issuedAt: string;
+            pendingRequest: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              channel: 'whatsapp' | 'email';
+              /** Format: date-time */
+              expiresAt: string;
+              openedAt: string | null;
+              codeSentAt: string | null;
+            } | null;
+            lastRequestStatus: ('pending' | 'signed' | 'cancelled' | 'expired' | 'locked') | null;
+            archived: boolean;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            template: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              version: number | null;
+            } | null;
+            procedure: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            sessionId: string | null;
+            recordId: string | null;
+            professional: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            issuedBy: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            pageCount: number;
+            sha256: string;
+            originalSha256: string;
+            consentPurposes: string[];
+            deletionReason: string | null;
+            content: {
+              header: {
+                name: string;
+                lines: string[];
+              };
+              facts: {
+                label: string;
+                value: string;
+              }[];
+              blocks: {
+                /** @enum {string} */
+                kind: 'heading' | 'paragraph' | 'bullets';
+                text?: string;
+                items?: string[];
+              }[];
+              closing: string | null;
+              signers: {
+                role: string;
+                name: string;
+                method: string;
+              }[];
+            };
+            signatures: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'patient_seal' | 'professional_icp';
+              signerName: string;
+              signerCpfHint: string | null;
+              certificateSubject: string;
+              certificateIssuer: string;
+              certificateSerial: string;
+              /** Format: date-time */
+              certificateNotAfter: string;
+              /** @enum {string} */
+              chainTrust: 'anchor' | 'shape' | 'platform';
+              pscId: string | null;
+              /** Format: date-time */
+              signedAt: string;
+              outputSha256: string;
+            }[];
+            requests: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              channel: 'whatsapp' | 'email';
+              /** @enum {string} */
+              status: 'pending' | 'signed' | 'cancelled' | 'expired' | 'locked';
+              /** Format: date-time */
+              sentAt: string;
+              sentBy: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              /** Format: date-time */
+              expiresAt: string;
+              deliveryChannel: ('whatsapp' | 'email' | 'portal') | null;
+              openedAt: string | null;
+              codeSentAt: string | null;
+              codeChannel: ('whatsapp' | 'email' | 'portal') | null;
+              codeDestinationHint: string | null;
+              codesSent: number;
+              failedAttempts: number;
+              signedAt: string | null;
+              cancelledAt: string | null;
+              cancellationReason: string | null;
+            }[];
+            capabilities: {
+              seal: {
+                available: boolean;
+                reason: ('seal_not_configured' | 'seal_invalid') | null;
+              };
+              pscs: {
+                id: string;
+                name: string;
+              }[];
+              icpReady: boolean;
+              canRequestPatientSignature: boolean;
+              patientBlock: ('not_required' | 'already_signed' | 'archived') | null;
+              professionalBlock:
+                | (
+                    | 'not_required'
+                    | 'already_signed'
+                    | 'patient_signature_pending'
+                    | 'other_professional'
+                    | 'archived'
+                  )
+                | null;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsSigningRead: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          accessKey: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            accessKey: string;
+            /** Format: date-time */
+            accessExpiresAt: string;
+            title: string;
+            content: {
+              header: {
+                name: string;
+                lines: string[];
+              };
+              facts: {
+                label: string;
+                value: string;
+              }[];
+              blocks: {
+                /** @enum {string} */
+                kind: 'heading' | 'paragraph' | 'bullets';
+                text?: string;
+                items?: string[];
+              }[];
+              closing: string | null;
+              signers: {
+                role: string;
+                name: string;
+                method: string;
+              }[];
+            };
+            pdfUrl: string;
+            pageCount: number;
+            sha256: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsSigningSend: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        documentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          channel: 'whatsapp' | 'email';
+          expiresInDays?: number;
+          /** @default false */
+          replacePending?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            request: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              channel: 'whatsapp' | 'email';
+              /** @enum {string} */
+              status: 'pending' | 'signed' | 'cancelled' | 'expired' | 'locked';
+              /** Format: date-time */
+              sentAt: string;
+              sentBy: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              /** Format: date-time */
+              expiresAt: string;
+              deliveryChannel: ('whatsapp' | 'email' | 'portal') | null;
+              openedAt: string | null;
+              codeSentAt: string | null;
+              codeChannel: ('whatsapp' | 'email' | 'portal') | null;
+              codeDestinationHint: string | null;
+              codesSent: number;
+              failedAttempts: number;
+              signedAt: string | null;
+              cancelledAt: string | null;
+              cancellationReason: string | null;
+            };
+            signingUrl: string;
+            document: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              patientId: string;
+              title: string;
+              /** @enum {string} */
+              kind:
+                | 'consent'
+                | 'image_use'
+                | 'treatment'
+                | 'post_care'
+                | 'contract'
+                | 'other'
+                | 'clinical_record';
+              /** @enum {string} */
+              status: 'issued' | 'partially_signed' | 'signed';
+              requiresPatientSignature: boolean;
+              requiresProfessionalSignature: boolean;
+              patientSignedAt: string | null;
+              professionalSignedAt: string | null;
+              /** Format: date-time */
+              issuedAt: string;
+              pendingRequest: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                channel: 'whatsapp' | 'email';
+                /** Format: date-time */
+                expiresAt: string;
+                openedAt: string | null;
+                codeSentAt: string | null;
+              } | null;
+              lastRequestStatus: ('pending' | 'signed' | 'cancelled' | 'expired' | 'locked') | null;
+              archived: boolean;
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              template: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                version: number | null;
+              } | null;
+              procedure: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              sessionId: string | null;
+              recordId: string | null;
+              professional: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              issuedBy: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              pageCount: number;
+              sha256: string;
+              originalSha256: string;
+              consentPurposes: string[];
+              deletionReason: string | null;
+              content: {
+                header: {
+                  name: string;
+                  lines: string[];
+                };
+                facts: {
+                  label: string;
+                  value: string;
+                }[];
+                blocks: {
+                  /** @enum {string} */
+                  kind: 'heading' | 'paragraph' | 'bullets';
+                  text?: string;
+                  items?: string[];
+                }[];
+                closing: string | null;
+                signers: {
+                  role: string;
+                  name: string;
+                  method: string;
+                }[];
+              };
+              signatures: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                kind: 'patient_seal' | 'professional_icp';
+                signerName: string;
+                signerCpfHint: string | null;
+                certificateSubject: string;
+                certificateIssuer: string;
+                certificateSerial: string;
+                /** Format: date-time */
+                certificateNotAfter: string;
+                /** @enum {string} */
+                chainTrust: 'anchor' | 'shape' | 'platform';
+                pscId: string | null;
+                /** Format: date-time */
+                signedAt: string;
+                outputSha256: string;
+              }[];
+              requests: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                channel: 'whatsapp' | 'email';
+                /** @enum {string} */
+                status: 'pending' | 'signed' | 'cancelled' | 'expired' | 'locked';
+                /** Format: date-time */
+                sentAt: string;
+                sentBy: {
+                  /** Format: uuid */
+                  id: string;
+                  name: string;
+                } | null;
+                /** Format: date-time */
+                expiresAt: string;
+                deliveryChannel: ('whatsapp' | 'email' | 'portal') | null;
+                openedAt: string | null;
+                codeSentAt: string | null;
+                codeChannel: ('whatsapp' | 'email' | 'portal') | null;
+                codeDestinationHint: string | null;
+                codesSent: number;
+                failedAttempts: number;
+                signedAt: string | null;
+                cancelledAt: string | null;
+                cancellationReason: string | null;
+              }[];
+              capabilities: {
+                seal: {
+                  available: boolean;
+                  reason: ('seal_not_configured' | 'seal_invalid') | null;
+                };
+                pscs: {
+                  id: string;
+                  name: string;
+                }[];
+                icpReady: boolean;
+                canRequestPatientSignature: boolean;
+                patientBlock: ('not_required' | 'already_signed' | 'archived') | null;
+                professionalBlock:
+                  | (
+                      | 'not_required'
+                      | 'already_signed'
+                      | 'patient_signature_pending'
+                      | 'other_professional'
+                      | 'archived'
+                    )
+                  | null;
+              };
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsSigningSendCode: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          channel: 'whatsapp' | 'email';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            status: 'pending' | 'signed' | 'cancelled' | 'expired' | 'locked';
+            clinicName: string;
+            documentTitle: string;
+            patientFirstName: string;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            /** Format: date-time */
+            expiresAt: string;
+            channels: {
+              /** @enum {string} */
+              channel: 'whatsapp' | 'email';
+              hint: string;
+            }[];
+            code: {
+              /** Format: date-time */
+              sentAt: string;
+              /** Format: date-time */
+              expiresAt: string;
+              /** @enum {string} */
+              channel: 'whatsapp' | 'email' | 'portal';
+              hint: string | null;
+              /** Format: date-time */
+              resendAt: string;
+              attemptsLeft: number;
+              codesLeft: number;
+            } | null;
+            signedAt: string | null;
+            sealAvailable: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsSigningSign: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          accessKey: string;
+          /** @constant */
+          accepted: true;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            status: 'signed';
+            /** Format: date-time */
+            signedAt: string;
+            downloadUrl: string;
+            fileName: string;
+            sha256: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsSigningVerifyCode: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          otp: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            accessKey: string;
+            /** Format: date-time */
+            accessExpiresAt: string;
+            title: string;
+            content: {
+              header: {
+                name: string;
+                lines: string[];
+              };
+              facts: {
+                label: string;
+                value: string;
+              }[];
+              blocks: {
+                /** @enum {string} */
+                kind: 'heading' | 'paragraph' | 'bullets';
+                text?: string;
+                items?: string[];
+              }[];
+              closing: string | null;
+              signers: {
+                role: string;
+                name: string;
+                method: string;
+              }[];
+            };
+            pdfUrl: string;
+            pageCount: number;
+            sha256: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsSigningView: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            status: 'pending' | 'signed' | 'cancelled' | 'expired' | 'locked';
+            clinicName: string;
+            documentTitle: string;
+            patientFirstName: string;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            /** Format: date-time */
+            expiresAt: string;
+            channels: {
+              /** @enum {string} */
+              channel: 'whatsapp' | 'email';
+              hint: string;
+            }[];
+            code: {
+              /** Format: date-time */
+              sentAt: string;
+              /** Format: date-time */
+              expiresAt: string;
+              /** @enum {string} */
+              channel: 'whatsapp' | 'email' | 'portal';
+              hint: string | null;
+              /** Format: date-time */
+              resendAt: string;
+              attemptsLeft: number;
+              codesLeft: number;
+            } | null;
+            signedAt: string | null;
+            sealAvailable: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsTemplatesArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        templateId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsTemplatesList: {
+    parameters: {
+      query?: {
+        archived?: 'true' | 'false';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              /** @enum {string} */
+              kind: 'consent' | 'image_use' | 'treatment' | 'post_care' | 'contract' | 'other';
+              description: string | null;
+              templateKey: string | null;
+              consentPurposes: string[];
+              requiresPatientSignature: boolean;
+              requiresProfessionalSignature: boolean;
+              archived: boolean;
+              publishedVersionId: string | null;
+              publishedNumber: number | null;
+              hasDraft: boolean;
+              procedureIds: string[];
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+            builtins: {
+              key: string;
+              name: string;
+              description: string;
+              /** @enum {string} */
+              kind: 'consent' | 'image_use' | 'treatment' | 'post_care' | 'contract' | 'other';
+              installed: boolean;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsTemplatesCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name: string;
+          /** @enum {string} */
+          kind: 'consent' | 'image_use' | 'treatment' | 'post_care' | 'contract' | 'other';
+          description?: string | null;
+          /** @default [] */
+          consentPurposes?: string[];
+          /** @default true */
+          requiresPatientSignature?: boolean;
+          /** @default false */
+          requiresProfessionalSignature?: boolean;
+          /** @enum {string} */
+          locale?: 'pt-BR' | 'en' | 'es';
+          title?: string;
+          blocks?: {
+            /** @enum {string} */
+            kind: 'heading' | 'paragraph' | 'bullets';
+            text?: string;
+            items?: string[];
+          }[];
+          /** Format: uuid */
+          copyFromTemplateId?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            kind: 'consent' | 'image_use' | 'treatment' | 'post_care' | 'contract' | 'other';
+            description: string | null;
+            templateKey: string | null;
+            consentPurposes: string[];
+            requiresPatientSignature: boolean;
+            requiresProfessionalSignature: boolean;
+            archived: boolean;
+            publishedVersionId: string | null;
+            publishedNumber: number | null;
+            hasDraft: boolean;
+            procedureIds: string[];
+            /** Format: date-time */
+            updatedAt: string;
+            published: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              title: string;
+              blocks: {
+                /** @enum {string} */
+                kind: 'heading' | 'paragraph' | 'bullets';
+                text?: string;
+                items?: string[];
+              }[];
+              variables: string[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+            draft: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              title: string;
+              blocks: {
+                /** @enum {string} */
+                kind: 'heading' | 'paragraph' | 'bullets';
+                text?: string;
+                items?: string[];
+              }[];
+              variables: string[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+            procedures: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              category: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsTemplatesDiscardDraft: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        templateId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            kind: 'consent' | 'image_use' | 'treatment' | 'post_care' | 'contract' | 'other';
+            description: string | null;
+            templateKey: string | null;
+            consentPurposes: string[];
+            requiresPatientSignature: boolean;
+            requiresProfessionalSignature: boolean;
+            archived: boolean;
+            publishedVersionId: string | null;
+            publishedNumber: number | null;
+            hasDraft: boolean;
+            procedureIds: string[];
+            /** Format: date-time */
+            updatedAt: string;
+            published: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              title: string;
+              blocks: {
+                /** @enum {string} */
+                kind: 'heading' | 'paragraph' | 'bullets';
+                text?: string;
+                items?: string[];
+              }[];
+              variables: string[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+            draft: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              title: string;
+              blocks: {
+                /** @enum {string} */
+                kind: 'heading' | 'paragraph' | 'bullets';
+                text?: string;
+                items?: string[];
+              }[];
+              variables: string[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+            procedures: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              category: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsTemplatesGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        templateId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            kind: 'consent' | 'image_use' | 'treatment' | 'post_care' | 'contract' | 'other';
+            description: string | null;
+            templateKey: string | null;
+            consentPurposes: string[];
+            requiresPatientSignature: boolean;
+            requiresProfessionalSignature: boolean;
+            archived: boolean;
+            publishedVersionId: string | null;
+            publishedNumber: number | null;
+            hasDraft: boolean;
+            procedureIds: string[];
+            /** Format: date-time */
+            updatedAt: string;
+            published: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              title: string;
+              blocks: {
+                /** @enum {string} */
+                kind: 'heading' | 'paragraph' | 'bullets';
+                text?: string;
+                items?: string[];
+              }[];
+              variables: string[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+            draft: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              title: string;
+              blocks: {
+                /** @enum {string} */
+                kind: 'heading' | 'paragraph' | 'bullets';
+                text?: string;
+                items?: string[];
+              }[];
+              variables: string[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+            procedures: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              category: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsTemplatesUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        templateId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name?: string;
+          /** @enum {string} */
+          kind?: 'consent' | 'image_use' | 'treatment' | 'post_care' | 'contract' | 'other';
+          description?: string | null;
+          consentPurposes?: string[];
+          requiresPatientSignature?: boolean;
+          requiresProfessionalSignature?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            kind: 'consent' | 'image_use' | 'treatment' | 'post_care' | 'contract' | 'other';
+            description: string | null;
+            templateKey: string | null;
+            consentPurposes: string[];
+            requiresPatientSignature: boolean;
+            requiresProfessionalSignature: boolean;
+            archived: boolean;
+            publishedVersionId: string | null;
+            publishedNumber: number | null;
+            hasDraft: boolean;
+            procedureIds: string[];
+            /** Format: date-time */
+            updatedAt: string;
+            published: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              title: string;
+              blocks: {
+                /** @enum {string} */
+                kind: 'heading' | 'paragraph' | 'bullets';
+                text?: string;
+                items?: string[];
+              }[];
+              variables: string[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+            draft: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              title: string;
+              blocks: {
+                /** @enum {string} */
+                kind: 'heading' | 'paragraph' | 'bullets';
+                text?: string;
+                items?: string[];
+              }[];
+              variables: string[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+            procedures: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              category: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsTemplatesInstall: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          templateKey: string;
+          /** @enum {string} */
+          locale?: 'pt-BR' | 'en' | 'es';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            kind: 'consent' | 'image_use' | 'treatment' | 'post_care' | 'contract' | 'other';
+            description: string | null;
+            templateKey: string | null;
+            consentPurposes: string[];
+            requiresPatientSignature: boolean;
+            requiresProfessionalSignature: boolean;
+            archived: boolean;
+            publishedVersionId: string | null;
+            publishedNumber: number | null;
+            hasDraft: boolean;
+            procedureIds: string[];
+            /** Format: date-time */
+            updatedAt: string;
+            published: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              title: string;
+              blocks: {
+                /** @enum {string} */
+                kind: 'heading' | 'paragraph' | 'bullets';
+                text?: string;
+                items?: string[];
+              }[];
+              variables: string[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+            draft: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              title: string;
+              blocks: {
+                /** @enum {string} */
+                kind: 'heading' | 'paragraph' | 'bullets';
+                text?: string;
+                items?: string[];
+              }[];
+              variables: string[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+            procedures: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              category: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsTemplatesLinkProcedures: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        templateId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          procedureIds: string[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            kind: 'consent' | 'image_use' | 'treatment' | 'post_care' | 'contract' | 'other';
+            description: string | null;
+            templateKey: string | null;
+            consentPurposes: string[];
+            requiresPatientSignature: boolean;
+            requiresProfessionalSignature: boolean;
+            archived: boolean;
+            publishedVersionId: string | null;
+            publishedNumber: number | null;
+            hasDraft: boolean;
+            procedureIds: string[];
+            /** Format: date-time */
+            updatedAt: string;
+            published: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              title: string;
+              blocks: {
+                /** @enum {string} */
+                kind: 'heading' | 'paragraph' | 'bullets';
+                text?: string;
+                items?: string[];
+              }[];
+              variables: string[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+            draft: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              title: string;
+              blocks: {
+                /** @enum {string} */
+                kind: 'heading' | 'paragraph' | 'bullets';
+                text?: string;
+                items?: string[];
+              }[];
+              variables: string[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+            procedures: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              category: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsTemplatesPublish: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        templateId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          contentHash: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            kind: 'consent' | 'image_use' | 'treatment' | 'post_care' | 'contract' | 'other';
+            description: string | null;
+            templateKey: string | null;
+            consentPurposes: string[];
+            requiresPatientSignature: boolean;
+            requiresProfessionalSignature: boolean;
+            archived: boolean;
+            publishedVersionId: string | null;
+            publishedNumber: number | null;
+            hasDraft: boolean;
+            procedureIds: string[];
+            /** Format: date-time */
+            updatedAt: string;
+            published: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              title: string;
+              blocks: {
+                /** @enum {string} */
+                kind: 'heading' | 'paragraph' | 'bullets';
+                text?: string;
+                items?: string[];
+              }[];
+              variables: string[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+            draft: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              title: string;
+              blocks: {
+                /** @enum {string} */
+                kind: 'heading' | 'paragraph' | 'bullets';
+                text?: string;
+                items?: string[];
+              }[];
+              variables: string[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+            procedures: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              category: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsTemplatesRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        templateId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsTemplatesSaveDraft: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        templateId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          title: string;
+          blocks: {
+            /** @enum {string} */
+            kind: 'heading' | 'paragraph' | 'bullets';
+            text?: string;
+            items?: string[];
+          }[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            kind: 'consent' | 'image_use' | 'treatment' | 'post_care' | 'contract' | 'other';
+            description: string | null;
+            templateKey: string | null;
+            consentPurposes: string[];
+            requiresPatientSignature: boolean;
+            requiresProfessionalSignature: boolean;
+            archived: boolean;
+            publishedVersionId: string | null;
+            publishedNumber: number | null;
+            hasDraft: boolean;
+            procedureIds: string[];
+            /** Format: date-time */
+            updatedAt: string;
+            published: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              title: string;
+              blocks: {
+                /** @enum {string} */
+                kind: 'heading' | 'paragraph' | 'bullets';
+                text?: string;
+                items?: string[];
+              }[];
+              variables: string[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+            draft: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded' | 'discarded';
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              title: string;
+              blocks: {
+                /** @enum {string} */
+                kind: 'heading' | 'paragraph' | 'bullets';
+                text?: string;
+                items?: string[];
+              }[];
+              variables: string[];
+              contentHash: string;
+              publishedAt: string | null;
+            } | null;
+            procedures: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              category: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  documentsVerify: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        documentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            sha256: string;
+            intact: boolean;
+            signatures: {
+              index: number;
+              valid: boolean;
+              reason: string | null;
+              signer: string | null;
+              coversWholeFile: boolean;
+            }[];
+            expectedSignatures: number;
           };
         };
       };
@@ -26566,6 +29476,7 @@ export interface operations {
               /** @enum {string} */
               method: 'attested' | 'signed' | 'portal';
               sessionId: string | null;
+              documentId: string | null;
             }[];
             /** Format: date-time */
             createdAt: string;
@@ -26682,6 +29593,7 @@ export interface operations {
               /** @enum {string} */
               method: 'attested' | 'signed' | 'portal';
               sessionId: string | null;
+              documentId: string | null;
             }[];
             /** Format: date-time */
             createdAt: string;
@@ -26889,6 +29801,7 @@ export interface operations {
               /** @enum {string} */
               method: 'attested' | 'signed' | 'portal';
               sessionId: string | null;
+              documentId: string | null;
             }[];
             /** Format: date-time */
             createdAt: string;
@@ -27038,6 +29951,7 @@ export interface operations {
               /** @enum {string} */
               method: 'attested' | 'signed' | 'portal';
               sessionId: string | null;
+              documentId: string | null;
             }[];
             /** Format: date-time */
             createdAt: string;
@@ -27154,6 +30068,7 @@ export interface operations {
               /** @enum {string} */
               method: 'attested' | 'signed' | 'portal';
               sessionId: string | null;
+              documentId: string | null;
             }[];
             /** Format: date-time */
             createdAt: string;
@@ -27262,6 +30177,7 @@ export interface operations {
               /** @enum {string} */
               method: 'attested' | 'signed' | 'portal';
               sessionId: string | null;
+              documentId: string | null;
             }[];
             /** Format: date-time */
             createdAt: string;
@@ -27405,6 +30321,7 @@ export interface operations {
               /** @enum {string} */
               method: 'attested' | 'signed' | 'portal';
               sessionId: string | null;
+              documentId: string | null;
             }[];
             /** Format: date-time */
             createdAt: string;
