@@ -232,6 +232,26 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 | `anamnesis.response.write` | Preencher e concluir anamneses | platform, organization, unit (clinic), own records |  |  |
 | `anamnesis.response.correct` | Corrigir anamneses concluídas (fica registrado) | platform, organization, unit (clinic), own records | yes |  |
 
+## finance
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `finance.revenue.read` | Ver receitas (por período, unidade, profissional e procedimento) | platform, organization, unit (clinic) |  |  |
+| `finance.cost.read` | Ver custos e margens por procedimento | platform, organization, unit (clinic) |  |  |
+| `finance.cashflow.read` | Ver o fluxo de caixa | platform, organization, unit (clinic) |  |  |
+| `finance.receivable.read` | Ver contas a receber e atrasos | platform, organization, unit (clinic) |  |  |
+| `finance.receivable.resolve` | Dar baixa em recebíveis (recebido por fora ou perda) | platform, organization, unit (clinic) | yes |  |
+| `finance.expense.read` | Ver despesas | platform, organization, unit (clinic) |  |  |
+| `finance.expense.manage` | Lançar, editar, arquivar e restaurar despesas | platform, organization, unit (clinic) |  |  |
+| `finance.settings.read` | Ver as configurações financeiras e os custos por hora | platform, organization, unit (clinic) |  |  |
+| `finance.settings.manage` | Definir custos por hora, margens-alvo e faixas de mercado | platform, organization, unit (clinic) |  |  |
+| `finance.pricing.read` | Ver sugestões de preço | platform, organization |  |  |
+| `finance.pricing.generate` | Calcular sugestões de preço | platform, organization |  |  |
+| `finance.pricing.explain` | Pedir à IA a explicação de uma sugestão de preço (tem custo) | platform, organization |  |  |
+| `finance.pricing.confirm` | Confirmar sugestões e alterar o preço dos procedimentos | platform, organization | yes |  |
+| `finance.export.create` | Exportar relatórios financeiros (CSV) | platform, organization, unit (clinic) |  |  |
+| `finance.patient.read` | Ver cobranças, pagamentos e saldo do paciente | platform, organization, unit (clinic), own records |  |  |
+
 ## messaging
 
 | Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
@@ -443,6 +463,21 @@ Acesso completo à organização e a todas as unidades.
 - `anamnesis.response.read` — organization
 - `anamnesis.response.write` — organization
 - `anamnesis.response.correct` — organization
+- `finance.revenue.read` — organization
+- `finance.cost.read` — organization
+- `finance.cashflow.read` — organization
+- `finance.receivable.read` — organization
+- `finance.receivable.resolve` — organization
+- `finance.expense.read` — organization
+- `finance.expense.manage` — organization
+- `finance.settings.read` — organization
+- `finance.settings.manage` — organization
+- `finance.pricing.read` — organization
+- `finance.pricing.generate` — organization
+- `finance.pricing.explain` — organization
+- `finance.pricing.confirm` — organization
+- `finance.export.create` — organization
+- `finance.patient.read` — organization
 - `messaging.conversation.read` — organization
 - `messaging.conversation.reply` — organization
 - `messaging.conversation.assign` — organization
@@ -556,6 +591,15 @@ Equipe e permissões da própria unidade.
 - `anamnesis.response.read` — unit (clinic)
 - `anamnesis.response.write` — unit (clinic)
 - `anamnesis.response.correct` — unit (clinic)
+- `finance.revenue.read` — unit (clinic)
+- `finance.cost.read` — unit (clinic)
+- `finance.cashflow.read` — unit (clinic)
+- `finance.receivable.read` — unit (clinic)
+- `finance.expense.read` — unit (clinic)
+- `finance.expense.manage` — unit (clinic)
+- `finance.settings.read` — unit (clinic)
+- `finance.export.create` — unit (clinic)
+- `finance.patient.read` — unit (clinic)
 - `messaging.conversation.read` — unit (clinic)
 - `messaging.conversation.reply` — unit (clinic)
 - `messaging.conversation.assign` — unit (clinic)
@@ -651,6 +695,7 @@ Dentistas, médicos, biomédicos e outros profissionais.
 - `anamnesis.response.read` — own records
 - `anamnesis.response.write` — own records
 - `anamnesis.response.correct` — own records
+- `finance.patient.read` — own records
 - `messaging.conversation.read` — own records
 - `messaging.conversation.reply` — own records
 - `messaging.note.write` — own records
@@ -704,6 +749,8 @@ Atendimento, agenda e mensagens da unidade.
 - `agenda.waitlist.manage` — unit (clinic)
 - `briefing.daily.read` — unit (clinic)
 - `anamnesis.form.read` — unit (clinic)
+- `finance.receivable.read` — unit (clinic)
+- `finance.patient.read` — unit (clinic)
 - `messaging.conversation.read` — unit (clinic)
 - `messaging.conversation.reply` — unit (clinic)
 - `messaging.conversation.assign` — unit (clinic)
@@ -731,6 +778,20 @@ Assinatura, consumo e gastos da organização.
 - `stock.lot.read` — organization
 - `plans.plan.read` — organization
 - `briefing.daily.read` — organization
+- `finance.revenue.read` — organization
+- `finance.cost.read` — organization
+- `finance.cashflow.read` — organization
+- `finance.receivable.read` — organization
+- `finance.receivable.resolve` — organization
+- `finance.expense.read` — organization
+- `finance.expense.manage` — organization
+- `finance.settings.read` — organization
+- `finance.settings.manage` — organization
+- `finance.pricing.read` — organization
+- `finance.pricing.generate` — organization
+- `finance.pricing.explain` — organization
+- `finance.export.create` — organization
+- `finance.patient.read` — organization
 
 ### Gerente da plataforma (`platform_admin`, platform)
 
@@ -835,6 +896,21 @@ Opera clínicas, planos e a equipe da plataforma.
 - `anamnesis.response.read` — platform
 - `anamnesis.response.write` — platform
 - `anamnesis.response.correct` — platform
+- `finance.revenue.read` — platform
+- `finance.cost.read` — platform
+- `finance.cashflow.read` — platform
+- `finance.receivable.read` — platform
+- `finance.receivable.resolve` — platform
+- `finance.expense.read` — platform
+- `finance.expense.manage` — platform
+- `finance.settings.read` — platform
+- `finance.settings.manage` — platform
+- `finance.pricing.read` — platform
+- `finance.pricing.generate` — platform
+- `finance.pricing.explain` — platform
+- `finance.pricing.confirm` — platform
+- `finance.export.create` — platform
+- `finance.patient.read` — platform
 - `messaging.conversation.read` — platform
 - `messaging.conversation.reply` — platform
 - `messaging.conversation.assign` — platform

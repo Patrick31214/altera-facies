@@ -3584,6 +3584,582 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/finance/cash-flow': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Fluxo de caixa: recebido, a receber, pago e a pagar
+     * @description Cash flow: received, expected, paid and due
+     */
+    get: operations['financeCashflowReport'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/finance/costs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Custos e margens por procedimento
+     * @description Costs and margins per procedure
+     */
+    get: operations['financeCostsReport'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/finance/expenses/{expenseId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar despesa
+     * @description Archive an expense
+     */
+    post: operations['financeExpensesArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/finance/expenses': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Despesas
+     * @description Expenses
+     */
+    get: operations['financeExpensesList'];
+    put?: never;
+    /**
+     * Lançar despesa
+     * @description Record an expense
+     */
+    post: operations['financeExpensesCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/finance/expenses/{expenseId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Despesa
+     * @description Expense
+     */
+    get: operations['financeExpensesGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Editar despesa (inclusive marcar como paga)
+     * @description Edit an expense (including marking it paid)
+     */
+    patch: operations['financeExpensesUpdate'];
+    trace?: never;
+  };
+  '/finance/expenses/{expenseId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar despesa arquivada
+     * @description Restore an archived expense
+     */
+    post: operations['financeExpensesRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/finance/export': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Exportar uma página de dados financeiros (CSV)
+     * @description Export one page of finance data (CSV)
+     */
+    get: operations['financeExportPage'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/finance/overview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Visão geral financeira com indicadores e alertas
+     * @description Finance overview with indicators and alerts
+     */
+    get: operations['financeOverviewGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/finance/patients/{patientId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Cobranças, pagamentos e saldo do paciente
+     * @description The patient’s charges, payments and balance
+     */
+    get: operations['financePatientSummary'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/finance/pricing/procedures/{procedureId}/band/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar a faixa de mercado de um procedimento
+     * @description Archive a procedure’s market band
+     */
+    post: operations['financePricingBandArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/finance/pricing/procedures/{procedureId}/band/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar a última faixa de mercado arquivada
+     * @description Restore the last archived market band
+     */
+    post: operations['financePricingBandRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/finance/pricing/procedures/{procedureId}/band': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Definir faixa de mercado e margem-alvo de um procedimento
+     * @description Set a procedure’s market band and target margin
+     */
+    put: operations['financePricingBandSet'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/finance/pricing/suggestions/{suggestionId}/confirm': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Confirmar a sugestão e alterar o preço do procedimento
+     * @description Confirm the suggestion and change the procedure’s price
+     */
+    post: operations['financePricingConfirm'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/finance/pricing/suggestions/{suggestionId}/dismiss': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Descartar a sugestão de preço
+     * @description Dismiss the price suggestion
+     */
+    post: operations['financePricingDismiss'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/finance/pricing/suggestions/{suggestionId}/explain': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Pedir à IA a explicação da sugestão de preço (tem custo)
+     * @description Ask the AI to explain the price suggestion (has a cost)
+     */
+    post: operations['financePricingExplain'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/finance/pricing/suggestions/{suggestionId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Sugestão de preço
+     * @description Price suggestion
+     */
+    get: operations['financePricingGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/finance/pricing': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Preços dos procedimentos e sugestões
+     * @description Procedure prices and suggestions
+     */
+    get: operations['financePricingList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/finance/pricing/suggestions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Calcular sugestões de preço (motor determinístico)
+     * @description Calculate price suggestions (deterministic engine)
+     */
+    post: operations['financePricingSuggest'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/finance/rates/{rateId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar um custo por hora
+     * @description Archive an hourly cost
+     */
+    post: operations['financeRatesArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/finance/rates': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Custos por hora de profissionais e salas
+     * @description Hourly costs of professionals and rooms
+     */
+    get: operations['financeRatesList'];
+    put?: never;
+    /**
+     * Definir custo por hora
+     * @description Set an hourly cost
+     */
+    post: operations['financeRatesCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/finance/rates/{rateId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar um custo por hora
+     * @description Restore an hourly cost
+     */
+    post: operations['financeRatesRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/finance/rates/{rateId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Corrigir um custo por hora
+     * @description Correct an hourly cost
+     */
+    patch: operations['financeRatesUpdate'];
+    trace?: never;
+  };
+  '/finance/receivables': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Contas a receber com atraso por faixa
+     * @description Receivables with ageing
+     */
+    get: operations['financeReceivablesList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/finance/receivables/resolutions/{resolutionId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Desfazer a baixa de um recebível (volta a ficar em aberto)
+     * @description Undo a receivable settlement (it is open again)
+     */
+    post: operations['financeReceivablesReopen'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/finance/receivables/{chargeId}/resolve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Dar baixa em um recebível (recebido por fora, perda ou não devido)
+     * @description Settle a receivable (paid outside, written off or not owed)
+     */
+    post: operations['financeReceivablesResolve'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/finance/receivables/resolutions/{resolutionId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar a baixa desfeita de um recebível
+     * @description Restore an undone receivable settlement
+     */
+    post: operations['financeReceivablesRestoreResolution'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/finance/revenue': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Receitas por período, unidade, profissional e procedimento
+     * @description Revenue by period, unit, professional and procedure
+     */
+    get: operations['financeRevenueReport'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/finance/settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Configurações financeiras
+     * @description Finance settings
+     */
+    get: operations['financeSettingsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Alterar configurações financeiras
+     * @description Change finance settings
+     */
+    patch: operations['financeSettingsUpdate'];
+    trace?: never;
+  };
   '/help/articles/{slug}': {
     parameters: {
       query?: never;
@@ -22697,6 +23273,2170 @@ export interface operations {
             /** @enum {string} */
             status: 'processing' | 'available' | 'quarantined' | 'rejected';
             contentType: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financeCashflowReport: {
+    parameters: {
+      query?: {
+        from?: string;
+        to?: string;
+        granularity?: 'day' | 'week' | 'month';
+        allUnits?: 'true' | 'false';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            period: {
+              from: string;
+              to: string;
+              days: number;
+              /** @enum {string} */
+              granularity: 'day' | 'week' | 'month';
+              timeZone: string;
+              allUnits: boolean;
+            };
+            today: string;
+            /** @enum {string} */
+            cardSettlement: 'upfront' | 'per_installment';
+            buckets: {
+              bucket: string;
+              currency: string;
+              received: number;
+              expectedIn: number;
+              paidOut: number;
+              expectedOut: number;
+              net: number;
+              balance: number;
+            }[];
+            totals: {
+              currency: string;
+              received: number;
+              expectedIn: number;
+              paidOut: number;
+              expectedOut: number;
+              net: number;
+              overdueIn: number;
+              overdueOut: number;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financeCostsReport: {
+    parameters: {
+      query?: {
+        from?: string;
+        to?: string;
+        granularity?: 'day' | 'week' | 'month';
+        allUnits?: 'true' | 'false';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            period: {
+              from: string;
+              to: string;
+              days: number;
+              /** @enum {string} */
+              granularity: 'day' | 'week' | 'month';
+              timeZone: string;
+              allUnits: boolean;
+            };
+            procedures: {
+              procedureId: string | null;
+              name: string | null;
+              currentPrice: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              sessions: number;
+              minutes: number;
+              untrackedApplications: number;
+              missingCostApplications: number;
+              missingProfessionalRate: number;
+              missingRoomRate: number;
+              amounts: {
+                currency: string;
+                revenue: number;
+                productCost: number;
+                professionalTime: number;
+                roomTime: number;
+                fees: number;
+                totalCost: number;
+                margin: number;
+                marginBp: number | null;
+                costPerSession: number;
+              }[];
+            }[];
+            totals: {
+              currency: string;
+              revenue: number;
+              productCost: number;
+              professionalTime: number;
+              roomTime: number;
+              fees: number;
+              totalCost: number;
+              margin: number;
+              marginBp: number | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financeExpensesArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        expenseId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+          /** @enum {string} */
+          allUnits?: 'true' | 'false';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financeExpensesList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        allUnits?: 'true' | 'false';
+        status?: 'open' | 'overdue' | 'paid' | 'archived';
+        category?:
+          | 'rent'
+          | 'payroll'
+          | 'professional_fees'
+          | 'supplies'
+          | 'equipment'
+          | 'marketing'
+          | 'software'
+          | 'utilities'
+          | 'taxes'
+          | 'financial'
+          | 'maintenance'
+          | 'other';
+        from?: string;
+        to?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              clinicId: string | null;
+              /** @enum {string} */
+              category:
+                | 'rent'
+                | 'payroll'
+                | 'professional_fees'
+                | 'supplies'
+                | 'equipment'
+                | 'marketing'
+                | 'software'
+                | 'utilities'
+                | 'taxes'
+                | 'financial'
+                | 'maintenance'
+                | 'other';
+              description: string;
+              supplier: string | null;
+              documentRef: string | null;
+              amountCents: number;
+              currency: string;
+              dueOn: string;
+              paidOn: string | null;
+              /** @enum {string} */
+              status: 'paid' | 'open' | 'overdue';
+              notes: string | null;
+              archived: boolean;
+              deletionReason: string | null;
+              createdAt: string;
+              updatedAt: string;
+            }[];
+            nextCursor: string | null;
+            totals: {
+              currency: string;
+              amountCents: number;
+              count: number;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financeExpensesCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          clinicId?: string | null;
+          /** @enum {string} */
+          category:
+            | 'rent'
+            | 'payroll'
+            | 'professional_fees'
+            | 'supplies'
+            | 'equipment'
+            | 'marketing'
+            | 'software'
+            | 'utilities'
+            | 'taxes'
+            | 'financial'
+            | 'maintenance'
+            | 'other';
+          description: string;
+          supplier?: string | null;
+          documentRef?: string | null;
+          amountCents: number;
+          currency: string;
+          dueOn: string;
+          paidOn?: string | null;
+          notes?: string | null;
+          /** @enum {string} */
+          allUnits?: 'true' | 'false';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            clinicId: string | null;
+            /** @enum {string} */
+            category:
+              | 'rent'
+              | 'payroll'
+              | 'professional_fees'
+              | 'supplies'
+              | 'equipment'
+              | 'marketing'
+              | 'software'
+              | 'utilities'
+              | 'taxes'
+              | 'financial'
+              | 'maintenance'
+              | 'other';
+            description: string;
+            supplier: string | null;
+            documentRef: string | null;
+            amountCents: number;
+            currency: string;
+            dueOn: string;
+            paidOn: string | null;
+            /** @enum {string} */
+            status: 'paid' | 'open' | 'overdue';
+            notes: string | null;
+            archived: boolean;
+            deletionReason: string | null;
+            createdAt: string;
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financeExpensesGet: {
+    parameters: {
+      query?: {
+        allUnits?: 'true' | 'false';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        expenseId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            clinicId: string | null;
+            /** @enum {string} */
+            category:
+              | 'rent'
+              | 'payroll'
+              | 'professional_fees'
+              | 'supplies'
+              | 'equipment'
+              | 'marketing'
+              | 'software'
+              | 'utilities'
+              | 'taxes'
+              | 'financial'
+              | 'maintenance'
+              | 'other';
+            description: string;
+            supplier: string | null;
+            documentRef: string | null;
+            amountCents: number;
+            currency: string;
+            dueOn: string;
+            paidOn: string | null;
+            /** @enum {string} */
+            status: 'paid' | 'open' | 'overdue';
+            notes: string | null;
+            archived: boolean;
+            deletionReason: string | null;
+            createdAt: string;
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financeExpensesUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        expenseId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          allUnits?: 'true' | 'false';
+          clinicId?: string | null;
+          /** @enum {string} */
+          category?:
+            | 'rent'
+            | 'payroll'
+            | 'professional_fees'
+            | 'supplies'
+            | 'equipment'
+            | 'marketing'
+            | 'software'
+            | 'utilities'
+            | 'taxes'
+            | 'financial'
+            | 'maintenance'
+            | 'other';
+          description?: string;
+          supplier?: string | null;
+          documentRef?: string | null;
+          amountCents?: number;
+          currency?: string;
+          dueOn?: string;
+          paidOn?: string | null;
+          notes?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            clinicId: string | null;
+            /** @enum {string} */
+            category:
+              | 'rent'
+              | 'payroll'
+              | 'professional_fees'
+              | 'supplies'
+              | 'equipment'
+              | 'marketing'
+              | 'software'
+              | 'utilities'
+              | 'taxes'
+              | 'financial'
+              | 'maintenance'
+              | 'other';
+            description: string;
+            supplier: string | null;
+            documentRef: string | null;
+            amountCents: number;
+            currency: string;
+            dueOn: string;
+            paidOn: string | null;
+            /** @enum {string} */
+            status: 'paid' | 'open' | 'overdue';
+            notes: string | null;
+            archived: boolean;
+            deletionReason: string | null;
+            createdAt: string;
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financeExpensesRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        expenseId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          allUnits?: 'true' | 'false';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            clinicId: string | null;
+            /** @enum {string} */
+            category:
+              | 'rent'
+              | 'payroll'
+              | 'professional_fees'
+              | 'supplies'
+              | 'equipment'
+              | 'marketing'
+              | 'software'
+              | 'utilities'
+              | 'taxes'
+              | 'financial'
+              | 'maintenance'
+              | 'other';
+            description: string;
+            supplier: string | null;
+            documentRef: string | null;
+            amountCents: number;
+            currency: string;
+            dueOn: string;
+            paidOn: string | null;
+            /** @enum {string} */
+            status: 'paid' | 'open' | 'overdue';
+            notes: string | null;
+            archived: boolean;
+            deletionReason: string | null;
+            createdAt: string;
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financeExportPage: {
+    parameters: {
+      query: {
+        from?: string;
+        to?: string;
+        granularity?: 'day' | 'week' | 'month';
+        allUnits?: 'true' | 'false';
+        kind: 'revenue' | 'costs' | 'cashflow' | 'receivables' | 'expenses';
+        cursor?: string;
+        limit?: number;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            kind: 'revenue' | 'costs' | 'cashflow' | 'receivables' | 'expenses';
+            filename: string;
+            separator: string;
+            header: string;
+            lines: string[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financeOverviewGet: {
+    parameters: {
+      query?: {
+        from?: string;
+        to?: string;
+        granularity?: 'day' | 'week' | 'month';
+        allUnits?: 'true' | 'false';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            period: {
+              from: string;
+              to: string;
+              days: number;
+              /** @enum {string} */
+              granularity: 'day' | 'week' | 'month';
+              timeZone: string;
+              allUnits: boolean;
+            };
+            previous: {
+              from: string;
+              to: string;
+            };
+            kpis: {
+              currency: string;
+              revenue: number;
+              revenuePrevious: number;
+              revenueChangeBp: number | null;
+              fees: number;
+              totalCost: number | null;
+              margin: number | null;
+              marginBp: number | null;
+              marginPreviousBp: number | null;
+              receivablesOpen: number | null;
+              receivablesOverdue: number | null;
+              expensesPaid: number | null;
+              series: number[];
+            }[];
+            insights: {
+              id: string;
+              /** @enum {string} */
+              code:
+                | 'overdue_receivables'
+                | 'negative_margin'
+                | 'margin_drop'
+                | 'price_below_cost'
+                | 'procedure_without_price'
+                | 'missing_rates'
+                | 'missing_lot_costs'
+                | 'overdue_expenses'
+                | 'open_suggestions';
+              /** @enum {string} */
+              severity: 'info' | 'warn' | 'danger';
+              params: {
+                [key: string]: string | number;
+              };
+              money: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              href: string;
+            }[];
+            sections: {
+              costs: boolean;
+              cashFlow: boolean;
+              receivables: boolean;
+              expenses: boolean;
+              pricing: boolean;
+              settings: boolean;
+              export: boolean;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financePatientSummary: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            today: string;
+            totals: {
+              currency: string;
+              charged: number;
+              paid: number;
+              refunded: number;
+              paidOutside: number;
+              writtenOff: number;
+              open: number;
+              overdue: number;
+            }[];
+            charges: {
+              /** Format: uuid */
+              id: string;
+              description: string;
+              clinicId: string | null;
+              status: string;
+              amountCents: number;
+              refundedCents: number;
+              currency: string;
+              method: string | null;
+              installments: number | null;
+              createdAt: string;
+              paidAt: string | null;
+              dueOn: string;
+              open: boolean;
+              daysOverdue: number;
+              resolution: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                kind: 'paid_outside' | 'uncollectible' | 'not_owed';
+                settledOn: string;
+              } | null;
+              href: string;
+            }[];
+            truncated: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financePricingBandArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        procedureId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financePricingBandRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        procedureId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            procedureId: string;
+            targetMarginBp: number | null;
+            market: {
+              minCents: number;
+              maxCents: number;
+              currency: string;
+            } | null;
+            notes: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financePricingBandSet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        procedureId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          targetMarginBp: number | null;
+          market: {
+            minCents: number;
+            maxCents: number;
+            currency: string;
+          } | null;
+          notes?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            procedureId: string;
+            targetMarginBp: number | null;
+            market: {
+              minCents: number;
+              maxCents: number;
+              currency: string;
+            } | null;
+            notes: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financePricingConfirm: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        suggestionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /**
+           * @default suggested
+           * @enum {string}
+           */
+          source?: 'suggested' | 'ai' | 'custom';
+          priceCents?: number;
+          note?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            procedureId: string;
+            currency: string;
+            currentPriceCents: number | null;
+            suggestedPriceCents: number;
+            costPerSessionCents: number;
+            targetMarginBp: number;
+            marginAtSuggestedBp: number | null;
+            inputs: {
+              sessions: number;
+              productCents: number;
+              timeCents: number;
+              feeCents: number;
+              estimated: boolean;
+              costPlusCents: number;
+              demand: {
+                recent: number;
+                previous: number;
+                adjustBp: number;
+              };
+              band: {
+                minCents: number;
+                maxCents: number;
+              } | null;
+              roundingMinor: number;
+              lookbackDays: number;
+            };
+            reasons: (
+              | 'price_missing'
+              | 'below_cost'
+              | 'increase'
+              | 'decrease'
+              | 'unchanged'
+              | 'demand_up'
+              | 'demand_down'
+              | 'cost_floor'
+              | 'raised_to_market'
+              | 'capped_by_market'
+              | 'market_below_cost'
+              | 'margin_below_target'
+              | 'cost_estimated'
+              | 'no_cost_data'
+            )[];
+            /** @enum {string} */
+            status: 'open' | 'confirmed' | 'dismissed' | 'superseded';
+            ai: {
+              explanation: string;
+              refinedPriceCents: number | null;
+              model: string | null;
+              cost: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              /** Format: date-time */
+              explainedAt: string;
+            } | null;
+            confirmedPriceCents: number | null;
+            decidedAt: string | null;
+            decisionNote: string | null;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financePricingDismiss: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        suggestionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            procedureId: string;
+            currency: string;
+            currentPriceCents: number | null;
+            suggestedPriceCents: number;
+            costPerSessionCents: number;
+            targetMarginBp: number;
+            marginAtSuggestedBp: number | null;
+            inputs: {
+              sessions: number;
+              productCents: number;
+              timeCents: number;
+              feeCents: number;
+              estimated: boolean;
+              costPlusCents: number;
+              demand: {
+                recent: number;
+                previous: number;
+                adjustBp: number;
+              };
+              band: {
+                minCents: number;
+                maxCents: number;
+              } | null;
+              roundingMinor: number;
+              lookbackDays: number;
+            };
+            reasons: (
+              | 'price_missing'
+              | 'below_cost'
+              | 'increase'
+              | 'decrease'
+              | 'unchanged'
+              | 'demand_up'
+              | 'demand_down'
+              | 'cost_floor'
+              | 'raised_to_market'
+              | 'capped_by_market'
+              | 'market_below_cost'
+              | 'margin_below_target'
+              | 'cost_estimated'
+              | 'no_cost_data'
+            )[];
+            /** @enum {string} */
+            status: 'open' | 'confirmed' | 'dismissed' | 'superseded';
+            ai: {
+              explanation: string;
+              refinedPriceCents: number | null;
+              model: string | null;
+              cost: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              /** Format: date-time */
+              explainedAt: string;
+            } | null;
+            confirmedPriceCents: number | null;
+            decidedAt: string | null;
+            decisionNote: string | null;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financePricingExplain: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        suggestionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            procedureId: string;
+            currency: string;
+            currentPriceCents: number | null;
+            suggestedPriceCents: number;
+            costPerSessionCents: number;
+            targetMarginBp: number;
+            marginAtSuggestedBp: number | null;
+            inputs: {
+              sessions: number;
+              productCents: number;
+              timeCents: number;
+              feeCents: number;
+              estimated: boolean;
+              costPlusCents: number;
+              demand: {
+                recent: number;
+                previous: number;
+                adjustBp: number;
+              };
+              band: {
+                minCents: number;
+                maxCents: number;
+              } | null;
+              roundingMinor: number;
+              lookbackDays: number;
+            };
+            reasons: (
+              | 'price_missing'
+              | 'below_cost'
+              | 'increase'
+              | 'decrease'
+              | 'unchanged'
+              | 'demand_up'
+              | 'demand_down'
+              | 'cost_floor'
+              | 'raised_to_market'
+              | 'capped_by_market'
+              | 'market_below_cost'
+              | 'margin_below_target'
+              | 'cost_estimated'
+              | 'no_cost_data'
+            )[];
+            /** @enum {string} */
+            status: 'open' | 'confirmed' | 'dismissed' | 'superseded';
+            ai: {
+              explanation: string;
+              refinedPriceCents: number | null;
+              model: string | null;
+              cost: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              /** Format: date-time */
+              explainedAt: string;
+            } | null;
+            confirmedPriceCents: number | null;
+            decidedAt: string | null;
+            decisionNote: string | null;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financePricingGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        suggestionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            suggestion: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              procedureId: string;
+              currency: string;
+              currentPriceCents: number | null;
+              suggestedPriceCents: number;
+              costPerSessionCents: number;
+              targetMarginBp: number;
+              marginAtSuggestedBp: number | null;
+              inputs: {
+                sessions: number;
+                productCents: number;
+                timeCents: number;
+                feeCents: number;
+                estimated: boolean;
+                costPlusCents: number;
+                demand: {
+                  recent: number;
+                  previous: number;
+                  adjustBp: number;
+                };
+                band: {
+                  minCents: number;
+                  maxCents: number;
+                } | null;
+                roundingMinor: number;
+                lookbackDays: number;
+              };
+              reasons: (
+                | 'price_missing'
+                | 'below_cost'
+                | 'increase'
+                | 'decrease'
+                | 'unchanged'
+                | 'demand_up'
+                | 'demand_down'
+                | 'cost_floor'
+                | 'raised_to_market'
+                | 'capped_by_market'
+                | 'market_below_cost'
+                | 'margin_below_target'
+                | 'cost_estimated'
+                | 'no_cost_data'
+              )[];
+              /** @enum {string} */
+              status: 'open' | 'confirmed' | 'dismissed' | 'superseded';
+              ai: {
+                explanation: string;
+                refinedPriceCents: number | null;
+                model: string | null;
+                cost: {
+                  amountCents: number;
+                  currency: string;
+                } | null;
+                /** Format: date-time */
+                explainedAt: string;
+              } | null;
+              confirmedPriceCents: number | null;
+              decidedAt: string | null;
+              decisionNote: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            };
+            procedure: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              category: string;
+              active: boolean;
+              durationMinutes: number;
+              price: {
+                amountCents: number;
+                currency: string;
+              } | null;
+            };
+            band: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              procedureId: string;
+              targetMarginBp: number | null;
+              market: {
+                minCents: number;
+                maxCents: number;
+                currency: string;
+              } | null;
+              notes: string | null;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financePricingList: {
+    parameters: {
+      query?: {
+        includeInactive?: 'true' | 'false';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              procedure: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                category: string;
+                active: boolean;
+                durationMinutes: number;
+                price: {
+                  amountCents: number;
+                  currency: string;
+                } | null;
+              };
+              band: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                procedureId: string;
+                targetMarginBp: number | null;
+                market: {
+                  minCents: number;
+                  maxCents: number;
+                  currency: string;
+                } | null;
+                notes: string | null;
+              } | null;
+              suggestion: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                procedureId: string;
+                currency: string;
+                currentPriceCents: number | null;
+                suggestedPriceCents: number;
+                costPerSessionCents: number;
+                targetMarginBp: number;
+                marginAtSuggestedBp: number | null;
+                inputs: {
+                  sessions: number;
+                  productCents: number;
+                  timeCents: number;
+                  feeCents: number;
+                  estimated: boolean;
+                  costPlusCents: number;
+                  demand: {
+                    recent: number;
+                    previous: number;
+                    adjustBp: number;
+                  };
+                  band: {
+                    minCents: number;
+                    maxCents: number;
+                  } | null;
+                  roundingMinor: number;
+                  lookbackDays: number;
+                };
+                reasons: (
+                  | 'price_missing'
+                  | 'below_cost'
+                  | 'increase'
+                  | 'decrease'
+                  | 'unchanged'
+                  | 'demand_up'
+                  | 'demand_down'
+                  | 'cost_floor'
+                  | 'raised_to_market'
+                  | 'capped_by_market'
+                  | 'market_below_cost'
+                  | 'margin_below_target'
+                  | 'cost_estimated'
+                  | 'no_cost_data'
+                )[];
+                /** @enum {string} */
+                status: 'open' | 'confirmed' | 'dismissed' | 'superseded';
+                ai: {
+                  explanation: string;
+                  refinedPriceCents: number | null;
+                  model: string | null;
+                  cost: {
+                    amountCents: number;
+                    currency: string;
+                  } | null;
+                  /** Format: date-time */
+                  explainedAt: string;
+                } | null;
+                confirmedPriceCents: number | null;
+                decidedAt: string | null;
+                decisionNote: string | null;
+                /** Format: date-time */
+                createdAt: string;
+              } | null;
+              lastDecision: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                procedureId: string;
+                currency: string;
+                currentPriceCents: number | null;
+                suggestedPriceCents: number;
+                costPerSessionCents: number;
+                targetMarginBp: number;
+                marginAtSuggestedBp: number | null;
+                inputs: {
+                  sessions: number;
+                  productCents: number;
+                  timeCents: number;
+                  feeCents: number;
+                  estimated: boolean;
+                  costPlusCents: number;
+                  demand: {
+                    recent: number;
+                    previous: number;
+                    adjustBp: number;
+                  };
+                  band: {
+                    minCents: number;
+                    maxCents: number;
+                  } | null;
+                  roundingMinor: number;
+                  lookbackDays: number;
+                };
+                reasons: (
+                  | 'price_missing'
+                  | 'below_cost'
+                  | 'increase'
+                  | 'decrease'
+                  | 'unchanged'
+                  | 'demand_up'
+                  | 'demand_down'
+                  | 'cost_floor'
+                  | 'raised_to_market'
+                  | 'capped_by_market'
+                  | 'market_below_cost'
+                  | 'margin_below_target'
+                  | 'cost_estimated'
+                  | 'no_cost_data'
+                )[];
+                /** @enum {string} */
+                status: 'open' | 'confirmed' | 'dismissed' | 'superseded';
+                ai: {
+                  explanation: string;
+                  refinedPriceCents: number | null;
+                  model: string | null;
+                  cost: {
+                    amountCents: number;
+                    currency: string;
+                  } | null;
+                  /** Format: date-time */
+                  explainedAt: string;
+                } | null;
+                confirmedPriceCents: number | null;
+                decidedAt: string | null;
+                decisionNote: string | null;
+                /** Format: date-time */
+                createdAt: string;
+              } | null;
+            }[];
+            settings: {
+              targetMarginBp: number;
+              pricingLookbackDays: number;
+              currency: string;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financePricingSuggest: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          procedureId?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              procedureId: string;
+              currency: string;
+              currentPriceCents: number | null;
+              suggestedPriceCents: number;
+              costPerSessionCents: number;
+              targetMarginBp: number;
+              marginAtSuggestedBp: number | null;
+              inputs: {
+                sessions: number;
+                productCents: number;
+                timeCents: number;
+                feeCents: number;
+                estimated: boolean;
+                costPlusCents: number;
+                demand: {
+                  recent: number;
+                  previous: number;
+                  adjustBp: number;
+                };
+                band: {
+                  minCents: number;
+                  maxCents: number;
+                } | null;
+                roundingMinor: number;
+                lookbackDays: number;
+              };
+              reasons: (
+                | 'price_missing'
+                | 'below_cost'
+                | 'increase'
+                | 'decrease'
+                | 'unchanged'
+                | 'demand_up'
+                | 'demand_down'
+                | 'cost_floor'
+                | 'raised_to_market'
+                | 'capped_by_market'
+                | 'market_below_cost'
+                | 'margin_below_target'
+                | 'cost_estimated'
+                | 'no_cost_data'
+              )[];
+              /** @enum {string} */
+              status: 'open' | 'confirmed' | 'dismissed' | 'superseded';
+              ai: {
+                explanation: string;
+                refinedPriceCents: number | null;
+                model: string | null;
+                cost: {
+                  amountCents: number;
+                  currency: string;
+                } | null;
+                /** Format: date-time */
+                explainedAt: string;
+              } | null;
+              confirmedPriceCents: number | null;
+              decidedAt: string | null;
+              decisionNote: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financeRatesArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        rateId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+          /** @enum {string} */
+          allUnits?: 'true' | 'false';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financeRatesList: {
+    parameters: {
+      query?: {
+        allUnits?: 'true' | 'false';
+        archived?: 'true' | 'false';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              clinicId: string;
+              clinicName: string;
+              /** @enum {string} */
+              kind: 'professional' | 'room';
+              subjectId: string | null;
+              subjectName: string | null;
+              hourlyCostCents: number;
+              currency: string;
+              effectiveFrom: string;
+              notes: string | null;
+              archived: boolean;
+              deletionReason: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financeRatesCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          clinicId?: string;
+          /** @enum {string} */
+          kind: 'professional' | 'room';
+          subjectId?: string | null;
+          hourlyCostCents: number;
+          currency: string;
+          effectiveFrom: string;
+          notes?: string | null;
+          /** @enum {string} */
+          allUnits?: 'true' | 'false';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            clinicName: string;
+            /** @enum {string} */
+            kind: 'professional' | 'room';
+            subjectId: string | null;
+            subjectName: string | null;
+            hourlyCostCents: number;
+            currency: string;
+            effectiveFrom: string;
+            notes: string | null;
+            archived: boolean;
+            deletionReason: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financeRatesRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        rateId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          allUnits?: 'true' | 'false';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            clinicName: string;
+            /** @enum {string} */
+            kind: 'professional' | 'room';
+            subjectId: string | null;
+            subjectName: string | null;
+            hourlyCostCents: number;
+            currency: string;
+            effectiveFrom: string;
+            notes: string | null;
+            archived: boolean;
+            deletionReason: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financeRatesUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        rateId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          hourlyCostCents?: number;
+          currency?: string;
+          notes?: string | null;
+          /** @enum {string} */
+          allUnits?: 'true' | 'false';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            clinicName: string;
+            /** @enum {string} */
+            kind: 'professional' | 'room';
+            subjectId: string | null;
+            subjectName: string | null;
+            hourlyCostCents: number;
+            currency: string;
+            effectiveFrom: string;
+            notes: string | null;
+            archived: boolean;
+            deletionReason: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financeReceivablesList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        allUnits?: 'true' | 'false';
+        state?: 'open' | 'resolved';
+        bucket?: 'current' | 'd1_30' | 'd31_60' | 'd61_90' | 'd90_plus';
+        overdueDays?: number;
+        patientId?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              chargeId: string;
+              description: string;
+              payerName: string | null;
+              patientId: string | null;
+              clinicId: string | null;
+              amountCents: number;
+              currency: string;
+              status: string;
+              dueOn: string;
+              daysOverdue: number;
+              /** @enum {string} */
+              bucket: 'current' | 'd1_30' | 'd31_60' | 'd61_90' | 'd90_plus';
+              createdAt: string;
+              href: string;
+              resolution: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                kind: 'paid_outside' | 'uncollectible' | 'not_owed';
+                method: ('cash' | 'pix' | 'bank_transfer' | 'card_machine' | 'other') | null;
+                settledOn: string;
+                reason: string;
+                archived: boolean;
+              } | null;
+            }[];
+            nextCursor: string | null;
+            today: string;
+            ageing: {
+              currency: string;
+              current: number;
+              d1_30: number;
+              d31_60: number;
+              d61_90: number;
+              d90_plus: number;
+              count: number;
+              overdueCount: number;
+            }[];
+            cardScheduled: {
+              currency: string;
+              cents: number;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financeReceivablesReopen: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        resolutionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+          /** @enum {string} */
+          allUnits?: 'true' | 'false';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financeReceivablesResolve: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        chargeId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          kind: 'paid_outside' | 'uncollectible' | 'not_owed';
+          /** @enum {string} */
+          method?: 'cash' | 'pix' | 'bank_transfer' | 'card_machine' | 'other';
+          settledOn: string;
+          reason: string;
+          /** @enum {string} */
+          allUnits?: 'true' | 'false';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'paid_outside' | 'uncollectible' | 'not_owed';
+            method: ('cash' | 'pix' | 'bank_transfer' | 'card_machine' | 'other') | null;
+            settledOn: string;
+            reason: string;
+            archived: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financeReceivablesRestoreResolution: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        resolutionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          allUnits?: 'true' | 'false';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financeRevenueReport: {
+    parameters: {
+      query?: {
+        from?: string;
+        to?: string;
+        granularity?: 'day' | 'week' | 'month';
+        allUnits?: 'true' | 'false';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            period: {
+              from: string;
+              to: string;
+              days: number;
+              /** @enum {string} */
+              granularity: 'day' | 'week' | 'month';
+              timeZone: string;
+              allUnits: boolean;
+            };
+            totals: {
+              currency: string;
+              gross: number;
+              refunds: number;
+              fees: number;
+              net: number;
+              charges: number;
+              netAfterFees: number;
+            }[];
+            series: {
+              bucket: string;
+              currency: string;
+              gross: number;
+              refunds: number;
+              fees: number;
+              net: number;
+            }[];
+            byUnit: {
+              id: string | null;
+              name: string | null;
+              currency: string;
+              gross: number;
+              refunds: number;
+              fees: number;
+              net: number;
+              charges: number;
+            }[];
+            byProfessional: {
+              id: string | null;
+              name: string | null;
+              currency: string;
+              gross: number;
+              refunds: number;
+              fees: number;
+              net: number;
+              charges: number;
+            }[];
+            byProcedure: {
+              id: string | null;
+              name: string | null;
+              currency: string;
+              gross: number;
+              refunds: number;
+              fees: number;
+              net: number;
+              charges: number;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financeSettingsGet: {
+    parameters: {
+      query?: {
+        allUnits?: 'true' | 'false';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            targetMarginBp: number;
+            pricingLookbackDays: number;
+            priceRoundingMinor: number | null;
+            /** @enum {string} */
+            cardSettlement: 'upfront' | 'per_installment';
+            marginDropAlertBp: number;
+            overdueAlertDays: number;
+            currency: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  financeSettingsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          targetMarginBp?: number;
+          pricingLookbackDays?: number;
+          priceRoundingMinor?: number | null;
+          /** @enum {string} */
+          cardSettlement?: 'upfront' | 'per_installment';
+          marginDropAlertBp?: number;
+          overdueAlertDays?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            targetMarginBp: number;
+            pricingLookbackDays: number;
+            priceRoundingMinor: number | null;
+            /** @enum {string} */
+            cardSettlement: 'upfront' | 'per_installment';
+            marginDropAlertBp: number;
+            overdueAlertDays: number;
+            currency: string;
           };
         };
       };
