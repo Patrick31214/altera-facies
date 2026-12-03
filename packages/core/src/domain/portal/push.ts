@@ -48,6 +48,15 @@ export const PORTAL_CATEGORIES = {
     defaults: { inApp: true, push: true, email: false },
     pushPrivacy: 'generic',
   }),
+  // Build 2 · Passport and LGPD: someone opened a shared Passport; the clinic answered a privacy request.
+  privacy: defineNotificationCategory({
+    key: 'portal.privacy',
+    label: L('Privacidade e seus dados', 'Privacy and your data', 'Privacidad y tus datos'),
+    description: L('Quando alguém abre o seu Passaporte compartilhado e quando a clínica responde aos seus pedidos sobre seus dados.', 'When someone opens your shared Passport and when the clinic answers your requests about your data.', 'Cuando alguien abre tu Pasaporte compartido y cuando la clínica responde tus solicitudes sobre tus datos.'),
+    audience: 'patient',
+    defaults: { inApp: true, push: true, email: false },
+    pushPrivacy: 'generic',
+  }),
   test: defineNotificationCategory({
     key: 'portal.test',
     label: L('Teste de notificação', 'Test notification', 'Notificación de prueba'),
@@ -63,12 +72,14 @@ const TITLES: Record<string, LocalizedText> = {
   'portal.message': L('Nova mensagem de {clinic}', 'New message from {clinic}', 'Nuevo mensaje de {clinic}'),
   'portal.care': L('{clinic} quer saber como você está', '{clinic} wants to know how you are', '{clinic} quiere saber cómo estás'),
   'portal.appointment': L('Aviso sobre a sua consulta em {clinic}', 'About your appointment at {clinic}', 'Aviso sobre tu cita en {clinic}'),
+  'portal.privacy': L('Aviso de {clinic} sobre os seus dados', 'Notice from {clinic} about your data', 'Aviso de {clinic} sobre tus datos'),
 };
 /** Where a notification opens when its source gave no exact place (law 13: the section it is about). */
 const DEFAULT_LINKS: Record<string, string> = {
   'portal.message': '/mensagens',
   'portal.care': '/cuidados',
   'portal.appointment': '/consultas',
+  'portal.privacy': '/privacidade',
 };
 const OPEN_BODY = L('Abra o portal para ver.', 'Open the portal to see it.', 'Abre el portal para verlo.');
 const TEST_TITLE = L('Notificações ativadas neste aparelho', 'Notifications are on for this device', 'Notificaciones activadas en este dispositivo');
@@ -80,6 +91,7 @@ const text = (t: LocalizedText, locale: Locale, params: Record<string, string> =
 export function categoryFor(purpose: PatientPortalEvent['purpose']): string {
   if (purpose === 'care_followup') return PORTAL_CATEGORIES.care.key;
   if (purpose === 'appointment') return PORTAL_CATEGORIES.appointment.key;
+  if (purpose === 'passport' || purpose === 'privacy') return PORTAL_CATEGORIES.privacy.key;
   return PORTAL_CATEGORIES.message.key;
 }
 

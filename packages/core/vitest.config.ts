@@ -40,6 +40,8 @@ export default vitestConfig({
       'src/domain/portal/policy.ts': { branches: 95, lines: 95 },
       'src/domain/portal/sessions.ts': { branches: 95, lines: 95 },
       'src/domain/portal/access.ts': { branches: 95, lines: 95 },
+      // Build 2 · Beauty Passport (share-link tokens, expiry, access codes) and LGPD (deadlines, who may act).
+      'src/domain/passport/policy.ts': { branches: 95, lines: 98 },
       // Build 3B · record-level access to 3D records.
       'src/face3d/access.ts': { branches: 95, lines: 95 },
     },
