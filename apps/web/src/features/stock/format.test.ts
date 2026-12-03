@@ -134,7 +134,13 @@ describe('URL state', () => {
     expect(parseOverviewFilter('abaixo-do-minimo')).toBe('abaixo-do-minimo');
     expect(parseOverviewFilter('x')).toBeNull();
     expect(parseExpiry('vencidos')).toBe('vencidos');
-    expect(parseExpiry('15')).toBeNull();
+    // A unit's own alert threshold (15 days) is kept; nonsense falls back to no filter.
+    expect(parseExpiry('15')).toBe('15');
+    expect(parseExpiry('030')).toBe('30');
+    expect(parseExpiry('0')).toBeNull();
+    expect(parseExpiry('366')).toBeNull();
+    expect(parseExpiry('1e3')).toBeNull();
+    expect(parseExpiry(null)).toBeNull();
     expect(parseOrderFilter(null)).toBe('abertos');
   });
 

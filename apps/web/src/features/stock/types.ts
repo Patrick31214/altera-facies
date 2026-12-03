@@ -87,9 +87,12 @@ export const OVERVIEW_FILTERS = {
 } as const;
 export type OverviewFilterSlug = keyof typeof OVERVIEW_FILTERS;
 
-/** `?validade=` of the lots tab. */
+/**
+ * `?validade=` of the lots tab: expired lots, or lots expiring within N days. The tab offers 30/60/90,
+ * but an alert of a unit with other thresholds (7, 15, 120, 180 days) links its own N, kept as is.
+ */
 export const EXPIRY_FILTERS = ['30', '60', '90', 'vencidos'] as const;
-export type ExpiryFilter = (typeof EXPIRY_FILTERS)[number];
+export type ExpiryFilter = 'vencidos' | `${number}`;
 
 /** `?situacao=` of the orders tab (pt-BR slugs) → the API status. */
 export const ORDER_FILTERS = {
@@ -126,8 +129,12 @@ export const parseTab = (v: string | null | undefined): StockTab => pick(STOCK_T
 export const parseKind = (v: string | null | undefined): ProductKind | null => pickOrNull(PRODUCT_KINDS, v);
 export const parseOverviewFilter = (v: string | null | undefined): OverviewFilterSlug | null =>
   pickOrNull(Object.keys(OVERVIEW_FILTERS) as OverviewFilterSlug[], v);
-export const parseExpiry = (v: string | null | undefined): ExpiryFilter | null =>
-  pickOrNull(EXPIRY_FILTERS, v);
+export const parseExpiry = (v: string | null | undefined): ExpiryFilter | null => {
+  if (v === 'vencidos') return v;
+  if (!v || !/^\d{1,3}$/.test(v)) return null;
+  const n = Number(v);
+  return n >= 1 && n <= 365 ? `${n}` : null;
+};
 export const parseOrderFilter = (v: string | null | undefined): OrderFilterSlug =>
   pick(Object.keys(ORDER_FILTERS) as OrderFilterSlug[], v, 'abertos');
 export const parseAlertFilter = (v: string | null | undefined): AlertFilterSlug =>

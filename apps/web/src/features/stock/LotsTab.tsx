@@ -97,11 +97,19 @@ export function LotsTab({
           aria-label={t('stock.filter.expiry')}
           options={[
             { value: ALL, label: t('stock.filter.allExpiry') },
-            ...EXPIRY_FILTERS.map((e) => ({
-              value: e,
-              label:
-                e === 'vencidos' ? t('stock.filter.expired') : t('stock.filter.withinDays', { n: Number(e) }),
-            })),
+            ...[
+              ...EXPIRY_FILTERS.slice(0, 3),
+              ...(expiry && !(EXPIRY_FILTERS as readonly string[]).includes(expiry) ? [expiry] : []),
+              'vencidos',
+            ]
+              .sort((a, b) => (a === 'vencidos' ? 1 : b === 'vencidos' ? -1 : Number(a) - Number(b)))
+              .map((e) => ({
+                value: e,
+                label:
+                  e === 'vencidos'
+                    ? t('stock.filter.expired')
+                    : t('stock.filter.withinDays', { n: Number(e) }),
+              })),
           ]}
           value={expiry ?? ALL}
           onValueChange={(v) => setUrl({ validade: v === ALL ? null : v, situacao: null })}
