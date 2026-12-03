@@ -24,6 +24,11 @@ export default vitestConfig({
       'src/domain/billing-charging.ts': { branches: 95, lines: 98 },
       'src/domain/countries.ts': { branches: 95, lines: 98 },
       'src/domain/partners.ts': { branches: 95, lines: 98 },
+      // Build 2: the permission code of the platform layer and the clinical modules.
+      'src/platform/realtime.ts': { branches: 95, lines: 95 },
+      'src/domain/clinical/shared.ts': { branches: 95, lines: 95 },
+      'src/domain/agenda/access.ts': { branches: 95, lines: 95 },
+      'src/domain/agenda/recurrence.ts': { branches: 95, lines: 95 },
     },
   },
 });

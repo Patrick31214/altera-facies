@@ -1,0 +1,242 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Speech",
+    "description": "Speech-to-text for Voice Clinic (Whisper on our own servers).",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "summary": "Ready",
+        "operationId": "ready_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The model is not loaded yet."
+          }
+        }
+      }
+    },
+    "/v1/transcriptions/{language}": {
+      "post": {
+        "summary": "Transcribe",
+        "operationId": "transcribe_v1_transcriptions__language__post",
+        "parameters": [
+          {
+            "name": "language",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Language"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptionResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid, expired or replayed signature."
+          },
+          "413": {
+            "description": "Audio larger than SPEECH_MAX_BODY_MB."
+          },
+          "415": {
+            "description": "Not an audio content type."
+          },
+          "422": {
+            "description": "Empty, unreadable or too long audio; unsupported language."
+          },
+          "503": {
+            "description": "Busy or the model is not ready (retry later)."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "ready": {
+            "type": "boolean",
+            "title": "Ready"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "model",
+          "ready",
+          "version"
+        ],
+        "title": "Health"
+      },
+      "Segment": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "start": {
+            "type": "number",
+            "title": "Start",
+            "description": "Seconds from the start of the audio."
+          },
+          "end": {
+            "type": "number",
+            "title": "End"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "avgLogprob": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avglogprob"
+          },
+          "noSpeechProb": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nospeechprob"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "start",
+          "end",
+          "text"
+        ],
+        "title": "Segment"
+      },
+      "TranscriptionResult": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language",
+            "description": "ISO 639-1 language of the speech (requested or detected)."
+          },
+          "languageProbability": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Languageprobability"
+          },
+          "durationSeconds": {
+            "type": "number",
+            "title": "Durationseconds",
+            "description": "Duration of the decoded audio."
+          },
+          "speechSeconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speechseconds",
+            "description": "Duration that contained speech (after the VAD)."
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/Segment"
+            },
+            "type": "array",
+            "title": "Segments"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "processingMs": {
+            "type": "integer",
+            "title": "Processingms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "language",
+          "durationSeconds",
+          "segments",
+          "model",
+          "processingMs"
+        ],
+        "title": "TranscriptionResult"
+      }
+    }
+  }
+}

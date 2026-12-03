@@ -1,6 +1,7 @@
 'use client';
 
-import { OfflineBanner, PwaProvider, UpdateBanner } from '@af/pwa/react';
+import { clearOfflineData } from '@af/pwa';
+import { OfflineBanner, PwaProvider, UpdateBanner, usePwa } from '@af/pwa/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
 import { useApp } from '@/lib/app-context';
@@ -18,12 +19,42 @@ export function PwaShell({ children }: { children: ReactNode }) {
     <PwaProvider locale={locale} onNavigate={(url) => router.push(url)}>
       <UpdateBanner />
       <OfflineBanner />
+      <OfflineDataGuard userId={signedIn ? (session?.user.id ?? null) : null} />
       <RealtimeProvider enabled={signedIn}>
         {signedIn && <NotificationReadMarker />}
         {children}
       </RealtimeProvider>
     </PwaProvider>
   );
+}
+
+const LAST_USER_KEY = 'af-offline-user';
+
+/**
+ * Offline copies (pages, API data, IndexedDB) belong to one person: on sign-out, or when someone
+ * else signs in on this device, they are removed before anything else can read them.
+ */
+function OfflineDataGuard({ userId }: { userId: string | null }) {
+  const { clearUserData } = usePwa();
+  useEffect(() => {
+    let last: string | null = null;
+    try {
+      last = localStorage.getItem(LAST_USER_KEY);
+    } catch {
+      return;
+    }
+    if (last && last !== userId) {
+      clearUserData();
+      void clearOfflineData().catch(() => undefined);
+    }
+    try {
+      if (userId) localStorage.setItem(LAST_USER_KEY, userId);
+      else localStorage.removeItem(LAST_USER_KEY);
+    } catch {
+      /* storage unavailable: nothing was kept either */
+    }
+  }, [userId, clearUserData]);
+  return null;
 }
 
 /** A page opened from a notification (`?notificacao=<id>`) marks it read. */

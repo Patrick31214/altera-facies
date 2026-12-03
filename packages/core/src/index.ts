@@ -29,6 +29,11 @@ export { createPendingSession, upsertDevice, deviceNameFromUserAgent } from './a
 export { resolveTenant } from './auth/tenant';
 // Build 2 (platform layer)
 export * from './platform/index';
+// Build 2 agenda: the reminder dispatcher (worker) and patient replies (messaging module)
+export { dispatchAppointmentReminders, applyPatientReply, sendAppointmentMessage, AGENDA_PERMISSIONS } from './domain/agenda/index';
+// Build 2 · Voice Clinic and Emergency Assist: the worker's entry points
+export * from './domain/voice/worker';
+export * from './domain/emergency/worker';
 // Build 4 — countries, payments, growth and network
 export * from './countries/index';
 export * from './payments/catalog';
@@ -71,3 +76,6 @@ export { rollupAnalytics } from './growth/analytics';
 export { purgeUnconfirmed, confirmationMail, aadWaitlist } from './growth/waitlist';
 export { loadGrowthSettings, defaultSiteContent } from './growth/content';
 export { sendConfirmationReminders, purgeWaitlist, analyticsRollup } from './growth/jobs';
+// Build 2 · messaging (WhatsApp, Secretary AI inbox) and Care AI follow-up
+export * from './domain/messaging/public';
+export * from './domain/care/public';

@@ -2,6 +2,23 @@ import { z } from 'zod';
 import { defineJob } from './define';
 import { SUPPORT_JOBS } from './jobs-support';
 import { GROWTH_JOBS } from './jobs-growth';
+// Build 2 scope modules (one file each)
+import { jobs as agendaJobs } from './build2/agenda';
+import { jobs as anamnesisJobs } from './build2/anamnesis';
+import { jobs as documentsJobs } from './build2/documents';
+import { jobs as beautyplanJobs } from './build2/beautyplan';
+import { jobs as purchasingJobs } from './build2/purchasing';
+import { jobs as financeJobs } from './build2/finance';
+import { jobs as marketingJobs } from './build2/marketing';
+import { jobs as messagingJobs } from './build2/messaging';
+import { jobs as careJobs } from './build2/care';
+import { jobs as portalJobs } from './build2/portal';
+import { jobs as passportJobs } from './build2/passport';
+import { jobs as voiceJobs } from './build2/voice';
+import { jobs as emergencyJobs } from './build2/emergency';
+import { jobs as lgpdJobs } from './build2/lgpd';
+
+const BUILD2_MODULE_JOBS = [...agendaJobs, ...anamnesisJobs, ...documentsJobs, ...beautyplanJobs, ...purchasingJobs, ...financeJobs, ...marketingJobs, ...messagingJobs, ...careJobs, ...portalJobs, ...passportJobs, ...voiceJobs, ...emergencyJobs, ...lgpdJobs];
 
 /** Transactional e-mail (invitations, password resets, security notices). */
 export const emailSend = defineJob({
@@ -66,6 +83,40 @@ export const spendAlerts = defineJob({
   idempotencyKey: (d) => d.runAt,
   repeat: { pattern: '*/15 * * * *' },
 });
+
+// ── Build 2 (platform layer and clinic modules) ─────────────────────────────────
+/** Sniffs, scans (ClamAV), strips metadata, builds derivatives and encrypts an uploaded file. */
+export const mediaProcess = defineJob({
+  name: 'media.process',
+  queue: 'media',
+  schema: z.object({ objectId: z.uuid() }),
+  idempotencyKey: (d) => d.objectId,
+  attempts: 10,
+  backoffMs: 15_000,
+  timeoutMs: 10 * 60_000,
+  audit: 'failures',
+});
+
+/** Delivers one notification on Web Push and e-mail (preferences, quiet hours, retries). */
+export const notificationsDeliver = defineJob({
+  name: 'notifications.deliver',
+  queue: 'notifications',
+  schema: z.object({ notificationId: z.uuid(), channel: z.enum(['all', 'push', 'email']).default('all'), after: z.string().optional() }),
+  idempotencyKey: (d) => `${d.notificationId}:${d.channel}:${d.after ?? 'now'}`,
+  attempts: 8,
+  backoffMs: 10_000,
+});
+
+/** Expires stale uploads and removes their staging parts (transient blobs). */
+export const uploadsExpire = defineJob({
+  name: 'maintenance.uploads_expire',
+  queue: 'maintenance',
+  schema: z.object({ runAt: z.string() }),
+  idempotencyKey: (d) => d.runAt,
+  repeat: { pattern: '23 * * * *' },
+});
+
+export const BUILD2_JOBS = [mediaProcess, notificationsDeliver, uploadsExpire, ...BUILD2_MODULE_JOBS];
 
 // ── Build 4: payments, subscription charging, growth and network ──────────────────
 /** Applies one verified payment-provider notification (stored in the inbox by the API). */
@@ -141,40 +192,6 @@ export const partnersMaintenance = defineJob({
 });
 
 export const BUILD4_JOBS = [paymentsEventProcess, paymentsEventsRetry, paymentsReconcile, paymentsAccountsSync, paymentsPayoutSend, billingDunningRun, partnersMaintenance, ...SUPPORT_JOBS, ...GROWTH_JOBS];
-
-// ── Build 2 (platform layer and clinic modules) ─────────────────────────────────
-/** Sniffs, scans (ClamAV), strips metadata, builds derivatives and encrypts an uploaded file. */
-export const mediaProcess = defineJob({
-  name: 'media.process',
-  queue: 'media',
-  schema: z.object({ objectId: z.uuid() }),
-  idempotencyKey: (d) => d.objectId,
-  attempts: 10,
-  backoffMs: 15_000,
-  timeoutMs: 10 * 60_000,
-  audit: 'failures',
-});
-
-/** Delivers one notification on Web Push and e-mail (preferences, quiet hours, retries). */
-export const notificationsDeliver = defineJob({
-  name: 'notifications.deliver',
-  queue: 'notifications',
-  schema: z.object({ notificationId: z.uuid(), channel: z.enum(['all', 'push', 'email']).default('all'), after: z.string().optional() }),
-  idempotencyKey: (d) => `${d.notificationId}:${d.channel}:${d.after ?? 'now'}`,
-  attempts: 8,
-  backoffMs: 10_000,
-});
-
-/** Expires stale uploads and removes their staging parts (transient blobs). */
-export const uploadsExpire = defineJob({
-  name: 'maintenance.uploads_expire',
-  queue: 'maintenance',
-  schema: z.object({ runAt: z.string() }),
-  idempotencyKey: (d) => d.runAt,
-  repeat: { pattern: '23 * * * *' },
-});
-
-export const BUILD2_JOBS = [mediaProcess, notificationsDeliver, uploadsExpire];
 
 export const ALL_JOBS = [emailSend, partitionsEnsure, authCleanup, proposalsExpire, reencrypt, spendAlerts, ...BUILD2_JOBS, ...BUILD4_JOBS];
 

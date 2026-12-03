@@ -55,6 +55,20 @@ export type ReplayResult = { readonly sent: number; readonly failed: number; rea
  * kept as `failed` for a person to review (never silently dropped); network/5xx → stays pending.
  */
 export async function replayOutbox(db: IDBDatabase, doFetch: typeof fetch): Promise<ReplayResult> {
+  // One replay at a time across the page and the service worker (Background Sync): two replays
+  // of the same entries race each other into 409s and re-insert entries the other one sent.
+  const locks = (globalThis.navigator as (Navigator & { locks?: LockManager }) | undefined)?.locks;
+  if (locks) return locks.request(REPLAY_LOCK, () => replayOnce(db, doFetch));
+  return replayOnce(db, doFetch);
+}
+
+export const REPLAY_LOCK = 'af-outbox-replay';
+/** Server codes that mean "try again later", never "this request is wrong". */
+const RETRYABLE_CODES = new Set(['idempotency_in_progress', 'rate_limited', 'service_unavailable']);
+
+const outboxHas = (db: IDBDatabase, id: string) => tx<OutboxEntry | undefined>(db, 'readonly', (s) => s.get(id) as IDBRequest<OutboxEntry | undefined>).then(Boolean);
+
+async function replayOnce(db: IDBDatabase, doFetch: typeof fetch): Promise<ReplayResult> {
   let sent = 0;
   let failed = 0;
   for (const e of await outboxAll(db)) {
@@ -81,7 +95,9 @@ export async function replayOutbox(db: IDBDatabase, doFetch: typeof fetch): Prom
       // keep the status
     }
     e.lastError = code;
-    if (res.status >= 500 || res.status === 429) {
+    // Sent by another replay meanwhile: nothing to keep.
+    if (!(await outboxHas(db, e.id))) continue;
+    if (res.status >= 500 || res.status === 429 || RETRYABLE_CODES.has(code)) {
       await outboxPut(db, e);
       break;
     }

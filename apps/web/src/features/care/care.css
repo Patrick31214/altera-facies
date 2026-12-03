@@ -1,0 +1,136 @@
+/* Care AI dashboard and follow-up sheet. Colours come from the Nacre --af-* variables. */
+.care {
+  display: grid;
+  gap: 16px;
+}
+.care-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.care-alerts,
+.care-plans {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.care-alert,
+.care-plan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  min-height: 44px;
+  border-radius: var(--af-radius-card);
+  border: 1px solid var(--af-line);
+  color: inherit;
+  text-decoration: none;
+  background: var(--af-card);
+}
+.care-alert[data-level='urgent'] {
+  background: var(--af-danger-bg);
+  border-color: transparent;
+}
+.care-alert[data-level='attention'] {
+  background: var(--af-warn-bg);
+  border-color: transparent;
+}
+.care-alert__main,
+.care-plan__main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: var(--af-fs-sm);
+}
+.care-plan {
+  justify-content: flex-start;
+}
+.care-plan:hover,
+.care-alert:hover {
+  box-shadow: var(--af-shadow-card);
+}
+.care-plan__name {
+  font-weight: 600;
+}
+.care-plan__side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.care-days {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.care-days__dot {
+  min-width: 10px;
+  height: 10px;
+  border-radius: var(--af-radius-pill);
+  background: var(--af-line);
+  font-size: 10px;
+  line-height: 10px;
+  color: transparent;
+}
+.care-days__dot[data-state='done'] {
+  background: var(--af-jade);
+}
+.care-days__dot[data-state='now'] {
+  min-width: 28px;
+  height: 18px;
+  line-height: 18px;
+  text-align: center;
+  background: var(--af-ink);
+  color: var(--af-on-accent, #fff);
+}
+.care-days__dot[data-state='off'] {
+  opacity: 0.4;
+}
+.care-sheet {
+  display: grid;
+  gap: 16px;
+}
+.care-sheet__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.care-sheet__head p {
+  margin: 0;
+}
+.care-assessment[data-level='urgent'] {
+  border-color: var(--af-danger-solid);
+}
+.care-quote {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--af-line);
+  background: var(--af-bg);
+  border-radius: var(--af-radius-sm);
+  white-space: pre-wrap;
+}
+.care-resolve {
+  display: grid;
+  gap: 6px;
+}
+.care-protocol {
+  color: inherit;
+  text-decoration: none;
+}
+@media (max-width: 760px) {
+  .care-alert,
+  .care-plan {
+    flex-wrap: wrap;
+  }
+  .care-plan__side {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}

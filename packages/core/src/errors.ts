@@ -58,7 +58,6 @@ export const ERROR_CODES = {
   insufficient_stock: 409,
   lot_expired: 409,
   schedule_conflict: 409,
-  invalid_state: 409,
   otp_invalid: 401,
   link_expired: 410,
   link_revoked: 410,
@@ -68,6 +67,8 @@ export const ERROR_CODES = {
   signature_failed: 502,
   provider_error: 502,
   webhook_invalid: 401,
+  // emergency
+  protocol_not_approved: 409,
   // Build 4 — countries, payments, growth and network
   country_not_ready: 409,
   country_not_for_sale: 409,
@@ -78,6 +79,7 @@ export const ERROR_CODES = {
   receiving_account_required: 409,
   refund_not_allowed: 409,
   self_referral: 409,
+  invalid_state: 409,
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;

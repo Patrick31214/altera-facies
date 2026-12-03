@@ -11,6 +11,7 @@ import { ProfileMenu } from './ProfileMenu';
 import { TenantSwitcher } from './TenantSwitcher';
 // Build 2
 import { NotificationBell } from '@/features/platform/NotificationBell';
+import { EmergencyButton } from '@/features/platform/EmergencyButton';
 
 /** The clinic app shell (screen 1): left navigation, then each page renders its TopBar. */
 export function ClinicShell({ children }: { children: ReactNode }) {
@@ -88,6 +89,7 @@ export function ClinicTopActions() {
         />
       )}
       <TenantSwitcher />
+      <EmergencyButton />
       <NotificationBell />
       <ProfileMenu />
     </div>

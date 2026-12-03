@@ -167,6 +167,9 @@ services:
       MAIL_TRANSPORT: smtp
       SMTP_URL: ${SMTP_URL}
       MAIL_FROM: ${MAIL_FROM}
+      # Build 2 · Voice Clinic: the speech service (HMAC with its own key)
+      SPEECH_URL: http://speech:8090
+      SPEECH_HMAC_KEY: ${SPEECH_HMAC_KEY}
     depends_on:
       migrate: { condition: service_completed_successfully }
       valkey: { condition: service_healthy }
@@ -193,6 +196,19 @@ services:
       PUBLIC_APP_URL: https://${DOMAIN}
     depends_on:
       api: { condition: service_healthy }
+  # Build 2 · Voice Clinic: speech-to-text (Whisper on CPU). Only the worker calls it (HMAC, contracts §4);
+  # the model is baked into the image; read-only root filesystem, audio kept in memory only.
+  speech:
+    build: { context: ../services/speech }
+    image: altera/speech:${APP_VERSION:-latest}
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    environment:
+      SPEECH_ENV: production
+      SPEECH_HMAC_KEY: ${SPEECH_HMAC_KEY}
+      SPEECH_MAX_CONCURRENCY: ${SPEECH_MAX_CONCURRENCY:-1}
+      SPEECH_CPU_THREADS: ${SPEECH_CPU_THREADS:-0}
     networks: [internal]
 
   caddy:

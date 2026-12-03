@@ -31,3 +31,31 @@
 .offline-page h1 { margin: 0; font: 400 28px/1.2 var(--af-font-title, Cardo, serif); }
 .offline-page p { max-width: 460px; margin: 0; color: var(--af-ink-2, #3a3b44); }
 .offline-page__retry { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 12px; background: var(--af-ink, #16171c); color: #fff; text-decoration: none; }
+
+/* Build 2 · Emergency Assist entry in the top bar */
+.emergency-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--af-danger, #be3c44);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+}
+.emergency-button:focus-visible {
+  outline: 2px solid var(--af-focus, #16171c);
+  outline-offset: 2px;
+}
+@media (max-width: 599px) {
+  .emergency-button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+}

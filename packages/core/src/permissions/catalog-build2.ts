@@ -1,4 +1,21 @@
 import { L, type LocalizedText } from '../i18n/index';
+// Per-module permission files (each module owns its own file)
+import { permissions as agendaPermissions } from '../domain/agenda/permissions';
+import { permissions as anamnesisPermissions } from '../domain/anamnesis/permissions';
+import { permissions as documentsPermissions } from '../domain/documents/permissions';
+import { permissions as beautyplanPermissions } from '../domain/beautyplan/permissions';
+import { permissions as purchasingPermissions } from '../domain/purchasing/permissions';
+import { permissions as financePermissions } from '../domain/finance/permissions';
+import { permissions as marketingPermissions } from '../domain/marketing/permissions';
+import { permissions as messagingPermissions } from '../domain/messaging/permissions';
+import { permissions as carePermissions } from '../domain/care/permissions';
+import { permissions as portalPermissions } from '../domain/portal/permissions';
+import { permissions as passportPermissions } from '../domain/passport/permissions';
+import { permissions as voicePermissions } from '../domain/voice/permissions';
+import { permissions as emergencyPermissions } from '../domain/emergency/permissions';
+import { permissions as lgpdPermissions } from '../domain/lgpd/permissions';
+
+const MODULE_PERMISSIONS = [agendaPermissions, anamnesisPermissions, documentsPermissions, beautyplanPermissions, purchasingPermissions, financePermissions, marketingPermissions, messagingPermissions, carePermissions, portalPermissions, passportPermissions, voicePermissions, emergencyPermissions, lgpdPermissions];
 
 /**
  * Build 2's permissions (clinic modules and the platform layer). Same shape as the base
@@ -65,13 +82,16 @@ export const BUILD2_PERMISSIONS: Def[] = [
   ['stock.location.manage', ALL, L('Gerenciar locais de estoque', 'Manage stock locations', 'Gestionar ubicaciones de stock')],
   ['plans.plan.read', ALL_OWN, L('Ver Beauty Plans', 'View Beauty Plans', 'Ver Beauty Plans')],
   ['plans.plan.write', ALL_OWN, L('Criar e editar Beauty Plans', 'Create and edit Beauty Plans', 'Crear y editar Beauty Plans')],
+
+  // ── Scope modules (one file each) ──
+  ...MODULE_PERMISSIONS.flatMap((m) => m.defs),
 ];
 
 const own = (keys: string[]) => keys.map((key) => ({ key, scope: 'own' as const }));
 const clinic = (keys: string[]) => keys.map((key) => ({ key, scope: 'clinic' as const }));
 
 /** Additions to the default role templates (owner already holds everything organization-wide). */
-export const BUILD2_ROLE_ADDITIONS: Record<string, { key: string; scope: ScopeType }[]> = {
+const BASE_ROLE_ADDITIONS: Record<string, { key: string; scope: ScopeType }[]> = {
   unit_manager: clinic([
     'patients.patient.read',
     'patients.patient.create',
@@ -157,3 +177,11 @@ export const BUILD2_ROLE_ADDITIONS: Record<string, { key: string; scope: ScopeTy
   ],
   finance: ['clinical.procedure.read', 'stock.product.read', 'stock.lot.read', 'plans.plan.read'].map((key) => ({ key, scope: 'organization' as const })),
 };
+
+/** Base additions plus every module's additions. */
+export const BUILD2_ROLE_ADDITIONS: Record<string, { key: string; scope: ScopeType }[]> = Object.fromEntries(
+  ['owner', 'unit_manager', 'professional', 'reception', 'finance', 'platform_admin', 'platform_support', 'platform_sales'].map((k) => [
+    k,
+    [...(BASE_ROLE_ADDITIONS[k] ?? []), ...MODULE_PERMISSIONS.flatMap((m) => m.roles[k] ?? [])],
+  ]),
+);

@@ -4,6 +4,10 @@ import type { Translations } from '../types';
 export const ptBR = {
   'platform.notifications.title': 'Notificações',
   'platform.notifications.open': 'Abrir notificações',
+  'shell.nav.voice': 'Voice Clinic',
+  'shell.nav.emergency': 'Emergência',
+  'platform.emergency.button': 'Emergência',
+  'platform.emergency.label': 'Abrir o Emergency Assist',
   'platform.notifications.unread': '{n} não lidas',
   'platform.notifications.empty': 'Nenhuma notificação por enquanto.',
   'platform.notifications.markAll': 'Marcar todas como lidas',
@@ -57,6 +61,10 @@ export const ptBR = {
 export const en: Translations<typeof ptBR> = {
   'platform.notifications.title': 'Notifications',
   'platform.notifications.open': 'Open notifications',
+  'shell.nav.voice': 'Voice Clinic',
+  'shell.nav.emergency': 'Emergency',
+  'platform.emergency.button': 'Emergency',
+  'platform.emergency.label': 'Open Emergency Assist',
   'platform.notifications.unread': '{n} unread',
   'platform.notifications.empty': 'No notifications yet.',
   'platform.notifications.markAll': 'Mark all as read',
@@ -110,6 +118,10 @@ export const en: Translations<typeof ptBR> = {
 export const es: Translations<typeof ptBR> = {
   'platform.notifications.title': 'Notificaciones',
   'platform.notifications.open': 'Abrir notificaciones',
+  'shell.nav.voice': 'Voice Clinic',
+  'shell.nav.emergency': 'Emergencia',
+  'platform.emergency.button': 'Emergencia',
+  'platform.emergency.label': 'Abrir el Emergency Assist',
   'platform.notifications.unread': '{n} sin leer',
   'platform.notifications.empty': 'Aún no hay notificaciones.',
   'platform.notifications.markAll': 'Marcar todas como leídas',

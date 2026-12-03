@@ -31,6 +31,15 @@ export interface Actor {
   readonly deviceUuid?: string | null;
 }
 
+/** Build 2: a patient signed in to the portal. Patients are a separate realm from staff users. */
+export interface PatientPrincipal {
+  readonly accountId: string;
+  readonly sessionId: string;
+  /** The patient records (one per organization) this portal account may act for. */
+  readonly patients: readonly { readonly orgId: string; readonly patientId: string }[];
+  readonly locale: Locale;
+}
+
 export interface RequestMeta {
   readonly requestId: string;
   readonly ip: string | null;
@@ -74,6 +83,8 @@ export interface Effects {
       }
     | 'clear';
   deviceUuid?: string;
+  /** Build 2: the patient portal session cookie. */
+  portalSession?: { readonly token: string; readonly sessionId: string; readonly expiresAt: Date } | 'clear';
 }
 
 export type AuditRecord = Omit<AuditEventInput, 'actorType' | 'actorUserId' | 'ip' | 'userAgent' | 'requestId' | 'sessionId' | 'outcome' | 'aiProposalId'> & {
@@ -93,6 +104,8 @@ export interface ActionContext {
   readonly dbScope: 'tenant' | 'platform' | 'system';
   readonly aiProposalId: string | null;
   readonly effects: Effects;
+  /** Build 2: the signed-in patient (portal actions, `auth: 'patient'`). */
+  readonly patient?: PatientPrincipal | null;
   /** The raw request body of actions declared with `rawBody` (binary upload parts). */
   readonly rawBody?: Buffer | null;
   /** Records an audit event in the same transaction as the change. */
@@ -117,7 +130,8 @@ export interface ActionDefinition<I extends z.ZodObject = z.ZodObject, O extends
   readonly summary: LocalizedText;
   readonly tags: readonly string[];
   /** public: anyone · pending: a pending-MFA session is enough · session: full MFA-verified session. */
-  readonly auth: 'public' | 'pending' | 'session';
+  /** public: anyone · pending: a pending-MFA session is enough · session: full MFA-verified session · patient: a signed-in patient (portal; Build 2). */
+  readonly auth: 'public' | 'pending' | 'session' | 'patient';
   /** Tenant headers: required organization (X-Org-Id), required clinic (X-Clinic-Id), optional or none. */
   readonly tenant: 'none' | 'organization' | 'clinic' | 'optional';
   readonly input: I;

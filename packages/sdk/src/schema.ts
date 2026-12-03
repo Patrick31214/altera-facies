@@ -308,6 +308,950 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/agenda/appointments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Agendar consulta
+     * @description Book an appointment
+     */
+    post: operations['agendaAppointmentsBook'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/appointments/{appointmentId}/cancel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Cancelar consulta
+     * @description Cancel an appointment
+     */
+    post: operations['agendaAppointmentsCancel'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/appointments/{appointmentId}/check-in': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Registrar chegada do paciente
+     * @description Record the patient’s arrival
+     */
+    post: operations['agendaAppointmentsCheckIn'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/appointments/{appointmentId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Consulta
+     * @description Appointment
+     */
+    get: operations['agendaAppointmentsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/clinics/{clinicId}/appointments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Agenda do dia ou da semana
+     * @description Day or week schedule
+     */
+    get: operations['agendaAppointmentsList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/appointments/{appointmentId}/no-show': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Registrar falta (ou desfazer)
+     * @description Record a no-show (or undo it)
+     */
+    post: operations['agendaAppointmentsNoShow'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/appointments/{appointmentId}/notes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Observações da consulta
+     * @description Appointment notes
+     */
+    put: operations['agendaAppointmentsNotes'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/appointments/{appointmentId}/reschedule': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Remarcar consulta
+     * @description Reschedule an appointment
+     */
+    post: operations['agendaAppointmentsReschedule'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/appointments/{appointmentId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar consulta cancelada
+     * @description Restore a cancelled appointment
+     */
+    post: operations['agendaAppointmentsRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/confirmation-links/{token}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Ver o pedido de confirmação (link do paciente)
+     * @description View a confirmation request (patient link)
+     */
+    get: operations['agendaConfirmationLinkView'];
+    put?: never;
+    /**
+     * Responder ao pedido de confirmação (link do paciente)
+     * @description Answer a confirmation request (patient link)
+     */
+    post: operations['agendaConfirmationLinkRespond'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/appointments/{appointmentId}/confirmation': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Registrar confirmação (telefone ou presencial)
+     * @description Record a confirmation (phone or in person)
+     */
+    post: operations['agendaConfirmationsRecord'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/appointments/{appointmentId}/confirmation-request': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Pedir confirmação ao paciente
+     * @description Ask the patient to confirm
+     */
+    post: operations['agendaConfirmationsRequest'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/professionals/{profileId}/exceptions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Bloquear horário ou abrir horário extra
+     * @description Block time or open extra hours
+     */
+    post: operations['agendaExceptionsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/clinics/{clinicId}/exceptions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Bloqueios e horários extras
+     * @description Time off and extra hours
+     */
+    get: operations['agendaExceptionsList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/exceptions/{exceptionId}/remove': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Remover bloqueio ou horário extra
+     * @description Remove time off or extra hours
+     */
+    post: operations['agendaExceptionsRemove'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/exceptions/{exceptionId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar bloqueio ou horário extra
+     * @description Restore time off or extra hours
+     */
+    post: operations['agendaExceptionsRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/clinics/{clinicId}/month': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Agenda do mês (resumo por dia)
+     * @description Month schedule (summary per day)
+     */
+    get: operations['agendaMonth'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/patients/{patientId}/attendance': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Faltas e cancelamentos do paciente
+     * @description Patient no-shows and cancellations
+     */
+    get: operations['agendaPatientsAttendance'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/agenda/appointments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Minhas próximas consultas
+     * @description My upcoming appointments
+     */
+    get: operations['agendaPortalAppointments'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/agenda/appointments/{appointmentId}/respond': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Confirmar ou avisar que não poderei ir
+     * @description Confirm or say I cannot come
+     */
+    post: operations['agendaPortalRespond'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/professionals': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Incluir profissional na agenda
+     * @description Add a professional to the schedule
+     */
+    post: operations['agendaProfessionalsAdd'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/professionals/{profileId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Retirar profissional da agenda
+     * @description Remove a professional from the schedule
+     */
+    post: operations['agendaProfessionalsArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/professionals/{profileId}/hours': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Definir horários de atendimento
+     * @description Set working hours
+     */
+    put: operations['agendaProfessionalsHours'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/professionals/{profileId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Devolver profissional à agenda
+     * @description Restore a professional to the schedule
+     */
+    post: operations['agendaProfessionalsRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/professionals/{profileId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Editar profissional da agenda
+     * @description Edit a schedule professional
+     */
+    patch: operations['agendaProfessionalsUpdate'];
+    trace?: never;
+  };
+  '/agenda/reminder-rules': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Criar lembrete automático
+     * @description Create an automatic reminder
+     */
+    post: operations['agendaReminderRulesCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/clinics/{clinicId}/reminder-rules': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Lembretes automáticos da unidade
+     * @description Automatic reminders of the unit
+     */
+    get: operations['agendaReminderRulesList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/reminder-rules/{ruleId}/remove': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Remover lembrete automático
+     * @description Remove an automatic reminder
+     */
+    post: operations['agendaReminderRulesRemove'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/reminder-rules/{ruleId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar lembrete automático (desligado)
+     * @description Restore an automatic reminder (off)
+     */
+    post: operations['agendaReminderRulesRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/reminder-rules/{ruleId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Ligar, desligar ou ajustar lembrete
+     * @description Turn a reminder on, off or adjust it
+     */
+    patch: operations['agendaReminderRulesUpdate'];
+    trace?: never;
+  };
+  '/agenda/clinics/{clinicId}/resources': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Profissionais e salas da agenda
+     * @description Schedule professionals and rooms
+     */
+    get: operations['agendaResourcesGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/rooms/{roomId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar sala
+     * @description Archive a room
+     */
+    post: operations['agendaRoomsArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/rooms': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Criar sala
+     * @description Create a room
+     */
+    post: operations['agendaRoomsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/rooms/{roomId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar sala
+     * @description Restore a room
+     */
+    post: operations['agendaRoomsRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/rooms/{roomId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Editar sala
+     * @description Edit a room
+     */
+    patch: operations['agendaRoomsUpdate'];
+    trace?: never;
+  };
+  '/agenda/series': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Agendar consultas recorrentes
+     * @description Book recurring appointments
+     */
+    post: operations['agendaSeriesCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/series/{seriesId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Série de consultas
+     * @description Appointment series
+     */
+    get: operations['agendaSeriesGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/clinics/{clinicId}/sessions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Sessões do dia
+     * @description Sessions of the day
+     */
+    get: operations['agendaSessionsList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/clinics/{clinicId}/slots': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Horários livres de um profissional
+     * @description Free slots of a professional
+     */
+    get: operations['agendaSlotsFind'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/clinics/{clinicId}/staff': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Equipe que pode atender nesta unidade
+     * @description Team members who can attend at this unit
+     */
+    get: operations['agendaStaffList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/waitlist': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Incluir na lista de espera
+     * @description Add to the waitlist
+     */
+    post: operations['agendaWaitlistAdd'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/waitlist/{entryId}/book': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Encaixar paciente da lista de espera
+     * @description Book a waitlisted patient
+     */
+    post: operations['agendaWaitlistBook'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/clinics/{clinicId}/waitlist': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Lista de espera
+     * @description Waitlist
+     */
+    get: operations['agendaWaitlistList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/clinics/{clinicId}/waitlist/matches': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Quem da lista de espera cabe neste horário
+     * @description Who on the waitlist fits this slot
+     */
+    get: operations['agendaWaitlistMatches'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/waitlist/{entryId}/remove': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Retirar da lista de espera
+     * @description Remove from the waitlist
+     */
+    post: operations['agendaWaitlistRemove'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/waitlist/{entryId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Devolver à lista de espera
+     * @description Restore to the waitlist
+     */
+    post: operations['agendaWaitlistRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/agenda/waitlist/{entryId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Editar preferências da lista de espera
+     * @description Edit waitlist preferences
+     */
+    patch: operations['agendaWaitlistUpdate'];
+    trace?: never;
+  };
   '/ai/proposals/{proposalId}/confirm': {
     parameters: {
       query?: never;
@@ -1106,6 +2050,438 @@ export interface paths {
      * @description Ask the Copilot
      */
     post: operations['copilotMessagesCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/contacts/{contactId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar contato de referência
+     * @description Archive a referral contact
+     */
+    post: operations['emergencyContactsArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/contacts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Contatos de referência (gestão)
+     * @description Referral contacts (management)
+     */
+    get: operations['emergencyContactsManageList'];
+    put?: never;
+    /**
+     * Adicionar contato de referência
+     * @description Add a referral contact
+     */
+    post: operations['emergencyContactsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/clinics/{clinicId}/referral-contacts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Contatos de referência da unidade
+     * @description The unit’s referral contacts
+     */
+    get: operations['emergencyContactsList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/contacts/{contactId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar contato de referência
+     * @description Restore a referral contact
+     */
+    post: operations['emergencyContactsRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/contacts/{contactId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Editar contato de referência
+     * @description Edit a referral contact
+     */
+    patch: operations['emergencyContactsUpdate'];
+    trace?: never;
+  };
+  '/emergency/incidents/{incidentId}/acknowledge': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Assumir o atendimento da intercorrência
+     * @description Take over the incident
+     */
+    post: operations['emergencyIncidentsAcknowledge'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/incidents/{incidentId}/close': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Encerrar a intercorrência
+     * @description Close the incident
+     */
+    post: operations['emergencyIncidentsClose'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/incidents/{incidentId}/events': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Registrar eventos da intercorrência
+     * @description Record incident events
+     */
+    post: operations['emergencyIncidentsEventsAppend'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/incidents/{incidentId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Intercorrência e linha do tempo
+     * @description Incident and timeline
+     */
+    get: operations['emergencyIncidentsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/incidents': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Intercorrências da unidade
+     * @description The unit’s incidents
+     */
+    get: operations['emergencyIncidentsList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/incidents/{incidentId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Registrar o início de uma intercorrência
+     * @description Record the start of an incident
+     */
+    put: operations['emergencyIncidentsOpen'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/protocols/{protocolId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar protocolo de emergência
+     * @description Archive emergency protocol
+     */
+    post: operations['emergencyProtocolsArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/protocols': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Protocolos de emergência (versões e rascunhos)
+     * @description Emergency protocols (versions and drafts)
+     */
+    get: operations['emergencyProtocolsManageList'];
+    put?: never;
+    /**
+     * Escrever um protocolo de emergência da clínica
+     * @description Write a clinic emergency protocol
+     */
+    post: operations['emergencyProtocolsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/protocols/{protocolId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Protocolo de emergência
+     * @description Emergency protocol
+     */
+    get: operations['emergencyProtocolsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/clinics/{clinicId}/emergency-protocols': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Protocolos de emergência aprovados da unidade
+     * @description The unit’s approved emergency protocols
+     */
+    get: operations['emergencyProtocolsList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/protocols/{protocolId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar protocolo de emergência
+     * @description Restore emergency protocol
+     */
+    post: operations['emergencyProtocolsRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/protocols/{protocolId}/versions/{versionId}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Aprovar a versão do protocolo (responsável técnico)
+     * @description Approve the protocol version (medical lead)
+     */
+    post: operations['emergencyProtocolsVersionsApprove'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/protocols/{protocolId}/versions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Editar o protocolo (nova versão para aprovação)
+     * @description Edit the protocol (a new version for approval)
+     */
+    post: operations['emergencyProtocolsVersionsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Quem é acionado em uma intercorrência
+     * @description Who is called on an incident
+     */
+    get: operations['emergencySettingsGet'];
+    /**
+     * Definir quem é acionado e a escalada
+     * @description Set who is called and the escalation
+     */
+    put: operations['emergencySettingsUpdate'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/templates/install': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Instalar protocolos de referência (como rascunhos para aprovação)
+     * @description Install reference protocols (as drafts for approval)
+     */
+    post: operations['emergencyTemplatesInstall'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/emergency/templates': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Protocolos de referência para instalar
+     * @description Reference protocols to install
+     */
+    get: operations['emergencyTemplatesList'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -5536,6 +6912,134 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/voice/dictations/{dictationId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar ditado
+     * @description Archive dictation
+     */
+    post: operations['voiceDictationsArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/voice/dictations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Meus ditados
+     * @description My dictations
+     */
+    get: operations['voiceDictationsList'];
+    put?: never;
+    /**
+     * Começar um ditado (Voice Clinic)
+     * @description Start a dictation (Voice Clinic)
+     */
+    post: operations['voiceDictationsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/voice/dictations/{dictationId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Ditado
+     * @description Dictation
+     */
+    get: operations['voiceDictationsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Corrigir o ditado
+     * @description Correct the dictation
+     */
+    patch: operations['voiceDictationsUpdate'];
+    trace?: never;
+  };
+  '/voice/dictations/{dictationId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar ditado
+     * @description Restore dictation
+     */
+    post: operations['voiceDictationsRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/voice/dictations/{dictationId}/segments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Enviar uma gravação do ditado para transcrição
+     * @description Send a dictation recording for transcription
+     */
+    post: operations['voiceDictationsSegmentsAdd'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/voice/dictations/{dictationId}/segments/{segmentId}/retry': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Tentar transcrever de novo
+     * @description Try the transcription again
+     */
+    post: operations['voiceDictationsSegmentsRetry'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -5596,7 +7100,6 @@ export interface components {
           | 'insufficient_stock'
           | 'lot_expired'
           | 'schedule_conflict'
-          | 'invalid_state'
           | 'otp_invalid'
           | 'link_expired'
           | 'link_revoked'
@@ -6192,6 +7695,3247 @@ export interface operations {
         content: {
           'application/json': {
             revoked: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaAppointmentsBook: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          patientId: string;
+          /** Format: uuid */
+          professionalId: string;
+          procedureId?: string | null;
+          roomId?: string | null;
+          /** Format: date-time */
+          startsAt: string;
+          durationMinutes?: number | null;
+          notes?: string | null;
+          /** @default false */
+          allowOutsideHours?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            number: number;
+            /** @enum {string} */
+            status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            durationMinutes: number;
+            bufferMinutes: number;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+              recordNumber: number;
+              firstVisit: boolean;
+              noShowCount: number;
+            };
+            professional: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            room: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              color: string | null;
+            } | null;
+            procedure: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              category: string;
+              color: string | null;
+            } | null;
+            procedureSummary: string | null;
+            confirmation: {
+              /** @enum {string} */
+              status: 'unconfirmed' | 'requested' | 'confirmed' | 'declined';
+              at: string | null;
+              via: ('link' | 'portal' | 'reply' | 'phone' | 'in_person') | null;
+            };
+            series: {
+              /** Format: uuid */
+              id: string;
+              occurrenceOn: string | null;
+            } | null;
+            /** @enum {string} */
+            source: 'agenda' | 'series' | 'waitlist' | 'portal' | 'session';
+            checkedInAt: string | null;
+            cancelledAt: string | null;
+            cancellationReason: string | null;
+            cancelledByPatient: boolean;
+            noShowAt: string | null;
+            late: boolean;
+            version: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaAppointmentsCancel: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        appointmentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+          /** @default false */
+          byPatient?: boolean;
+          expectedVersion?: string | null;
+          /**
+           * @default this
+           * @enum {string}
+           */
+          applyTo?: 'this' | 'following' | 'all';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            number: number;
+            /** @enum {string} */
+            status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            durationMinutes: number;
+            bufferMinutes: number;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+              recordNumber: number;
+              firstVisit: boolean;
+              noShowCount: number;
+            };
+            professional: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            room: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              color: string | null;
+            } | null;
+            procedure: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              category: string;
+              color: string | null;
+            } | null;
+            procedureSummary: string | null;
+            confirmation: {
+              /** @enum {string} */
+              status: 'unconfirmed' | 'requested' | 'confirmed' | 'declined';
+              at: string | null;
+              via: ('link' | 'portal' | 'reply' | 'phone' | 'in_person') | null;
+            };
+            series: {
+              /** Format: uuid */
+              id: string;
+              occurrenceOn: string | null;
+            } | null;
+            /** @enum {string} */
+            source: 'agenda' | 'series' | 'waitlist' | 'portal' | 'session';
+            checkedInAt: string | null;
+            cancelledAt: string | null;
+            cancellationReason: string | null;
+            cancelledByPatient: boolean;
+            noShowAt: string | null;
+            late: boolean;
+            version: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaAppointmentsCheckIn: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        appointmentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @default true */
+          arrived?: boolean;
+          expectedVersion?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            number: number;
+            /** @enum {string} */
+            status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            durationMinutes: number;
+            bufferMinutes: number;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+              recordNumber: number;
+              firstVisit: boolean;
+              noShowCount: number;
+            };
+            professional: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            room: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              color: string | null;
+            } | null;
+            procedure: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              category: string;
+              color: string | null;
+            } | null;
+            procedureSummary: string | null;
+            confirmation: {
+              /** @enum {string} */
+              status: 'unconfirmed' | 'requested' | 'confirmed' | 'declined';
+              at: string | null;
+              via: ('link' | 'portal' | 'reply' | 'phone' | 'in_person') | null;
+            };
+            series: {
+              /** Format: uuid */
+              id: string;
+              occurrenceOn: string | null;
+            } | null;
+            /** @enum {string} */
+            source: 'agenda' | 'series' | 'waitlist' | 'portal' | 'session';
+            checkedInAt: string | null;
+            cancelledAt: string | null;
+            cancellationReason: string | null;
+            cancelledByPatient: boolean;
+            noShowAt: string | null;
+            late: boolean;
+            version: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaAppointmentsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        appointmentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            number: number;
+            /** @enum {string} */
+            status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            durationMinutes: number;
+            bufferMinutes: number;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+              recordNumber: number;
+              firstVisit: boolean;
+              noShowCount: number;
+            };
+            professional: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            room: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              color: string | null;
+            } | null;
+            procedure: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              category: string;
+              color: string | null;
+            } | null;
+            procedureSummary: string | null;
+            confirmation: {
+              /** @enum {string} */
+              status: 'unconfirmed' | 'requested' | 'confirmed' | 'declined';
+              at: string | null;
+              via: ('link' | 'portal' | 'reply' | 'phone' | 'in_person') | null;
+            };
+            series: {
+              /** Format: uuid */
+              id: string;
+              occurrenceOn: string | null;
+            } | null;
+            /** @enum {string} */
+            source: 'agenda' | 'series' | 'waitlist' | 'portal' | 'session';
+            checkedInAt: string | null;
+            cancelledAt: string | null;
+            cancellationReason: string | null;
+            cancelledByPatient: boolean;
+            noShowAt: string | null;
+            late: boolean;
+            version: string;
+            notes: string | null;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'confirmation' | 'reminder';
+              automatic: boolean;
+              channel: string | null;
+              /** Format: date-time */
+              sentAt: string;
+              response: ('confirmed' | 'declined') | null;
+              respondedAt: string | null;
+              responseVia: string | null;
+            }[];
+            attendance: {
+              noShows: number;
+              cancellations: number;
+              completed: number;
+            };
+            can: {
+              book: boolean;
+              cancel: boolean;
+              attendance: boolean;
+              confirm: boolean;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaAppointmentsList: {
+    parameters: {
+      query: {
+        from: string;
+        to: string;
+        professionalId?: string;
+        roomId?: string;
+        includeCancelled?: boolean;
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        clinicId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              clinicId: string;
+              number: number;
+              /** @enum {string} */
+              status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+              /** Format: date-time */
+              startsAt: string;
+              /** Format: date-time */
+              endsAt: string;
+              durationMinutes: number;
+              bufferMinutes: number;
+              patient: {
+                /** Format: uuid */
+                id: string;
+                displayName: string;
+                recordNumber: number;
+                firstVisit: boolean;
+                noShowCount: number;
+              };
+              professional: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              room: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                color: string | null;
+              } | null;
+              procedure: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                category: string;
+                color: string | null;
+              } | null;
+              procedureSummary: string | null;
+              confirmation: {
+                /** @enum {string} */
+                status: 'unconfirmed' | 'requested' | 'confirmed' | 'declined';
+                at: string | null;
+                via: ('link' | 'portal' | 'reply' | 'phone' | 'in_person') | null;
+              };
+              series: {
+                /** Format: uuid */
+                id: string;
+                occurrenceOn: string | null;
+              } | null;
+              /** @enum {string} */
+              source: 'agenda' | 'series' | 'waitlist' | 'portal' | 'session';
+              checkedInAt: string | null;
+              cancelledAt: string | null;
+              cancellationReason: string | null;
+              cancelledByPatient: boolean;
+              noShowAt: string | null;
+              late: boolean;
+              version: string;
+            }[];
+            nextCursor: string | null;
+            timeZone: string;
+            from: string;
+            to: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaAppointmentsNoShow: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        appointmentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @default false */
+          undo?: boolean;
+          expectedVersion?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            number: number;
+            /** @enum {string} */
+            status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            durationMinutes: number;
+            bufferMinutes: number;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+              recordNumber: number;
+              firstVisit: boolean;
+              noShowCount: number;
+            };
+            professional: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            room: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              color: string | null;
+            } | null;
+            procedure: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              category: string;
+              color: string | null;
+            } | null;
+            procedureSummary: string | null;
+            confirmation: {
+              /** @enum {string} */
+              status: 'unconfirmed' | 'requested' | 'confirmed' | 'declined';
+              at: string | null;
+              via: ('link' | 'portal' | 'reply' | 'phone' | 'in_person') | null;
+            };
+            series: {
+              /** Format: uuid */
+              id: string;
+              occurrenceOn: string | null;
+            } | null;
+            /** @enum {string} */
+            source: 'agenda' | 'series' | 'waitlist' | 'portal' | 'session';
+            checkedInAt: string | null;
+            cancelledAt: string | null;
+            cancellationReason: string | null;
+            cancelledByPatient: boolean;
+            noShowAt: string | null;
+            late: boolean;
+            version: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaAppointmentsNotes: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        appointmentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          notes: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            number: number;
+            /** @enum {string} */
+            status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            durationMinutes: number;
+            bufferMinutes: number;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+              recordNumber: number;
+              firstVisit: boolean;
+              noShowCount: number;
+            };
+            professional: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            room: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              color: string | null;
+            } | null;
+            procedure: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              category: string;
+              color: string | null;
+            } | null;
+            procedureSummary: string | null;
+            confirmation: {
+              /** @enum {string} */
+              status: 'unconfirmed' | 'requested' | 'confirmed' | 'declined';
+              at: string | null;
+              via: ('link' | 'portal' | 'reply' | 'phone' | 'in_person') | null;
+            };
+            series: {
+              /** Format: uuid */
+              id: string;
+              occurrenceOn: string | null;
+            } | null;
+            /** @enum {string} */
+            source: 'agenda' | 'series' | 'waitlist' | 'portal' | 'session';
+            checkedInAt: string | null;
+            cancelledAt: string | null;
+            cancellationReason: string | null;
+            cancelledByPatient: boolean;
+            noShowAt: string | null;
+            late: boolean;
+            version: string;
+            notes: string | null;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'confirmation' | 'reminder';
+              automatic: boolean;
+              channel: string | null;
+              /** Format: date-time */
+              sentAt: string;
+              response: ('confirmed' | 'declined') | null;
+              respondedAt: string | null;
+              responseVia: string | null;
+            }[];
+            attendance: {
+              noShows: number;
+              cancellations: number;
+              completed: number;
+            };
+            can: {
+              book: boolean;
+              cancel: boolean;
+              attendance: boolean;
+              confirm: boolean;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaAppointmentsReschedule: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        appointmentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: date-time */
+          startsAt: string;
+          durationMinutes?: number | null;
+          /** Format: uuid */
+          professionalId?: string;
+          roomId?: string | null;
+          /** @default false */
+          allowOutsideHours?: boolean;
+          expectedVersion?: string | null;
+          /**
+           * @default this
+           * @enum {string}
+           */
+          applyTo?: 'this' | 'following' | 'all';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            number: number;
+            /** @enum {string} */
+            status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            durationMinutes: number;
+            bufferMinutes: number;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+              recordNumber: number;
+              firstVisit: boolean;
+              noShowCount: number;
+            };
+            professional: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            room: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              color: string | null;
+            } | null;
+            procedure: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              category: string;
+              color: string | null;
+            } | null;
+            procedureSummary: string | null;
+            confirmation: {
+              /** @enum {string} */
+              status: 'unconfirmed' | 'requested' | 'confirmed' | 'declined';
+              at: string | null;
+              via: ('link' | 'portal' | 'reply' | 'phone' | 'in_person') | null;
+            };
+            series: {
+              /** Format: uuid */
+              id: string;
+              occurrenceOn: string | null;
+            } | null;
+            /** @enum {string} */
+            source: 'agenda' | 'series' | 'waitlist' | 'portal' | 'session';
+            checkedInAt: string | null;
+            cancelledAt: string | null;
+            cancellationReason: string | null;
+            cancelledByPatient: boolean;
+            noShowAt: string | null;
+            late: boolean;
+            version: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaAppointmentsRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        appointmentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @default false */
+          allowOutsideHours?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            number: number;
+            /** @enum {string} */
+            status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            durationMinutes: number;
+            bufferMinutes: number;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+              recordNumber: number;
+              firstVisit: boolean;
+              noShowCount: number;
+            };
+            professional: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            room: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              color: string | null;
+            } | null;
+            procedure: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              category: string;
+              color: string | null;
+            } | null;
+            procedureSummary: string | null;
+            confirmation: {
+              /** @enum {string} */
+              status: 'unconfirmed' | 'requested' | 'confirmed' | 'declined';
+              at: string | null;
+              via: ('link' | 'portal' | 'reply' | 'phone' | 'in_person') | null;
+            };
+            series: {
+              /** Format: uuid */
+              id: string;
+              occurrenceOn: string | null;
+            } | null;
+            /** @enum {string} */
+            source: 'agenda' | 'series' | 'waitlist' | 'portal' | 'session';
+            checkedInAt: string | null;
+            cancelledAt: string | null;
+            cancellationReason: string | null;
+            cancelledByPatient: boolean;
+            noShowAt: string | null;
+            late: boolean;
+            version: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaConfirmationLinkView: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            clinicName: string;
+            /** Format: date-time */
+            startsAt: string;
+            timeZone: string;
+            professionalName: string | null;
+            procedureName: string | null;
+            patientFirstName: string;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            /** @enum {string} */
+            status: 'open' | 'confirmed' | 'declined' | 'cancelled' | 'expired';
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaConfirmationLinkRespond: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          response: 'confirmed' | 'declined';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            clinicName: string;
+            /** Format: date-time */
+            startsAt: string;
+            timeZone: string;
+            professionalName: string | null;
+            procedureName: string | null;
+            patientFirstName: string;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            /** @enum {string} */
+            status: 'open' | 'confirmed' | 'declined' | 'cancelled' | 'expired';
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaConfirmationsRecord: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        appointmentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          status: 'confirmed' | 'declined' | 'unconfirmed';
+          /**
+           * @default phone
+           * @enum {string}
+           */
+          via?: 'phone' | 'in_person';
+          expectedVersion?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            number: number;
+            /** @enum {string} */
+            status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            durationMinutes: number;
+            bufferMinutes: number;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+              recordNumber: number;
+              firstVisit: boolean;
+              noShowCount: number;
+            };
+            professional: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            room: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              color: string | null;
+            } | null;
+            procedure: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              category: string;
+              color: string | null;
+            } | null;
+            procedureSummary: string | null;
+            confirmation: {
+              /** @enum {string} */
+              status: 'unconfirmed' | 'requested' | 'confirmed' | 'declined';
+              at: string | null;
+              via: ('link' | 'portal' | 'reply' | 'phone' | 'in_person') | null;
+            };
+            series: {
+              /** Format: uuid */
+              id: string;
+              occurrenceOn: string | null;
+            } | null;
+            /** @enum {string} */
+            source: 'agenda' | 'series' | 'waitlist' | 'portal' | 'session';
+            checkedInAt: string | null;
+            cancelledAt: string | null;
+            cancellationReason: string | null;
+            cancelledByPatient: boolean;
+            noShowAt: string | null;
+            late: boolean;
+            version: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaConfirmationsRequest: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        appointmentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /**
+           * @default confirmation
+           * @enum {string}
+           */
+          kind?: 'confirmation' | 'reminder';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            number: number;
+            /** @enum {string} */
+            status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            durationMinutes: number;
+            bufferMinutes: number;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+              recordNumber: number;
+              firstVisit: boolean;
+              noShowCount: number;
+            };
+            professional: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            room: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              color: string | null;
+            } | null;
+            procedure: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              category: string;
+              color: string | null;
+            } | null;
+            procedureSummary: string | null;
+            confirmation: {
+              /** @enum {string} */
+              status: 'unconfirmed' | 'requested' | 'confirmed' | 'declined';
+              at: string | null;
+              via: ('link' | 'portal' | 'reply' | 'phone' | 'in_person') | null;
+            };
+            series: {
+              /** Format: uuid */
+              id: string;
+              occurrenceOn: string | null;
+            } | null;
+            /** @enum {string} */
+            source: 'agenda' | 'series' | 'waitlist' | 'portal' | 'session';
+            checkedInAt: string | null;
+            cancelledAt: string | null;
+            cancellationReason: string | null;
+            cancelledByPatient: boolean;
+            noShowAt: string | null;
+            late: boolean;
+            version: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaExceptionsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        profileId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          kind: 'unavailable' | 'available';
+          /** Format: date-time */
+          startsAt: string;
+          /** Format: date-time */
+          endsAt: string;
+          reason?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            professionalId: string;
+            /** Format: uuid */
+            userId: string;
+            /** @enum {string} */
+            kind: 'unavailable' | 'available';
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            reason: string | null;
+            removed: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaExceptionsList: {
+    parameters: {
+      query: {
+        from: string;
+        to: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        clinicId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              professionalId: string;
+              /** Format: uuid */
+              userId: string;
+              /** @enum {string} */
+              kind: 'unavailable' | 'available';
+              /** Format: date-time */
+              startsAt: string;
+              /** Format: date-time */
+              endsAt: string;
+              reason: string | null;
+              removed: boolean;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaExceptionsRemove: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        exceptionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            professionalId: string;
+            /** Format: uuid */
+            userId: string;
+            /** @enum {string} */
+            kind: 'unavailable' | 'available';
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            reason: string | null;
+            removed: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaExceptionsRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        exceptionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            professionalId: string;
+            /** Format: uuid */
+            userId: string;
+            /** @enum {string} */
+            kind: 'unavailable' | 'available';
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            reason: string | null;
+            removed: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaMonth: {
+    parameters: {
+      query: {
+        month: string;
+        professionalId?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        clinicId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            month: string;
+            timeZone: string;
+            days: {
+              date: string;
+              total: number;
+              confirmed: number;
+              cancelled: number;
+              noShow: number;
+              completed: number;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaPatientsAttendance: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            noShows: number;
+            cancellations: number;
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              clinicId: string;
+              number: number;
+              /** @enum {string} */
+              status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+              /** Format: date-time */
+              startsAt: string;
+              /** Format: date-time */
+              endsAt: string;
+              durationMinutes: number;
+              bufferMinutes: number;
+              patient: {
+                /** Format: uuid */
+                id: string;
+                displayName: string;
+                recordNumber: number;
+                firstVisit: boolean;
+                noShowCount: number;
+              };
+              professional: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              room: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                color: string | null;
+              } | null;
+              procedure: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                category: string;
+                color: string | null;
+              } | null;
+              procedureSummary: string | null;
+              confirmation: {
+                /** @enum {string} */
+                status: 'unconfirmed' | 'requested' | 'confirmed' | 'declined';
+                at: string | null;
+                via: ('link' | 'portal' | 'reply' | 'phone' | 'in_person') | null;
+              };
+              series: {
+                /** Format: uuid */
+                id: string;
+                occurrenceOn: string | null;
+              } | null;
+              /** @enum {string} */
+              source: 'agenda' | 'series' | 'waitlist' | 'portal' | 'session';
+              checkedInAt: string | null;
+              cancelledAt: string | null;
+              cancellationReason: string | null;
+              cancelledByPatient: boolean;
+              noShowAt: string | null;
+              late: boolean;
+              version: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaPortalAppointments: {
+    parameters: {
+      query: {
+        patientId: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: date-time */
+              startsAt: string;
+              endsAt: string | null;
+              timeZone: string;
+              clinic: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              };
+              professionalName: string | null;
+              procedureName: string | null;
+              roomName: string | null;
+              /** @enum {string} */
+              confirmation: 'unconfirmed' | 'requested' | 'confirmed' | 'declined';
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaPortalRespond: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        appointmentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          patientId: string;
+          /** @enum {string} */
+          response: 'confirmed' | 'declined';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            startsAt: string;
+            endsAt: string | null;
+            timeZone: string;
+            clinic: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            };
+            professionalName: string | null;
+            procedureName: string | null;
+            roomName: string | null;
+            /** @enum {string} */
+            confirmation: 'unconfirmed' | 'requested' | 'confirmed' | 'declined';
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaProfessionalsAdd: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          userId: string;
+          color?: string | null;
+          defaultRoomId?: string | null;
+          /** @default 15 */
+          slotMinutes?: 5 | 10 | 15 | 20 | 30 | 60;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            userId: string;
+            name: string;
+            color: string | null;
+            defaultRoomId: string | null;
+            slotMinutes: number;
+            active: boolean;
+            archived: boolean;
+            workingHours: {
+              weekday: number;
+              start: string;
+              end: string;
+              roomId: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaProfessionalsArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        profileId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            userId: string;
+            name: string;
+            color: string | null;
+            defaultRoomId: string | null;
+            slotMinutes: number;
+            active: boolean;
+            archived: boolean;
+            workingHours: {
+              weekday: number;
+              start: string;
+              end: string;
+              roomId: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaProfessionalsHours: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        profileId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          intervals: {
+            weekday: number;
+            start: string;
+            end: string;
+            roomId: string | null;
+          }[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            userId: string;
+            name: string;
+            color: string | null;
+            defaultRoomId: string | null;
+            slotMinutes: number;
+            active: boolean;
+            archived: boolean;
+            workingHours: {
+              weekday: number;
+              start: string;
+              end: string;
+              roomId: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaProfessionalsRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        profileId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            userId: string;
+            name: string;
+            color: string | null;
+            defaultRoomId: string | null;
+            slotMinutes: number;
+            active: boolean;
+            archived: boolean;
+            workingHours: {
+              weekday: number;
+              start: string;
+              end: string;
+              roomId: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaProfessionalsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        profileId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          color?: string | null;
+          defaultRoomId?: string | null;
+          slotMinutes?: 5 | 10 | 15 | 20 | 30 | 60;
+          active?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            userId: string;
+            name: string;
+            color: string | null;
+            defaultRoomId: string | null;
+            slotMinutes: number;
+            active: boolean;
+            archived: boolean;
+            workingHours: {
+              weekday: number;
+              start: string;
+              end: string;
+              roomId: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaReminderRulesCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          kind: 'confirmation' | 'reminder';
+          minutesBefore: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'confirmation' | 'reminder';
+            minutesBefore: number;
+            active: boolean;
+            removed: boolean;
+            createdBy: string | null;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaReminderRulesList: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        clinicId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'confirmation' | 'reminder';
+              minutesBefore: number;
+              active: boolean;
+              removed: boolean;
+              createdBy: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaReminderRulesRemove: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ruleId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'confirmation' | 'reminder';
+            minutesBefore: number;
+            active: boolean;
+            removed: boolean;
+            createdBy: string | null;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaReminderRulesRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ruleId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'confirmation' | 'reminder';
+            minutesBefore: number;
+            active: boolean;
+            removed: boolean;
+            createdBy: string | null;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaReminderRulesUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ruleId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          active?: boolean;
+          minutesBefore?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'confirmation' | 'reminder';
+            minutesBefore: number;
+            active: boolean;
+            removed: boolean;
+            createdBy: string | null;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaResourcesGet: {
+    parameters: {
+      query?: {
+        includeArchived?: boolean;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        clinicId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            timeZone: string;
+            professionals: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              userId: string;
+              name: string;
+              color: string | null;
+              defaultRoomId: string | null;
+              slotMinutes: number;
+              active: boolean;
+              archived: boolean;
+              workingHours: {
+                weekday: number;
+                start: string;
+                end: string;
+                roomId: string | null;
+              }[];
+            }[];
+            rooms: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              color: string | null;
+              sortOrder: number;
+              active: boolean;
+              archived: boolean;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaRoomsArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        roomId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            color: string | null;
+            sortOrder: number;
+            active: boolean;
+            archived: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaRoomsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name: string;
+          color?: string | null;
+          /** @default 0 */
+          sortOrder?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            color: string | null;
+            sortOrder: number;
+            active: boolean;
+            archived: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaRoomsRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        roomId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            color: string | null;
+            sortOrder: number;
+            active: boolean;
+            archived: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaRoomsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        roomId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name?: string;
+          color?: string | null;
+          sortOrder?: number;
+          active?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            color: string | null;
+            sortOrder: number;
+            active: boolean;
+            archived: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaSeriesCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          patientId: string;
+          /** Format: uuid */
+          professionalId: string;
+          procedureId?: string | null;
+          roomId?: string | null;
+          startsOn: string;
+          localTime: string;
+          durationMinutes?: number | null;
+          /** @enum {string} */
+          frequency: 'daily' | 'weekly' | 'monthly';
+          /** @default 1 */
+          interval?: number;
+          /** @default [] */
+          weekdays?: number[];
+          count?: number | null;
+          until?: string | null;
+          notes?: string | null;
+          /** @default false */
+          allowOutsideHours?: boolean;
+          /** @default false */
+          skipConflicts?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            series: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              clinicId: string;
+              /** Format: uuid */
+              patientId: string;
+              /** Format: uuid */
+              professionalId: string;
+              roomId: string | null;
+              procedureId: string | null;
+              /** @enum {string} */
+              frequency: 'daily' | 'weekly' | 'monthly';
+              interval: number;
+              weekdays: number[];
+              localTime: string;
+              durationMinutes: number;
+              timeZone: string;
+              startsOn: string;
+              until: string | null;
+              count: number | null;
+              splitFromId: string | null;
+            };
+            created: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              clinicId: string;
+              number: number;
+              /** @enum {string} */
+              status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+              /** Format: date-time */
+              startsAt: string;
+              /** Format: date-time */
+              endsAt: string;
+              durationMinutes: number;
+              bufferMinutes: number;
+              patient: {
+                /** Format: uuid */
+                id: string;
+                displayName: string;
+                recordNumber: number;
+                firstVisit: boolean;
+                noShowCount: number;
+              };
+              professional: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              room: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                color: string | null;
+              } | null;
+              procedure: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                category: string;
+                color: string | null;
+              } | null;
+              procedureSummary: string | null;
+              confirmation: {
+                /** @enum {string} */
+                status: 'unconfirmed' | 'requested' | 'confirmed' | 'declined';
+                at: string | null;
+                via: ('link' | 'portal' | 'reply' | 'phone' | 'in_person') | null;
+              };
+              series: {
+                /** Format: uuid */
+                id: string;
+                occurrenceOn: string | null;
+              } | null;
+              /** @enum {string} */
+              source: 'agenda' | 'series' | 'waitlist' | 'portal' | 'session';
+              checkedInAt: string | null;
+              cancelledAt: string | null;
+              cancellationReason: string | null;
+              cancelledByPatient: boolean;
+              noShowAt: string | null;
+              late: boolean;
+              version: string;
+            }[];
+            skipped: {
+              date: string;
+              conflicts: {
+                [key: string]: unknown;
+              }[];
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaSeriesGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        seriesId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            series: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              clinicId: string;
+              /** Format: uuid */
+              patientId: string;
+              /** Format: uuid */
+              professionalId: string;
+              roomId: string | null;
+              procedureId: string | null;
+              /** @enum {string} */
+              frequency: 'daily' | 'weekly' | 'monthly';
+              interval: number;
+              weekdays: number[];
+              localTime: string;
+              durationMinutes: number;
+              timeZone: string;
+              startsOn: string;
+              until: string | null;
+              count: number | null;
+              splitFromId: string | null;
+            };
+            occurrences: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              clinicId: string;
+              number: number;
+              /** @enum {string} */
+              status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+              /** Format: date-time */
+              startsAt: string;
+              /** Format: date-time */
+              endsAt: string;
+              durationMinutes: number;
+              bufferMinutes: number;
+              patient: {
+                /** Format: uuid */
+                id: string;
+                displayName: string;
+                recordNumber: number;
+                firstVisit: boolean;
+                noShowCount: number;
+              };
+              professional: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              room: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                color: string | null;
+              } | null;
+              procedure: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                category: string;
+                color: string | null;
+              } | null;
+              procedureSummary: string | null;
+              confirmation: {
+                /** @enum {string} */
+                status: 'unconfirmed' | 'requested' | 'confirmed' | 'declined';
+                at: string | null;
+                via: ('link' | 'portal' | 'reply' | 'phone' | 'in_person') | null;
+              };
+              series: {
+                /** Format: uuid */
+                id: string;
+                occurrenceOn: string | null;
+              } | null;
+              /** @enum {string} */
+              source: 'agenda' | 'series' | 'waitlist' | 'portal' | 'session';
+              checkedInAt: string | null;
+              cancelledAt: string | null;
+              cancellationReason: string | null;
+              cancelledByPatient: boolean;
+              noShowAt: string | null;
+              late: boolean;
+              version: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaSessionsList: {
+    parameters: {
+      query: {
+        date: string;
+        limit?: number;
+        cursor?: string;
+        professionalId?: string;
+        status?: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        clinicId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              patient: {
+                /** Format: uuid */
+                id: string;
+                displayName: string;
+                subjectRef: string;
+                consents: {
+                  purpose: string;
+                  /** Format: date-time */
+                  grantedAt: string;
+                  revokedAt: string | null;
+                  recordedBy: string | null;
+                }[];
+              };
+              /** Format: uuid */
+              clinicId: string;
+              professionalName: string | null;
+              /** Format: date-time */
+              startsAt: string;
+              procedureSummary: string | null;
+              /** @enum {string} */
+              status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+              endsAt: string | null;
+              professionalId: string | null;
+              procedureId: string | null;
+              appointmentId: string | null;
+              startedAt: string | null;
+              completedAt: string | null;
+              checklist: {
+                [key: string]: unknown;
+              };
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaSlotsFind: {
+    parameters: {
+      query: {
+        professionalId: string;
+        from: string;
+        days?: number;
+        durationMinutes?: number;
+        procedureId?: string;
+        roomId?: string;
+        limit?: number;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        clinicId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            timeZone: string;
+            items: {
+              /** Format: date-time */
+              startsAt: string;
+              /** Format: date-time */
+              endsAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaStaffList: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        clinicId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              userId: string;
+              name: string;
+              attending: boolean;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaWaitlistAdd: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          patientId: string;
+          procedureId?: string | null;
+          professionalId?: string | null;
+          durationMinutes?: number | null;
+          weekdays?: number[];
+          windowStart?: string | null;
+          windowEnd?: string | null;
+          earliestOn?: string | null;
+          latestOn?: string | null;
+          priority?: number;
+          notes?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+            };
+            procedure: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            professional: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            durationMinutes: number;
+            weekdays: number[];
+            windowStart: string | null;
+            windowEnd: string | null;
+            earliestOn: string | null;
+            latestOn: string | null;
+            priority: number;
+            notes: string | null;
+            /** @enum {string} */
+            status: 'waiting' | 'booked';
+            bookedAppointmentId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            removed: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaWaitlistBook: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        entryId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          professionalId: string;
+          /** Format: date-time */
+          startsAt: string;
+          roomId?: string | null;
+          durationMinutes?: number | null;
+          /** @default false */
+          allowOutsideHours?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            number: number;
+            /** @enum {string} */
+            status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            durationMinutes: number;
+            bufferMinutes: number;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+              recordNumber: number;
+              firstVisit: boolean;
+              noShowCount: number;
+            };
+            professional: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            room: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              color: string | null;
+            } | null;
+            procedure: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              category: string;
+              color: string | null;
+            } | null;
+            procedureSummary: string | null;
+            confirmation: {
+              /** @enum {string} */
+              status: 'unconfirmed' | 'requested' | 'confirmed' | 'declined';
+              at: string | null;
+              via: ('link' | 'portal' | 'reply' | 'phone' | 'in_person') | null;
+            };
+            series: {
+              /** Format: uuid */
+              id: string;
+              occurrenceOn: string | null;
+            } | null;
+            /** @enum {string} */
+            source: 'agenda' | 'series' | 'waitlist' | 'portal' | 'session';
+            checkedInAt: string | null;
+            cancelledAt: string | null;
+            cancellationReason: string | null;
+            cancelledByPatient: boolean;
+            noShowAt: string | null;
+            late: boolean;
+            version: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaWaitlistList: {
+    parameters: {
+      query?: {
+        status?: 'waiting' | 'booked' | 'removed';
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        clinicId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              clinicId: string;
+              patient: {
+                /** Format: uuid */
+                id: string;
+                displayName: string;
+              };
+              procedure: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              professional: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              durationMinutes: number;
+              weekdays: number[];
+              windowStart: string | null;
+              windowEnd: string | null;
+              earliestOn: string | null;
+              latestOn: string | null;
+              priority: number;
+              notes: string | null;
+              /** @enum {string} */
+              status: 'waiting' | 'booked';
+              bookedAppointmentId: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              removed: boolean;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaWaitlistMatches: {
+    parameters: {
+      query?: {
+        appointmentId?: string;
+        professionalId?: string;
+        startsAt?: string;
+        durationMinutes?: number;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        clinicId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            slot: {
+              professionalId: string | null;
+              /** Format: date-time */
+              startsAt: string;
+              /** Format: date-time */
+              endsAt: string;
+            };
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              clinicId: string;
+              patient: {
+                /** Format: uuid */
+                id: string;
+                displayName: string;
+              };
+              procedure: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              professional: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              durationMinutes: number;
+              weekdays: number[];
+              windowStart: string | null;
+              windowEnd: string | null;
+              earliestOn: string | null;
+              latestOn: string | null;
+              priority: number;
+              notes: string | null;
+              /** @enum {string} */
+              status: 'waiting' | 'booked';
+              bookedAppointmentId: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              removed: boolean;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaWaitlistRemove: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        entryId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+            };
+            procedure: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            professional: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            durationMinutes: number;
+            weekdays: number[];
+            windowStart: string | null;
+            windowEnd: string | null;
+            earliestOn: string | null;
+            latestOn: string | null;
+            priority: number;
+            notes: string | null;
+            /** @enum {string} */
+            status: 'waiting' | 'booked';
+            bookedAppointmentId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            removed: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaWaitlistRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        entryId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+            };
+            procedure: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            professional: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            durationMinutes: number;
+            weekdays: number[];
+            windowStart: string | null;
+            windowEnd: string | null;
+            earliestOn: string | null;
+            latestOn: string | null;
+            priority: number;
+            notes: string | null;
+            /** @enum {string} */
+            status: 'waiting' | 'booked';
+            bookedAppointmentId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            removed: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  agendaWaitlistUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        entryId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          procedureId?: string | null;
+          professionalId?: string | null;
+          durationMinutes?: number | null;
+          weekdays?: number[];
+          windowStart?: string | null;
+          windowEnd?: string | null;
+          earliestOn?: string | null;
+          latestOn?: string | null;
+          priority?: number;
+          notes?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+            };
+            procedure: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            professional: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            durationMinutes: number;
+            weekdays: number[];
+            windowStart: string | null;
+            windowEnd: string | null;
+            earliestOn: string | null;
+            latestOn: string | null;
+            priority: number;
+            notes: string | null;
+            /** @enum {string} */
+            status: 'waiting' | 'booked';
+            bookedAppointmentId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            removed: boolean;
           };
         };
       };
@@ -8257,6 +13001,1822 @@ export interface operations {
               amountCents: number;
               currency: string;
             } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyContactsArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        contactId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            role: string;
+            phone: string;
+            isPrimary: boolean;
+            /** @enum {string} */
+            kind: 'emergency_service' | 'hospital' | 'specialist' | 'other';
+            notes: string | null;
+            position: number;
+            archived: boolean;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyContactsManageList: {
+    parameters: {
+      query?: {
+        archived?: 'true' | 'false';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              role: string;
+              phone: string;
+              isPrimary: boolean;
+              /** @enum {string} */
+              kind: 'emergency_service' | 'hospital' | 'specialist' | 'other';
+              notes: string | null;
+              position: number;
+              archived: boolean;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+            suggestions: {
+              name: string;
+              role: string;
+              phone: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyContactsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          kind: 'emergency_service' | 'hospital' | 'specialist' | 'other';
+          name: string;
+          role: string;
+          phone: string;
+          /** @default false */
+          isPrimary?: boolean;
+          notes?: string | null;
+          position?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            role: string;
+            phone: string;
+            isPrimary: boolean;
+            /** @enum {string} */
+            kind: 'emergency_service' | 'hospital' | 'specialist' | 'other';
+            notes: string | null;
+            position: number;
+            archived: boolean;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyContactsList: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        clinicId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            role: string;
+            phone: string;
+            isPrimary: boolean;
+            /** @enum {string} */
+            kind: 'emergency_service' | 'hospital' | 'specialist' | 'other';
+            notes: string | null;
+          }[];
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyContactsRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        contactId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            role: string;
+            phone: string;
+            isPrimary: boolean;
+            /** @enum {string} */
+            kind: 'emergency_service' | 'hospital' | 'specialist' | 'other';
+            notes: string | null;
+            position: number;
+            archived: boolean;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyContactsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        contactId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          kind?: 'emergency_service' | 'hospital' | 'specialist' | 'other';
+          name?: string;
+          role?: string;
+          phone?: string;
+          /** @default false */
+          isPrimary?: boolean;
+          notes?: string | null;
+          position?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            role: string;
+            phone: string;
+            isPrimary: boolean;
+            /** @enum {string} */
+            kind: 'emergency_service' | 'hospital' | 'specialist' | 'other';
+            notes: string | null;
+            position: number;
+            archived: boolean;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyIncidentsAcknowledge: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        incidentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          eventId?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            sessionId: string | null;
+            patientId: string | null;
+            /** Format: uuid */
+            protocolId: string;
+            protocolVersion: string;
+            /** Format: date-time */
+            startedAt: string;
+            context: string | null;
+            /** Format: uuid */
+            clinicId: string;
+            /** @enum {string} */
+            status: 'open' | 'closed';
+            protocol: {
+              title: string;
+              /** Format: uuid */
+              versionId: string;
+              steps: {
+                id: string;
+                /** @enum {string} */
+                kind: 'action' | 'assessment' | 'protocol_review' | 'stock_check' | 'referral_call';
+                title: string;
+                detail: string | null;
+                instructions: string[];
+                records: {
+                  /** @constant */
+                  kind: 'dose';
+                  productKind: string;
+                } | null;
+                critical: boolean;
+                repeatEverySeconds: number | null;
+              }[];
+            };
+            patientName: string | null;
+            /** Format: uuid */
+            startedBy: string;
+            startedByName: string | null;
+            acknowledgedAt: string | null;
+            acknowledgedBy: string | null;
+            acknowledgedByName: string | null;
+            escalationLevel: number;
+            closedAt: string | null;
+            outcome: ('resolved' | 'referred' | 'transferred' | 'other') | null;
+            outcomeNote: string | null;
+            eventCount: number;
+            events: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              incidentId: string;
+              /** @enum {string} */
+              kind:
+                | 'started'
+                | 'step_completed'
+                | 'step_reopened'
+                | 'note'
+                | 'photo_attached'
+                | 'call_started'
+                | 'dose_given'
+                | 'acknowledged'
+                | 'escalated'
+                | 'ended';
+              stepId: string | null;
+              /** Format: date-time */
+              occurredAt: string;
+              elapsedSeconds: number;
+              note: string | null;
+              recordedBy: string | null;
+              recordedByName: string | null;
+              dose: {
+                productId: string | null;
+                productName: string | null;
+                lotId: string | null;
+                lotCode: string | null;
+                quantity: number;
+                /** @enum {string} */
+                unit: 'U' | 'ml' | 'vial';
+                /** @enum {string} */
+                stock: 'deducted' | 'not_deducted';
+                reason: string | null;
+              } | null;
+              photo: {
+                /** Format: uuid */
+                objectId: string;
+                url: string | null;
+                expiresAt: string | null;
+              } | null;
+              contact: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                phone: string;
+              } | null;
+              /** @enum {string} */
+              source: 'web' | 'ios' | 'system';
+              /** Format: date-time */
+              receivedAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyIncidentsClose: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        incidentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          outcome: 'resolved' | 'referred' | 'transferred' | 'other';
+          note?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            sessionId: string | null;
+            patientId: string | null;
+            /** Format: uuid */
+            protocolId: string;
+            protocolVersion: string;
+            /** Format: date-time */
+            startedAt: string;
+            context: string | null;
+            /** Format: uuid */
+            clinicId: string;
+            /** @enum {string} */
+            status: 'open' | 'closed';
+            protocol: {
+              title: string;
+              /** Format: uuid */
+              versionId: string;
+              steps: {
+                id: string;
+                /** @enum {string} */
+                kind: 'action' | 'assessment' | 'protocol_review' | 'stock_check' | 'referral_call';
+                title: string;
+                detail: string | null;
+                instructions: string[];
+                records: {
+                  /** @constant */
+                  kind: 'dose';
+                  productKind: string;
+                } | null;
+                critical: boolean;
+                repeatEverySeconds: number | null;
+              }[];
+            };
+            patientName: string | null;
+            /** Format: uuid */
+            startedBy: string;
+            startedByName: string | null;
+            acknowledgedAt: string | null;
+            acknowledgedBy: string | null;
+            acknowledgedByName: string | null;
+            escalationLevel: number;
+            closedAt: string | null;
+            outcome: ('resolved' | 'referred' | 'transferred' | 'other') | null;
+            outcomeNote: string | null;
+            eventCount: number;
+            events: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              incidentId: string;
+              /** @enum {string} */
+              kind:
+                | 'started'
+                | 'step_completed'
+                | 'step_reopened'
+                | 'note'
+                | 'photo_attached'
+                | 'call_started'
+                | 'dose_given'
+                | 'acknowledged'
+                | 'escalated'
+                | 'ended';
+              stepId: string | null;
+              /** Format: date-time */
+              occurredAt: string;
+              elapsedSeconds: number;
+              note: string | null;
+              recordedBy: string | null;
+              recordedByName: string | null;
+              dose: {
+                productId: string | null;
+                productName: string | null;
+                lotId: string | null;
+                lotCode: string | null;
+                quantity: number;
+                /** @enum {string} */
+                unit: 'U' | 'ml' | 'vial';
+                /** @enum {string} */
+                stock: 'deducted' | 'not_deducted';
+                reason: string | null;
+              } | null;
+              photo: {
+                /** Format: uuid */
+                objectId: string;
+                url: string | null;
+                expiresAt: string | null;
+              } | null;
+              contact: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                phone: string;
+              } | null;
+              /** @enum {string} */
+              source: 'web' | 'ios' | 'system';
+              /** Format: date-time */
+              receivedAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyIncidentsEventsAppend: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        incidentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          events: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            incidentId: string;
+            /** @enum {string} */
+            kind:
+              | 'started'
+              | 'step_completed'
+              | 'step_reopened'
+              | 'note'
+              | 'photo_attached'
+              | 'call_started'
+              | 'dose_given'
+              | 'ended';
+            stepId?: string | null;
+            /** Format: date-time */
+            occurredAt: string;
+            elapsedSeconds: number;
+            note?: string | null;
+            recordedBy?: string | null;
+            dose?: {
+              productId?: string | null;
+              productName?: string | null;
+              lotId?: string | null;
+              lotCode?: string | null;
+              quantity: number;
+              /** @enum {string} */
+              unit: 'U' | 'ml' | 'vial';
+            } | null;
+            objectId?: string | null;
+            contactId?: string | null;
+          }[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            accepted: string[];
+            rejected: {
+              /** Format: uuid */
+              id: string;
+              code: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyIncidentsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        incidentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            sessionId: string | null;
+            patientId: string | null;
+            /** Format: uuid */
+            protocolId: string;
+            protocolVersion: string;
+            /** Format: date-time */
+            startedAt: string;
+            context: string | null;
+            /** Format: uuid */
+            clinicId: string;
+            /** @enum {string} */
+            status: 'open' | 'closed';
+            protocol: {
+              title: string;
+              /** Format: uuid */
+              versionId: string;
+              steps: {
+                id: string;
+                /** @enum {string} */
+                kind: 'action' | 'assessment' | 'protocol_review' | 'stock_check' | 'referral_call';
+                title: string;
+                detail: string | null;
+                instructions: string[];
+                records: {
+                  /** @constant */
+                  kind: 'dose';
+                  productKind: string;
+                } | null;
+                critical: boolean;
+                repeatEverySeconds: number | null;
+              }[];
+            };
+            patientName: string | null;
+            /** Format: uuid */
+            startedBy: string;
+            startedByName: string | null;
+            acknowledgedAt: string | null;
+            acknowledgedBy: string | null;
+            acknowledgedByName: string | null;
+            escalationLevel: number;
+            closedAt: string | null;
+            outcome: ('resolved' | 'referred' | 'transferred' | 'other') | null;
+            outcomeNote: string | null;
+            eventCount: number;
+            events: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              incidentId: string;
+              /** @enum {string} */
+              kind:
+                | 'started'
+                | 'step_completed'
+                | 'step_reopened'
+                | 'note'
+                | 'photo_attached'
+                | 'call_started'
+                | 'dose_given'
+                | 'acknowledged'
+                | 'escalated'
+                | 'ended';
+              stepId: string | null;
+              /** Format: date-time */
+              occurredAt: string;
+              elapsedSeconds: number;
+              note: string | null;
+              recordedBy: string | null;
+              recordedByName: string | null;
+              dose: {
+                productId: string | null;
+                productName: string | null;
+                lotId: string | null;
+                lotCode: string | null;
+                quantity: number;
+                /** @enum {string} */
+                unit: 'U' | 'ml' | 'vial';
+                /** @enum {string} */
+                stock: 'deducted' | 'not_deducted';
+                reason: string | null;
+              } | null;
+              photo: {
+                /** Format: uuid */
+                objectId: string;
+                url: string | null;
+                expiresAt: string | null;
+              } | null;
+              contact: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                phone: string;
+              } | null;
+              /** @enum {string} */
+              source: 'web' | 'ios' | 'system';
+              /** Format: date-time */
+              receivedAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyIncidentsList: {
+    parameters: {
+      query?: {
+        status?: 'open' | 'closed';
+        patientId?: string;
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'open' | 'closed';
+              protocolTitle: string;
+              /** Format: date-time */
+              startedAt: string;
+              startedByName: string | null;
+              patientId: string | null;
+              acknowledgedAt: string | null;
+              closedAt: string | null;
+              outcome: string | null;
+              eventCount: number;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyIncidentsOpen: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        incidentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          id: string;
+          sessionId?: string | null;
+          patientId?: string | null;
+          /** Format: uuid */
+          protocolId: string;
+          protocolVersion: string;
+          /** Format: date-time */
+          startedAt: string;
+          context?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            sessionId: string | null;
+            patientId: string | null;
+            /** Format: uuid */
+            protocolId: string;
+            protocolVersion: string;
+            /** Format: date-time */
+            startedAt: string;
+            context: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyProtocolsArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        protocolId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            templateKey: string | null;
+            position: number;
+            title: string;
+            approved: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              approvedAt: string | null;
+              approvedByName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            } | null;
+            latest: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              approvedAt: string | null;
+              approvedByName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            };
+            needsApproval: boolean;
+            archived: boolean;
+            versions: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              summary: string | null;
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              steps: {
+                id: string;
+                /** @enum {string} */
+                kind: 'action' | 'assessment' | 'protocol_review' | 'stock_check' | 'referral_call';
+                title: string;
+                detail: string | null;
+                instructions: string[];
+                records: {
+                  /** @constant */
+                  kind: 'dose';
+                  productKind: string;
+                } | null;
+                critical: boolean;
+                repeatEverySeconds: number | null;
+              }[];
+              references: string | null;
+              contentHash: string;
+              templateKey: string | null;
+              templateVersion: number | null;
+              approvedAt: string | null;
+              approvedBy: string | null;
+              approvedByName: string | null;
+              approvalNote: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              createdBy: string | null;
+              createdByName: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyProtocolsManageList: {
+    parameters: {
+      query?: {
+        archived?: 'true' | 'false';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              clinicId: string;
+              templateKey: string | null;
+              position: number;
+              title: string;
+              approved: {
+                /** Format: uuid */
+                id: string;
+                number: number;
+                /** @enum {string} */
+                status: 'draft' | 'approved' | 'superseded' | 'discarded';
+                title: string;
+                approvedAt: string | null;
+                approvedByName: string | null;
+                /** Format: date-time */
+                createdAt: string;
+              } | null;
+              latest: {
+                /** Format: uuid */
+                id: string;
+                number: number;
+                /** @enum {string} */
+                status: 'draft' | 'approved' | 'superseded' | 'discarded';
+                title: string;
+                approvedAt: string | null;
+                approvedByName: string | null;
+                /** Format: date-time */
+                createdAt: string;
+              };
+              needsApproval: boolean;
+              archived: boolean;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyProtocolsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          title: string;
+          summary?: string | null;
+          steps: {
+            id: string;
+            /** @enum {string} */
+            kind: 'action' | 'assessment' | 'protocol_review' | 'stock_check' | 'referral_call';
+            title: string;
+            detail: string | null;
+            instructions: string[];
+            records?: {
+              /** @constant */
+              kind: 'dose';
+              productKind: string;
+            } | null;
+            critical?: boolean;
+            repeatEverySeconds?: number | null;
+          }[];
+          references?: string | null;
+          /** @enum {string} */
+          locale?: 'pt-BR' | 'en' | 'es';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            templateKey: string | null;
+            position: number;
+            title: string;
+            approved: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              approvedAt: string | null;
+              approvedByName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            } | null;
+            latest: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              approvedAt: string | null;
+              approvedByName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            };
+            needsApproval: boolean;
+            archived: boolean;
+            versions: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              summary: string | null;
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              steps: {
+                id: string;
+                /** @enum {string} */
+                kind: 'action' | 'assessment' | 'protocol_review' | 'stock_check' | 'referral_call';
+                title: string;
+                detail: string | null;
+                instructions: string[];
+                records: {
+                  /** @constant */
+                  kind: 'dose';
+                  productKind: string;
+                } | null;
+                critical: boolean;
+                repeatEverySeconds: number | null;
+              }[];
+              references: string | null;
+              contentHash: string;
+              templateKey: string | null;
+              templateVersion: number | null;
+              approvedAt: string | null;
+              approvedBy: string | null;
+              approvedByName: string | null;
+              approvalNote: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              createdBy: string | null;
+              createdByName: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyProtocolsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        protocolId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            templateKey: string | null;
+            position: number;
+            title: string;
+            approved: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              approvedAt: string | null;
+              approvedByName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            } | null;
+            latest: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              approvedAt: string | null;
+              approvedByName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            };
+            needsApproval: boolean;
+            archived: boolean;
+            versions: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              summary: string | null;
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              steps: {
+                id: string;
+                /** @enum {string} */
+                kind: 'action' | 'assessment' | 'protocol_review' | 'stock_check' | 'referral_call';
+                title: string;
+                detail: string | null;
+                instructions: string[];
+                records: {
+                  /** @constant */
+                  kind: 'dose';
+                  productKind: string;
+                } | null;
+                critical: boolean;
+                repeatEverySeconds: number | null;
+              }[];
+              references: string | null;
+              contentHash: string;
+              templateKey: string | null;
+              templateVersion: number | null;
+              approvedAt: string | null;
+              approvedBy: string | null;
+              approvedByName: string | null;
+              approvalNote: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              createdBy: string | null;
+              createdByName: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyProtocolsList: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        clinicId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            version: string;
+            approvedBy: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            steps: {
+              id: string;
+              /** @enum {string} */
+              kind: 'action' | 'assessment' | 'protocol_review' | 'stock_check' | 'referral_call';
+              title: string;
+              detail: string | null;
+              instructions: string[];
+              records: {
+                /** @constant */
+                kind: 'dose';
+                productKind: string;
+              } | null;
+              critical: boolean;
+              repeatEverySeconds: number | null;
+            }[];
+            /** Format: uuid */
+            versionId: string;
+            summary: string | null;
+            references: string | null;
+            templateKey: string | null;
+            contentHash: string;
+          }[];
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyProtocolsRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        protocolId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            templateKey: string | null;
+            position: number;
+            title: string;
+            approved: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              approvedAt: string | null;
+              approvedByName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            } | null;
+            latest: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              approvedAt: string | null;
+              approvedByName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            };
+            needsApproval: boolean;
+            archived: boolean;
+            versions: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              summary: string | null;
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              steps: {
+                id: string;
+                /** @enum {string} */
+                kind: 'action' | 'assessment' | 'protocol_review' | 'stock_check' | 'referral_call';
+                title: string;
+                detail: string | null;
+                instructions: string[];
+                records: {
+                  /** @constant */
+                  kind: 'dose';
+                  productKind: string;
+                } | null;
+                critical: boolean;
+                repeatEverySeconds: number | null;
+              }[];
+              references: string | null;
+              contentHash: string;
+              templateKey: string | null;
+              templateVersion: number | null;
+              approvedAt: string | null;
+              approvedBy: string | null;
+              approvedByName: string | null;
+              approvalNote: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              createdBy: string | null;
+              createdByName: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyProtocolsVersionsApprove: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        protocolId: string;
+        versionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          contentHash: string;
+          note?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            templateKey: string | null;
+            position: number;
+            title: string;
+            approved: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              approvedAt: string | null;
+              approvedByName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            } | null;
+            latest: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              approvedAt: string | null;
+              approvedByName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            };
+            needsApproval: boolean;
+            archived: boolean;
+            versions: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              summary: string | null;
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              steps: {
+                id: string;
+                /** @enum {string} */
+                kind: 'action' | 'assessment' | 'protocol_review' | 'stock_check' | 'referral_call';
+                title: string;
+                detail: string | null;
+                instructions: string[];
+                records: {
+                  /** @constant */
+                  kind: 'dose';
+                  productKind: string;
+                } | null;
+                critical: boolean;
+                repeatEverySeconds: number | null;
+              }[];
+              references: string | null;
+              contentHash: string;
+              templateKey: string | null;
+              templateVersion: number | null;
+              approvedAt: string | null;
+              approvedBy: string | null;
+              approvedByName: string | null;
+              approvalNote: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              createdBy: string | null;
+              createdByName: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyProtocolsVersionsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        protocolId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          title: string;
+          summary?: string | null;
+          steps: {
+            id: string;
+            /** @enum {string} */
+            kind: 'action' | 'assessment' | 'protocol_review' | 'stock_check' | 'referral_call';
+            title: string;
+            detail: string | null;
+            instructions: string[];
+            records?: {
+              /** @constant */
+              kind: 'dose';
+              productKind: string;
+            } | null;
+            critical?: boolean;
+            repeatEverySeconds?: number | null;
+          }[];
+          references?: string | null;
+          /** @enum {string} */
+          locale?: 'pt-BR' | 'en' | 'es';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            templateKey: string | null;
+            position: number;
+            title: string;
+            approved: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              approvedAt: string | null;
+              approvedByName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            } | null;
+            latest: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              approvedAt: string | null;
+              approvedByName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            };
+            needsApproval: boolean;
+            archived: boolean;
+            versions: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** @enum {string} */
+              status: 'draft' | 'approved' | 'superseded' | 'discarded';
+              title: string;
+              summary: string | null;
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              steps: {
+                id: string;
+                /** @enum {string} */
+                kind: 'action' | 'assessment' | 'protocol_review' | 'stock_check' | 'referral_call';
+                title: string;
+                detail: string | null;
+                instructions: string[];
+                records: {
+                  /** @constant */
+                  kind: 'dose';
+                  productKind: string;
+                } | null;
+                critical: boolean;
+                repeatEverySeconds: number | null;
+              }[];
+              references: string | null;
+              contentHash: string;
+              templateKey: string | null;
+              templateVersion: number | null;
+              approvedAt: string | null;
+              approvedBy: string | null;
+              approvedByName: string | null;
+              approvalNote: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              createdBy: string | null;
+              createdByName: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencySettingsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            clinicId: string;
+            responders: {
+              /** Format: uuid */
+              userId: string;
+              displayName: string;
+              canRespond: boolean;
+            }[];
+            escalationMinutes: number;
+            candidates: {
+              /** Format: uuid */
+              userId: string;
+              displayName: string;
+            }[];
+            updatedAt: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencySettingsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          responderUserIds: string[];
+          escalationMinutes: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            clinicId: string;
+            responders: {
+              /** Format: uuid */
+              userId: string;
+              displayName: string;
+              canRespond: boolean;
+            }[];
+            escalationMinutes: number;
+            candidates: {
+              /** Format: uuid */
+              userId: string;
+              displayName: string;
+            }[];
+            updatedAt: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyTemplatesInstall: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          templateKeys: string[];
+          /** @enum {string} */
+          locale?: 'pt-BR' | 'en' | 'es';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            installed: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              clinicId: string;
+              templateKey: string | null;
+              position: number;
+              title: string;
+              approved: {
+                /** Format: uuid */
+                id: string;
+                number: number;
+                /** @enum {string} */
+                status: 'draft' | 'approved' | 'superseded' | 'discarded';
+                title: string;
+                approvedAt: string | null;
+                approvedByName: string | null;
+                /** Format: date-time */
+                createdAt: string;
+              } | null;
+              latest: {
+                /** Format: uuid */
+                id: string;
+                number: number;
+                /** @enum {string} */
+                status: 'draft' | 'approved' | 'superseded' | 'discarded';
+                title: string;
+                approvedAt: string | null;
+                approvedByName: string | null;
+                /** Format: date-time */
+                createdAt: string;
+              };
+              needsApproval: boolean;
+              archived: boolean;
+            }[];
+            alreadyInstalled: string[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  emergencyTemplatesList: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            packVersion: number;
+            items: {
+              key: string;
+              version: number;
+              title: string;
+              summary: string;
+              references: string;
+              stepCount: number;
+              installedProtocolId: string | null;
+            }[];
           };
         };
       };
@@ -23010,6 +29570,965 @@ export interface operations {
             partNumber: number;
             etag: string;
             sha256: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  voiceDictationsArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        dictationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            patientId: string | null;
+            sessionId: string | null;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            /** @enum {string} */
+            status: 'empty' | 'transcribing' | 'ready' | 'failed';
+            transcript: string;
+            transcriptEdited: boolean;
+            audioSeconds: number;
+            segments: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              /** @enum {string} */
+              status: 'queued' | 'transcribing' | 'transcribed' | 'failed';
+              failureCode: string | null;
+              text: string | null;
+              language: string | null;
+              durationSeconds: number | null;
+              timings: {
+                start: number;
+                end: number;
+                text: string;
+              }[];
+              transcribedAt: string | null;
+              audio: {
+                sha256: string | null;
+                byteSize: number | null;
+                contentType: string | null;
+                deletedAt: string | null;
+              };
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            draft: {
+              patientId?: string | null;
+              sessionId?: string | null;
+              /** @default  */
+              transcript: string;
+              /** @default [] */
+              applications: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                productKind: 'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other';
+                productName?: string | null;
+                region: {
+                  id: string;
+                  /** @enum {string} */
+                  side: 'left' | 'right' | 'bilateral' | 'midline';
+                };
+                quantity: {
+                  value: number;
+                  /** @enum {string} */
+                  unit: 'U' | 'ml' | 'vial';
+                };
+                lot?: {
+                  code: string;
+                  productId?: string | null;
+                  productName?: string | null;
+                  productKind?: ('toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other') | null;
+                } | null;
+                depth?: string | null;
+                technique?: string | null;
+              }[];
+              intercurrences?: string[] | null;
+              returnDate?: string | null;
+              returnInDays?: number | null;
+              notes?: string | null;
+              /** @default [] */
+              unparsedFragments: string[];
+              /** @default [] */
+              warnings: {
+                /** @enum {string} */
+                code:
+                  | 'lot_missing'
+                  | 'lot_not_in_stock'
+                  | 'lot_expired'
+                  | 'quantity_missing'
+                  | 'region_unknown'
+                  | 'product_unknown'
+                  | 'return_date_missing';
+                applicationId?: string | null;
+                detail?: string | null;
+              }[];
+            } | null;
+            structuredAt: string | null;
+            recordId: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  voiceDictationsList: {
+    parameters: {
+      query?: {
+        sessionId?: string;
+        patientId?: string;
+        archived?: 'true' | 'false';
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              patientId: string | null;
+              sessionId: string | null;
+              /** @enum {string} */
+              status: 'empty' | 'transcribing' | 'ready' | 'failed';
+              preview: string;
+              audioSeconds: number;
+              segmentCount: number;
+              recordId: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  voiceDictationsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          patientId?: string | null;
+          sessionId?: string | null;
+          /** @enum {string} */
+          locale?: 'pt-BR' | 'en' | 'es';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            patientId: string | null;
+            sessionId: string | null;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            /** @enum {string} */
+            status: 'empty' | 'transcribing' | 'ready' | 'failed';
+            transcript: string;
+            transcriptEdited: boolean;
+            audioSeconds: number;
+            segments: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              /** @enum {string} */
+              status: 'queued' | 'transcribing' | 'transcribed' | 'failed';
+              failureCode: string | null;
+              text: string | null;
+              language: string | null;
+              durationSeconds: number | null;
+              timings: {
+                start: number;
+                end: number;
+                text: string;
+              }[];
+              transcribedAt: string | null;
+              audio: {
+                sha256: string | null;
+                byteSize: number | null;
+                contentType: string | null;
+                deletedAt: string | null;
+              };
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            draft: {
+              patientId?: string | null;
+              sessionId?: string | null;
+              /** @default  */
+              transcript: string;
+              /** @default [] */
+              applications: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                productKind: 'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other';
+                productName?: string | null;
+                region: {
+                  id: string;
+                  /** @enum {string} */
+                  side: 'left' | 'right' | 'bilateral' | 'midline';
+                };
+                quantity: {
+                  value: number;
+                  /** @enum {string} */
+                  unit: 'U' | 'ml' | 'vial';
+                };
+                lot?: {
+                  code: string;
+                  productId?: string | null;
+                  productName?: string | null;
+                  productKind?: ('toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other') | null;
+                } | null;
+                depth?: string | null;
+                technique?: string | null;
+              }[];
+              intercurrences?: string[] | null;
+              returnDate?: string | null;
+              returnInDays?: number | null;
+              notes?: string | null;
+              /** @default [] */
+              unparsedFragments: string[];
+              /** @default [] */
+              warnings: {
+                /** @enum {string} */
+                code:
+                  | 'lot_missing'
+                  | 'lot_not_in_stock'
+                  | 'lot_expired'
+                  | 'quantity_missing'
+                  | 'region_unknown'
+                  | 'product_unknown'
+                  | 'return_date_missing';
+                applicationId?: string | null;
+                detail?: string | null;
+              }[];
+            } | null;
+            structuredAt: string | null;
+            recordId: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  voiceDictationsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        dictationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            patientId: string | null;
+            sessionId: string | null;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            /** @enum {string} */
+            status: 'empty' | 'transcribing' | 'ready' | 'failed';
+            transcript: string;
+            transcriptEdited: boolean;
+            audioSeconds: number;
+            segments: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              /** @enum {string} */
+              status: 'queued' | 'transcribing' | 'transcribed' | 'failed';
+              failureCode: string | null;
+              text: string | null;
+              language: string | null;
+              durationSeconds: number | null;
+              timings: {
+                start: number;
+                end: number;
+                text: string;
+              }[];
+              transcribedAt: string | null;
+              audio: {
+                sha256: string | null;
+                byteSize: number | null;
+                contentType: string | null;
+                deletedAt: string | null;
+              };
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            draft: {
+              patientId?: string | null;
+              sessionId?: string | null;
+              /** @default  */
+              transcript: string;
+              /** @default [] */
+              applications: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                productKind: 'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other';
+                productName?: string | null;
+                region: {
+                  id: string;
+                  /** @enum {string} */
+                  side: 'left' | 'right' | 'bilateral' | 'midline';
+                };
+                quantity: {
+                  value: number;
+                  /** @enum {string} */
+                  unit: 'U' | 'ml' | 'vial';
+                };
+                lot?: {
+                  code: string;
+                  productId?: string | null;
+                  productName?: string | null;
+                  productKind?: ('toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other') | null;
+                } | null;
+                depth?: string | null;
+                technique?: string | null;
+              }[];
+              intercurrences?: string[] | null;
+              returnDate?: string | null;
+              returnInDays?: number | null;
+              notes?: string | null;
+              /** @default [] */
+              unparsedFragments: string[];
+              /** @default [] */
+              warnings: {
+                /** @enum {string} */
+                code:
+                  | 'lot_missing'
+                  | 'lot_not_in_stock'
+                  | 'lot_expired'
+                  | 'quantity_missing'
+                  | 'region_unknown'
+                  | 'product_unknown'
+                  | 'return_date_missing';
+                applicationId?: string | null;
+                detail?: string | null;
+              }[];
+            } | null;
+            structuredAt: string | null;
+            recordId: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  voiceDictationsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        dictationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          transcript?: string;
+          patientId?: string | null;
+          sessionId?: string | null;
+          /** Format: uuid */
+          recordId?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            patientId: string | null;
+            sessionId: string | null;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            /** @enum {string} */
+            status: 'empty' | 'transcribing' | 'ready' | 'failed';
+            transcript: string;
+            transcriptEdited: boolean;
+            audioSeconds: number;
+            segments: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              /** @enum {string} */
+              status: 'queued' | 'transcribing' | 'transcribed' | 'failed';
+              failureCode: string | null;
+              text: string | null;
+              language: string | null;
+              durationSeconds: number | null;
+              timings: {
+                start: number;
+                end: number;
+                text: string;
+              }[];
+              transcribedAt: string | null;
+              audio: {
+                sha256: string | null;
+                byteSize: number | null;
+                contentType: string | null;
+                deletedAt: string | null;
+              };
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            draft: {
+              patientId?: string | null;
+              sessionId?: string | null;
+              /** @default  */
+              transcript: string;
+              /** @default [] */
+              applications: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                productKind: 'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other';
+                productName?: string | null;
+                region: {
+                  id: string;
+                  /** @enum {string} */
+                  side: 'left' | 'right' | 'bilateral' | 'midline';
+                };
+                quantity: {
+                  value: number;
+                  /** @enum {string} */
+                  unit: 'U' | 'ml' | 'vial';
+                };
+                lot?: {
+                  code: string;
+                  productId?: string | null;
+                  productName?: string | null;
+                  productKind?: ('toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other') | null;
+                } | null;
+                depth?: string | null;
+                technique?: string | null;
+              }[];
+              intercurrences?: string[] | null;
+              returnDate?: string | null;
+              returnInDays?: number | null;
+              notes?: string | null;
+              /** @default [] */
+              unparsedFragments: string[];
+              /** @default [] */
+              warnings: {
+                /** @enum {string} */
+                code:
+                  | 'lot_missing'
+                  | 'lot_not_in_stock'
+                  | 'lot_expired'
+                  | 'quantity_missing'
+                  | 'region_unknown'
+                  | 'product_unknown'
+                  | 'return_date_missing';
+                applicationId?: string | null;
+                detail?: string | null;
+              }[];
+            } | null;
+            structuredAt: string | null;
+            recordId: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  voiceDictationsRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        dictationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            patientId: string | null;
+            sessionId: string | null;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            /** @enum {string} */
+            status: 'empty' | 'transcribing' | 'ready' | 'failed';
+            transcript: string;
+            transcriptEdited: boolean;
+            audioSeconds: number;
+            segments: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              /** @enum {string} */
+              status: 'queued' | 'transcribing' | 'transcribed' | 'failed';
+              failureCode: string | null;
+              text: string | null;
+              language: string | null;
+              durationSeconds: number | null;
+              timings: {
+                start: number;
+                end: number;
+                text: string;
+              }[];
+              transcribedAt: string | null;
+              audio: {
+                sha256: string | null;
+                byteSize: number | null;
+                contentType: string | null;
+                deletedAt: string | null;
+              };
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            draft: {
+              patientId?: string | null;
+              sessionId?: string | null;
+              /** @default  */
+              transcript: string;
+              /** @default [] */
+              applications: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                productKind: 'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other';
+                productName?: string | null;
+                region: {
+                  id: string;
+                  /** @enum {string} */
+                  side: 'left' | 'right' | 'bilateral' | 'midline';
+                };
+                quantity: {
+                  value: number;
+                  /** @enum {string} */
+                  unit: 'U' | 'ml' | 'vial';
+                };
+                lot?: {
+                  code: string;
+                  productId?: string | null;
+                  productName?: string | null;
+                  productKind?: ('toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other') | null;
+                } | null;
+                depth?: string | null;
+                technique?: string | null;
+              }[];
+              intercurrences?: string[] | null;
+              returnDate?: string | null;
+              returnInDays?: number | null;
+              notes?: string | null;
+              /** @default [] */
+              unparsedFragments: string[];
+              /** @default [] */
+              warnings: {
+                /** @enum {string} */
+                code:
+                  | 'lot_missing'
+                  | 'lot_not_in_stock'
+                  | 'lot_expired'
+                  | 'quantity_missing'
+                  | 'region_unknown'
+                  | 'product_unknown'
+                  | 'return_date_missing';
+                applicationId?: string | null;
+                detail?: string | null;
+              }[];
+            } | null;
+            structuredAt: string | null;
+            recordId: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  voiceDictationsSegmentsAdd: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        dictationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          objectId: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            patientId: string | null;
+            sessionId: string | null;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            /** @enum {string} */
+            status: 'empty' | 'transcribing' | 'ready' | 'failed';
+            transcript: string;
+            transcriptEdited: boolean;
+            audioSeconds: number;
+            segments: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              /** @enum {string} */
+              status: 'queued' | 'transcribing' | 'transcribed' | 'failed';
+              failureCode: string | null;
+              text: string | null;
+              language: string | null;
+              durationSeconds: number | null;
+              timings: {
+                start: number;
+                end: number;
+                text: string;
+              }[];
+              transcribedAt: string | null;
+              audio: {
+                sha256: string | null;
+                byteSize: number | null;
+                contentType: string | null;
+                deletedAt: string | null;
+              };
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            draft: {
+              patientId?: string | null;
+              sessionId?: string | null;
+              /** @default  */
+              transcript: string;
+              /** @default [] */
+              applications: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                productKind: 'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other';
+                productName?: string | null;
+                region: {
+                  id: string;
+                  /** @enum {string} */
+                  side: 'left' | 'right' | 'bilateral' | 'midline';
+                };
+                quantity: {
+                  value: number;
+                  /** @enum {string} */
+                  unit: 'U' | 'ml' | 'vial';
+                };
+                lot?: {
+                  code: string;
+                  productId?: string | null;
+                  productName?: string | null;
+                  productKind?: ('toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other') | null;
+                } | null;
+                depth?: string | null;
+                technique?: string | null;
+              }[];
+              intercurrences?: string[] | null;
+              returnDate?: string | null;
+              returnInDays?: number | null;
+              notes?: string | null;
+              /** @default [] */
+              unparsedFragments: string[];
+              /** @default [] */
+              warnings: {
+                /** @enum {string} */
+                code:
+                  | 'lot_missing'
+                  | 'lot_not_in_stock'
+                  | 'lot_expired'
+                  | 'quantity_missing'
+                  | 'region_unknown'
+                  | 'product_unknown'
+                  | 'return_date_missing';
+                applicationId?: string | null;
+                detail?: string | null;
+              }[];
+            } | null;
+            structuredAt: string | null;
+            recordId: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  voiceDictationsSegmentsRetry: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        dictationId: string;
+        segmentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            patientId: string | null;
+            sessionId: string | null;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            /** @enum {string} */
+            status: 'empty' | 'transcribing' | 'ready' | 'failed';
+            transcript: string;
+            transcriptEdited: boolean;
+            audioSeconds: number;
+            segments: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              /** @enum {string} */
+              status: 'queued' | 'transcribing' | 'transcribed' | 'failed';
+              failureCode: string | null;
+              text: string | null;
+              language: string | null;
+              durationSeconds: number | null;
+              timings: {
+                start: number;
+                end: number;
+                text: string;
+              }[];
+              transcribedAt: string | null;
+              audio: {
+                sha256: string | null;
+                byteSize: number | null;
+                contentType: string | null;
+                deletedAt: string | null;
+              };
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            draft: {
+              patientId?: string | null;
+              sessionId?: string | null;
+              /** @default  */
+              transcript: string;
+              /** @default [] */
+              applications: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                productKind: 'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other';
+                productName?: string | null;
+                region: {
+                  id: string;
+                  /** @enum {string} */
+                  side: 'left' | 'right' | 'bilateral' | 'midline';
+                };
+                quantity: {
+                  value: number;
+                  /** @enum {string} */
+                  unit: 'U' | 'ml' | 'vial';
+                };
+                lot?: {
+                  code: string;
+                  productId?: string | null;
+                  productName?: string | null;
+                  productKind?: ('toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other') | null;
+                } | null;
+                depth?: string | null;
+                technique?: string | null;
+              }[];
+              intercurrences?: string[] | null;
+              returnDate?: string | null;
+              returnInDays?: number | null;
+              notes?: string | null;
+              /** @default [] */
+              unparsedFragments: string[];
+              /** @default [] */
+              warnings: {
+                /** @enum {string} */
+                code:
+                  | 'lot_missing'
+                  | 'lot_not_in_stock'
+                  | 'lot_expired'
+                  | 'quantity_missing'
+                  | 'region_unknown'
+                  | 'product_unknown'
+                  | 'return_date_missing';
+                applicationId?: string | null;
+                detail?: string | null;
+              }[];
+            } | null;
+            structuredAt: string | null;
+            recordId: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
           };
         };
       };

@@ -3,7 +3,7 @@
 import { NacreProvider } from '@af/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import type { Locale } from '@/i18n';
+import type { Locale, Messages } from '@/i18n';
 import { ApiProvider } from '@/lib/api/client';
 import { AppContextProvider } from '@/lib/app-context';
 import type { Session, TenantSelection } from '@/lib/session';
@@ -13,12 +13,14 @@ import { PwaShell } from '@/features/platform/PwaShell';
 
 export function Providers({
   locale,
+  messages,
   session,
   selection,
   timeZone,
   children,
 }: {
   locale: Locale;
+  messages: Messages;
   session: Session | null;
   selection: TenantSelection;
   timeZone: string;
@@ -26,7 +28,7 @@ export function Providers({
 }) {
   return (
     <NacreProvider locale={locale} linkComponent={Link} timeZone={timeZone}>
-      <AppContextProvider session={session} selection={selection} locale={locale}>
+      <AppContextProvider session={session} selection={selection} locale={locale} messages={messages}>
         <ApiProvider>
           <OverlayRefresher />
           <PwaShell>{children}</PwaShell>

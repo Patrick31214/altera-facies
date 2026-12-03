@@ -31,6 +31,8 @@ import { cliRuntime } from './runtime-lite';
 // Build 4
 import { seedSupport } from './seed-support';
 import { seedGrowth } from './seed-growth';
+// Build 2
+import { seedActor, seedBuild2 } from './seed-build2/index';
 
 if (process.env.NODE_ENV === 'production' || process.env.APP_ENV === 'production') {
   console.error('Refusing to seed: this is a production environment. Seeds are for development only.');
@@ -226,6 +228,23 @@ if (already.rows.length) {
   await (await import('./seed-partners')).seedPartners(run, { accept, enroll: async (email) => { const id = await withContext(rt.db, { scope: 'system' }, (tx) => findUserIdByEmail(tx, rt.crypto, email)); if (id) await enrollDevTotp(id); } });
   // Build 4 — growth (screens 14 and 17)
   await seedGrowth({ run, accept, mailer, enroll: async (email) => { const id = await withContext(rt.db, { scope: 'system' }, (tx) => findUserIdByEmail(tx, rt.crypto, email)); if (id) await enrollDevTotp(id); return id; } });
+  // ── Build 2: clinical core and scope modules ─────────────────────────────────────
+  const idOf = async (email: string) => (await withContext(rt.db, { scope: 'system' }, (tx) => findUserIdByEmail(tx, rt.crypto, email)))!;
+  await seedBuild2({
+    services,
+    run: (id, input, tenant, actor) => run(id, input, tenant ?? {}, actor ?? founder),
+    orgId,
+    clinics: { centro, jardins },
+    actors: {
+      founder,
+      owner: seedActor(await idOf('marina@aurora.local')),
+      unitManager: seedActor(await idOf('carla@aurora.local')),
+      professional: seedActor(await idOf('rafael@aurora.local')),
+      reception: seedActor(await idOf('bianca@aurora.local')),
+      finance: seedActor(await idOf('lucas@aurora.local')),
+    },
+    data: {},
+  });
   console.log('Development data created.');
 }
 

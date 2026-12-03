@@ -369,6 +369,39 @@ Equipe e permissões da própria unidade.
 - `files.link.create` — unit (clinic)
 - `files.upload.start` — unit (clinic)
 - `files.clinic_asset.read` — unit (clinic)
+- `agenda.appointment.read` — unit (clinic)
+- `agenda.appointment.book` — unit (clinic)
+- `agenda.appointment.cancel` — unit (clinic)
+- `agenda.attendance.manage` — unit (clinic)
+- `agenda.confirmation.send` — unit (clinic)
+- `agenda.availability.manage` — unit (clinic)
+- `agenda.waitlist.read` — unit (clinic)
+- `agenda.waitlist.manage` — unit (clinic)
+- `briefing.daily.read` — unit (clinic)
+- `agenda.resource.manage` — unit (clinic)
+- `agenda.reminder.manage` — unit (clinic)
+- `messaging.conversation.read` — unit (clinic)
+- `messaging.conversation.reply` — unit (clinic)
+- `messaging.conversation.assign` — unit (clinic)
+- `messaging.conversation.manage` — unit (clinic)
+- `messaging.note.write` — unit (clinic)
+- `messaging.suggestion.use` — unit (clinic)
+- `messaging.media.send` — unit (clinic)
+- `messaging.quick_reply.manage` — unit (clinic)
+- `messaging.template.manage` — unit (clinic)
+- `messaging.settings.read` — unit (clinic)
+- `messaging.settings.manage` — unit (clinic)
+- `care.plan.read` — unit (clinic)
+- `care.plan.manage` — unit (clinic)
+- `care.alert.manage` — unit (clinic)
+- `care.protocol.read` — unit (clinic)
+- `emergency.assist.use` — unit (clinic)
+- `emergency.protocol.read` — unit (clinic)
+- `emergency.protocol.manage` — unit (clinic)
+- `emergency.contact.manage` — unit (clinic)
+- `emergency.incident.read` — unit (clinic)
+- `emergency.incident.respond` — unit (clinic)
+- `emergency.settings.manage` — unit (clinic)
 
 ### Profissional (`professional`, organization)
 
@@ -418,6 +451,27 @@ Dentistas, médicos, biomédicos e outros profissionais.
 - `files.voice_audio.upload` — unit (clinic)
 - `files.clinic_asset.read` — unit (clinic)
 - `files.message_attachment.read` — unit (clinic)
+- `agenda.appointment.read` — own records
+- `agenda.appointment.book` — own records
+- `agenda.appointment.cancel` — own records
+- `agenda.attendance.manage` — own records
+- `agenda.confirmation.send` — own records
+- `agenda.availability.manage` — own records
+- `briefing.daily.read` — own records
+- `messaging.conversation.read` — own records
+- `messaging.conversation.reply` — own records
+- `messaging.note.write` — own records
+- `messaging.suggestion.use` — own records
+- `messaging.media.send` — own records
+- `care.plan.read` — own records
+- `care.plan.manage` — own records
+- `care.alert.manage` — own records
+- `care.protocol.read` — unit (clinic)
+- `voice.dictation.use` — own records
+- `emergency.assist.use` — unit (clinic)
+- `emergency.protocol.read` — unit (clinic)
+- `emergency.incident.respond` — unit (clinic)
+- `emergency.incident.read` — own records
 
 ### Recepção e secretaria (`reception`, organization)
 
@@ -447,6 +501,27 @@ Atendimento, agenda e mensagens da unidade.
 - `files.message_attachment.upload` — unit (clinic)
 - `files.message_attachment.read` — unit (clinic)
 - `files.clinic_asset.read` — unit (clinic)
+- `agenda.appointment.read` — unit (clinic)
+- `agenda.appointment.book` — unit (clinic)
+- `agenda.appointment.cancel` — unit (clinic)
+- `agenda.attendance.manage` — unit (clinic)
+- `agenda.confirmation.send` — unit (clinic)
+- `agenda.availability.manage` — unit (clinic)
+- `agenda.waitlist.read` — unit (clinic)
+- `agenda.waitlist.manage` — unit (clinic)
+- `briefing.daily.read` — unit (clinic)
+- `messaging.conversation.read` — unit (clinic)
+- `messaging.conversation.reply` — unit (clinic)
+- `messaging.conversation.assign` — unit (clinic)
+- `messaging.conversation.manage` — unit (clinic)
+- `messaging.note.write` — unit (clinic)
+- `messaging.suggestion.use` — unit (clinic)
+- `messaging.media.send` — unit (clinic)
+- `messaging.quick_reply.manage` — unit (clinic)
+- `messaging.settings.read` — unit (clinic)
+- `care.plan.read` — unit (clinic)
+- `emergency.assist.use` — unit (clinic)
+- `emergency.incident.read` — own records
 
 ### Financeiro (`finance`, organization)
 
@@ -461,6 +536,7 @@ Assinatura, consumo e gastos da organização.
 - `stock.product.read` — organization
 - `stock.lot.read` — organization
 - `plans.plan.read` — organization
+- `briefing.daily.read` — organization
 
 ### Gerente da plataforma (`platform_admin`, platform)
 
@@ -606,6 +682,7 @@ Atende clínicas: vê contas, assinaturas e auditoria.
 - `team.member.read` — platform
 - `org.organization.read` — platform
 - `org.clinic.read` — platform
+- `messaging.unrouted.manage` — platform
 
 ### Agente de vendas (`platform_sales`, platform)
 

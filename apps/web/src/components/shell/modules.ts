@@ -13,17 +13,20 @@ export interface ModuleEntry {
 
 export const CLINIC_MODULES: readonly ModuleEntry[] = [
   { slug: 'inicio', label: 'shell.nav.home', icon: 'House', built: true },
-  { slug: 'agenda', label: 'shell.nav.agenda', icon: 'CalendarBlank', built: false },
+  { slug: 'agenda', label: 'shell.nav.agenda', icon: 'CalendarBlank', built: true },
   { slug: 'pacientes', label: 'shell.nav.patients', icon: 'Users', built: false },
   { slug: 'estudio-3d', label: 'shell.nav.studio', icon: 'Cube', built: false },
   { slug: 'face-ai', label: 'shell.nav.faceAi', icon: 'ScanSmiley', built: false },
   { slug: 'fotos', label: 'shell.nav.photos', icon: 'Images', built: false },
   { slug: 'beauty-plans', label: 'shell.nav.beautyPlans', icon: 'Sparkle', built: false },
-  { slug: 'mensagens', label: 'shell.nav.messages', icon: 'ChatCircle', built: false },
-  { slug: 'cuidados', label: 'shell.nav.care', icon: 'Heartbeat', built: false },
+  { slug: 'mensagens', label: 'shell.nav.messages', icon: 'ChatCircle', built: true },
+  { slug: 'cuidados', label: 'shell.nav.care', icon: 'Heartbeat', built: true },
   { slug: 'estoque', label: 'shell.nav.stock', icon: 'Package', built: false },
   { slug: 'financeiro', label: 'shell.nav.finance', icon: 'Wallet', built: false },
   { slug: 'marketing', label: 'shell.nav.marketing', icon: 'Megaphone', built: false },
+  // Build 2 · Voice Clinic (screen 8) and Emergency Assist (screen 9)
+  { slug: 'voz', label: 'shell.nav.voice', icon: 'Microphone', built: true },
+  { slug: 'emergencia', label: 'shell.nav.emergency', icon: 'FirstAid', built: true },
 ];
 
 /** Pages of later builds that are reachable but not built yet. */
