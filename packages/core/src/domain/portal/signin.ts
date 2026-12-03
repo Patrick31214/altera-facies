@@ -243,7 +243,8 @@ export const verifyCode = defineAction({
     const account = await accountForContact(ctx, contact.kind, normalized, challenge.contactBidx, locale);
     await ctx.tx
       .update(portalLinks)
-      .set({ status: 'active', accountId: account.id, acceptedAt: now, inviteTokenHash: null, inviteExpiresAt: null })
+      // Messages sent before the patient joined count as read (database clock, like the messages).
+      .set({ status: 'active', accountId: account.id, acceptedAt: now, messagesReadAt: sql`now()`, inviteTokenHash: null, inviteExpiresAt: null })
       .where(eq(portalLinks.id, link.id));
     await logEvent(ctx.tx, services, { kind: 'code_verified', contactBidx: challenge.contactBidx, ipHash: ip, accountId: account.id });
     await issuePortalSession(ctx, account.id, method);

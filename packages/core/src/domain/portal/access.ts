@@ -6,7 +6,7 @@ import { defineAction } from '../../actions/define';
 import type { ActionContext } from '../../actions/types';
 import { newOpaqueToken } from '../../auth/tokens';
 import { AppError } from '../../errors';
-import { L, isLocale } from '../../i18n/index';
+import { L } from '../../i18n/index';
 import { patientMessenger } from '../../platform/patient-messenger';
 import { openText } from '../clinical/crypto';
 import { assertPatientAccess, loadPatient, ownScope } from '../clinical/shared';
@@ -70,9 +70,9 @@ async function accessView(ctx: ActionContext, patientId: string): Promise<z.inpu
     linkId: link.id,
     clinicId: link.clinicId,
     contactKind: link.contactKind,
-    contactHint: contact?.hint ?? null,
+    contactHint: contact!.hint,
     invitedAt: iso(link.invitedAt),
-    invitedBy: by?.name ?? null,
+    invitedBy: by!.name,
     inviteChannel: link.inviteChannel,
     inviteExpiresAt: isoOrNull(link.inviteExpiresAt),
     acceptedAt: isoOrNull(link.acceptedAt),
@@ -132,10 +132,10 @@ export const invitePatient = defineAction({
     await assertPatientAccess(ctx, PORTAL_PERMS.ACCESS_INVITE, p);
     const contact = (await invitableContacts(ctx, p.id)).find((c) => c.id === input.contactId);
     if (!contact) throw new AppError('validation_failed', { details: { fields: { contactId: 'not_invitable' } } });
+    // The unit the patient will see: the one in the request, else the patient's own unit.
     const clinicId = ctx.tenant.clinicId ?? p.primaryClinicId;
-    if (!clinicId) throw new AppError('tenant_invalid', { details: { header: 'X-Clinic-Id' } });
-    const [clinic] = await ctx.tx.select({ name: clinics.name }).from(clinics).where(and(eq(clinics.id, clinicId), eq(clinics.organizationId, p.organizationId)));
-    if (!clinic) throw new AppError('tenant_invalid', { details: { header: 'X-Clinic-Id' } });
+    const [clinic] = clinicId ? await ctx.tx.select({ name: clinics.name }).from(clinics).where(and(eq(clinics.id, clinicId), eq(clinics.organizationId, p.organizationId))) : [];
+    if (!clinicId || !clinic) throw new AppError('tenant_invalid', { details: { header: 'X-Clinic-Id' } });
     const now = ctx.services.now();
     const { token, hash } = newOpaqueToken();
     const expiresAt = new Date(now.getTime() + PORTAL_POLICY.invite.ttlMs);
@@ -149,7 +149,7 @@ export const invitePatient = defineAction({
 
     const portalUrl = ctx.services.config.portalUrl ?? ctx.services.config.appUrl;
     const link = new URL(`/convite/${token}`, portalUrl).toString();
-    const locale = isLocale(p.preferredLocale) ? p.preferredLocale : 'pt-BR';
+    const locale = p.preferredLocale;
     const text = fill(INVITE_TEXT, locale, { clinic: clinic.name, link });
     if (contact.channel === 'email') {
       const [row] = await ctx.tx.select().from(patientContacts).where(eq(patientContacts.id, contact.id));
@@ -217,7 +217,7 @@ export const revokeAccess = defineAction({
       const others = await withContext(ctx.services.db, { scope: 'system' }, (tx) =>
         tx.execute<{ n: number }>(sql`select count(*)::int as n from portal_links where account_id = ${accountId} and status = 'active' and deleted_at is null and id <> ${open.id}`),
       );
-      if (Number(others.rows[0]?.n ?? 0) === 0) sessions = await revokePortalSessions(ctx.tx, now, { accountId: open.accountId }, 'access_revoked');
+      if (Number(others.rows[0]!.n) === 0) sessions = await revokePortalSessions(ctx.tx, now, { accountId: open.accountId }, 'access_revoked');
     }
     await ctx.audit({
       action: 'portal.access.revoke',

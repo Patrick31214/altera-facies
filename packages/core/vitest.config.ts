@@ -29,6 +29,10 @@ export default vitestConfig({
       'src/domain/clinical/shared.ts': { branches: 95, lines: 95 },
       'src/domain/agenda/access.ts': { branches: 95, lines: 95 },
       'src/domain/agenda/recurrence.ts': { branches: 95, lines: 95 },
+      // Build 2 · patient portal: sign-in policy, patient sessions and the clinic's access control.
+      'src/domain/portal/policy.ts': { branches: 95, lines: 95 },
+      'src/domain/portal/sessions.ts': { branches: 95, lines: 95 },
+      'src/domain/portal/access.ts': { branches: 95, lines: 95 },
       // Build 3B · record-level access to 3D records.
       'src/face3d/access.ts': { branches: 95, lines: 95 },
     },

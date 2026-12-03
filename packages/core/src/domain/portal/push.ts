@@ -7,7 +7,7 @@ import { aadFor } from '../../crypto/fields';
 import { sha256 } from '../../crypto/primitives';
 import { AppError } from '../../errors';
 import { L, localizedText, type Locale, type LocalizedText } from '../../i18n/index';
-import { defineNotificationCategory, quietUntil, type PushSender, type PushTarget } from '../../platform/notifications';
+import { TransientDeliveryError, defineNotificationCategory, quietUntil, type PushSender, type PushTarget } from '../../platform/notifications';
 import { registerPatientNotifier, type PatientPortalEvent } from '../../platform/patient-notifier';
 import { OK, S, iso, isoOrNull, okOutput, pageLimit, readCursor, zId, zIso, zPageInput } from '../shared';
 import { PORTAL_PERMS } from './permissions';
@@ -64,6 +64,12 @@ const TITLES: Record<string, LocalizedText> = {
   'portal.care': L('{clinic} quer saber como você está', '{clinic} wants to know how you are', '{clinic} quiere saber cómo estás'),
   'portal.appointment': L('Aviso sobre a sua consulta em {clinic}', 'About your appointment at {clinic}', 'Aviso sobre tu cita en {clinic}'),
 };
+/** Where a notification opens when its source gave no exact place (law 13: the section it is about). */
+const DEFAULT_LINKS: Record<string, string> = {
+  'portal.message': '/mensagens',
+  'portal.care': '/cuidados',
+  'portal.appointment': '/consultas',
+};
 const OPEN_BODY = L('Abra o portal para ver.', 'Open the portal to see it.', 'Abre el portal para verlo.');
 const TEST_TITLE = L('Notificações ativadas neste aparelho', 'Notifications are on for this device', 'Notificaciones activadas en este dispositivo');
 const TEST_BODY = L('Você vai receber aqui os avisos da sua clínica.', 'You will receive your clinic’s alerts here.', 'Recibirás aquí los avisos de tu clínica.');
@@ -86,7 +92,7 @@ type Ctx = Pick<ActionContext, 'tx' | 'afterCommit'> & { services: Services };
  */
 export async function notifyPatientAccount(ctx: Ctx, event: PatientPortalEvent): Promise<string[]> {
   const category = categoryFor(event.purpose);
-  const link = event.link && /^\/[^/]/.test(event.link) ? event.link : category === PORTAL_CATEGORIES.message.key ? '/mensagens' : '/';
+  const link = event.link && /^\/[^/]/.test(event.link) ? event.link : DEFAULT_LINKS[category]!;
   const rows = await ctx.tx
     .select({ accountId: portalLinks.accountId, locale: portalAccounts.locale, clinicName: clinics.name })
     .from(portalLinks)
@@ -175,6 +181,7 @@ export async function deliverPortalPush(services: Pick<Services, 'db' | 'crypto'
   });
   let sent = 0;
   let failed = 0;
+  let transient = false;
   for (const s of subs) {
     const target: PushTarget = {
       endpoint: await services.crypto.decrypt(s.endpointCiphertext, aadFor('portal_push_subscriptions', 'endpoint', s.id)),
@@ -191,10 +198,15 @@ export async function deliverPortalPush(services: Pick<Services, 'db' | 'crypto'
         .where(eq(portalPushSubscriptions.id, s.id)),
     );
     if (result.ok) sent++;
-    else failed++;
+    else {
+      failed++;
+      if (!result.gone) transient = true;
+    }
   }
   const status = sent > 0 ? 'sent' : 'failed';
   await setStatus(status);
+  // Nothing reached the patient and a device may recover: the queue retries with backoff.
+  if (status === 'failed' && transient) throw new TransientDeliveryError(`portal push failed for notification ${n.id}`);
   return { status, sent, failed, reason: null };
 }
 

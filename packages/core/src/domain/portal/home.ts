@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, inArray, isNull, lt, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { agendaBookings, carePlans, clinics, encodeCursor, portalLinks, portalNotifications, portalPhotoShares, procedures, treatmentSessions, users } from '@af/db';
 import { defineAction } from '../../actions/define';
@@ -156,12 +156,12 @@ export const markMessagesRead = defineAction({
   output: okOutput,
   handler: async (ctx, input) => {
     const { link, accountId } = await linkOf(ctx, input.patientId);
-    const now = ctx.services.now();
-    await ctx.tx.update(portalLinks).set({ messagesReadAt: now }).where(eq(portalLinks.id, link.id));
+    // The database clock: the same one that stamps the messages (no skew between servers).
+    await ctx.tx.update(portalLinks).set({ messagesReadAt: sql`now()` }).where(eq(portalLinks.id, link.id));
     await ctx.tx
       .update(portalNotifications)
-      .set({ readAt: now })
-      .where(and(eq(portalNotifications.accountId, accountId), eq(portalNotifications.patientId, link.patientId), eq(portalNotifications.category, 'portal.message'), isNull(portalNotifications.readAt), lt(portalNotifications.createdAt, new Date(now.getTime() + 1))));
+      .set({ readAt: ctx.services.now() })
+      .where(and(eq(portalNotifications.accountId, accountId), eq(portalNotifications.patientId, link.patientId), eq(portalNotifications.category, 'portal.message'), isNull(portalNotifications.readAt), sql`${portalNotifications.createdAt} <= now()`));
     return OK;
   },
 });

@@ -20,7 +20,8 @@ const app = await buildApp({
   logger,
   cookieSecure: env.COOKIE_SECURE,
   trustProxy: env.TRUST_PROXY,
-  allowedOrigins: [env.PUBLIC_APP_URL, ...env.WEBAUTHN_ORIGINS],
+  // Build 2: the patient portal is its own origin (it proxies /v1 like the web app).
+  allowedOrigins: [env.PUBLIC_APP_URL, ...env.WEBAUTHN_ORIGINS, ...(env.PORTAL_URL ? [new URL(env.PORTAL_URL).origin] : [])],
   corsOrigins: env.CORS_ORIGINS,
   rateLimitPerMinute: env.RATE_LIMIT_PER_MINUTE,
   routeRateLimitMultiplier: env.RATE_LIMIT_ROUTE_MULTIPLIER,

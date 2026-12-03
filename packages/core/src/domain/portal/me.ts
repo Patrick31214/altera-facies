@@ -1,6 +1,6 @@
 import { and, desc, eq, gt, inArray, isNull } from 'drizzle-orm';
 import { z } from 'zod';
-import { clinics, newId, organizations, patients, portalAccounts, portalContacts, portalPasskeys, portalSessions } from '@af/db';
+import { clinics, newId, organizations, patients, portalAccounts, portalContacts, portalLinks, portalPasskeys, portalSessions } from '@af/db';
 import { defineAction } from '../../actions/define';
 import { enterPatientTenant } from '../../actions/executor';
 import type { ActionContext } from '../../actions/types';
@@ -10,7 +10,7 @@ import { openText } from '../clinical/crypto';
 import { OK, S, iso, isoOrNull, okOutput, zId, zIso, zLocale } from '../shared';
 import { PORTAL_PERMS } from './permissions';
 import { deviceLabel } from './policy';
-import { activeLinks, requirePatient, revokePortalSessions, rotateIfDue } from './sessions';
+import { requirePatient, revokePortalSessions, rotateIfDue } from './sessions';
 import { zAuthResponse } from './signin';
 
 /**
@@ -31,23 +31,32 @@ const zClinicLink = z.object({
   since: zIso().nullable(),
 });
 
-/** The clinics (patient records) of the signed-in account, names decrypted per organization. */
+/**
+ * The clinics (patient records) of the signed-in account, names decrypted per organization.
+ * Each link is read inside its own organization's tenant (links are tenant rows under RLS).
+ */
 export async function patientClinics(ctx: ActionContext) {
   const principal = requirePatient(ctx);
-  const links = await activeLinks(ctx.tx, principal.accountId);
   const out: z.input<typeof zClinicLink>[] = [];
-  for (const l of links) {
-    if (!principal.patients.some((p) => p.patientId === l.patientId)) continue;
-    await enterPatientTenant(ctx, l.patientId);
+  for (const p of principal.patients) {
+    await enterPatientTenant(ctx, p.patientId);
     const [row] = await ctx.tx
-      .select({ name: patients.fullNameCiphertext, id: patients.id, clinicName: clinics.name, tz: clinics.timeZone, orgName: organizations.name })
-      .from(patients)
-      .innerJoin(clinics, eq(clinics.id, l.clinicId))
-      .innerJoin(organizations, eq(organizations.id, patients.organizationId))
-      .where(and(eq(patients.id, l.patientId), isNull(patients.deletedAt)));
+      .select({ link: portalLinks, name: patients.fullNameCiphertext, clinicName: clinics.name, tz: clinics.timeZone, orgName: organizations.name })
+      .from(portalLinks)
+      .innerJoin(patients, eq(patients.id, portalLinks.patientId))
+      .innerJoin(clinics, eq(clinics.id, portalLinks.clinicId))
+      .innerJoin(organizations, eq(organizations.id, portalLinks.organizationId))
+      .where(and(eq(portalLinks.patientId, p.patientId), eq(portalLinks.accountId, principal.accountId), eq(portalLinks.status, 'active'), isNull(portalLinks.deletedAt), isNull(patients.deletedAt)));
     if (!row) continue;
-    const full = await openText(ctx.services.crypto, 'patients', 'full_name', row.id, row.name);
-    out.push({ patientId: l.patientId, organizationId: l.orgId, organizationName: row.orgName, clinic: { id: l.clinicId, name: row.clinicName, timeZone: row.tz }, firstName: firstName(full), since: isoOrNull(l.acceptedAt) });
+    const full = await openText(ctx.services.crypto, 'patients', 'full_name', p.patientId, row.name);
+    out.push({
+      patientId: p.patientId,
+      organizationId: row.link.organizationId,
+      organizationName: row.orgName,
+      clinic: { id: row.link.clinicId, name: row.clinicName, timeZone: row.tz },
+      firstName: firstName(full),
+      since: isoOrNull(row.link.acceptedAt),
+    });
   }
   return out;
 }

@@ -311,7 +311,8 @@ async function executePatientAction(action: AnyAction, input: unknown, base: Exe
     };
     const result = await action.handler(ctx, input as never);
     const out = action.output.parse(result);
-    if (!audited && action.audit === 'mutation') await ctx.audit({ action: action.id, metadata: { input } });
+    // A patient's reads of their own health data are audited like staff reads (law 16).
+    if (!audited && (action.audit === 'mutation' || action.audit === 'read')) await ctx.audit({ action: action.id, metadata: action.audit === 'mutation' ? { input } : null });
     return out;
   });
   for (const fn of afterCommit) {

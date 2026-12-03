@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { and, eq, gt, isNull, or, sql } from 'drizzle-orm';
+import { and, eq, gt, isNull, or } from 'drizzle-orm';
 import { newId, portalAccounts, portalLinks, portalSessions, withContext, type PortalSessionMethod, type PortalSessionRevokeReason, type Tx } from '@af/db';
 import type { ActionContext, PatientPrincipal, Services } from '../../actions/types';
 import { hashToken, newOpaqueToken } from '../../auth/tokens';
@@ -64,7 +64,7 @@ export async function rotateIfDue(ctx: ActionContext, sessionId: string): Promis
   return true;
 }
 
-export async function revokePortalSessions(tx: Tx, now: Date, where: { accountId: string; sessionId?: string; exceptSessionId?: string }, reason: PortalSessionRevokeReason): Promise<number> {
+export async function revokePortalSessions(tx: Tx, now: Date, where: { accountId: string; sessionId?: string }, reason: PortalSessionRevokeReason): Promise<number> {
   const rows = await tx
     .update(portalSessions)
     .set({ revokedAt: now, revokeReason: reason, previousTokenHash: null, previousValidUntil: null })
@@ -73,7 +73,6 @@ export async function revokePortalSessions(tx: Tx, now: Date, where: { accountId
         eq(portalSessions.accountId, where.accountId),
         isNull(portalSessions.revokedAt),
         where.sessionId ? eq(portalSessions.id, where.sessionId) : undefined,
-        where.exceptSessionId ? sql`${portalSessions.id} <> ${where.exceptSessionId}` : undefined,
       ),
     )
     .returning({ id: portalSessions.id });
