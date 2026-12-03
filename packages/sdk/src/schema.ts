@@ -41693,6 +41693,15 @@ export interface operations {
               archived: boolean;
               archivedReason: string | null;
               productCount: number;
+              offer: {
+                lastPrice: {
+                  amountCents: number;
+                  currency: string;
+                } | null;
+                lastPricedAt: string | null;
+                leadTimeDays: number | null;
+                preferred: boolean;
+              } | null;
             }[];
             nextCursor: string | null;
           };

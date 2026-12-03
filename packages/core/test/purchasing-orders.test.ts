@@ -95,6 +95,13 @@ describe('suppliers', () => {
     await expectCode(call(h, 'purchasing.suppliers.products.set', { supplierId, productId: fillerId, lastPrice: { amountCents: 1, currency: 'USD' } }, as(c.owner)), 'currency_mismatch');
     const filtered = await call<{ items: Supplier[] }>(h, 'purchasing.suppliers.list', { productId: hyalId }, as(c.owner));
     expect(filtered.items.map((s) => s.id)).toEqual([supplierId]);
+    // Filtered by a product, each supplier carries its offer for it (price in its currency, lead time).
+    const offers = await call<{ items: (Supplier & { offer: { lastPrice: Money | null; leadTimeDays: number | null; preferred: boolean } | null })[] }>(h, 'purchasing.suppliers.list', { productId: fillerId }, as(c.owner));
+    expect(Object.fromEntries(offers.items.map((s) => [s.id, s.offer]))).toEqual({
+      [supplierId]: { lastPrice: { amountCents: 45_000, currency: 'BRL' }, lastPricedAt: expect.any(String), leadTimeDays: 3, preferred: false },
+      [second.id]: { lastPrice: { amountCents: 43_000, currency: 'BRL' }, lastPricedAt: expect.any(String), leadTimeDays: null, preferred: true },
+    });
+    expect((await call<{ items: { offer: unknown }[] }>(h, 'purchasing.suppliers.list', {}, as(c.owner))).items.every((s) => s.offer === null)).toBe(true);
     // Removing a product is a soft delete with a reason.
     await call(h, 'purchasing.suppliers.products.remove', { supplierId: second.id, productId: fillerId, reason: 'Parou de fornecer' }, as(c.owner));
     const rows = await sys<{ deletion_reason: string }>(sql`select deletion_reason from supplier_products where supplier_id = ${second.id}`);

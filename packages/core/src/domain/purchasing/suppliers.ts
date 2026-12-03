@@ -1,4 +1,4 @@
-import { and, asc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { encodeCursor, newId, products, supplierProducts, suppliers } from '@af/db';
 import { defineAction } from '../../actions/define';
@@ -137,7 +137,15 @@ export const listSuppliers = defineAction({
   audit: 'none',
   ai: 'read',
   input: z.object({ ...zPageInput, q: z.string().trim().max(160).optional(), archived: z.coerce.boolean().optional(), productId: zId().optional() }),
-  output: z.object({ items: z.array(zSupplier), nextCursor: z.string().nullable() }),
+  output: z.object({
+    items: z.array(
+      zSupplier.extend({
+        /** With `productId`: what this supplier offers for that product. */
+        offer: z.object({ lastPrice: zMoneyOut.nullable(), lastPricedAt: z.string().nullable(), leadTimeDays: z.number().int().nullable(), preferred: z.boolean() }).nullable(),
+      }),
+    ),
+    nextCursor: z.string().nullable(),
+  }),
   handler: async (ctx, input) => {
     const limit = pageLimit(input.limit);
     const cursor = readCursor(input.cursor, 2);
@@ -157,8 +165,20 @@ export const listSuppliers = defineAction({
       .limit(limit + 1);
     const page = rows.slice(0, limit);
     const counts = await productCounts(ctx, page.map((s) => s.id));
+    const offers = new Map<string, typeof supplierProducts.$inferSelect>();
+    if (input.productId && page.length) {
+      const rows = await ctx.tx
+        .select()
+        .from(supplierProducts)
+        .where(and(inArray(supplierProducts.supplierId, page.map((s) => s.id)), eq(supplierProducts.productId, input.productId), isNull(supplierProducts.deletedAt)));
+      for (const r of rows) offers.set(r.supplierId, r);
+    }
+    const offerOut = (id: string) => {
+      const o = offers.get(id);
+      return o ? { lastPrice: money(o.lastPriceCents, o.currency), lastPricedAt: isoN(o.lastPricedAt), leadTimeDays: o.leadTimeDays, preferred: o.preferred } : null;
+    };
     const last = page[page.length - 1];
-    return { items: page.map((s) => supplierOut(s, counts.get(s.id) ?? 0)), nextCursor: rows.length > limit && last ? encodeCursor([last.name.toLowerCase(), last.id]) : null };
+    return { items: page.map((s) => ({ ...supplierOut(s, counts.get(s.id) ?? 0), offer: offerOut(s.id) })), nextCursor: rows.length > limit && last ? encodeCursor([last.name.toLowerCase(), last.id]) : null };
   },
 });
 
