@@ -288,6 +288,43 @@ Every capability is one action, defined once in packages/core with Zod input/out
 |---|---|---|---|---|---|---|---|---|---|
 | `files.link.create` | `POST /v1/files/{objectId}/link` | `files.link.create` | session | organization |  | never | read |  | Gerar um link temporário para um arquivo |
 
+## finance
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `finance.cashflow.report` | `GET /v1/finance/cash-flow` | `finance.cashflow.read` | session | organization |  | read | none |  | Fluxo de caixa: recebido, a receber, pago e a pagar |
+| `finance.costs.report` | `GET /v1/finance/costs` | `finance.cost.read` | session | organization |  | read | none |  | Custos e margens por procedimento |
+| `finance.expenses.archive` | `POST /v1/finance/expenses/{expenseId}/archive` | `finance.expense.manage` | session | organization |  | propose | mutation |  | Arquivar despesa |
+| `finance.expenses.create` | `POST /v1/finance/expenses` | `finance.expense.manage` | session | organization |  | propose | mutation |  | Lançar despesa |
+| `finance.expenses.get` | `GET /v1/finance/expenses/{expenseId}` | `finance.expense.read` | session | organization |  | read | none |  | Despesa |
+| `finance.expenses.list` | `GET /v1/finance/expenses` | `finance.expense.read` | session | organization |  | read | none |  | Despesas |
+| `finance.expenses.restore` | `POST /v1/finance/expenses/{expenseId}/restore` | `finance.expense.manage` | session | organization |  | propose | mutation |  | Restaurar despesa arquivada |
+| `finance.expenses.update` | `PATCH /v1/finance/expenses/{expenseId}` | `finance.expense.manage` | session | organization |  | propose | mutation |  | Editar despesa (inclusive marcar como paga) |
+| `finance.export.page` | `GET /v1/finance/export` | `finance.export.create` | session | organization |  | never | read |  | Exportar uma página de dados financeiros (CSV) |
+| `finance.overview.get` | `GET /v1/finance/overview` | `finance.revenue.read` | session | organization |  | read | none |  | Visão geral financeira com indicadores e alertas |
+| `finance.patient.summary` | `GET /v1/finance/patients/{patientId}` | `finance.patient.read` | session | organization |  | read | read |  | Cobranças, pagamentos e saldo do paciente |
+| `finance.pricing.band_archive` | `POST /v1/finance/pricing/procedures/{procedureId}/band/archive` | `finance.settings.manage` | session | organization |  | propose | mutation |  | Arquivar a faixa de mercado de um procedimento |
+| `finance.pricing.band_restore` | `POST /v1/finance/pricing/procedures/{procedureId}/band/restore` | `finance.settings.manage` | session | organization |  | propose | mutation |  | Restaurar a última faixa de mercado arquivada |
+| `finance.pricing.band_set` | `PUT /v1/finance/pricing/procedures/{procedureId}/band` | `finance.settings.manage` | session | organization |  | propose | mutation |  | Definir faixa de mercado e margem-alvo de um procedimento |
+| `finance.pricing.confirm` | `POST /v1/finance/pricing/suggestions/{suggestionId}/confirm` | `finance.pricing.confirm` | session | organization | yes | propose | mutation |  | Confirmar a sugestão e alterar o preço do procedimento |
+| `finance.pricing.dismiss` | `POST /v1/finance/pricing/suggestions/{suggestionId}/dismiss` | `finance.pricing.generate` | session | organization |  | propose | mutation |  | Descartar a sugestão de preço |
+| `finance.pricing.explain` | `POST /v1/finance/pricing/suggestions/{suggestionId}/explain` | `finance.pricing.explain` | session | organization |  | never | mutation | ai.tokens.input | Pedir à IA a explicação da sugestão de preço (tem custo) |
+| `finance.pricing.get` | `GET /v1/finance/pricing/suggestions/{suggestionId}` | `finance.pricing.read` | session | organization |  | read | none |  | Sugestão de preço |
+| `finance.pricing.list` | `GET /v1/finance/pricing` | `finance.pricing.read` | session | organization |  | read | none |  | Preços dos procedimentos e sugestões |
+| `finance.pricing.suggest` | `POST /v1/finance/pricing/suggestions` | `finance.pricing.generate` | session | organization |  | propose | mutation |  | Calcular sugestões de preço (motor determinístico) |
+| `finance.rates.archive` | `POST /v1/finance/rates/{rateId}/archive` | `finance.settings.manage` | session | organization |  | propose | mutation |  | Arquivar um custo por hora |
+| `finance.rates.create` | `POST /v1/finance/rates` | `finance.settings.manage` | session | organization |  | propose | mutation |  | Definir custo por hora |
+| `finance.rates.list` | `GET /v1/finance/rates` | `finance.settings.read` | session | organization |  | read | none |  | Custos por hora de profissionais e salas |
+| `finance.rates.restore` | `POST /v1/finance/rates/{rateId}/restore` | `finance.settings.manage` | session | organization |  | propose | mutation |  | Restaurar um custo por hora |
+| `finance.rates.update` | `PATCH /v1/finance/rates/{rateId}` | `finance.settings.manage` | session | organization |  | propose | mutation |  | Corrigir um custo por hora |
+| `finance.receivables.list` | `GET /v1/finance/receivables` | `finance.receivable.read` | session | organization |  | read | none |  | Contas a receber com atraso por faixa |
+| `finance.receivables.reopen` | `POST /v1/finance/receivables/resolutions/{resolutionId}/archive` | `finance.receivable.resolve` | session | organization | yes | propose | mutation |  | Desfazer a baixa de um recebível (volta a ficar em aberto) |
+| `finance.receivables.resolve` | `POST /v1/finance/receivables/{chargeId}/resolve` | `finance.receivable.resolve` | session | organization | yes | propose | mutation |  | Dar baixa em um recebível (recebido por fora, perda ou não devido) |
+| `finance.receivables.restore_resolution` | `POST /v1/finance/receivables/resolutions/{resolutionId}/restore` | `finance.receivable.resolve` | session | organization | yes | propose | mutation |  | Restaurar a baixa desfeita de um recebível |
+| `finance.revenue.report` | `GET /v1/finance/revenue` | `finance.revenue.read` | session | organization |  | read | none |  | Receitas por período, unidade, profissional e procedimento |
+| `finance.settings.get` | `GET /v1/finance/settings` | `finance.settings.read` | session | organization |  | read | none |  | Configurações financeiras |
+| `finance.settings.update` | `PATCH /v1/finance/settings` | `finance.settings.manage` | session | organization |  | propose | mutation |  | Alterar configurações financeiras |
+
 ## founder
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
