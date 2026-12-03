@@ -6,6 +6,12 @@
 export interface OutboxEntry {
   readonly id: string;
   readonly createdAt: string;
+  /**
+   * Replay order: microseconds since the epoch, strictly increasing within one page or worker.
+   * `createdAt` alone ties for entries queued in the same millisecond. Absent on entries stored
+   * by an older version (ordered by `createdAt` then).
+   */
+  readonly seq?: number;
   readonly method: 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   readonly url: string;
   readonly headers: Record<string, string>;
@@ -46,7 +52,22 @@ function tx<T>(db: IDBDatabase, mode: IDBTransactionMode, fn: (store: IDBObjectS
 
 export const outboxPut = (db: IDBDatabase, e: OutboxEntry) => tx(db, 'readwrite', (s) => s.put(e)).then(() => undefined);
 export const outboxDelete = (db: IDBDatabase, id: string) => tx(db, 'readwrite', (s) => s.delete(id)).then(() => undefined);
-export const outboxAll = async (db: IDBDatabase) => (await tx<OutboxEntry[]>(db, 'readonly', (s) => s.getAll() as IDBRequest<OutboxEntry[]>)).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+let lastSeq = 0;
+/** The next replay position: wall-clock microseconds, never equal to or below the previous one. */
+export function nextOutboxSeq(): number {
+  const perf = globalThis.performance as Performance | undefined;
+  const micros = perf && Number.isFinite(perf.timeOrigin) ? Math.floor((perf.timeOrigin + perf.now()) * 1000) : Date.now() * 1000;
+  lastSeq = Math.max(micros, lastSeq + 1);
+  return lastSeq;
+}
+
+const orderOf = (e: OutboxEntry) => e.seq ?? Date.parse(e.createdAt) * 1000;
+/** Oldest first; the order the queued actions were taken in. */
+export function compareOutbox(a: OutboxEntry, b: OutboxEntry): number {
+  return orderOf(a) - orderOf(b) || a.createdAt.localeCompare(b.createdAt) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+}
+
+export const outboxAll = async (db: IDBDatabase) => (await tx<OutboxEntry[]>(db, 'readonly', (s) => s.getAll() as IDBRequest<OutboxEntry[]>)).sort(compareOutbox);
 
 export type ReplayResult = { readonly sent: number; readonly failed: number; readonly remaining: number };
 

@@ -1,4 +1,4 @@
-import { openOutbox, outboxAll, outboxPut, replayOutbox, SYNC_TAG, type OutboxEntry } from './outbox-core';
+import { nextOutboxSeq, openOutbox, outboxAll, outboxPut, replayOutbox, SYNC_TAG, type OutboxEntry } from './outbox-core';
 
 export * from './outbox-core';
 
@@ -28,6 +28,7 @@ export async function queueRequest(req: QueuedRequest): Promise<string> {
   const entry: OutboxEntry = {
     id: newOutboxId(),
     createdAt: new Date().toISOString(),
+    seq: nextOutboxSeq(),
     method: req.method,
     url: req.url,
     headers,

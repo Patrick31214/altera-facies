@@ -9,9 +9,7 @@
  * The Swift models are mirrored below as zod schemas (`swift.*`), field by field: `T?` → `.nullish()`,
  * `Date` → ISO 8601 string, `Int`/`Int64` → integer, `Double` → number, Swift enums → their raw values.
  *
- * Endpoints whose server side belongs to a build that is not on this branch yet are in PENDING: the test
- * asserts they do NOT exist yet and fails loudly the moment one appears, so its contract test is written
- * then (they are never counted as passing).
+ * Every endpoint of the app is served on this branch (Builds 1, 2 and 3B), so every one is checked here.
  */
 import { z } from 'zod';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -100,6 +98,30 @@ const ReferralContact = z.object({ id: id(), name: z.string(), role: z.string(),
 const IncidentHeader = z.object({ id: id(), sessionId: id().nullish(), patientId: id().nullish(), protocolId: id(), protocolVersion: z.string(), startedAt: date(), context: z.string().nullish() });
 const AcceptedEvents = z.object({ accepted: z.array(z.string()) });
 const StockLot = z.object({ id: id(), code: z.string(), productId: id(), productName: z.string(), productKind, remaining: z.object({ value: z.number(), unit: quantityUnit }), packages: int(), location: z.string().nullish(), expiresAt: date() });
+const ScanProcessingJob = z.object({ jobId: z.string(), scanId: z.string(), state: z.enum(['queued', 'processing', 'done', 'failed']), estimatedCost: money.nullish() });
+const PlannedPoint = z.object({
+  id: id(),
+  label: z.string(),
+  regionId: z.string(),
+  productKind,
+  productName: z.string().nullish(),
+  quantity: z.object({ value: z.number(), unit: quantityUnit }),
+  depth: z.string().nullish(),
+  technique: z.string().nullish(),
+  sites: z.array(z.array(z.number())),
+  targetMuscleId: z.string().nullish(),
+  plannedBy: z.string().nullish(),
+});
+const anatomyLayerId = z.enum(['skin', 'fat', 'smas_ligaments', 'muscles', 'arteries', 'veins', 'nerves', 'bone', 'risk_zones', 'planned_points']);
+const LayerPackInfo = z.object({
+  layerId: anatomyLayerId,
+  status: z.enum(['installed', 'not_installed', 'downloading']),
+  version: z.string().nullish(),
+  downloadURL: z.string().nullish(),
+  sha256: z.string().nullish(),
+  byteSize: int().nullish(),
+  licence: z.string().nullish(),
+});
 const CopilotBlock = z.object({ type: z.enum(['stock_check', 'metrics', 'list']), title: z.string() });
 const CopilotReply = z.object({ conversationId: id(), messageId: z.string(), text: z.string().nullish(), blocks: z.array(CopilotBlock), proposals: z.array(swift.AIProposal), suggestions: z.array(z.string()), cost: money.nullish() });
 
@@ -116,6 +138,8 @@ const U = {
   event: '01936f2e-0000-7000-8000-000000000009',
   user: '01936f2e-0000-7000-8000-00000000000a',
   conversation: '01936f2e-0000-7000-8000-00000000000b',
+  scan: '01936f2e-0000-7000-8000-00000000000c',
+  media: '01936f2e-0000-7000-8000-00000000000d',
   application: '6F9619FF-8B86-4D11-B42D-00C04FC964FF',
 };
 const SHA = 'a'.repeat(64);
@@ -196,20 +220,15 @@ const CONTRACTS: Contract[] = [
     response: AcceptedEvents,
   },
   { swift: 'API.Stock.Lots', method: 'GET', path: '/clinics/{clinicId}/stock/lots', params: { clinicId: U.clinic }, query: { limit: '100', inStock: 'true', productKind: 'hyaluronidase' }, response: page(StockLot) },
+  // 3D scans, Smart Face Map and AR layer packs (ClinicalEndpoints.swift; served by Build 3B)
+  { swift: 'API.Scans.Process', method: 'POST', path: '/scans/{scanId}/process', params: { scanId: U.scan }, response: ScanProcessingJob },
+  { swift: 'API.Mirror.PlannedPoints', method: 'GET', path: '/sessions/{sessionId}/planned-points', params: { sessionId: U.session }, response: z.array(PlannedPoint) },
+  { swift: 'API.Mirror.LayerPacks', method: 'GET', path: '/anatomy/layer-packs', query: { platform: 'ios_arkit_face' }, response: z.array(LayerPackInfo) },
+  // Patient media send (ClinicalEndpoints.swift; served by Build 2 messaging). The app decodes EmptyResponse.
+  { swift: 'API.Mirror.SendToPatient', method: 'POST', path: '/patients/{patientId}/media/send', params: { patientId: U.patient }, body: { mediaId: U.media, note: 'Seu vídeo explicativo' }, response: null },
   { swift: 'API.Copilot.Ask', method: 'POST', path: '/copilot/messages', body: { message: 'Tenho estoque para amanhã?', inputMode: 'voice', locale: 'pt-BR' }, response: CopilotReply },
 ];
 
-/**
- * Endpoints the app calls whose server side is another build's (contracts.md §8: Build 3B — scans,
- * planned points, anatomy layer packs) or not on this branch yet (patients' media send). They must not
- * exist here; as soon as one does, this test fails until its contract is added to CONTRACTS.
- */
-const PENDING: { swift: string; method: Contract['method']; path: string; owner: string }[] = [
-  { swift: 'API.Scans.Process', method: 'POST', path: '/scans/{scanId}/process', owner: 'Build 3B (scan processing)' },
-  { swift: 'API.Mirror.PlannedPoints', method: 'GET', path: '/sessions/{sessionId}/planned-points', owner: 'Build 3B (Smart Face Map)' },
-  { swift: 'API.Mirror.LayerPacks', method: 'GET', path: '/anatomy/layer-packs', owner: 'Build 3B (anatomy layer packs)' },
-  { swift: 'API.Mirror.SendToPatient', method: 'POST', path: '/patients/{patientId}/media/send', owner: 'Build 2 messaging (patient media send)' },
-];
 
 /**
  * Contract gaps found by this test in endpoints whose code belongs to other parts of the codebase (each
@@ -344,7 +363,7 @@ afterAll(() => api.close());
 
 describe('iOS contract: every endpoint the app calls', () => {
   it('the list covers every endpoint struct in the Swift sources', () => {
-    const swiftStructs = [...CONTRACTS.map((c) => c.swift), ...PENDING.map((p) => p.swift)].filter((s) => s.startsWith('API.'));
+    const swiftStructs = CONTRACTS.map((c) => c.swift).filter((s) => s.startsWith('API.'));
     // 30 endpoint structs in AuthEndpoints.swift, ClinicalEndpoints.swift and EmergencyCopilotEndpoints.swift.
     expect(new Set(swiftStructs).size).toBe(30);
   });
@@ -364,12 +383,6 @@ describe('iOS contract: every endpoint the app calls', () => {
     });
   }
 
-  for (const p of PENDING) {
-    it(`pending: ${p.method} ${p.path} (${p.swift}) — ${p.owner}`, () => {
-      const exists = api.app.hasRoute({ method: p.method, url: fastifyUrl(p.path) }) || !!actionFor(p.method, p.path);
-      expect(exists, `${p.method} ${p.path} exists now: move it from PENDING to CONTRACTS with its Swift request/response`).toBe(false);
-    });
-  }
 });
 
 describe('the checker itself', () => {

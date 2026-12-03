@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { buildManifest, notificationUrl, parsePushPayload, pushReadiness, urlBase64ToUint8Array, isIos, type BrowserEnv } from '../src/index';
 import { flushOutbox, listOutbox, queueRequest, sendOrQueue } from '../src/outbox';
-import { openOutbox, outboxAll, outboxDelete } from '../src/outbox-core';
+import { compareOutbox, nextOutboxSeq, openOutbox, outboxAll, outboxDelete } from '../src/outbox-core';
 
 async function clearOutbox(): Promise<void> {
   const db = await openOutbox();
@@ -74,6 +74,36 @@ describe('outbox (offline actions)', () => {
     expect(await flushOutbox(busy as unknown as typeof fetch)).toMatchObject({ sent: 0, failed: 0 });
     expect((await listOutbox()).find((e) => e.url === '/v1/fourth')?.state).toBe('pending');
   });
+  it('replays entries queued in the same millisecond in the order they were queued', async () => {
+    await clearOutbox();
+    vi.useFakeTimers({ now: new Date('2026-12-01T12:00:00.000Z'), toFake: ['Date'] });
+    try {
+      for (let n = 0; n < 12; n++) await queueRequest({ method: 'POST', url: `/v1/same-ms/${n}`, headers: {}, body: {}, label: `#${n}` });
+    } finally {
+      vi.useRealTimers();
+    }
+    const queued = await listOutbox();
+    expect(new Set(queued.map((e) => e.createdAt)).size).toBe(1);
+    expect(queued.map((e) => e.url)).toEqual(Array.from({ length: 12 }, (_, n) => `/v1/same-ms/${n}`));
+    const seen: string[] = [];
+    const ok = vi.fn((url: string) => {
+      seen.push(url);
+      return Promise.resolve(new Response('{}', { status: 201 }));
+    });
+    expect(await flushOutbox(ok as unknown as typeof fetch)).toEqual({ sent: 12, failed: 0, remaining: 0 });
+    expect(seen).toEqual(Array.from({ length: 12 }, (_, n) => `/v1/same-ms/${n}`));
+  });
+
+  it('orders entries stored without a sequence (older versions) by their time, then their id', () => {
+    const base = { method: 'POST' as const, url: '/v1/x', headers: {}, body: null, label: 'x', link: null, attempts: 0, state: 'pending' as const, lastError: null };
+    const old = { ...base, id: 'b', createdAt: '2026-12-01T12:00:00.000Z' };
+    const oldTwin = { ...base, id: 'a', createdAt: '2026-12-01T12:00:00.000Z' };
+    const fresh = { ...base, id: 'c', createdAt: '2026-12-01T12:00:00.001Z', seq: Date.parse('2026-12-01T12:00:00.001Z') * 1000 };
+    expect([fresh, old, oldTwin].sort(compareOutbox).map((e) => e.id)).toEqual(['a', 'b', 'c']);
+    const a = nextOutboxSeq();
+    expect(nextOutboxSeq()).toBeGreaterThan(a);
+  });
+
   it('keeps an entry pending while the server is still processing the same request (idempotency_in_progress)', async () => {
     await clearOutbox();
     await queueRequest({ method: 'POST', url: '/v1/busy', headers: {}, body: {}, label: 'Busy' });
