@@ -470,6 +470,21 @@ describe('purchase orders', () => {
       ['AH-1', supplierId, 4, 44_000],
       ['AH-2', supplierId, 2, 44_000],
     ]);
+    // Lots are found by the start of their printed code (case, spaces and dashes ignored).
+    const found = await call<{ items: { code: string }[] }>(
+      h,
+      'stock.lots.search',
+      { code: 'ah 2' },
+      as(manager),
+    );
+    expect(found.items.map((l) => l.code)).toEqual(['AH-2']);
+    const both = await call<{ items: { code: string }[] }>(
+      h,
+      'stock.lots.search',
+      { code: 'ah-' },
+      as(manager),
+    );
+    expect(both.items.map((l) => l.code)).toEqual(['AH-1', 'AH-2']);
     const moves = await sys<{ kind: string; quantity: string; source_type: string; source_id: string }>(
       sql`select kind, quantity, source_type, source_id from stock_movements where source_id = ${order.id} order by quantity`,
     );

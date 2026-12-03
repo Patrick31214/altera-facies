@@ -45460,6 +45460,7 @@ export interface operations {
         usable?: boolean;
         expired?: boolean;
         locationId?: string;
+        code?: string;
       };
       header?: {
         'X-Org-Id'?: components['parameters']['OrgId'];

@@ -95,7 +95,7 @@ function lotOut(r: LotRow, tz: string, now: Date) {
   };
 }
 
-async function listLotRows(ctx: ActionContext, clinicId: string, filters: { inStock?: boolean; usableOn?: string; productKind?: string; productId?: string; status?: string; expiringBefore?: string; expired?: string; locationId?: string }, cursor: CursorValue[] | null, limit: number) {
+async function listLotRows(ctx: ActionContext, clinicId: string, filters: { inStock?: boolean; usableOn?: string; productKind?: string; productId?: string; status?: string; expiringBefore?: string; expired?: string; locationId?: string; codePrefix?: string }, cursor: CursorValue[] | null, limit: number) {
   return ctx.tx
     .select({ lot: stockLots, product: products, location: stockLocations.name })
     .from(stockLots)
@@ -109,6 +109,8 @@ async function listLotRows(ctx: ActionContext, clinicId: string, filters: { inSt
         filters.usableOn ? and(eq(stockLots.status, 'active'), gt(stockLots.quantityRemaining, '0'), sql`${stockLots.expiresOn} >= ${filters.usableOn}::date`) : undefined,
         filters.expired ? and(eq(stockLots.status, 'active'), gt(stockLots.quantityRemaining, '0'), sql`${stockLots.expiresOn} < ${filters.expired}::date`) : undefined,
         filters.locationId ? eq(stockLots.locationId, filters.locationId) : undefined,
+        // Normalized codes hold only A–Z and 0–9, so the prefix needs no LIKE escaping.
+        filters.codePrefix ? sql`${stockLots.codeNormalized} like ${`${filters.codePrefix}%`}` : undefined,
         filters.status ? eq(stockLots.status, filters.status as 'active') : undefined,
         filters.productKind ? eq(products.kind, filters.productKind as 'toxin') : undefined,
         filters.productId ? eq(stockLots.productId, filters.productId) : undefined,
@@ -175,6 +177,8 @@ export const listLots = defineAction({
     /** Expired lots still in stock (blocked: to be discarded). */
     expired: z.coerce.boolean().optional(),
     locationId: zId().optional(),
+    /** Lots whose printed code starts with this (spaces, dashes and case ignored). */
+    code: z.string().trim().min(1).max(80).optional(),
   }),
   output: z.object({ items: z.array(zLot), nextCursor: z.string().nullable() }),
   handler: async (ctx, input) => {
@@ -185,7 +189,7 @@ export const listLots = defineAction({
     const rows = await listLotRows(
       ctx,
       clinicId,
-      { ...input, usableOn: input.usable ? today : undefined, expired: input.expired ? today : undefined },
+      { ...input, usableOn: input.usable ? today : undefined, expired: input.expired ? today : undefined, codePrefix: input.code ? normalizeLotCode(input.code) || undefined : undefined },
       readCursor(input.cursor, 2),
       limit,
     );
