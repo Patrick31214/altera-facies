@@ -106,6 +106,23 @@ export async function syncRoleTemplates(db: Db): Promise<{ granted: number; role
   });
 }
 
+export interface HolderPlace {
+  readonly userId: string;
+  readonly orgId: string | null;
+  readonly clinicId: string | null;
+}
+
+/**
+ * Where a member who holds a role at `place` receives a permission of `scope`: platform
+ * permissions on the platform, unit permissions at each unit, organization and own permissions in
+ * the organization; null when the place cannot carry that scope.
+ */
+export function holderPlace(scope: 'platform' | 'organization' | 'clinic' | 'own', place: { userId: string; orgId: string | null; clinicId: string | null; scope: string }): HolderPlace | null {
+  if (scope === 'platform') return place.scope === 'platform' ? { userId: place.userId, orgId: null, clinicId: null } : null;
+  if (scope === 'clinic') return place.clinicId ? { userId: place.userId, orgId: place.orgId, clinicId: place.clinicId } : null;
+  return place.orgId ? { userId: place.userId, orgId: place.orgId, clinicId: null } : null;
+}
+
 /**
  * Members whose grants came from this built-in role get the new permission at the places they
  * already hold that role (the organization, or each unit). A grant of the same key and place that
@@ -116,13 +133,10 @@ async function grantToHolders(tx: Tx, roleId: string, key: string, scope: 'platf
     .selectDistinct({ userId: grants.userId, orgId: grants.organizationId, clinicId: grants.clinicId, scope: grants.scopeType })
     .from(grants)
     .where(and(eq(grants.sourceRoleId, roleId), isNull(grants.deletedAt)));
-  const wanted = new Map<string, { userId: string; orgId: string | null; clinicId: string | null }>();
+  const wanted = new Map<string, HolderPlace>();
   for (const p of places) {
-    if (scope === 'platform') {
-      if (p.scope === 'platform') wanted.set(`${p.userId}||`, { userId: p.userId, orgId: null, clinicId: null });
-    } else if (scope === 'clinic') {
-      if (p.clinicId) wanted.set(`${p.userId}|${p.orgId}|${p.clinicId}`, { userId: p.userId, orgId: p.orgId, clinicId: p.clinicId });
-    } else if (p.orgId) wanted.set(`${p.userId}|${p.orgId}|`, { userId: p.userId, orgId: p.orgId, clinicId: null });
+    const w = holderPlace(scope, p);
+    if (w) wanted.set(`${w.userId}|${w.orgId ?? ''}|${w.clinicId ?? ''}`, w);
   }
   let n = 0;
   for (const w of wanted.values()) {
