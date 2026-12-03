@@ -57,7 +57,7 @@ export async function createWorkerRuntime(env: WorkerEnv, log: Logger, opts: { p
   checkPlatformEnv(env, env.NODE_ENV);
   const redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: 2 });
   const platform = createPlatformAdapters(env, redis);
-  const mailer: Mailer = { send: async (m) => void (await queues.enqueue(emailSend, { messageId: randomUUID(), to: m.to, subject: m.subject, text: m.text, kind: m.kind })) };
+  const mailer: Mailer = { send: async (m) => void (await queues.enqueue(emailSend, { messageId: randomUUID(), to: m.to, subject: m.subject, text: m.text, kind: m.kind, ...(m.listUnsubscribeUrl ? { listUnsubscribeUrl: m.listUnsubscribeUrl } : {}) })) };
   const services: Services = {
     db: database.db,
     permissions,

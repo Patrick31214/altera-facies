@@ -158,7 +158,10 @@ async function sendEmail(c: DbCtx, camp: CampaignRow, due: Due, { vars, locale }
   const subject = renderVariables(camp.emailSubject ?? '', vars);
   const body = renderVariables(camp.emailBody ?? '', vars);
   const cfg = c.services.config;
-  const unsubscribe = new URL(`/descadastro/${unsubscribeToken(cfg.secretKey, due.id)}`, cfg.appUrl).toString();
+  const token = unsubscribeToken(cfg.secretKey, due.id);
+  const unsubscribe = new URL(`/descadastro/${token}`, cfg.appUrl).toString();
+  // Mail clients' "unsubscribe" button POSTs here (RFC 8058); the API is served under /v1 on the app's origin.
+  const oneClick = new URL(`/v1/public/marketing/one-click/${token}`, cfg.appUrl).toString();
   const reply = new URL('/mensagens', cfg.portalUrl ?? cfg.appUrl).toString();
   const message = await appendMessage(c, conversation, {
     direction: 'outbound',
@@ -176,7 +179,7 @@ async function sendEmail(c: DbCtx, camp: CampaignRow, due: Due, { vars, locale }
   if (!message) return { status: 'failed', reason: 'duplicate' };
   const footer = [fillUrl(localizedText(EMAIL_FOOTER.reply, locale), reply), fillUrl(localizedText(EMAIL_FOOTER.unsubscribe, locale), unsubscribe)].join('\n');
   c.afterCommit(async () => {
-    await c.services.mailer.send({ to, subject, text: `${body}\n\n—\n${footer}`, kind: 'notification' });
+    await c.services.mailer.send({ to, subject, text: `${body}\n\n—\n${footer}`, kind: 'marketing', listUnsubscribeUrl: oneClick });
   });
   return { status: 'queued', messageId: message.id, conversationId: conversation.id };
 }

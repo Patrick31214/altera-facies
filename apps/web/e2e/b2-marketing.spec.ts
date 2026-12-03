@@ -145,6 +145,19 @@ test('reception reads campaigns but cannot confirm or stop them', async ({ page 
   await expect(detail.getByRole('button', { name: 'Interromper campanha' })).toHaveCount(0);
 });
 
+test('the patient record opens the patient’s marketing preferences over the record', async ({ page }) => {
+  await signIn(page, DEV.owner);
+  const session = (await (await page.request.get('/v1/auth/session')).json()) as { memberships: { organizationId: string; organizationName: string; clinics: { id: string; name: string }[] }[] };
+  const m = session.memberships.find((x) => x.organizationName === 'Clínica Aurora')!;
+  const clinicId = m.clinics.find((c) => c.name === 'Aurora Centro')!.id;
+  const found = (await (await page.request.get('/v1/patients?q=Helena', { headers: { 'x-org-id': m.organizationId, 'x-clinic-id': clinicId } })).json()) as { items: { id: string }[] };
+  const id = found.items[0]!.id;
+  await page.goto(`/pacientes/${id}`);
+  await page.locator(`main a[href="/marketing/preferencias/${id}"]`).click();
+  await expect(page).toHaveURL(new RegExp(`/marketing/preferencias/${id}$`));
+  await expect(page.getByRole('dialog', { name: 'Preferências de marketing' })).toBeVisible();
+});
+
 test('the public unsubscribe page refuses unknown links', async ({ page }) => {
   const res = await page.goto(`/descadastro/${'A'.repeat(43)}`);
   expect(res?.status()).toBe(404);

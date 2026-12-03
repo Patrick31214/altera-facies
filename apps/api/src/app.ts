@@ -179,7 +179,11 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     // Build 2: the patient portal's session (only when no staff session is present).
     const portalToken = req.actor ? undefined : req.cookies[names.portal];
     if (portalToken) req.patient = await resolvePatientSession(services, portalToken);
-    if (!SAFE_METHODS.has(req.method)) {
+    // RFC 8058 one-click unsubscribe: mail providers POST it server to server, with no session and
+    // any (or no) Origin. The route reads no session and acts only through its unguessable token,
+    // so there is nothing for a cross-site request to ride on (build2/marketing.ts).
+    const oneClick = req.method === 'POST' && req.url.startsWith('/v1/public/marketing/one-click/');
+    if (!SAFE_METHODS.has(req.method) && !oneClick) {
       if (req.patient) {
         const header = req.headers['x-csrf-token'];
         if (!verifyPortalCsrf(services.config.secretKey, req.patient.sessionId, typeof header === 'string' ? header : null)) throw new AppError('csrf_invalid');

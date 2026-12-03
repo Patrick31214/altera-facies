@@ -31,7 +31,9 @@ export const emailSend = defineJob({
     to: z.email(),
     subject: z.string().min(1).max(300),
     text: z.string().min(1).max(20_000),
-    kind: z.enum(['invitation', 'password_reset', 'security_notice', 'spend_alert', 'notification', /* Build 4 */ 'waitlist']),
+    kind: z.enum(['invitation', 'password_reset', 'security_notice', 'spend_alert', 'notification', /* Build 4 */ 'waitlist', /* Build 2 */ 'marketing']),
+    /** RFC 8058 one-click unsubscribe URL (bulk mail only). */
+    listUnsubscribeUrl: z.url({ protocol: /^https?$/ }).max(2000).optional(),
   }),
   idempotencyKey: (d) => d.messageId,
   attempts: 10,

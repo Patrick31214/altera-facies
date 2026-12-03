@@ -401,6 +401,10 @@ describe('e-mail campaigns: rate limit and one-click unsubscribe', () => {
     expect(mails.map((m) => m.to).sort()).toEqual(['ana@example.com', 'eva@example.com']);
     expect(mails.find((m) => m.to === 'eva@example.com')!.subject).toBe('Novidades para você, Eva');
     expect(mails[0]!.text).toMatch(/\/descadastro\/[A-Za-z0-9_-]{43}/);
+    // Bulk mail: its own kind, and the RFC 8058 one-click URL with the same token as the footer link.
+    expect(mails.every((m) => m.kind === 'marketing')).toBe(true);
+    const footerToken = /\/descadastro\/([A-Za-z0-9_-]{43})/.exec(mails[0]!.text)![1]!;
+    expect(mails[0]!.listUnsubscribeUrl).toMatch(new RegExp(`/v1/public/marketing/one-click/${footerToken}$`));
     await settings({ frequencyCapDays: 7, ratePerMinute: 30 });
   });
 

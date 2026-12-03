@@ -15,6 +15,7 @@ export const METERS: readonly MeterDefinition[] = [
   { key: 'whatsapp.message.utility', label: L('WhatsApp · utilidade', 'WhatsApp · utility', 'WhatsApp · utilidad'), unit: L('mensagem', 'message', 'mensaje') },
   { key: 'whatsapp.message.authentication', label: L('WhatsApp · autenticação', 'WhatsApp · authentication', 'WhatsApp · autenticación'), unit: L('mensagem', 'message', 'mensaje') },
   { key: 'whatsapp.message.service', label: L('WhatsApp · atendimento', 'WhatsApp · service', 'WhatsApp · atención'), unit: L('mensagem', 'message', 'mensaje') },
+  { key: 'marketing.email', label: L('Marketing · e-mail', 'Marketing · e-mail', 'Marketing · correo'), unit: L('e-mail', 'e-mail', 'correo') },
   { key: 'ai.credit', label: L('IA · créditos', 'AI · credits', 'IA · créditos'), unit: L('crédito', 'credit', 'crédito') },
   { key: 'face3d.reconstruction', label: L('Reconstrução 3D', '3D reconstruction', 'Reconstrucción 3D'), unit: L('reconstrução', 'reconstruction', 'reconstrucción') },
   // Build 2: the AI engine meters every model call by tokens (prices per quantity set by the Founder).

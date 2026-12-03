@@ -73,7 +73,16 @@ export function SummaryPanel({ patient, anamnesis, sessions }: PanelProps) {
           )}
         </Card>
       )}
-      <Card eyebrow={t('patients.summary.contacts')}>
+      <Card
+        eyebrow={t('patients.summary.contacts')}
+        actions={
+          can('marketing.preference.read') ? (
+            <Button size="sm" variant="ghost" href={`/marketing/preferencias/${patient.id}`}>
+              {t('patients.summary.marketingPrefs')}
+            </Button>
+          ) : undefined
+        }
+      >
         {patient.contacts.length === 0 ? (
           <p className="muted small">{t('patients.summary.noContacts')}</p>
         ) : (
