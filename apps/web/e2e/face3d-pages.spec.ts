@@ -1,14 +1,43 @@
 import { randomUUID } from 'node:crypto';
+import type { Page } from '@playwright/test';
 import { DEV, expect, signIn, test } from './fixtures';
 
 /**
  * Build 3B · the clinic pages of the 3D modules. CI runs without a face engine and without licensed packs: the
  * pages must render their honest states (models "Em breve", nothing synthesised), never fail.
  *
- * A patient's own Studio (/estudio-3d/<patient>) is not covered here: patients are created through the patients
- * module, whose web pages are not built yet, and the development seed has no patients. Its pure logic is covered
- * by the unit tests (src/features/face3d/pages/pages.test.ts).
+ * A patient's own Studio opens from the patient record (Aurora Centro's seeded patient Helena): the face sources
+ * and "Novo 3D por fotos", whose photo flow asks for consent first and says what generating costs.
  */
+
+/** Selects Clínica Aurora · Aurora Centro (the unit the seed fills) and returns Helena's patient id. */
+async function helena(page: Page): Promise<string> {
+  const session = (await (await page.request.get('/v1/auth/session')).json()) as { memberships: { organizationId: string; organizationName: string; clinics: { id: string; name: string }[] }[] };
+  const m = session.memberships.find((x) => x.organizationName === 'Clínica Aurora')!;
+  const clinicId = m.clinics.find((c) => c.name === 'Aurora Centro')!.id;
+  const host = new URL(page.url()).hostname;
+  await page.context().addCookies([
+    { name: 'af_org', value: m.organizationId, domain: host, path: '/' },
+    { name: 'af_clinic', value: clinicId, domain: host, path: '/' },
+  ]);
+  const found = (await (await page.request.get('/v1/patients?q=Helena', { headers: { 'x-org-id': m.organizationId, 'x-clinic-id': clinicId } })).json()) as { items: { id: string }[] };
+  return found.items[0]!.id;
+}
+
+test('a patient’s Studio opens from the record, with the photo flow asking consent and showing the cost', async ({ page }) => {
+  await signIn(page, DEV.owner);
+  const id = await helena(page);
+  await page.goto(`/pacientes/${id}?aba=fotos`);
+  await page.locator(`main a[href="/estudio-3d/${id}"]`).first().click();
+  await expect(page).toHaveURL(new RegExp(`/estudio-3d/${id}`));
+  await expect(page.getByRole('radiogroup', { name: 'Rosto' })).toBeVisible();
+  const fromPhotos = page.getByRole('link', { name: 'Novo 3D por fotos' }).or(page.getByRole('button', { name: 'Novo 3D por fotos' }));
+  await expect(fromPhotos.first()).toBeVisible();
+  // The cost is said before anything starts; nothing runs until the professional confirms.
+  await expect(page.getByText(/gera custo e só começa quando você confirmar/).first()).toBeVisible();
+  await fromPhotos.first().click();
+  await expect(page.getByText(/consent/i).first()).toBeVisible();
+});
 
 test('the 3D Studio shows the reference models as "Em breve" without licensed packs', async ({ page }) => {
   await signIn(page, DEV.owner);
