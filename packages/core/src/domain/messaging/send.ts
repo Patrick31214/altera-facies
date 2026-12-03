@@ -13,6 +13,7 @@ import {
 import type { Services } from '../../actions/types';
 import { AppError, isAppError } from '../../errors';
 import { notify } from '../../platform/notifications';
+import { patientNotifier } from '../../platform/patient-notifier';
 import {
   registerPatientMessenger,
   type MessagePurpose,
@@ -623,6 +624,16 @@ registerPatientMessenger({
       portalLink: message.portalLink ?? null,
       answers: message.purpose === 'secretary',
     });
+    // Build 2 · portal: a message only the portal inbox carries is announced on the patient's devices.
+    if (out.channel === 'portal')
+      await patientNotifier()?.notify(ctx, {
+        orgId: message.orgId,
+        clinicId,
+        patientId: p.id,
+        purpose: message.purpose,
+        link: message.portalLink ?? null,
+        source: { type: 'message', id: out.message.id },
+      });
     return {
       channel: out.channel,
       messageId: out.message.id,
