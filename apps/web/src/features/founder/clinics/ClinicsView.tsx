@@ -7,6 +7,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { FounderTopActions } from '@/components/shell/FounderShell';
 import type { MessageKey } from '@/i18n';
+import { SUB_STATUS } from './subStatus';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
 import { ActionError, useFmt, usePaged } from '../shared';
@@ -14,14 +15,6 @@ import type { OrganizationPage, OrganizationRow } from '../types';
 import '../founder.css';
 
 export type ClinicStatusFilter = 'active' | 'suspended' | 'deleted' | null;
-
-export const SUB_STATUS: Record<string, { tone: PillTone; label: MessageKey }> = {
-  trialing: { tone: 'toxin', label: 'founder.sub.status.trialing' },
-  active: { tone: 'ok', label: 'founder.sub.status.active' },
-  past_due: { tone: 'warn', label: 'founder.sub.status.pastDue' },
-  paused: { tone: 'warn', label: 'founder.sub.status.paused' },
-  canceled: { tone: 'line', label: 'founder.sub.status.canceled' },
-};
 
 /** /founder/clinicas: the subscribing organizations, searchable and filtered in the URL. */
 export function ClinicsView({ first, q, status }: { first: OrganizationPage; q: string; status: ClinicStatusFilter }) {

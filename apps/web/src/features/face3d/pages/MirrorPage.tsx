@@ -1,6 +1,6 @@
 'use client';
 
-import dynamic from 'next/dynamic';
+import { clientOnly } from '@/lib/lazy';
 import { EngineLoading } from '@/components/EngineLoading';
 import type { ArMirrorPlan, ArMirrorRecordingMeta } from '@/features/ar-mirror';
 import { Button, GlassPanel, Icon, Modal, ProgressBar, useToast } from '@af/ui';
@@ -17,10 +17,7 @@ import { mirrorLayers, pointView } from './studioData';
 import './pages.css';
 
 // The ArMirror engine is client-only (camera, WebGL) and loads after the page is interactive (first-load budget).
-const ArMirror = dynamic(() => import('@/features/ar-mirror').then((m) => m.ArMirror), {
-  ssr: false,
-  loading: () => <EngineLoading height="100%" />,
-});
+const ArMirror = clientOnly(() => import('@/features/ar-mirror').then((m) => m.ArMirror), () => <EngineLoading height="100%" />);
 
 export interface MirrorPageProps {
   readonly packs: readonly ApiLayerPack[];

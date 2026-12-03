@@ -10,7 +10,7 @@ import { useFmt } from '../shared';
 import { PlanStatusPill } from '../PlanStatusPill';
 import type { Plan, PromoCode, PromoLink, UsageMeter } from '../types';
 import { PlanEditor, plansHref, usePendingRefresh, type PlansViewKey } from './PlanEditor';
-import { CodesCard, PromoPlansCard, ReferralCard } from './PlansSide';
+import { CodesCard, PromoPlansCard, ReferralCard } from './PlansSideDeferred';
 import '../founder.css';
 
 export interface PlansViewProps {

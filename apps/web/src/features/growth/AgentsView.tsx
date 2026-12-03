@@ -10,7 +10,6 @@ import {
   Pill,
   PillTabs,
   TopBar,
-  type PillTone,
 } from '@af/ui';
 import { Kanban, Link as LinkIcon, ListChecks, Plus } from '@af/ui/icons';
 import Link from 'next/link';
@@ -21,19 +20,13 @@ import { useApp } from '@/lib/app-context';
 import { useFmt } from '../founder/shared';
 import type { Agent, AgentList, Hierarchy, OrganizationPage, TemporaryAccessList } from '../founder/types';
 import '../founder/founder.css';
+import { TEMP_TONE } from './tempTone';
 import './growth.css';
 
 export type AgentsTab = 'agentes' | 'equipe' | 'clinicas';
 type TeamMember = Hierarchy['items'][number];
 
 const LEVELS = ['founder', 'manager', 'lead', 'agent'] as const;
-export const TEMP_TONE: Record<string, PillTone> = {
-  pending: 'warn',
-  active: 'ok',
-  expired: 'line',
-  revoked: 'line',
-};
-
 /** Orders the team as a tree (each person under their manager) with its depth. */
 export function teamTree(items: readonly TeamMember[]): { member: TeamMember; depth: number }[] {
   const ids = new Set(items.map((m) => m.userId));

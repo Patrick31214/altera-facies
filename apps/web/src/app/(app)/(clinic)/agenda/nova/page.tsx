@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { AgendaPage } from '@/features/agenda/AgendaPage';
+import { AgendaBackdrop } from '@/features/agenda/AgendaBackdrop';
 import { BookingOverlayRoute } from '@/features/agenda/routes/BookingOverlayRoute';
 import { getT } from '@/lib/locale';
 
@@ -12,7 +12,7 @@ export default async function Page({ searchParams }: PageProps<'/agenda/nova'>) 
   const sp = await searchParams;
   return (
     <>
-      <AgendaPage searchParams={sp} />
+      <AgendaBackdrop searchParams={sp} />
       <BookingOverlayRoute mode="page" searchParams={sp} />
     </>
   );

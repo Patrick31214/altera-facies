@@ -13,7 +13,7 @@ import { ActionError } from './ActionError';
 import type { ApiFaceAi } from './apiTypes';
 import { treatmentRegionLabel } from './choices';
 import { photoOf, proposalsOf, reportOf, viewState } from './faceAiData';
-import { PlanDraftSheet } from './PlanDraftSheet';
+import { PlanDraftSheet, UrlSheetGate } from './lazySheets';
 import { useFace3dEvents } from './useFace3dEvents';
 import './pages.css';
 
@@ -185,7 +185,9 @@ export function FaceAiPage({ patientId, patientName, data, inputs, currency, can
         locale={locale}
       />
       {analysisId && can.plan && (
-        <PlanDraftSheet analysisId={analysisId} patientId={patientId} currency={currency} onCreated={setCreated} />
+        <UrlSheetGate param="plano">
+          <PlanDraftSheet analysisId={analysisId} patientId={patientId} currency={currency} onCreated={setCreated} />
+        </UrlSheetGate>
       )}
     </div>
   );

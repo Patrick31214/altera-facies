@@ -9,6 +9,7 @@ import type { MessageKey } from '@/i18n';
 import { useApp } from '@/lib/app-context';
 import { useFmt } from '../shared';
 import type { CountryList, CountryRow } from '../types';
+import { flagOf, providerName } from './labels';
 import '../founder.css';
 import './countries.css';
 
@@ -19,13 +20,7 @@ export interface CountryFilters {
 }
 
 const CONTINENTS = ['AF', 'AN', 'AS', 'EU', 'NA', 'OC', 'SA'] as const;
-const PROVIDER_NAMES: Record<string, string> = { stripe: 'Stripe', asaas: 'Asaas', pagarme: 'Pagar.me', mercadopago: 'Mercado Pago' };
-export const providerName = (id: string) => PROVIDER_NAMES[id] ?? id;
 
-/** Regional-indicator flag of an ISO 3166-1 code (decorative). */
-export function flagOf(code: string): string {
-  return String.fromCodePoint(...[...code.toUpperCase()].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
-}
 
 /** /founder/paises — filters live in the URL, so closing a country sheet returns to the same list. */
 export function CountriesView({ data, filters }: { data: CountryList; filters: CountryFilters }) {

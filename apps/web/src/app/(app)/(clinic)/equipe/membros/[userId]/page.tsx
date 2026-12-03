@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { TeamPage } from '@/features/team/TeamPage';
+import { TeamBackdrop } from '@/features/team/TeamBackdrop';
 import { MemberOverlayRoute } from '@/features/team/routes/MemberOverlayRoute';
 import { getT } from '@/lib/locale';
 
@@ -12,7 +12,7 @@ export default async function Page({ params }: PageProps<'/equipe/membros/[userI
   const { userId } = await params;
   return (
     <>
-      <TeamPage space="organization" />
+      <TeamBackdrop space="organization" />
       <MemberOverlayRoute space="organization" mode="page" userId={userId} />
     </>
   );

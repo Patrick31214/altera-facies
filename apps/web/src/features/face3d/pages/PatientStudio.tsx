@@ -1,6 +1,6 @@
 'use client';
 
-import dynamic from 'next/dynamic';
+import { clientOnly } from '@/lib/lazy';
 import { EngineLoading } from '@/components/EngineLoading';
 import { useToast } from '@af/ui';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -20,8 +20,7 @@ import { useUrlParam } from '../studio/urlState';
 import type { ApiEvolution, ApiPatientReconstruction, ApiPlannedPoint, ApiPlannedPointInput, ApiStudioHead, ApiStudioSession } from './apiTypes';
 import { depthChoices, muscleChoices, productChoices, techniqueChoices, treatmentRegionChoices, treatmentRegionLabel } from './choices';
 import { hasValidConsent } from './consents';
-import { EvolutionSheet } from './EvolutionSheet';
-import { RecordDraftSheet } from './RecordDraftSheet';
+import { EvolutionSheet, RecordDraftSheet, UrlSheetGate } from './lazySheets';
 import type { Face3dCan, PatientStudioData } from './server';
 import { StudioAside, type ActiveReconstruction } from './StudioAside';
 import {
@@ -41,10 +40,7 @@ import { useFace3dEvents } from './useFace3dEvents';
 import './pages.css';
 
 // Client-only engine (camera, WebGL): loaded after the page is interactive (first-load budget).
-const FaceStudio = dynamic(() => import('../studio/FaceStudio').then((m) => m.FaceStudio), {
-  ssr: false,
-  loading: () => <EngineLoading height="100%" />,
-});
+const FaceStudio = clientOnly(() => import('../studio/FaceStudio').then((m) => m.FaceStudio), () => <EngineLoading height="100%" />);
 
 export interface PatientStudioProps {
   readonly patientId: string;
@@ -420,24 +416,28 @@ export function PatientStudio({ patientId, data, can, now }: PatientStudioProps)
         }
       />
       {session && can.recordWrite && (
-        <RecordDraftSheet
-          patientId={patientId}
-          sessionId={session.id}
-          sessionLabel={t('face3dPages.timeline.session', { number: session.number })}
-          products={data.products}
-          lots={data.lots}
-          onSaved={() => router.refresh()}
-        />
+        <UrlSheetGate param="prontuario">
+          <RecordDraftSheet
+            patientId={patientId}
+            sessionId={session.id}
+            sessionLabel={t('face3dPages.timeline.session', { number: session.number })}
+            products={data.products}
+            lots={data.lots}
+            onSaved={() => router.refresh()}
+          />
+        </UrlSheetGate>
       )}
       {can.evolutionRead && heads.length >= 2 && (
-        <EvolutionSheet
-          heads={heads}
-          current={pair}
-          label={headLabel}
-          hrefFor={(base, compare) =>
-            hrefWith({ base: base.id, comparar: compare.id, reconstrucao: compare.id, rosto: compare.source, aba: 'evolution', evolucao: null })
-          }
-        />
+        <UrlSheetGate param="evolucao">
+          <EvolutionSheet
+            heads={heads}
+            current={pair}
+            label={headLabel}
+            hrefFor={(base, compare) =>
+              hrefWith({ base: base.id, comparar: compare.id, reconstrucao: compare.id, rosto: compare.source, aba: 'evolution', evolucao: null })
+            }
+          />
+        </UrlSheetGate>
       )}
     </div>
   );

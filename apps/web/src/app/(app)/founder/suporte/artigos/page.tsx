@@ -1,4 +1,4 @@
-import { DeskScreen } from '@/features/support/desk/DeskScreen/DeskScreen';
+import { DeskBackdrop } from '@/features/support/desk/DeskScreen/DeskBackdrop';
 import { KbListLoader } from '@/features/support/desk/DeskScreen/KbListLoader';
 import { deskParamsOf } from '@/features/support/desk/params';
 
@@ -6,7 +6,7 @@ import { deskParamsOf } from '@/features/support/desk/params';
 export default async function FounderSupportArticlesPage({ searchParams }: PageProps<'/founder/suporte/artigos'>) {
   return (
     <>
-      <DeskScreen params={deskParamsOf(await searchParams)} />
+      <DeskBackdrop params={deskParamsOf(await searchParams)} />
       <KbListLoader mode="page" />
     </>
   );

@@ -12,7 +12,7 @@ import { ActionError, WithOverlay, useFmt } from '../shared';
 import { ReasonModal } from '../ReasonModal';
 import { KillSwitchButton } from '../spend/KillSwitchButton';
 import type { BillingProvider, OrgEntitlements, OrganizationDetail, Plan, Subscription } from '../types';
-import { SUB_STATUS } from './ClinicsView';
+import { SUB_STATUS } from './subStatus';
 import type { OverrideRow } from './overrides';
 
 export interface ClinicData {

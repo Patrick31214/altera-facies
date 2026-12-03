@@ -10,7 +10,7 @@ import {
   ListBullets,
   Stack,
 } from '@af/ui/icons';
-import dynamic from 'next/dynamic';
+import { clientOnly } from '@/lib/lazy';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { MessageKey } from '@/i18n';
 import { useApp } from '@/lib/app-context';
@@ -43,15 +43,11 @@ import { useUrlParam } from './urlState';
 import './studio.css';
 
 // Loaded on demand (route first-load budget): the point form, the structure details and the mode panels.
-const PointFormOverlay = dynamic(() => import('./PointFormOverlay').then((m) => m.PointFormOverlay), {
-  ssr: false,
-});
-const StructurePopover = dynamic(() => import('./StructurePopover').then((m) => m.StructurePopover), {
-  ssr: false,
-});
-const EvolutionPanel = dynamic(() => import('./ModePanels').then((m) => m.EvolutionPanel), { ssr: false });
-const SimulationPanel = dynamic(() => import('./ModePanels').then((m) => m.SimulationPanel), { ssr: false });
-const ArPanel = dynamic(() => import('./ModePanels').then((m) => m.ArPanel), { ssr: false });
+const PointFormOverlay = clientOnly(() => import('./PointFormOverlay').then((m) => m.PointFormOverlay));
+const StructurePopover = clientOnly(() => import('./StructurePopover').then((m) => m.StructurePopover));
+const EvolutionPanel = clientOnly(() => import('./ModePanels').then((m) => m.EvolutionPanel));
+const SimulationPanel = clientOnly(() => import('./ModePanels').then((m) => m.SimulationPanel));
+const ArPanel = clientOnly(() => import('./ModePanels').then((m) => m.ArPanel));
 
 /** URL parameters of the Studio's overlays (law 11). */
 const PARAM_POINT = 'ponto';

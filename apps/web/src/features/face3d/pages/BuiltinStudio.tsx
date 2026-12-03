@@ -1,6 +1,6 @@
 'use client';
 
-import dynamic from 'next/dynamic';
+import { clientOnly } from '@/lib/lazy';
 import { EngineLoading } from '@/components/EngineLoading';
 import { Button, GlassPanel, Icon, Sheet } from '@af/ui';
 import { MagnifyingGlass } from '@af/ui/icons';
@@ -17,10 +17,7 @@ import type { ApiBuiltinList } from './apiTypes';
 import './pages.css';
 
 // Client-only engine (camera, WebGL): loaded after the page is interactive (first-load budget).
-const FaceStudio = dynamic(() => import('../studio/FaceStudio').then((m) => m.FaceStudio), {
-  ssr: false,
-  loading: () => <EngineLoading height="100%" />,
-});
+const FaceStudio = clientOnly(() => import('../studio/FaceStudio').then((m) => m.FaceStudio), () => <EngineLoading height="100%" />);
 
 export interface BuiltinStudioProps {
   /** null: the person may not use the reference models (or the plan does not include the Studio). */

@@ -1,4 +1,4 @@
-import { DeskScreen } from '@/features/support/desk/DeskScreen/DeskScreen';
+import { DeskBackdrop } from '@/features/support/desk/DeskScreen/DeskBackdrop';
 import { KbEditorLoader } from '@/features/support/desk/DeskScreen/KbEditorLoader';
 import { deskParamsOf } from '@/features/support/desk/params';
 
@@ -7,7 +7,7 @@ export default async function FounderSupportArticlePage({ params, searchParams }
   const { articleId } = await params;
   return (
     <>
-      <DeskScreen params={deskParamsOf(await searchParams)} />
+      <DeskBackdrop params={deskParamsOf(await searchParams)} />
       <KbEditorLoader mode="page" articleId={articleId} />
     </>
   );

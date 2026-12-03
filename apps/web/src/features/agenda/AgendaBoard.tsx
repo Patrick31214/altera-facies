@@ -4,7 +4,7 @@ import { ArrowClockwise, CalendarPlus, CaretLeft, CaretRight, ClockCounterClockw
 import { ApiError } from '@af/sdk';
 import { usePwa } from '@af/pwa/react';
 import { Button, DatePicker, EmptyState, Icon, IconButton, Modal, Pill, SegmentedControl, Select, Skeleton, useToast } from '@af/ui';
-import dynamic from 'next/dynamic';
+import { clientOnly } from '@/lib/lazy';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
@@ -22,9 +22,9 @@ import type { AgendaFilter, AgendaScope, AgendaView, Appointment, Professional, 
  */
 // Changes waiting to be sent exist only in the browser (offline): their panel and the outbox code load
 // only when there are some.
-const OutboxIssues = dynamic(() => import('./OutboxIssues').then((m) => m.OutboxIssues), { ssr: false });
+const OutboxIssues = clientOnly(() => import('./OutboxIssues').then((m) => m.OutboxIssues));
 // The month grid loads when the month view is chosen.
-const MonthGrid = dynamic(() => import('./MonthGrid').then((m) => m.MonthGrid), { ssr: false });
+const MonthGrid = clientOnly(() => import('./MonthGrid').then((m) => m.MonthGrid));
 
 const SLOT = 15;
 const PX_PER_MIN = 1.2;

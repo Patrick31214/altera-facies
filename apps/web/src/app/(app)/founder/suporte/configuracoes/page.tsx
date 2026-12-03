@@ -1,4 +1,4 @@
-import { DeskScreen } from '@/features/support/desk/DeskScreen/DeskScreen';
+import { DeskBackdrop } from '@/features/support/desk/DeskScreen/DeskBackdrop';
 import { SettingsLoader } from '@/features/support/desk/DeskScreen/SettingsLoader';
 import { deskParamsOf } from '@/features/support/desk/params';
 
@@ -6,7 +6,7 @@ import { deskParamsOf } from '@/features/support/desk/params';
 export default async function FounderSupportSettingsPage({ searchParams }: PageProps<'/founder/suporte/configuracoes'>) {
   return (
     <>
-      <DeskScreen params={deskParamsOf(await searchParams)} />
+      <DeskBackdrop params={deskParamsOf(await searchParams)} />
       <SettingsLoader mode="page" />
     </>
   );

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { AgendaPage } from '@/features/agenda/AgendaPage';
+import { AgendaBackdrop } from '@/features/agenda/AgendaBackdrop';
 import { WaitlistOverlayRoute } from '@/features/agenda/routes/WaitlistOverlayRoute';
 import { getT } from '@/lib/locale';
 
@@ -12,7 +12,7 @@ export default async function Page({ searchParams }: PageProps<'/agenda/lista-de
   const sp = await searchParams;
   return (
     <>
-      <AgendaPage searchParams={sp} />
+      <AgendaBackdrop searchParams={sp} />
       <WaitlistOverlayRoute mode="page" searchParams={sp} />
     </>
   );

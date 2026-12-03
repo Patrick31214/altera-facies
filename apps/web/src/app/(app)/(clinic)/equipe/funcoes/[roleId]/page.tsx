@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { TeamPage } from '@/features/team/TeamPage';
+import { TeamBackdrop } from '@/features/team/TeamBackdrop';
 import { RoleOverlayRoute } from '@/features/team/routes/RoleOverlayRoute';
 import { getT } from '@/lib/locale';
 
@@ -12,7 +12,7 @@ export default async function Page({ params }: PageProps<'/equipe/funcoes/[roleI
   const { roleId } = await params;
   return (
     <>
-      <TeamPage space="organization" searchParams={{ tab: 'funcoes' }} />
+      <TeamBackdrop space="organization" searchParams={{ tab: 'funcoes' }} />
       <RoleOverlayRoute space="organization" mode="page" roleId={roleId} />
     </>
   );

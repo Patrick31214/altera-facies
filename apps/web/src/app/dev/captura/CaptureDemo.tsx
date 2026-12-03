@@ -1,15 +1,12 @@
 'use client';
 
-import dynamic from 'next/dynamic';
+import { clientOnly } from '@/lib/lazy';
 import { EngineLoading } from '@/components/EngineLoading';
 import { useEffect, useState } from 'react';
 import type { CaptureMode, CaptureProgress, CapturedPhoto, ServerGateResult } from '@/features/face-capture';
 
 // Client-only engine (camera, WebGL): loaded after the page is interactive (first-load budget).
-const FaceCapture = dynamic(() => import('@/features/face-capture').then((m) => m.FaceCapture), {
-  ssr: false,
-  loading: () => <EngineLoading height="100%" />,
-});
+const FaceCapture = clientOnly(() => import('@/features/face-capture').then((m) => m.FaceCapture), () => <EngineLoading height="100%" />);
 
 interface Result {
   photos: {

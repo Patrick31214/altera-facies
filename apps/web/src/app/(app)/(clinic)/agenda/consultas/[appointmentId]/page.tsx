@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { AgendaPage } from '@/features/agenda/AgendaPage';
+import { AgendaBackdrop } from '@/features/agenda/AgendaBackdrop';
 import { AppointmentOverlayRoute } from '@/features/agenda/routes/AppointmentOverlayRoute';
 import { getT } from '@/lib/locale';
 
@@ -12,7 +12,7 @@ export default async function Page({ params, searchParams }: PageProps<'/agenda/
   const [{ appointmentId }, sp] = await Promise.all([params, searchParams]);
   return (
     <>
-      <AgendaPage />
+      <AgendaBackdrop />
       <AppointmentOverlayRoute mode="page" appointmentId={appointmentId} searchParams={sp} />
     </>
   );

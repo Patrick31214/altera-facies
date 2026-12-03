@@ -11,7 +11,7 @@ import { ActionError, WithOverlay, fieldError, useFmt } from '../shared';
 import { ReasonModal } from '../ReasonModal';
 import type { FounderCountry } from '../types';
 import { Notice } from '../../network/Notice';
-import { flagOf, providerName } from './CountriesView';
+import { flagOf, providerName } from './labels';
 import './countries.css';
 
 export type CountryTab = 'vendas' | 'idioma' | 'pagamentos' | 'precos' | 'uso' | 'formatos';

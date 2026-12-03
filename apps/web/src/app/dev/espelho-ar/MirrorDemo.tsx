@@ -1,16 +1,13 @@
 'use client';
 
-import dynamic from 'next/dynamic';
+import { clientOnly } from '@/lib/lazy';
 import { EngineLoading } from '@/components/EngineLoading';
 import { useEffect, useMemo, useState } from 'react';
 import type { ArMirrorRecordingMeta, MirrorLayerInput } from '@/features/ar-mirror';
 import type { PlannedPointView } from '@/features/face3d/model';
 
 // Client-only engine (camera, WebGL): loaded after the page is interactive (first-load budget).
-const ArMirror = dynamic(() => import('@/features/ar-mirror').then((m) => m.ArMirror), {
-  ssr: false,
-  loading: () => <EngineLoading height="100%" />,
-});
+const ArMirror = clientOnly(() => import('@/features/ar-mirror').then((m) => m.ArMirror), () => <EngineLoading height="100%" />);
 
 const anchor = { vertices: [0, 1, 2], barycentric: [1, 0, 0], depthMm: 0 } as const;
 

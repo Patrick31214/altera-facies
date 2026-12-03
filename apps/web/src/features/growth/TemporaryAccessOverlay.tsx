@@ -10,7 +10,7 @@ import { ActionError, WithOverlay, fieldError, useFmt } from '../founder/shared'
 import { CopyField } from '../founder/CopyField';
 import { ReasonModal } from '../founder/ReasonModal';
 import type { PermissionItem, TemporaryAccessList } from '../founder/types';
-import { TEMP_TONE } from './AgentsView';
+import { TEMP_TONE } from './tempTone';
 import './growth.css';
 
 /**
