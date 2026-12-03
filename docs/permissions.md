@@ -179,6 +179,7 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 | `clinical.record.write` | Escrever prontuários (rascunho) | platform, organization, unit (clinic), own records |  |  |
 | `clinical.record.sign` | Assinar prontuários | platform, organization, unit (clinic), own records | yes |  |
 | `clinical.record.amend` | Adicionar adendos a prontuários assinados | platform, organization, unit (clinic), own records |  |  |
+| `clinical.checklist.manage` | Editar o modelo do Checklist Clínico | platform, organization, unit (clinic) |  |  |
 | `clinical.procedure.read` | Ver procedimentos | platform, organization, unit (clinic) |  |  |
 | `clinical.procedure.manage` | Criar e editar procedimentos e preços | platform, organization |  |  |
 
@@ -417,6 +418,7 @@ Acesso completo à organização e a todas as unidades.
 - `clinical.record.write` — organization
 - `clinical.record.sign` — organization
 - `clinical.record.amend` — organization
+- `clinical.checklist.manage` — organization
 - `clinical.procedure.read` — organization
 - `clinical.procedure.manage` — organization
 - `stock.product.read` — organization
@@ -530,6 +532,7 @@ Equipe e permissões da própria unidade.
 - `patients.alert.read` — unit (clinic)
 - `patients.consent.read` — unit (clinic)
 - `clinical.session.read` — unit (clinic)
+- `clinical.checklist.manage` — unit (clinic)
 - `clinical.procedure.read` — unit (clinic)
 - `stock.product.read` — unit (clinic)
 - `stock.lot.read` — unit (clinic)
@@ -809,6 +812,7 @@ Opera clínicas, planos e a equipe da plataforma.
 - `clinical.record.write` — platform
 - `clinical.record.sign` — platform
 - `clinical.record.amend` — platform
+- `clinical.checklist.manage` — platform
 - `clinical.procedure.read` — platform
 - `clinical.procedure.manage` — platform
 - `stock.product.read` — platform

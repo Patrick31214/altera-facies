@@ -41,7 +41,7 @@ export function AppointmentOverlay({ mode, scope, resources, detail, section }: 
 }
 
 function AppointmentBody({ scope, resources, initial, section }: { scope: AgendaScope; resources: Resources; initial: AppointmentDetail; section: string | null }) {
-  const { t } = useApp();
+  const { t, can } = useApp();
   const { call } = useApi();
   const overlay = useOverlay();
   const toast = useToast();
@@ -248,11 +248,19 @@ function AppointmentBody({ scope, resources, initial, section }: { scope: Agenda
         </section>
       )}
 
-      {scope.caps.patientsRead && (
-        <p className="small">
-          <Link href={`/pacientes/${a.patient.id}`} className="agenda-link">
-            {t('agenda.appointment.openPatient')}
-          </Link>
+      {(scope.caps.patientsRead || (can('clinical.session.read') && a.status !== 'cancelled')) && (
+        <p className="small agenda-links">
+          {can('clinical.session.read') && a.status !== 'cancelled' && (
+            // The appointment is the treatment session: its screen (checklist, record, photos).
+            <Link href={`/sessoes/${a.id}`} className="agenda-link">
+              {t('sessions.open')}
+            </Link>
+          )}
+          {scope.caps.patientsRead && (
+            <Link href={`/pacientes/${a.patient.id}`} className="agenda-link">
+              {t('agenda.appointment.openPatient')}
+            </Link>
+          )}
         </p>
       )}
       {conflictsOf(error) ? <ConflictList conflicts={conflictsOf(error)!} timeZone={scope.timeZone} /> : <ErrorText error={error instanceof ApiError && error.code === 'conflict' ? new ApiError(409, { error: { code: 'conflict', message: t('agenda.offline.changed'), details: {}, requestId: error.requestId } }) : error} />}

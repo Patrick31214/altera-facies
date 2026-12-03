@@ -1,0 +1,433 @@
+/* Standardized photos: thumbnails, guided capture, before/after, viewer and the /fotos module. Nacre --af-* variables. */
+.photo-thumb {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  width: 160px;
+  color: inherit;
+  text-decoration: none;
+}
+.photo-thumb--sm {
+  width: 96px;
+}
+.photo-thumb img,
+.photo-thumb__state {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: var(--af-surface-2);
+  border-radius: var(--af-radius-control);
+}
+.photo-thumb__state {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  font-size: var(--af-fs-xs);
+  color: var(--af-text-muted);
+  text-align: center;
+}
+.photo-thumb--archived img {
+  opacity: 0.55;
+}
+.photo-thumb__caption {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.photo-thumb__badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 1px 6px;
+  background: var(--af-float-bg);
+  color: var(--af-float-text);
+  border-radius: var(--af-radius-pill);
+}
+.photo-thumb:focus-visible {
+  outline: 2px solid var(--af-focus);
+  outline-offset: 2px;
+  border-radius: var(--af-radius-control);
+}
+
+/* Capture */
+.photo-consent {
+  display: grid;
+  gap: 12px;
+  max-width: 640px;
+}
+.photo-capture {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 20px;
+  align-items: start;
+}
+.photo-capture__main {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.photo-capture__aside {
+  display: grid;
+  gap: 10px;
+}
+.photo-capture__alt {
+  display: flex;
+  justify-content: flex-end;
+}
+.photo-camera {
+  display: grid;
+  gap: 10px;
+}
+.photo-camera__frame {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-height: 68vh;
+  aspect-ratio: 4 / 5;
+  background: var(--af-d0);
+  border-radius: var(--af-radius-card);
+}
+.photo-camera__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo-camera__video--mirror {
+  transform: scaleX(-1);
+}
+.photo-camera__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.photo-guide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.photo-guide ellipse,
+.photo-guide line {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.85);
+  stroke-width: 0.6;
+  vector-effect: non-scaling-stroke;
+}
+.photo-guide ellipse {
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+.photo-guide__eyes,
+.photo-guide__mid {
+  stroke-dasharray: 2 3;
+}
+.photo-preview {
+  display: grid;
+  gap: 10px;
+}
+.photo-slots {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.photo-slot {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 8px;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--af-radius-control);
+  cursor: pointer;
+}
+.photo-slot:hover {
+  background: var(--af-hover);
+}
+.photo-slot:focus-visible {
+  outline: 2px solid var(--af-focus);
+}
+.photo-slot--active {
+  border-color: var(--af-accent);
+  background: var(--af-surface-2);
+}
+.photo-slot img,
+.photo-slot__icon {
+  grid-row: 1 / span 2;
+  width: 40px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: var(--af-radius-sm);
+  background: var(--af-surface-2);
+}
+.photo-slot__icon {
+  display: grid;
+  place-items: center;
+  color: var(--af-ok-text);
+}
+.photo-slot__label {
+  font-weight: 500;
+}
+
+/* Before / after */
+.photo-compare {
+  display: grid;
+  gap: 14px;
+}
+.photo-compare__pick {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.photo-compare__chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.photo-chip {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 6px 12px;
+  color: inherit;
+  background: var(--af-surface);
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius-pill);
+  cursor: pointer;
+}
+.photo-chip--active {
+  background: var(--af-ink-pill-bg);
+  color: var(--af-ink-pill-text);
+  border-color: transparent;
+}
+.photo-compare__stage {
+  display: grid;
+  gap: 12px;
+}
+.photo-compare__wipe,
+.photo-compare__box {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 4 / 5;
+  margin: 0 auto;
+  background: var(--af-d0);
+  border-radius: var(--af-radius-card);
+}
+.photo-compare__layer {
+  position: absolute;
+  inset: 0;
+}
+.photo-compare__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo-compare__img--aligned {
+  inset: auto;
+  top: 0;
+  left: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  object-fit: fill;
+  transform-origin: 0 0;
+}
+.photo-compare__divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25);
+  pointer-events: none;
+}
+.photo-compare__range {
+  position: absolute;
+  inset: auto 12px 12px;
+  width: calc(100% - 24px);
+  min-height: 44px;
+  accent-color: var(--af-accent);
+}
+.photo-compare__tag {
+  position: absolute;
+  top: 10px;
+  padding: 2px 8px;
+  font-size: var(--af-fs-xs);
+  background: var(--af-float-bg);
+  color: var(--af-float-text);
+  border-radius: var(--af-radius-pill);
+}
+.photo-compare__tag--before {
+  left: 10px;
+}
+.photo-compare__tag--after {
+  right: 10px;
+}
+.photo-compare__side {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.photo-compare__side figure {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  text-align: center;
+}
+.photo-compare__missing {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 16px;
+  color: var(--af-d-muted);
+  font-size: var(--af-fs-sm);
+  text-align: center;
+}
+.photo-compare__ai {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.photo-compare__checks {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Viewer */
+.photo-viewer {
+  display: grid;
+  gap: 14px;
+}
+.photo-viewer__figure {
+  margin: 0;
+}
+.photo-viewer__figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+  object-fit: contain;
+  background: var(--af-d0);
+  border-radius: var(--af-radius-card);
+}
+.photo-viewer__meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.photo-viewer__meta dt {
+  font-size: var(--af-fs-xs);
+  color: var(--af-text-muted);
+}
+.photo-viewer__meta dd {
+  margin: 0;
+}
+
+/* /fotos */
+.photos-module {
+  gap: 16px;
+}
+.photos-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.photos-filters > * {
+  min-width: 150px;
+}
+.photos-filters__clear {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.photo-groups {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.photo-group {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  background: var(--af-surface);
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius-card);
+}
+.photo-group__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.photo-group__head p {
+  margin: 2px 0 0;
+}
+.photo-group__patient {
+  font-weight: 600;
+  color: inherit;
+}
+.photo-group__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.photo-group__angles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .photo-capture {
+    grid-template-columns: 1fr;
+  }
+  .photo-capture__aside {
+    order: -1;
+  }
+  .photo-slots {
+    display: flex;
+    overflow-x: auto;
+  }
+  .photo-slot {
+    width: 128px;
+  }
+  .photos-filters > * {
+    flex: 1 1 140px;
+  }
+}

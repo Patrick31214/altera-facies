@@ -199,6 +199,24 @@ export const treatmentSessions = pgTable('treatment_sessions', {
   completedAt: tstz('completed_at'),
 });
 
+/** One item of the Clinical Checklist template (migration 0205). Built-in items have no label. */
+export interface ChecklistTemplateItem {
+  readonly key: string;
+  readonly phase: 'before' | 'during' | 'after';
+  readonly label: string | null;
+  readonly required: boolean;
+  readonly position: number;
+}
+
+/** The Clinical Checklist template of an organization (clinic_id null) or of one unit (migration 0205). */
+export const clinicalChecklistTemplates = pgTable('clinical_checklist_templates', {
+  ...standardColumns(),
+  organizationId: uuid('organization_id').notNull(),
+  clinicId: uuid('clinic_id'),
+  items: jsonb('items').$type<ChecklistTemplateItem[]>().notNull(),
+  version: integer('version').notNull().default(1),
+});
+
 export const clinicalRecords = pgTable('clinical_records', {
   ...standardColumns(),
   organizationId: uuid('organization_id').notNull(),
