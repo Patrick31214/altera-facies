@@ -114,7 +114,7 @@ test.describe('Standardized photos', () => {
     await page.goto(`/pacientes/${patient.id}/fotos/${target.id}`);
     const viewer = page.getByRole('dialog', { name: 'Foto' });
     await viewer.getByRole('button', { name: 'Arquivar foto' }).click();
-    const confirm = page.getByRole('dialog', { name: 'Arquivar esta foto?' });
+    const confirm = page.getByRole('alertdialog', { name: 'Arquivar esta foto?' });
     await confirm.getByRole('textbox', { name: /Motivo/ }).fill('Foto tremida');
     await confirm.getByRole('button', { name: 'Arquivar foto' }).click();
     await expect(page.getByText('Foto arquivada').first()).toBeVisible();
