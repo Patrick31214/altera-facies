@@ -6,6 +6,12 @@
 .mkt-nav {
   overflow-x: auto;
 }
+/* Module buttons beside the shell's actions wrap on narrow phones instead of widening the page. */
+.mkt .af-topbar__actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+}
 .mkt-grid {
   display: grid;
   gap: 12px;
