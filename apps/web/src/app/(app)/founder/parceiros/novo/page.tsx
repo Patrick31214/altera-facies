@@ -1,4 +1,5 @@
-import { NewPartnerLoader, PartnersScreen } from '@/features/partners/PartnersScreen';
+import { NewPartnerLoader } from '@/features/partners/PartnersScreen/NewPartnerLoader';
+import { PartnersScreen } from '@/features/partners/PartnersScreen/PartnersScreen';
 
 /** "Novo" opened directly: the list with the overlay over it. */
 export default function Page() {

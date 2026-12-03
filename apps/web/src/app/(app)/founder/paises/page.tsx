@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { CountriesScreen, countryFiltersOf } from '@/features/founder/countries/CountriesScreen';
+import { CountriesScreen } from '@/features/founder/countries/CountriesScreen/CountriesScreen';
+import { countryFiltersOf } from '@/features/founder/countries/CountriesScreen/countryFiltersOf';
 import { getT } from '@/lib/locale';
 
 export async function generateMetadata(): Promise<Metadata> {

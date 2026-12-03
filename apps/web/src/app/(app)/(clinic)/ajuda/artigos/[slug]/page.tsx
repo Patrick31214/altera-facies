@@ -1,4 +1,6 @@
-import { ArticleLoader, HelpScreen, helpParamsOf } from '@/features/support/help/HelpScreen';
+import { ArticleLoader } from '@/features/support/help/HelpScreen/ArticleLoader';
+import { HelpScreen } from '@/features/support/help/HelpScreen/HelpScreen';
+import { helpParamsOf } from '@/features/support/help/HelpScreen/helpParamsOf';
 
 /** An article opened directly: the help page with the article over it. */
 export default async function ArticlePage({ params, searchParams }: PageProps<'/ajuda/artigos/[slug]'>) {

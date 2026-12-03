@@ -1,4 +1,4 @@
-import { PhotosRoute } from '@/features/face3d/pages/routes';
+import { PhotosRoute } from '@/features/face3d/pages/routes/PhotosRoute';
 
 /** Standardized photos opened from Face AI: a sheet over it (closing returns exactly there). */
 export default async function InterceptedFaceAiPhotos({ params, searchParams }: PageProps<'/face-ai/[patientId]/fotos'>) {

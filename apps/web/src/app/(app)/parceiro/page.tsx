@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { PortalScreen } from '@/features/partners/portal/PortalScreen';
+import { PortalScreen } from '@/features/partners/portal/PortalScreen/PortalScreen';
 import { getT } from '@/lib/locale';
 
 export async function generateMetadata(): Promise<Metadata> {

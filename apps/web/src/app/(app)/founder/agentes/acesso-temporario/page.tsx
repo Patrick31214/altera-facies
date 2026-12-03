@@ -1,4 +1,6 @@
-import { AgentsScreen, TemporaryAccessLoader, agentsParamsOf } from '@/features/growth/AgentsScreen';
+import { AgentsScreen } from '@/features/growth/AgentsScreen/AgentsScreen';
+import { TemporaryAccessLoader } from '@/features/growth/AgentsScreen/TemporaryAccessLoader';
+import { agentsParamsOf } from '@/features/growth/AgentsScreen/agentsParamsOf';
 
 /** Temporary access opened directly: the agents page with the sheet over it. */
 export default async function FounderTemporaryAccessPage({

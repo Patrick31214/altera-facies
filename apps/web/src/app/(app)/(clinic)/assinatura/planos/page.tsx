@@ -1,4 +1,5 @@
-import { PlansOverlayLoader, SubscriptionScreen } from '@/features/billing/BillingScreens';
+import { PlansOverlayLoader } from '@/features/billing/BillingScreens/PlansOverlayLoader';
+import { SubscriptionScreen } from '@/features/billing/BillingScreens/SubscriptionScreen';
 
 export default async function PlansPage({ searchParams }: PageProps<'/assinatura/planos'>) {
   const ref = (await searchParams).ref;

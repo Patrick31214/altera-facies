@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { DeskScreen, deskParamsOf } from '@/features/support/desk/DeskScreen';
+import { DeskScreen } from '@/features/support/desk/DeskScreen/DeskScreen';
+import { deskParamsOf } from '@/features/support/desk/params';
 import { getT } from '@/lib/locale';
 
 export async function generateMetadata(): Promise<Metadata> {

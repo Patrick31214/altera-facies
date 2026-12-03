@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { LeadsScreen, leadsParamsOf } from '@/features/growth/LeadsScreen';
+import { LeadsScreen } from '@/features/growth/LeadsScreen/LeadsScreen';
+import { leadsParamsOf } from '@/features/growth/LeadsScreen/leadsParamsOf';
 import { getT } from '@/lib/locale';
 
 export async function generateMetadata(): Promise<Metadata> {

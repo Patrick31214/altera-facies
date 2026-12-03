@@ -1,4 +1,6 @@
-import { DeskScreen, SettingsLoader, deskParamsOf } from '@/features/support/desk/DeskScreen';
+import { DeskScreen } from '@/features/support/desk/DeskScreen/DeskScreen';
+import { SettingsLoader } from '@/features/support/desk/DeskScreen/SettingsLoader';
+import { deskParamsOf } from '@/features/support/desk/params';
 
 /** Support settings opened directly: the desk with the sheet over it. */
 export default async function FounderSupportSettingsPage({ searchParams }: PageProps<'/founder/suporte/configuracoes'>) {

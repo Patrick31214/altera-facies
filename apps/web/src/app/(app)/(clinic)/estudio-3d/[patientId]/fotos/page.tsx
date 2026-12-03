@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { PhotosRoute } from '@/features/face3d/pages/routes';
+import { PhotosRoute } from '@/features/face3d/pages/routes/PhotosRoute';
 import { getT } from '@/lib/locale';
 
 export async function generateMetadata(): Promise<Metadata> {

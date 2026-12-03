@@ -1,4 +1,4 @@
-import { PromoLinkOverlayLoader } from '@/features/founder/promos/PromoOverlays';
+import { PromoLinkOverlayLoader } from '@/features/founder/promos/PromoOverlays/PromoLinkOverlayLoader';
 
 export default async function InterceptedNewPromoLink({ searchParams }: PageProps<'/founder/promocoes/links/novo'>) {
   const sp = await searchParams;

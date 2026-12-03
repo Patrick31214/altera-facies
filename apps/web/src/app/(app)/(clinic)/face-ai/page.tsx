@@ -2,7 +2,7 @@ import { Card, TopBar } from '@af/ui';
 import type { Metadata } from 'next';
 import { ClinicTopActions } from '@/components/shell/ClinicShell';
 import { PatientSearch } from '@/features/face3d/pages/PatientSearch';
-import { Face3dState } from '@/features/face3d/pages/routes';
+import { Face3dState } from '@/features/face3d/pages/routes/Face3dState';
 import { face3dContext } from '@/features/face3d/pages/server';
 import { getT } from '@/lib/locale';
 import '@/features/face3d/pages/pages.css';

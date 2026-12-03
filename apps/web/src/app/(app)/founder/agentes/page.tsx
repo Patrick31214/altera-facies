@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { AgentsScreen, agentsParamsOf } from '@/features/growth/AgentsScreen';
+import { AgentsScreen } from '@/features/growth/AgentsScreen/AgentsScreen';
+import { agentsParamsOf } from '@/features/growth/AgentsScreen/agentsParamsOf';
 import { getT } from '@/lib/locale';
 
 export async function generateMetadata(): Promise<Metadata> {

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { SubscriptionScreen } from '@/features/billing/BillingScreens';
+import { SubscriptionScreen } from '@/features/billing/BillingScreens/SubscriptionScreen';
 import { getT } from '@/lib/locale';
 
 export async function generateMetadata(): Promise<Metadata> {

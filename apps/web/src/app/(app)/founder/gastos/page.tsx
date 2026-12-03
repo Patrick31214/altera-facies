@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { SpendScreen, spendFiltersOf } from '@/features/founder/spend/SpendScreen';
+import { SpendScreen } from '@/features/founder/spend/SpendScreen/SpendScreen';
+import { spendFiltersOf } from '@/features/founder/spend/SpendScreen/spendFiltersOf';
 import { getT } from '@/lib/locale';
 
 export async function generateMetadata(): Promise<Metadata> {

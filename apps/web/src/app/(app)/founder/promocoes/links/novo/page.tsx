@@ -1,4 +1,4 @@
-import { PromoLinkOverlayLoader } from '@/features/founder/promos/PromoOverlays';
+import { PromoLinkOverlayLoader } from '@/features/founder/promos/PromoOverlays/PromoLinkOverlayLoader';
 import { PromotionsScreen } from '@/features/founder/promos/PromotionsScreen';
 
 /** "Novo link" opened directly: the promotions page with the overlay over it. */

@@ -1,4 +1,6 @@
-import { AgentOverlayLoader, AgentsScreen, agentsParamsOf } from '@/features/growth/AgentsScreen';
+import { AgentOverlayLoader } from '@/features/growth/AgentsScreen/AgentOverlayLoader';
+import { AgentsScreen } from '@/features/growth/AgentsScreen/AgentsScreen';
+import { agentsParamsOf } from '@/features/growth/AgentsScreen/agentsParamsOf';
 
 /** An agent opened directly: the agents page with the agent's sheet over it. */
 export default async function FounderAgentPage({

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { ClinicsScreen, clinicFiltersOf } from '@/features/founder/clinics/ClinicsScreen';
+import { ClinicsScreen } from '@/features/founder/clinics/ClinicsScreen/ClinicsScreen';
+import { clinicFiltersOf } from '@/features/founder/clinics/ClinicsScreen/clinicFiltersOf';
 import { getT } from '@/lib/locale';
 
 export async function generateMetadata(): Promise<Metadata> {

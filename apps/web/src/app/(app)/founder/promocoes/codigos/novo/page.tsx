@@ -1,4 +1,4 @@
-import { PromoCodeOverlayLoader } from '@/features/founder/promos/PromoOverlays';
+import { PromoCodeOverlayLoader } from '@/features/founder/promos/PromoOverlays/PromoCodeOverlayLoader';
 import { PromotionsScreen } from '@/features/founder/promos/PromotionsScreen';
 
 /** "Novo código" opened directly: the promotions page with the overlay over it. */

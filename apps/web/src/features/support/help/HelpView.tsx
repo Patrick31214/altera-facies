@@ -9,7 +9,7 @@ import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
 import { PriorityPill, StatusPill, useWhen } from '../parts';
 import type { ClinicTicketPage, HelpArticleList, HelpTour } from '../types';
-import type { HelpParams } from './HelpScreen';
+import type { HelpParams } from './HelpScreen/shared';
 
 const TOUR_KEYS = ['support.tour.step0', 'support.tour.step1', 'support.tour.step2', 'support.tour.step3'] as const;
 

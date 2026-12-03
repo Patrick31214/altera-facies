@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { BuiltinStudio } from '@/features/face3d/pages/BuiltinStudio';
-import { Face3dState } from '@/features/face3d/pages/routes';
+import { Face3dState } from '@/features/face3d/pages/routes/Face3dState';
 import { attempt, face3dContext } from '@/features/face3d/pages/server';
 import { serverApi } from '@/lib/api/server';
 import { getT } from '@/lib/locale';

@@ -1,4 +1,6 @@
-import { LeadOverlayLoader, LeadsScreen, leadsParamsOf } from '@/features/growth/LeadsScreen';
+import { LeadOverlayLoader } from '@/features/growth/LeadsScreen/LeadOverlayLoader';
+import { LeadsScreen } from '@/features/growth/LeadsScreen/LeadsScreen';
+import { leadsParamsOf } from '@/features/growth/LeadsScreen/leadsParamsOf';
 
 /** A lead opened directly (shared link, notification): the pipeline with the lead's sheet over it. */
 export default async function FounderLeadPage({

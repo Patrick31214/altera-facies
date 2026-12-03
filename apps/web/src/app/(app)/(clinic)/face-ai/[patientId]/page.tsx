@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { FaceAiPage } from '@/features/face3d/pages/FaceAiPage';
-import { Face3dState, stateOf } from '@/features/face3d/pages/routes';
+import { Face3dState } from '@/features/face3d/pages/routes/Face3dState';
+import { stateOf } from '@/features/face3d/pages/routes/stateOf';
 import { face3dContext, isUuid, loadFaceAi } from '@/features/face3d/pages/server';
 import { getT } from '@/lib/locale';
 

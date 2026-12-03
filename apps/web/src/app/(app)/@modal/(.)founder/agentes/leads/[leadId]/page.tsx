@@ -1,4 +1,4 @@
-import { LeadOverlayLoader } from '@/features/growth/LeadsScreen';
+import { LeadOverlayLoader } from '@/features/growth/LeadsScreen/LeadOverlayLoader';
 
 export default async function InterceptedFounderLead({
   params,

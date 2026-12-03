@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { HelpScreen, helpParamsOf } from '@/features/support/help/HelpScreen';
+import { HelpScreen } from '@/features/support/help/HelpScreen/HelpScreen';
+import { helpParamsOf } from '@/features/support/help/HelpScreen/helpParamsOf';
 import { getT } from '@/lib/locale';
 
 export async function generateMetadata(): Promise<Metadata> {

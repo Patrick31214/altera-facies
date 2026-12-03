@@ -1,4 +1,4 @@
-import { PlansOverlayLoader } from '@/features/billing/BillingScreens';
+import { PlansOverlayLoader } from '@/features/billing/BillingScreens/PlansOverlayLoader';
 
 export default async function InterceptedPlans({ searchParams }: PageProps<'/assinatura/planos'>) {
   const ref = (await searchParams).ref;

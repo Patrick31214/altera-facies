@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Face3dScreen } from '@/features/founder/face3d/Face3dScreen';
+import { Face3dScreen } from '@/features/founder/face3d/Face3dScreen/Face3dScreen';
 import { getT } from '@/lib/locale';
 
 export async function generateMetadata(): Promise<Metadata> {
