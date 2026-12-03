@@ -424,7 +424,7 @@ export const archiveDictation = defineAction({
       .where(and(eq(voiceDictationSegments.dictationId, d.id), isNull(voiceDictationSegments.audioDeletedAt)));
     for (const { s, o } of kept) {
       if (s.status === 'queued' || s.status === 'transcribing') continue;
-      await ctx.tx.update(storedObjects).set({ deletedAt: ctx.services.now(), deletionReason: 'transient_audio_discarded' }).where(eq(storedObjects.id, o.id));
+      await ctx.tx.update(storedObjects).set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: 'transient_audio_discarded' }).where(eq(storedObjects.id, o.id));
       await ctx.tx.update(voiceDictationSegments).set({ audioSha256: o.sha256, audioByteSize: o.byteSize, audioContentType: o.contentType ?? o.declaredContentType, audioDeletedAt: ctx.services.now() }).where(eq(voiceDictationSegments.id, s.id));
       ctx.afterCommit(() => ctx.services.storage.deleteTransient(o.objectKey));
     }

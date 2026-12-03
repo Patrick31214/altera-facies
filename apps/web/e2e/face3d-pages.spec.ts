@@ -30,7 +30,7 @@ test('the patient search opens over the Studio with its own URL and closing retu
   await expect(page).toHaveURL(/buscar=1/);
   const sheet = page.getByRole('dialog', { name: 'Abrir o Estúdio de um paciente' });
   await expect(sheet).toBeVisible();
-  await expect(sheet.getByRole('searchbox').or(sheet.getByLabel('Buscar paciente'))).toBeVisible();
+  await expect(sheet.getByRole('searchbox')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(sheet).toHaveCount(0);
   await expect(page).not.toHaveURL(/buscar=1/);
@@ -49,7 +49,7 @@ test('Face AI starts with the patient search', async ({ page }) => {
   const response = await page.goto('/face-ai');
   expect(response?.status() ?? 200).toBeLessThan(500);
   await expect(page.getByRole('heading', { name: 'Face AI', level: 1 })).toBeVisible();
-  await expect(page.getByLabel('Buscar paciente').or(page.getByText(/Escolha uma unidade|Sem acesso/))).toBeVisible();
+  await expect(page.getByRole('searchbox', { name: 'Buscar paciente' }).or(page.getByText(/Escolha uma unidade|Sem acesso/))).toBeVisible();
 });
 
 test('the AR mirror without a patient renders without a face engine', async ({ page }) => {

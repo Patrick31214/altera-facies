@@ -564,12 +564,12 @@ export const founderSetCountryPlanPrices = defineAction({
     for (const p of input.prices) {
       const row = existing.find((e) => e.planId === p.planId);
       if (p.priceMonthlyCents === null || p.priceAnnualCents === null) {
-        if (row) await ctx.tx.update(planCountryPrices).set({ deletedAt: now, deletionReason: 'price removed' }).where(eq(planCountryPrices.id, row.id));
+        if (row) await ctx.tx.update(planCountryPrices).set({ deletedAt: now, deletedBy: ctx.actor?.userId ?? null, deletionReason: 'price removed' }).where(eq(planCountryPrices.id, row.id));
         continue;
       }
       if (row && row.currency === settings.currency && row.priceMonthlyCents === p.priceMonthlyCents && row.priceAnnualCents === p.priceAnnualCents) continue;
       // Prices are versioned by replacement: the old row is kept (soft-deleted) for the audit trail.
-      if (row) await ctx.tx.update(planCountryPrices).set({ deletedAt: now, deletionReason: 'price changed' }).where(eq(planCountryPrices.id, row.id));
+      if (row) await ctx.tx.update(planCountryPrices).set({ deletedAt: now, deletedBy: ctx.actor?.userId ?? null, deletionReason: 'price changed' }).where(eq(planCountryPrices.id, row.id));
       await ctx.tx.insert(planCountryPrices).values({ id: newId(), planId: p.planId, countryCode: code, currency: settings.currency, priceMonthlyCents: p.priceMonthlyCents, priceAnnualCents: p.priceAnnualCents });
     }
     await ctx.audit({ action: 'platform.country.set_plan_prices', targetType: 'country', targetId: code, before, after: input.prices.map((p) => ({ ...p, currency: settings.currency })) });

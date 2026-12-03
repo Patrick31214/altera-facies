@@ -565,7 +565,7 @@ export const archivePatient = defineAction({
   output: okOutput,
   handler: async (ctx, input) => {
     const p = await loadPatient(ctx, input.patientId, { lock: true });
-    await ctx.tx.update(patients).set({ deletedAt: ctx.services.now(), deletionReason: input.reason }).where(eq(patients.id, p.id));
+    await ctx.tx.update(patients).set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason }).where(eq(patients.id, p.id));
     await ctx.audit({ action: 'patients.archive', targetType: 'patient', targetId: p.id, reason: input.reason });
     return OK;
   },
@@ -587,7 +587,8 @@ export const restorePatient = defineAction({
   handler: async (ctx, input) => {
     const p = await loadPatient(ctx, input.patientId, { includeArchived: true, lock: true });
     if (!p.deletedAt) throw new AppError('invalid_state', { details: { reason: 'not_archived' } });
-    await ctx.tx.update(patients).set({ deletedAt: null }).where(eq(patients.id, p.id));
+    await ctx.tx.update(patients).set({ deletedAt: null, deletedBy: null, deletionReason: null }).where(eq(patients.id, p.id));
+    await ctx.audit({ action: 'patients.restore', targetType: 'patient', targetId: p.id, before: { deletionReason: p.deletionReason } });
     return OK;
   },
 });
@@ -628,7 +629,7 @@ export const removeContact = defineAction({
     const p = await loadPatient(ctx, input.patientId);
     const r = await ctx.tx
       .update(patientContacts)
-      .set({ deletedAt: ctx.services.now(), deletionReason: input.reason, isPrimary: false })
+      .set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason, isPrimary: false })
       .where(and(eq(patientContacts.id, input.contactId), eq(patientContacts.patientId, p.id), isNull(patientContacts.deletedAt)))
       .returning({ id: patientContacts.id });
     if (!r.length) throw new AppError('not_found', { details: { resource: 'contact' } });
@@ -672,7 +673,7 @@ export const removeDocument = defineAction({
     const p = await loadPatient(ctx, input.patientId);
     const r = await ctx.tx
       .update(patientDocuments)
-      .set({ deletedAt: ctx.services.now(), deletionReason: input.reason })
+      .set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason })
       .where(and(eq(patientDocuments.id, input.documentId), eq(patientDocuments.patientId, p.id), isNull(patientDocuments.deletedAt)))
       .returning({ id: patientDocuments.id });
     if (!r.length) throw new AppError('not_found', { details: { resource: 'document' } });

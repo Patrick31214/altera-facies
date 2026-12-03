@@ -919,7 +919,7 @@ export const archiveTemplate = defineAction({
     const { t } = await loadTemplate(ctx, input.templateId);
     const [row] = await ctx.tx
       .update(whatsappTemplates)
-      .set({ deletedAt: ctx.services.now(), deletionReason: input.reason })
+      .set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason })
       .where(eq(whatsappTemplates.id, t.id))
       .returning();
     return tplOut(row!);

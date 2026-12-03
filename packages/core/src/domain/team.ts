@@ -362,7 +362,7 @@ export const updateMember = defineAction({
       const wanted = new Set(input.clinicIds);
       for (const c of currentClinics) {
         if (!wanted.has(c.clinicId)) {
-          await ctx.tx.update(membershipClinics).set({ deletedAt: ctx.services.now(), deletionReason: 'unit removed from member' }).where(eq(membershipClinics.id, c.id));
+          await ctx.tx.update(membershipClinics).set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: 'unit removed from member' }).where(eq(membershipClinics.id, c.id));
         }
       }
       const have = new Set(currentClinics.map((c) => c.clinicId));
@@ -935,7 +935,7 @@ export const deleteRole = defineAction({
   output: okOutput,
   handler: async (ctx, input) => {
     const role = await roleInSpace(ctx, input.roleId);
-    await ctx.tx.update(roles).set({ deletedAt: ctx.services.now(), deletionReason: input.reason }).where(eq(roles.id, role.id));
+    await ctx.tx.update(roles).set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason }).where(eq(roles.id, role.id));
     await ctx.audit({ action: 'team.role.delete', targetType: 'role', targetId: role.id, reason: input.reason });
     return OK;
   },
@@ -1043,7 +1043,7 @@ export const revokeGrant = defineAction({
     assertNotSelf(ctx, g.userId);
     // To take a permission away you must be able to grant it (law 6, symmetric).
     assertCanGrant(ctx.perms!, { ...specOfRow(g), expiresAt: g.expiresAt });
-    await ctx.tx.update(grants).set({ deletedAt: ctx.services.now(), deletionReason: input.reason }).where(eq(grants.id, g.id));
+    await ctx.tx.update(grants).set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason }).where(eq(grants.id, g.id));
     await ctx.audit({ action: 'team.grant.revoke', targetType: 'grant', targetId: g.id, reason: input.reason, before: { userId: g.userId, ...specOfRow(g) } });
     ctx.services.permissions.invalidate(g.userId);
     return OK;

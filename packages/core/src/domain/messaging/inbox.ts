@@ -1259,7 +1259,7 @@ export const archiveQuickReply = defineAction({
     const [row] = await ctx.tx
       .update(quickReplies)
       .set(
-        input.archived ? { deletedAt: ctx.services.now(), deletionReason: 'archived' } : { deletedAt: null },
+        input.archived ? { deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: 'archived' } : { deletedAt: null },
       )
       .where(eq(quickReplies.id, q.id))
       .returning();

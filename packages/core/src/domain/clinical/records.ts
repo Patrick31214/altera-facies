@@ -431,7 +431,7 @@ export const updateRecord = defineAction({
       const old = await ctx.tx.select().from(recordApplications).where(and(eq(recordApplications.recordId, r.id), isNull(recordApplications.deletedAt)));
       for (const a of old) {
         if (a.stockMovementId) await reverseMovement(ctx, a.stockMovementId, 'record_edited');
-        await ctx.tx.update(recordApplications).set({ deletedAt: ctx.services.now(), deletionReason: 'replaced_in_draft' }).where(eq(recordApplications.id, a.id));
+        await ctx.tx.update(recordApplications).set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: 'replaced_in_draft' }).where(eq(recordApplications.id, a.id));
       }
       await writeApplications(ctx, r, resolved);
     }

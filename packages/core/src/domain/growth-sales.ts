@@ -585,7 +585,7 @@ export const deleteLead = defineAction({
   output: okOutput,
   handler: async (ctx, input) => {
     const l = await leadFor(ctx, input.leadId, { lock: true });
-    await ctx.tx.update(leads).set({ deletedAt: ctx.services.now(), deletionReason: input.reason }).where(eq(leads.id, l.id));
+    await ctx.tx.update(leads).set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason }).where(eq(leads.id, l.id));
     await closeQueueItems(ctx.tx, l.id, requireActor(ctx).userId, ctx.services.now());
     await ctx.audit({ action: 'sales.lead.delete', targetType: 'lead', targetId: l.id, reason: input.reason });
     return OK;
@@ -941,7 +941,7 @@ export const setTarget = defineAction({
     const now = ctx.services.now();
     await ctx.tx
       .update(salesTargets)
-      .set({ deletedAt: now, deletionReason: 'replaced' })
+      .set({ deletedAt: now, deletedBy: ctx.actor?.userId ?? null, deletionReason: 'replaced' })
       .where(and(eq(salesTargets.agentId, a.id), eq(salesTargets.periodStart, input.periodStart), eq(salesTargets.metric, input.metric), isNull(salesTargets.deletedAt)));
     await ctx.tx.insert(salesTargets).values({ id: newId(), agentId: a.id, periodStart: input.periodStart, periodEnd: input.periodEnd, metric: input.metric, target: input.target, currency: input.currency?.toUpperCase() ?? null });
     return OK;
@@ -1220,7 +1220,7 @@ export const queueSettingsAction = defineAction({
     const now = ctx.services.now();
     for (const q of input.queues) {
       if (q.warnMinutes >= q.slaMinutes) throw new AppError('validation_failed', { details: { fields: { warnMinutes: 'validation.range' } } });
-      await ctx.tx.update(workQueueSettings).set({ deletedAt: now, deletionReason: 'replaced' }).where(and(eq(workQueueSettings.queue, q.queue), isNull(workQueueSettings.deletedAt)));
+      await ctx.tx.update(workQueueSettings).set({ deletedAt: now, deletedBy: ctx.actor?.userId ?? null, deletionReason: 'replaced' }).where(and(eq(workQueueSettings.queue, q.queue), isNull(workQueueSettings.deletedAt)));
       await ctx.tx.insert(workQueueSettings).values({ id: newId(), ...q });
     }
     const rows = await ctx.tx.select().from(workQueueSettings).where(isNull(workQueueSettings.deletedAt));
@@ -1327,7 +1327,7 @@ export const revokeTemporaryAccess = defineAction({
     if (inv?.acceptedUserId) {
       await ctx.tx
         .update(grants)
-        .set({ deletedAt: now, deletionReason: `temporary access revoked: ${input.reason}` })
+        .set({ deletedAt: now, deletedBy: ctx.actor?.userId ?? null, deletionReason: `temporary access revoked: ${input.reason}` })
         .where(and(eq(grants.userId, inv.acceptedUserId), eq(grants.note, `invitation:${inv.id}`), isNull(grants.deletedAt)));
       ctx.services.permissions.invalidate(inv.acceptedUserId);
     }

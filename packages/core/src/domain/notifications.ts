@@ -304,7 +304,7 @@ export const subscribeDevice = defineAction({
       .from(pushSubscriptions)
       .where(and(isNull(pushSubscriptions.deletedAt), sql`((${pushSubscriptions.userId} = ${actor.userId} and ${pushSubscriptions.deviceUuid} = ${deviceUuid} and ${pushSubscriptions.app} = ${input.app}) or ${pushSubscriptions.endpointHash} = ${endpointHash})`));
     for (const p of previous) {
-      await ctx.tx.update(pushSubscriptions).set({ status: 'removed', deletedAt: ctx.services.now(), deletionReason: 'replaced' }).where(eq(pushSubscriptions.id, p.id));
+      await ctx.tx.update(pushSubscriptions).set({ status: 'removed', deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: 'replaced' }).where(eq(pushSubscriptions.id, p.id));
     }
     const id = newId();
     const [row] = await ctx.tx
@@ -363,7 +363,7 @@ export const removeDevice = defineAction({
     const actor = requireActor(ctx);
     const r = await ctx.tx
       .update(pushSubscriptions)
-      .set({ status: 'removed', deletedAt: ctx.services.now(), deletionReason: 'removed_by_owner' })
+      .set({ status: 'removed', deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: 'removed_by_owner' })
       .where(and(eq(pushSubscriptions.id, input.subscriptionId), eq(pushSubscriptions.userId, actor.userId), isNull(pushSubscriptions.deletedAt)))
       .returning({ id: pushSubscriptions.id });
     if (r.length === 0) throw new AppError('not_found', { details: { resource: 'device' } });

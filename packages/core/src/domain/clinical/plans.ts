@@ -285,7 +285,7 @@ export const updatePlan = defineAction({
     if (p.status !== 'draft') throw new AppError('invalid_state', { details: { status: p.status } });
     const total = input.items.reduce((n, i) => n + i.priceCents, 0);
     if (input.discountCents > total) throw new AppError('validation_failed', { details: { fields: { discountCents: 'exceeds_total' } } });
-    await ctx.tx.update(beautyPlanItems).set({ deletedAt: ctx.services.now(), deletionReason: 'replaced_in_draft' }).where(and(eq(beautyPlanItems.planId, p.id), isNull(beautyPlanItems.deletedAt)));
+    await ctx.tx.update(beautyPlanItems).set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: 'replaced_in_draft' }).where(and(eq(beautyPlanItems.planId, p.id), isNull(beautyPlanItems.deletedAt)));
     await writeItems(ctx, p, input.items);
     const content: PlanContent = { intro: input.intro ?? null, goals: input.goals.map((g) => ({ title: g.title, description: g.description ?? null })), considerations: input.considerations ?? null, closingNote: input.closingNote ?? null };
     const [row] = await ctx.tx

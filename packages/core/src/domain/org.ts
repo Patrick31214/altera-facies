@@ -320,7 +320,7 @@ export const deleteClinic = defineAction({
   handler: async (ctx, input) => {
     const r = await ctx.tx
       .update(clinics)
-      .set({ deletedAt: ctx.services.now(), deletionReason: input.reason })
+      .set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason })
       .where(and(eq(clinics.id, input.clinicId), eq(clinics.organizationId, ctx.tenant.orgId as string), isNull(clinics.deletedAt)))
       .returning({ id: clinics.id });
     if (!r.length) throw new AppError('not_found');

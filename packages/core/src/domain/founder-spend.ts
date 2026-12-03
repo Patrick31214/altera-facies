@@ -344,7 +344,7 @@ export const deleteSpendLimit = defineAction({
   input: z.object({ limitId: zId(), reason: zReason() }),
   output: okOutput,
   handler: async (ctx, input) => {
-    const r = await ctx.tx.update(spendLimits).set({ deletedAt: ctx.services.now(), deletionReason: input.reason }).where(and(eq(spendLimits.id, input.limitId), isNull(spendLimits.deletedAt))).returning();
+    const r = await ctx.tx.update(spendLimits).set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason }).where(and(eq(spendLimits.id, input.limitId), isNull(spendLimits.deletedAt))).returning();
     if (!r.length) throw new AppError('not_found');
     await ctx.audit({ action: 'platform.spend_limit.delete', organizationId: r[0]!.organizationId, targetType: 'spend_limit', targetId: input.limitId, reason: input.reason, before: r[0] });
     return OK;

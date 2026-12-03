@@ -186,7 +186,7 @@ export const archivePhoto = defineAction({
   handler: async (ctx, input) => {
     const r = await ctx.tx
       .update(patientPhotos)
-      .set({ deletedAt: ctx.services.now(), deletionReason: input.reason })
+      .set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason })
       .where(and(eq(patientPhotos.id, input.photoId), eq(patientPhotos.patientId, input.patientId), eq(patientPhotos.organizationId, orgOf(ctx)), isNull(patientPhotos.deletedAt)))
       .returning({ id: patientPhotos.id });
     if (!r.length) throw new AppError('not_found', { details: { resource: 'photo' } });

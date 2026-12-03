@@ -680,7 +680,7 @@ export const platformRemoveAgent = defineAction({
   handler: async (ctx, input) => {
     const [a] = await ctx.tx.select().from(supportAgents).where(and(eq(supportAgents.userId, input.userId), isNull(supportAgents.deletedAt))).for('update');
     if (!a) throw new AppError('not_found', { details: { resource: 'support_agent' } });
-    await ctx.tx.update(supportAgents).set({ deletedAt: ctx.services.now(), deletionReason: input.reason }).where(eq(supportAgents.id, a.id));
+    await ctx.tx.update(supportAgents).set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason }).where(eq(supportAgents.id, a.id));
     const open = await ctx.tx.select().from(supportTickets).where(and(eq(supportTickets.assigneeUserId, input.userId), inArray(supportTickets.status, ['open', 'pending_customer', 'pending_internal']), isNull(supportTickets.deletedAt))).for('update');
     for (const t of open) {
       await ctx.tx.update(supportTickets).set({ assigneeUserId: null }).where(eq(supportTickets.id, t.id));
@@ -764,7 +764,7 @@ export const deleteMacro = defineAction({
   handler: async (ctx, input) => {
     const [row] = await ctx.tx
       .update(supportMacros)
-      .set(input.restore ? { deletedAt: null } : { deletedAt: ctx.services.now(), deletionReason: input.reason ?? 'deleted' })
+      .set(input.restore ? { deletedAt: null } : { deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason ?? 'deleted' })
       .where(and(eq(supportMacros.id, input.macroId), input.restore ? isNotNull(supportMacros.deletedAt) : isNull(supportMacros.deletedAt)))
       .returning();
     if (!row) throw new AppError('not_found', { details: { resource: 'macro' } });

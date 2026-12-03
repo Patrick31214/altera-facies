@@ -104,7 +104,7 @@ test('deleting a plan moves it to the trash (with a reason) and restoring brings
   await expect(confirm.getByRole('button', { name: 'Excluir' })).toBeDisabled();
   await field(confirm, 'Motivo').fill('Plano de teste automatizado');
   await confirm.getByRole('button', { name: 'Excluir' }).click();
-  await expect(page.getByText('Plano movido para a lixeira')).toBeVisible();
+  await expect(page.getByText('Plano movido para a lixeira', { exact: true })).toBeVisible();
   await expect(page.locator(`[data-plan-card="${name}"]`)).toHaveCount(0);
 
   await page.getByRole('tab', { name: /Lixeira/ }).click();

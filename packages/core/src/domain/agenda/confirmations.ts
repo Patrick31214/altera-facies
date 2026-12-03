@@ -115,7 +115,7 @@ export const removeReminderRule = defineAction({
   handler: async (ctx, input) => {
     const before = await loadRule(ctx, input.ruleId);
     if (before.deletedAt) throw new AppError('invalid_state', { details: { reason: 'removed' } });
-    const [r] = await ctx.tx.update(agendaReminderRules).set({ deletedAt: ctx.services.now(), deletionReason: input.reason, active: false }).where(eq(agendaReminderRules.id, input.ruleId)).returning();
+    const [r] = await ctx.tx.update(agendaReminderRules).set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason, active: false }).where(eq(agendaReminderRules.id, input.ruleId)).returning();
     await ctx.audit({ action: 'agenda.reminder_rules.remove', targetType: 'reminder_rule', targetId: input.ruleId, clinicId: r!.clinicId, reason: input.reason });
     return ruleOut(r!);
   },

@@ -475,7 +475,7 @@ export const startPlan = defineAction({
     if (existing)
       await ctx.tx
         .update(carePlans)
-        .set({ deletedAt: ctx.services.now(), deletionReason: 'restarted' })
+        .set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: 'restarted' })
         .where(eq(carePlans.id, existing.id));
     const plan = await createPlanForRecord(ctx, r, protocol);
     if (!plan) throw new AppError('invalid_state');

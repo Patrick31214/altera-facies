@@ -269,7 +269,7 @@ export const deletePromoCode = defineAction({
   handler: async (ctx, input) => {
     const before = await onePromo(ctx.tx, input.promoCodeId);
     if (before.deleted) throw new AppError('conflict', { details: { reason: 'already_deleted' } });
-    await ctx.tx.update(promoCodes).set({ deletedAt: ctx.services.now(), deletionReason: input.reason }).where(eq(promoCodes.id, input.promoCodeId));
+    await ctx.tx.update(promoCodes).set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason }).where(eq(promoCodes.id, input.promoCodeId));
     const after = await onePromo(ctx.tx, input.promoCodeId);
     await ctx.audit({ action: 'platform.promo_code.delete', targetType: 'promo_code', targetId: input.promoCodeId, reason: input.reason, before, after });
     return after;

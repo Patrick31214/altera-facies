@@ -179,7 +179,7 @@ export const archiveRoom = defineAction({
   handler: async (ctx, input) => {
     const before = await loadRoom(ctx, input.roomId);
     if (before.deletedAt) throw new AppError('invalid_state', { details: { reason: 'archived' } });
-    const [r] = await ctx.tx.update(agendaRooms).set({ deletedAt: ctx.services.now(), deletionReason: input.reason }).where(eq(agendaRooms.id, input.roomId)).returning();
+    const [r] = await ctx.tx.update(agendaRooms).set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason }).where(eq(agendaRooms.id, input.roomId)).returning();
     await ctx.audit({ action: 'agenda.rooms.archive', targetType: 'room', targetId: input.roomId, clinicId: r!.clinicId, reason: input.reason });
     return roomOut(r!);
   },
@@ -266,7 +266,7 @@ export const archiveProfessional = defineAction({
   handler: async (ctx, input) => {
     const before = await loadProfile(ctx, input.profileId);
     if (before.clinicId !== clinicOf(ctx) || before.deletedAt) throw new AppError('invalid_state', { details: { reason: 'archived' } });
-    const [p] = await ctx.tx.update(agendaProfessionals).set({ deletedAt: ctx.services.now(), deletionReason: input.reason }).where(eq(agendaProfessionals.id, input.profileId)).returning();
+    const [p] = await ctx.tx.update(agendaProfessionals).set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason }).where(eq(agendaProfessionals.id, input.profileId)).returning();
     await ctx.audit({ action: 'agenda.professionals.archive', targetType: 'agenda_professional', targetId: input.profileId, clinicId: before.clinicId, reason: input.reason });
     return (await professionalViews(ctx, [p!]))[0]!;
   },
@@ -314,7 +314,7 @@ export const setWorkingHours = defineAction({
     for (const roomId of new Set(sorted.map((s) => s.roomId).filter((x): x is string => !!x))) await activeRoom(ctx, p.clinicId, roomId);
     const before = await professionalViews(ctx, [p]);
     // Replaced intervals are archived (history), never deleted.
-    await ctx.tx.update(agendaWorkingHours).set({ deletedAt: ctx.services.now(), deletionReason: 'replaced' }).where(and(eq(agendaWorkingHours.professionalId, p.id), isNull(agendaWorkingHours.deletedAt)));
+    await ctx.tx.update(agendaWorkingHours).set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: 'replaced' }).where(and(eq(agendaWorkingHours.professionalId, p.id), isNull(agendaWorkingHours.deletedAt)));
     if (sorted.length) {
       await ctx.tx.insert(agendaWorkingHours).values(sorted.map((s) => ({ id: newId(), organizationId: p.organizationId, clinicId: p.clinicId, professionalId: p.id, weekday: s.weekday, startTime: s.start, endTime: s.end, roomId: s.roomId })));
     }
@@ -426,7 +426,7 @@ export const removeException = defineAction({
   handler: async (ctx, input) => {
     const { e, userId } = await loadException(ctx, input.exceptionId);
     if (e.deletedAt) throw new AppError('invalid_state', { details: { reason: 'removed' } });
-    const [after] = await ctx.tx.update(agendaAvailabilityExceptions).set({ deletedAt: ctx.services.now(), deletionReason: input.reason }).where(eq(agendaAvailabilityExceptions.id, e.id)).returning();
+    const [after] = await ctx.tx.update(agendaAvailabilityExceptions).set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason }).where(eq(agendaAvailabilityExceptions.id, e.id)).returning();
     await ctx.audit({ action: 'agenda.exceptions.remove', targetType: 'agenda_exception', targetId: e.id, clinicId: e.clinicId, reason: input.reason });
     return exceptionOut(after!, userId);
   },

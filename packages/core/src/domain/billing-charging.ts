@@ -876,7 +876,7 @@ export const founderRemoveDunning = defineAction({
   handler: async (ctx, input) => {
     const r = await ctx.tx
       .update(dunningPolicies)
-      .set({ deletedAt: ctx.services.now(), deletionReason: 'back to the default rules' })
+      .set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: 'back to the default rules' })
       .where(and(eq(dunningPolicies.countryCode, input.countryCode), isNull(dunningPolicies.deletedAt)))
       .returning({ id: dunningPolicies.id });
     if (!r.length) throw new AppError('not_found');

@@ -257,7 +257,7 @@ export const kbDelete = defineAction({
   output: okOutput,
   handler: async (ctx, input) => {
     const a = await articleFor(ctx, input.articleId);
-    await ctx.tx.update(helpArticles).set({ deletedAt: ctx.services.now(), deletionReason: input.reason }).where(eq(helpArticles.id, a.id));
+    await ctx.tx.update(helpArticles).set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason }).where(eq(helpArticles.id, a.id));
     await ctx.audit({ action: 'platform.kb.delete', targetType: 'help_article', targetId: a.id, reason: input.reason });
     return OK;
   },

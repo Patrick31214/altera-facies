@@ -320,7 +320,7 @@ export const archiveLocation = defineAction({
     if (inUse.rows.length) throw new AppError('invalid_state', { details: { reason: 'location_has_stock' } });
     const r = await ctx.tx
       .update(stockLocations)
-      .set({ deletedAt: ctx.services.now(), deletionReason: input.reason, active: false })
+      .set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason, active: false })
       .where(and(eq(stockLocations.id, input.locationId), eq(stockLocations.clinicId, clinicOf(ctx)), isNull(stockLocations.deletedAt)))
       .returning({ id: stockLocations.id });
     if (!r.length) throw new AppError('not_found', { details: { resource: 'location' } });

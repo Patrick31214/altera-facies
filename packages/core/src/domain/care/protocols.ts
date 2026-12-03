@@ -313,7 +313,7 @@ export const archiveProtocol = defineAction({
       .update(careProtocols)
       .set(
         input.archived
-          ? { deletedAt: ctx.services.now(), deletionReason: input.reason ?? null }
+          ? { deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason ?? null }
           : { deletedAt: null },
       )
       .where(eq(careProtocols.id, p.id))

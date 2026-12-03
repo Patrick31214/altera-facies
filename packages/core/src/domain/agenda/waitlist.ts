@@ -251,7 +251,7 @@ export const removeFromWaitlist = defineAction({
   handler: async (ctx, input) => {
     const e = await loadEntry(ctx, input.entryId);
     if (e.deletedAt) throw new AppError('invalid_state', { details: { status: 'removed' } });
-    const [after] = await ctx.tx.update(agendaWaitlistEntries).set({ deletedAt: ctx.services.now(), deletionReason: input.reason }).where(eq(agendaWaitlistEntries.id, e.id)).returning();
+    const [after] = await ctx.tx.update(agendaWaitlistEntries).set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason }).where(eq(agendaWaitlistEntries.id, e.id)).returning();
     await ctx.audit({ action: 'agenda.waitlist.remove', targetType: 'waitlist_entry', targetId: e.id, clinicId: e.clinicId, reason: input.reason });
     return (await entryViews(ctx, [after!]))[0]!;
   },

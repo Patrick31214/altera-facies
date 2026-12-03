@@ -360,7 +360,7 @@ export const deletePlan = lifecycle(
   async (ctx, plan, reason) => {
     if (plan.deleted) throw new AppError('conflict', { details: { reason: 'already_deleted' } });
     if (plan.liveSubscriptions > 0) throw new AppError('conflict', { details: { reason: 'has_live_subscriptions', count: plan.liveSubscriptions } });
-    await ctx.tx.update(plans).set({ deletedAt: ctx.services.now(), deletionReason: reason ?? null }).where(eq(plans.id, plan.id));
+    await ctx.tx.update(plans).set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: reason ?? null }).where(eq(plans.id, plan.id));
   },
   true,
 );
