@@ -479,7 +479,7 @@ describe('the portal', () => {
 describe('expiry (moves the clock: last)', () => {
   it('plans not accepted in time expire and their link closes', async () => {
     // Sending needs steps and a validity in the future.
-    const q = await draft('Antigo', { validUntil: day(-1) });
+    const q = await draft('Antigo', { validUntil: day(-2) });
     await expectCode(as(pro, 'beauty_plans.send', { planId: q.id, channel: 'email' }), 'validation_failed');
     const empty = await draft('Vazio', { items: [] });
     await expectCode(as(pro, 'beauty_plans.send', { planId: empty.id, channel: 'email' }), 'validation_failed');
