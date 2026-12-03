@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { ReviewRoute, VoicePage } from '@/features/voice/routes';
+import { ReviewRoute } from '@/features/voice/routes/ReviewRoute';
+import { VoicePage } from '@/features/voice/routes/VoicePage';
 import { getT } from '@/lib/locale';
 
 export async function generateMetadata(): Promise<Metadata> {

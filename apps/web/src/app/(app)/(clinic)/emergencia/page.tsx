@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getT } from '@/lib/locale';
-import { EmergencyPage } from '@/features/emergency/routes';
+import { EmergencyPage } from '@/features/emergency/routes/EmergencyPage';
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())('emergency.title') };

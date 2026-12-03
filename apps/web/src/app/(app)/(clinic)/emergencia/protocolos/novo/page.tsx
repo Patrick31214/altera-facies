@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getT } from '@/lib/locale';
-import { ManagePage, ProtocolRoute } from '@/features/emergency/routes';
+import { ManagePage } from '@/features/emergency/routes/ManagePage';
+import { ProtocolRoute } from '@/features/emergency/routes/ProtocolRoute';
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())('emergency.manage.newProtocol') };

@@ -26,7 +26,7 @@ No machine-learning models or datasets are used by this build.
 | Licence | Packages | Note |
 |---|---:|---|
 | Apache-2.0 | 125 | permissive |
-| MIT | 270 | permissive |
+| MIT | 260 | permissive |
 | OFL-1.1 | 2 | permissive |
 | LGPL-3.0-or-later | 2 | libvips, dynamically linked through sharp (Next.js image optimization); allowed for commercial use under the LGPL. |
 | ISC | 26 | permissive |
@@ -195,7 +195,6 @@ No machine-learning models or datasets are used by this build.
 | @peculiar/asn1-x509-post-quantum | 2.11.1 | MIT |
 | @peculiar/utils | 2.0.3 | MIT |
 | @peculiar/x509 | 2.2.0 | MIT |
-| @phosphor-icons/react | 2.1.10 | MIT |
 | @pinojs/redact | 0.4.0 | MIT |
 | @pkgjs/parseargs | 0.11.0 | MIT |
 | @playwright/test | 1.63.0 | Apache-2.0 |
@@ -211,9 +210,6 @@ No machine-learning models or datasets are used by this build.
 | @radix-ui/number | 1.1.3 | MIT |
 | @radix-ui/primitive | 1.2.0 | MIT |
 | @radix-ui/react-arrow | 1.1.17 | MIT |
-| @radix-ui/react-avatar | 1.3.1 | MIT |
-| @radix-ui/react-checkbox | 1.4.1 | MIT |
-| @radix-ui/react-collapsible | 1.2.1 | MIT |
 | @radix-ui/react-collection | 1.2.0 | MIT |
 | @radix-ui/react-compose-refs | 1.1.5 | MIT |
 | @radix-ui/react-context | 1.3.0 | MIT |
@@ -230,17 +226,11 @@ No machine-learning models or datasets are used by this build.
 | @radix-ui/react-portal | 1.2.0 | MIT |
 | @radix-ui/react-presence | 1.1.11 | MIT |
 | @radix-ui/react-primitive | 2.2.0 | MIT |
-| @radix-ui/react-progress | 1.2.1 | MIT |
-| @radix-ui/react-radio-group | 1.5.1 | MIT |
 | @radix-ui/react-roving-focus | 1.2.1 | MIT |
 | @radix-ui/react-select | 2.4.1 | MIT |
 | @radix-ui/react-slider | 1.6.1 | MIT |
 | @radix-ui/react-slot | 1.5.0 | MIT |
-| @radix-ui/react-switch | 1.4.1 | MIT |
-| @radix-ui/react-tabs | 1.2.1 | MIT |
 | @radix-ui/react-toast | 1.3.1 | MIT |
-| @radix-ui/react-toggle | 1.2.1 | MIT |
-| @radix-ui/react-toggle-group | 1.2.1 | MIT |
 | @radix-ui/react-tooltip | 1.4.1 | MIT |
 | @radix-ui/react-use-callback-ref | 1.1.5 | MIT |
 | @radix-ui/react-use-controllable-state | 1.3.0 | MIT |

@@ -4,13 +4,8 @@ import { ClinicTopActions } from '@/components/shell/ClinicShell';
 import { load, requireSession, serverApi, tenantSelection } from '@/lib/api/server';
 import { getT } from '@/lib/locale';
 import { canHere } from '@/lib/permissions';
-import { ReviewSheet } from './ReviewSheet';
-import { VoiceClinic, type VoiceSubject } from './VoiceClinic';
-
-/** Server entry points of Voice Clinic (screen 8) and its review overlay. */
-type SearchParams = Record<string, string | string[] | undefined>;
-const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? '';
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { VoiceClinic, type VoiceSubject } from '../VoiceClinic';
+import { type SearchParams, first, UUID } from './shared';
 
 /** Opened from a session (`?sessao=`) the dictation is for that session and its patient. */
 export async function VoicePage({ searchParams }: { searchParams: SearchParams }) {
@@ -43,11 +38,4 @@ export async function VoicePage({ searchParams }: { searchParams: SearchParams }
       )}
     </div>
   );
-}
-
-export function ReviewRoute({ mode, dictationId, searchParams }: { mode: 'intercepted' | 'page'; dictationId: string; searchParams: SearchParams }) {
-  if (!UUID.test(dictationId)) return null;
-  const sessionId = first(searchParams.sessao);
-  const parent = `/voz?ditado=${dictationId}${UUID.test(sessionId) ? `&sessao=${sessionId}` : ''}`;
-  return <ReviewSheet mode={mode} dictationId={dictationId} parentHref={parent} />;
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { AgendaPage } from '@/features/agenda/AgendaPage';
-import { SettingsOverlayRoute } from '@/features/agenda/routes';
+import { SettingsOverlayRoute } from '@/features/agenda/routes/SettingsOverlayRoute';
 import { getT } from '@/lib/locale';
 
 export async function generateMetadata(): Promise<Metadata> {

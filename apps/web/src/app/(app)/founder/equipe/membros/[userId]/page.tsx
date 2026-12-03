@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { TeamPage } from '@/features/team/TeamPage';
-import { MemberOverlayRoute } from '@/features/team/routes';
+import { MemberOverlayRoute } from '@/features/team/routes/MemberOverlayRoute';
 import { getT } from '@/lib/locale';
 
 export async function generateMetadata(): Promise<Metadata> {

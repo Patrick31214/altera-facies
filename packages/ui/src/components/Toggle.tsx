@@ -1,7 +1,7 @@
 'use client';
 
-import * as SwitchPrimitive from '@radix-ui/react-switch';
 import { useId, type ReactNode } from 'react';
+import { useControllable } from '../lib/controllable';
 import { cx } from '../lib/cx';
 import { useField } from './field-context';
 
@@ -23,19 +23,50 @@ export interface ToggleProps {
 }
 
 /** On/off switch (role="switch"; Space/Enter toggles). */
-export function Toggle({ size = 'md', className, onCheckedChange, ...rest }: ToggleProps) {
+export function Toggle({
+  size = 'md',
+  className,
+  checked,
+  defaultChecked,
+  onCheckedChange,
+  disabled,
+  required,
+  name,
+  value,
+  id,
+  ...aria
+}: ToggleProps) {
   const field = useField();
+  const [on, setOn] = useControllable(checked, defaultChecked ?? false);
+  const isDisabled = disabled ?? field?.disabled;
+  const state = on ? 'checked' : 'unchecked';
   return (
-    <SwitchPrimitive.Root
-      {...rest}
-      id={rest.id ?? field?.id}
-      disabled={rest.disabled ?? field?.disabled}
-      aria-describedby={cx(rest['aria-describedby'], field?.describedBy) || undefined}
-      onCheckedChange={onCheckedChange}
-      className={cx('af-switch', `af-switch--${size}`, className)}
-    >
-      <SwitchPrimitive.Thumb className="af-switch__thumb" />
-    </SwitchPrimitive.Root>
+    <>
+      <button
+        type="button"
+        role="switch"
+        id={id ?? field?.id}
+        aria-checked={on}
+        aria-required={(required ?? field?.required) || undefined}
+        aria-label={aria['aria-label']}
+        aria-labelledby={aria['aria-labelledby']}
+        aria-describedby={cx(aria['aria-describedby'], field?.describedBy) || undefined}
+        data-state={state}
+        data-disabled={isDisabled ? '' : undefined}
+        disabled={isDisabled}
+        value={value ?? 'on'}
+        className={cx('af-switch', `af-switch--${size}`, className)}
+        onClick={() => {
+          setOn(!on);
+          onCheckedChange?.(!on);
+        }}
+      >
+        <span className="af-switch__thumb" data-state={state} />
+      </button>
+      {name && (
+        <input type="checkbox" hidden aria-hidden="true" tabIndex={-1} name={name} value={value ?? 'on'} checked={on} disabled={isDisabled} readOnly />
+      )}
+    </>
   );
 }
 

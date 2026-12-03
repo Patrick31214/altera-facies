@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { AccountPage } from '@/features/account/AccountPage';
-import { PasskeyAddOverlayRoute } from '@/features/account/routes';
+import { PasskeyAddOverlayRoute } from '@/features/account/routes/PasskeyAddOverlayRoute';
 import { getT } from '@/lib/locale';
 
 export async function generateMetadata(): Promise<Metadata> {

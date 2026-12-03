@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getT } from '@/lib/locale';
-import { ContactRoute, ManagePage } from '@/features/emergency/routes';
+import { ContactRoute } from '@/features/emergency/routes/ContactRoute';
+import { ManagePage } from '@/features/emergency/routes/ManagePage';
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getT())('emergency.manage.contacts') };

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { AccountPage } from '@/features/account/AccountPage';
-import { ProfileOverlayRoute } from '@/features/account/routes';
+import { ProfileOverlayRoute } from '@/features/account/routes/ProfileOverlayRoute';
 import { getT } from '@/lib/locale';
 
 export async function generateMetadata(): Promise<Metadata> {
