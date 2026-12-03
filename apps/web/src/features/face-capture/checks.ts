@@ -1,7 +1,7 @@
-import { type FramingResult } from '../camera/geometry';
-import { type LightVerdict } from '../camera/imageMetrics';
-import { type HeadPose } from '../camera/pose';
-import { type ViewSpec } from './views';
+import type { FramingResult } from '../camera/geometry';
+import type { LightVerdict } from '../camera/imageMetrics';
+import type { HeadPose } from '../camera/pose';
+import type { ViewSpec } from './views';
 
 /** Live guidance limits for standardized and reconstruction photos. */
 export const LIMITS = {

@@ -2,7 +2,7 @@
 
 import { Button, Icon } from '@af/ui';
 import { CameraSlash } from '@af/ui/icons';
-import { type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useT } from '@/lib/app-context';
 import { cameraGuidance, type CameraErrorKind, type PlatformInfo } from './stream';
 import './camera.css';

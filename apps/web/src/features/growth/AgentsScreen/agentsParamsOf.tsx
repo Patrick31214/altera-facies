@@ -1,4 +1,4 @@
-import { type AgentsTab } from '../AgentsView';
+import type { AgentsTab } from '../AgentsView';
 import { type SP, one, TABS, type AgentsParams } from './shared';
 
 export function agentsParamsOf(sp: SP): AgentsParams {

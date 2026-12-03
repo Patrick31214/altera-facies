@@ -4,7 +4,7 @@ import { load, serverApi } from '@/lib/api/server';
 import { getT } from '@/lib/locale';
 import { ProfileOverlay } from '../ProfileOverlay';
 import { timeZoneGroups } from '../timezones';
-import { type Mode } from './shared';
+import type { Mode } from './shared';
 
 /** Server halves of the account overlays: load what each needs, for both the intercepted and the full-page route. */
 export async function ProfileOverlayRoute({ mode }: { mode: Mode }) {

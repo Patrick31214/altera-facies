@@ -25,7 +25,7 @@ import {
   MUSCLE_GROUPS,
 } from './muscles';
 import { CalloutOverlay, drawEstimateLabel, type CalloutSpec } from './overlay';
-import { type LoadedPack } from './pack';
+import type { LoadedPack } from './pack';
 import { ExplanationRecorder, type RecordedVideo, type RecorderStopReason } from './recorder';
 import { MirrorRenderer, type LayerDraw } from './renderer';
 import { SideConventionDetector, swapSides } from './sides';

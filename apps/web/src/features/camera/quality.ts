@@ -1,4 +1,4 @@
-import { type FaceFrame } from './faceFrame';
+import type { FaceFrame } from './faceFrame';
 import { faceBox } from './geometry';
 import {
   halfMeans,

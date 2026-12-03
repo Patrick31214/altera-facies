@@ -10,12 +10,12 @@ import { RealtimeProvider } from '@/lib/realtime';
  * The PWA shell of the web app (law 20): service worker, offline state always visible, safe
  * updates, the app badge and the realtime connection. Notification clicks navigate in-app.
  */
-export function PwaShell({ messages, children }: { messages?: PwaMessages; children: ReactNode }) {
-  const { locale, session } = useApp();
+export function PwaShell({ messages, children }: { messages: PwaMessages; children: ReactNode }) {
+  const { session } = useApp();
   const router = useRouter();
   const signedIn = session?.state === 'active';
   return (
-    <PwaProvider locale={locale} messages={messages} onNavigate={(url) => router.push(url)}>
+    <PwaProvider messages={messages} onNavigate={(url) => router.push(url)}>
       <UpdateBanner />
       <OfflineBanner />
       <OfflineDataGuard userId={signedIn ? (session?.user.id ?? null) : null} />

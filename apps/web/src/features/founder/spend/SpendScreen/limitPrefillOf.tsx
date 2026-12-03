@@ -1,5 +1,5 @@
 import { METER_KEYS } from '../meters';
-import { type LimitPrefill } from '../SpendOverlays';
+import type { LimitPrefill } from '../SpendOverlays';
 import { UUID } from './shared';
 
 export function limitPrefillOf(sp: Record<string, string | string[] | undefined>): LimitPrefill {

@@ -30,7 +30,7 @@ import {
   type PlannedPointView,
   PRODUCT_COLORS,
 } from '@/features/face3d/model';
-import { type MessageKey } from '@/i18n';
+import type { MessageKey } from '@/i18n';
 import { useApp } from '@/lib/app-context';
 import { CameraProblem } from '../camera/CameraProblem';
 import { BeforeAfter } from './BeforeAfter';

@@ -10,7 +10,8 @@
     "./manifest": "./src/manifest.ts",
     "./styles.css": "./src/react/pwa.css",
     "./messages": "./src/react/messages-all.ts",
-    "./offline-store": "./src/offline-store.ts"
+    "./offline-store": "./src/offline-store.ts",
+    "./outbox": "./src/outbox.ts"
   },
   "scripts": {
     "lint": "eslint .",

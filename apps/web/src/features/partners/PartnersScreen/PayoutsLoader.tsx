@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { load, serverApi } from '@/lib/api/server';
 import { PayoutsOverlay } from '../PayoutsOverlay';
-import { type PAYOUT_STATUSES } from './shared';
+import type { PAYOUT_STATUSES } from './shared';
 
 export async function PayoutsLoader({ mode, status }: { mode: 'intercepted' | 'page'; status: (typeof PAYOUT_STATUSES)[number] | null }) {
   const api = await serverApi();

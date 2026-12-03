@@ -30,9 +30,4 @@ export const pwaMessagesPtBR = {
 
 export type PwaMessages = Record<keyof typeof pwaMessagesPtBR, string>;
 
-/** Loads one locale's messages on demand, so a bundle only carries pt-BR (the default) up front. */
-export function loadPwaMessages(locale: PwaLocale): Promise<PwaMessages> {
-  return import('./messages-all').then((m) => m.pwaMessages[locale]);
-}
-
 export const fmt = (s: string, params: Record<string, string | number> = {}) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in params ? String(params[k]) : m));

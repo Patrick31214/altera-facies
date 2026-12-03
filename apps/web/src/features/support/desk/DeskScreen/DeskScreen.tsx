@@ -3,7 +3,7 @@ import { FounderTopActions } from '@/components/shell/FounderShell';
 import { load, serverApi } from '@/lib/api/server';
 import { getT } from '@/lib/locale';
 import { DeskView as DeskViewComponent } from '../DeskView';
-import { type DeskParams } from '../params';
+import type { DeskParams } from '../params';
 
 
 /** /founder/suporte (screen 18): the queue, the selected conversation and the team's numbers. */

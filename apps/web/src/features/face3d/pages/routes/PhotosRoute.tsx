@@ -9,7 +9,7 @@ import { face3dContext, isUuid, loadPhotosContext } from '../server';
 import '../pages.css';
 import { stateOf } from './stateOf';
 import { Face3dState } from './Face3dState';
-import { type Face3dStateKind, type PhotosRouteProps } from './shared';
+import type { Face3dStateKind, PhotosRouteProps } from './shared';
 
 /** /estudio-3d/<patient>/fotos and /face-ai/<patient>/fotos, as an overlay or a page. */
 export async function PhotosRoute({ mode, flow, patientId, sessao }: PhotosRouteProps): Promise<ReactNode> {

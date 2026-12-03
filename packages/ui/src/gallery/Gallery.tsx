@@ -71,6 +71,8 @@ import { Tooltip } from '../components/Tooltip';
 import { Divider, Emph, Eyebrow, Figure, Kbd, Title } from '../components/Typography';
 import type { UiLocale } from '../i18n';
 import { formatMoney } from '../lib/format';
+import { uiCatalogs } from '../i18n/catalogs';
+import { resolveUiLocale } from '../i18n/format';
 import { NacreProvider } from '../provider/NacreProvider';
 import { Theme } from '../provider/Theme';
 import {
@@ -1049,7 +1051,7 @@ export interface GalleryProps {
 export function Gallery({ locale: initialLocale = 'pt-BR' }: GalleryProps) {
   const [locale, setLocale] = useState<UiLocale>(initialLocale);
   return (
-    <NacreProvider locale={locale}>
+    <NacreProvider locale={locale} catalog={uiCatalogs[resolveUiLocale(locale)]}>
       <div className="af-gallery af-theme-surface" data-theme="clinic">
         <nav className="af-gallery__toc" aria-label="Gallery sections">
           <Wordmark withLogo size="sm" />

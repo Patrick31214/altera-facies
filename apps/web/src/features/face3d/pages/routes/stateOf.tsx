@@ -1,6 +1,6 @@
-import { type Loaded } from '../server';
+import type { Loaded } from '../server';
 import '../pages.css';
-import { type Face3dStateKind } from './shared';
+import type { Face3dStateKind } from './shared';
 
 /** A refusal of the API as the page's state. */
 export function stateOf(r: Loaded<unknown>): Face3dStateKind | null {

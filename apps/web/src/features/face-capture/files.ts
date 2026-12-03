@@ -6,7 +6,7 @@ import { MUSCLE_COUNT } from '../ar-mirror/muscles';
 import { evaluate } from './checks';
 import { deviceChecksFrom, measureFrame } from './engine';
 import { decodeFile, jpegFromBitmap, type CapturedPhoto } from './photo';
-import { type ViewSpec } from './views';
+import type { ViewSpec } from './views';
 
 let imageTracker: Promise<FaceTracker> | null = null;
 

@@ -1,4 +1,4 @@
-import { type FaceFrame } from '../camera/faceFrame';
+import type { FaceFrame } from '../camera/faceFrame';
 import { LM } from '../camera/landmarks';
 import { layoutCallouts, type CalloutInput } from './calloutLayout';
 import { toViewInto, type CoverCrop } from './viewMapping';

@@ -1,4 +1,4 @@
-import { type CountryTab } from '../CountryOverlay';
+import type { CountryTab } from '../CountryOverlay';
 
 export const CONTINENTS = ['AF', 'AN', 'AS', 'EU', 'NA', 'OC', 'SA'] as const;
 

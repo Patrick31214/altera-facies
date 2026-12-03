@@ -3,7 +3,7 @@ import { ClinicTopActions } from '@/components/shell/ClinicShell';
 import { load, serverApi } from '@/lib/api/server';
 import { getLocale, getT } from '@/lib/locale';
 import { HelpView } from '../HelpView';
-import { type HelpParams } from './shared';
+import type { HelpParams } from './shared';
 
 /** /ajuda: search the help center, the guided tour, and the clinic's own tickets. */
 export async function HelpScreen({ params = { q: '', categoryId: null } }: { params?: HelpParams }) {

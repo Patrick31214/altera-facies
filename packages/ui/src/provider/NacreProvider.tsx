@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { ToastProvider } from '../components/Toast';
-import { loadUiCatalog, mergeMessages, resolveUiLocale } from '../i18n/format';
-import { ptBR } from '../i18n/pt-BR';
+import { mergeMessages, resolveUiLocale } from '../i18n/format';
 import type { DeepPartial, UiLocale, UiMessages } from '../i18n/types';
 import type { ThemeName } from '../tokens';
 import { UiContext, type LinkComponent, type UiContextValue } from './context';
@@ -18,11 +17,10 @@ export interface NacreProviderProps {
    */
   theme?: ThemeName;
   /**
-   * The catalog of the active locale (e.g. `uiCatalogs[locale]` from `@af/ui/i18n`, passed by a server
-   * layout). Without it pt-BR is built in and en/es are loaded on demand, so a client bundle never
-   * carries languages the user is not reading.
+   * The catalog of the active locale: `uiCatalogs[resolveUiLocale(locale)]` from `@af/ui/i18n`, passed by
+   * a server layout, so a client bundle never carries the catalogs (the active one travels in the page).
    */
-  catalog?: UiMessages;
+  catalog: UiMessages;
   /** Overrides for individual catalog strings. */
   messages?: DeepPartial<UiMessages>;
   /** Link component used for every `href` inside the design system (e.g. Next.js `Link`). */
@@ -51,30 +49,16 @@ export function NacreProvider({
   children,
 }: NacreProviderProps) {
   const resolved = resolveUiLocale(locale);
-  const [loaded, setLoaded] = useState<{ locale: UiLocale; catalog: UiMessages } | null>(null);
-  const needsLoad = !catalog && resolved !== 'pt-BR' && loaded?.locale !== resolved;
-  useEffect(() => {
-    if (!needsLoad) return;
-    let live = true;
-    void loadUiCatalog(resolved).then((c) => {
-      if (live) setLoaded({ locale: resolved, catalog: c });
-    });
-    return () => {
-      live = false;
-    };
-  }, [needsLoad, resolved]);
-  const base =
-    catalog ?? (resolved === 'pt-BR' ? ptBR : loaded?.locale === resolved ? loaded.catalog : ptBR);
   const value = useMemo<UiContextValue>(
     () => ({
       locale: resolved,
       intlLocale:
         locale && resolveUiLocale(locale) === resolved && locale.includes('-') ? locale : intlTags[resolved],
-      messages: mergeMessages(base, messages),
+      messages: mergeMessages(catalog, messages),
       linkComponent: linkComponent ?? 'a',
       timeZone,
     }),
-    [resolved, locale, base, messages, linkComponent, timeZone],
+    [resolved, locale, catalog, messages, linkComponent, timeZone],
   );
 
   const content = (

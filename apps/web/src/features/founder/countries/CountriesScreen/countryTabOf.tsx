@@ -1,4 +1,4 @@
-import { type CountryTab } from '../CountryOverlay';
+import type { CountryTab } from '../CountryOverlay';
 import { TABS } from './shared';
 
 export function countryTabOf(v: string | string[] | undefined): CountryTab {

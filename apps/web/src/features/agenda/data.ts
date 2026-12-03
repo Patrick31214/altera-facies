@@ -1,7 +1,6 @@
 'use client';
 
 import { ApiError, idempotencyKey, type ApiErrorBody } from '@af/sdk';
-import { sendOrQueue } from '@af/pwa';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
@@ -122,6 +121,8 @@ export function useAgendaMutation() {
       const csrf = readCookie('__Host-af_csrf') ?? readCookie('af_csrf');
       if (csrf) headers['x-csrf-token'] = csrf;
       try {
+        // The outbox (IndexedDB) loads with the first change, not with the agenda.
+        const { sendOrQueue } = await import('@af/pwa/outbox');
         const r = await sendOrQueue<T>({ method, url: `/v1${path}`, headers, body, label, link });
         return r.status === 'sent' ? { status: 'sent', data: r.response } : { status: 'queued' };
       } catch (error) {

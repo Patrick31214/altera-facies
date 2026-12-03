@@ -1,6 +1,6 @@
-import { type Delegate } from '../camera/landmarker';
-import { type CheckId } from './checks';
-import { type CaptureView } from './views';
+import type { Delegate } from '../camera/landmarker';
+import type { CheckId } from './checks';
+import type { CaptureView } from './views';
 
 /** JPEG quality of every stored photo (contracts: ≥ 0.92). */
 export const JPEG_QUALITY = 0.95;

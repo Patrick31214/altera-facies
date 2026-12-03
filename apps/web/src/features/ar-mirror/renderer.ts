@@ -1,8 +1,8 @@
-import { type LayerId } from '@/features/face3d/model';
+import type { LayerId } from '@/features/face3d/model';
 import { canonicalFaceMesh } from '../camera/mesh/canonicalFace';
 import { MESH_LANDMARKS } from '../camera/faceFrame';
-import { type DecodedChannel } from './png';
-import { type CoverCrop } from './viewMapping';
+import type { DecodedChannel } from './png';
+import type { CoverCrop } from './viewMapping';
 
 /**
  * Raw WebGL2 renderer of the mirror: the camera frame (cover-fitted, mirrored) and, on top, the live face mesh

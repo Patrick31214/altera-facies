@@ -1,4 +1,4 @@
-import { type LeadsParams } from '../LeadsView';
+import type { LeadsParams } from '../LeadsView';
 import { LEAD_STAGES, type LeadStage } from '../stages';
 import { type SP, one, UUID } from './shared';
 

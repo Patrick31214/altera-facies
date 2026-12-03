@@ -1,4 +1,4 @@
-import { type FaceFrame } from './faceFrame';
+import type { FaceFrame } from './faceFrame';
 import { FACE_OVAL, IRIS_LEFT, IRIS_RIGHT, LM } from './landmarks';
 
 /** Average human iris diameter (horizontal visible iris), the scale reference for the distance estimate. */

@@ -1,7 +1,7 @@
 import 'server-only';
 import { load, serverApi } from '@/lib/api/server';
 import { RecoveryCodesOverlay } from '../RecoveryCodesOverlay';
-import { type Mode } from './shared';
+import type { Mode } from './shared';
 
 export async function RecoveryCodesOverlayRoute({ mode }: { mode: Mode }) {
   const api = await serverApi();

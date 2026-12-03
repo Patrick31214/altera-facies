@@ -32,10 +32,3 @@ export function mergeMessages(base: UiMessages, overrides?: DeepPartial<UiMessag
   }
   return out as unknown as UiMessages;
 }
-
-/** Loads one catalog on demand (NacreProvider without a `catalog` prop). */
-export function loadUiCatalog(locale: UiLocale): Promise<UiMessages> {
-  if (locale === 'en') return import('./en').then((m) => m.en);
-  if (locale === 'es') return import('./es').then((m) => m.es);
-  return import('./pt-BR').then((m) => m.ptBR);
-}

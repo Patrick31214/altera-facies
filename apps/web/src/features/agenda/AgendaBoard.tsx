@@ -4,16 +4,15 @@ import { ArrowClockwise, CalendarPlus, CaretLeft, CaretRight, ClockCounterClockw
 import { ApiError } from '@af/sdk';
 import { usePwa } from '@af/pwa/react';
 import { Button, DatePicker, EmptyState, Icon, IconButton, Modal, Pill, SegmentedControl, Select, Skeleton, useToast } from '@af/ui';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
 import { rangeOf, useAgendaMutation, useAgendaRange } from './data';
-import { OutboxIssues } from './OutboxIssues';
 import { conflictsOf, statusPill, useAgendaFormat } from './parts';
 import { addDays, local, minutesToTime, today as todayIn, toInstant, weekStart } from './time';
-import type { AgendaFilter, AgendaScope, AgendaView, Appointment, Month, Professional, Resources } from './types';
+import type { AgendaFilter, AgendaScope, AgendaView, Appointment, Professional, Resources } from './types';
 
 /**
  * The agenda (day, week, month) of one unit, in its time zone. Desktop: a time grid where an
@@ -21,6 +20,12 @@ import type { AgendaFilter, AgendaScope, AgendaView, Appointment, Month, Profess
  * conflict). Phone: a list per day. Every click opens over the page with its own URL; the view,
  * date and filters live in the URL so closing an overlay returns exactly here.
  */
+// Changes waiting to be sent exist only in the browser (offline): their panel and the outbox code load
+// only when there are some.
+const OutboxIssues = dynamic(() => import('./OutboxIssues').then((m) => m.OutboxIssues), { ssr: false });
+// The month grid loads when the month view is chosen.
+const MonthGrid = dynamic(() => import('./MonthGrid').then((m) => m.MonthGrid), { ssr: false });
+
 const SLOT = 15;
 const PX_PER_MIN = 1.2;
 
@@ -207,7 +212,7 @@ export function AgendaBoard({ scope, resources, initial, params }: Props) {
           {data.unavailable ? t('agenda.offline.none') : t('agenda.offline.saved', { time: data.offlineSince ? f.time(new Date(data.offlineSince).toISOString()) : '' })}
         </p>
       )}
-      <OutboxIssues />
+      {outbox.some((e) => e.url.startsWith('/v1/agenda/')) && <OutboxIssues />}
       {filter && (
         <p className="agenda-filter">
           <Pill tone="ink" size="sm">
@@ -595,53 +600,3 @@ function TimeGrid({
 }
 
 // ── Month ─────────────────────────────────────────────────────────────────────────────
-function MonthGrid({ scope, date, professionalId, onPick }: { scope: AgendaScope; date: string; professionalId: string | null; onPick: (d: string) => void }) {
-  const { t, locale } = useApp();
-  const { api } = useApi();
-  const month = date.slice(0, 7);
-  const key = `${month}:${professionalId ?? ''}`;
-  const [result, setResult] = useState<{ key: string; data: Month | null; failed: boolean } | null>(null);
-  useEffect(() => {
-    let live = true;
-    void api
-      .GET('/agenda/clinics/{clinicId}/month', { params: { path: { clinicId: scope.clinicId }, query: { month, ...(professionalId ? { professionalId } : {}) } } })
-      .then((r) => {
-        if (live) setResult({ key, data: r.data ?? null, failed: !r.data });
-      })
-      .catch(() => {
-        if (live) setResult({ key, data: null, failed: true });
-      });
-    return () => {
-      live = false;
-    };
-  }, [api, scope.clinicId, month, professionalId, key]);
-  const data = result?.key === key ? result.data : null;
-  const failed = result?.key === key && result.failed;
-  const first = `${month}-01`;
-  const start = weekStart(first);
-  const cells = Array.from({ length: 42 }, (_, i) => addDays(start, i));
-  const weekdays = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${addDays(start, i)}T12:00:00Z`)));
-  const today = todayIn(scope.timeZone);
-  if (failed) return <p className="af-error-text">{t('common.errorGeneric')}</p>;
-  return (
-    <div className="agenda-month" role="grid" aria-label={t('agenda.view.month')}>
-      {weekdays.map((w) => (
-        <span key={w} className="agenda-month__wd" role="columnheader">
-          {w}
-        </span>
-      ))}
-      {cells.map((d) => {
-        const day = data?.days.find((x) => x.date === d);
-        const inMonth = d.startsWith(month);
-        return (
-          <button key={d} type="button" role="gridcell" className="agenda-month__cell" data-out={!inMonth || undefined} data-today={d === today || undefined} onClick={() => onPick(d)} aria-label={`${d}: ${t('agenda.count', { count: day?.total ?? 0 })}`}>
-            <span className="agenda-month__num">{Number(d.slice(8))}</span>
-            {day && day.total > 0 && <span className="agenda-month__total">{t('agenda.count', { count: day.total })}</span>}
-            {day && day.confirmed > 0 && <span className="agenda-month__sub">{t('agenda.month.confirmed', { count: day.confirmed })}</span>}
-            {day && day.cancelled > 0 && <span className="agenda-month__sub agenda-month__sub--muted">{t('agenda.month.cancelled', { count: day.cancelled })}</span>}
-          </button>
-        );
-      })}
-    </div>
-  );
-}

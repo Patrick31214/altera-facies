@@ -1,4 +1,4 @@
-import { type MuscleGroupId } from './muscles';
+import type { MuscleGroupId } from './muscles';
 
 /**
  * MediaPipe landmark where each muscle's callout attaches (subject's own sides; +x of the canonical face is the

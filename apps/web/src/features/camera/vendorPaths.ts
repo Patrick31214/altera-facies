@@ -1,6 +1,6 @@
 import 'server-only';
 import path from 'node:path';
-import { type VendorFile } from './mediapipeAssets';
+import type { VendorFile } from './mediapipeAssets';
 
 /**
  * Where the server finds each self-hosted MediaPipe file, in order. Every entry is a static

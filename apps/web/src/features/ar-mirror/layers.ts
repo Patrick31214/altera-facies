@@ -1,4 +1,4 @@
-import { type LayerId, type LayerStatus } from '@/features/face3d/model';
+import type { LayerId, LayerStatus } from '@/features/face3d/model';
 
 /** The bottom layer switcher (Músculos · Vasos · Nervos · Pontos · Antes / depois), as on iOS. */
 export const MIRROR_LAYERS = ['muscles', 'vessels', 'nerves', 'points', 'before_after'] as const;

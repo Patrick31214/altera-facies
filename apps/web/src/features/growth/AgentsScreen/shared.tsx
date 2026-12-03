@@ -1,4 +1,4 @@
-import { type AgentsTab } from '../AgentsView';
+import type { AgentsTab } from '../AgentsView';
 
 export type SP = Record<string, string | string[] | undefined>;
 

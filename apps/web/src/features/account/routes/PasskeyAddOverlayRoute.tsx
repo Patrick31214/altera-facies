@@ -2,7 +2,7 @@ import 'server-only';
 import { headers } from 'next/headers';
 import { requireSession } from '@/lib/api/server';
 import { PasskeyAddOverlay } from '../PasskeyAddOverlay';
-import { type Mode } from './shared';
+import type { Mode } from './shared';
 
 export async function PasskeyAddOverlayRoute({ mode }: { mode: Mode }) {
   await requireSession();

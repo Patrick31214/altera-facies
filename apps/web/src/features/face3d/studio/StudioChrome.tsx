@@ -29,13 +29,7 @@ import {
 import Link from 'next/link';
 import { useApp } from '@/lib/app-context';
 import type { CameraPreset, FaceSourceId } from '../model';
-import {
-  type StudioPatient,
-  type StudioSafetyItem,
-  type StudioSource,
-  type StudioTab,
-  type StudioTimelineItem,
-} from './types';
+import type { StudioPatient, StudioSafetyItem, StudioSource, StudioTab, StudioTimelineItem } from './types';
 
 const TAB_KEYS = {
   anatomy: 'studio.tab.anatomy',

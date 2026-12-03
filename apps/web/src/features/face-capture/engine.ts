@@ -1,4 +1,4 @@
-import { type FaceFrame } from '../camera/faceFrame';
+import type { FaceFrame } from '../camera/faceFrame';
 import { eyesOpen, isNeutral, maxExpressionCoefficient } from '../camera/expression';
 import { distanceFromIrisCm, framing, type GuideOval } from '../camera/geometry';
 import { SharpnessTracker } from '../camera/imageMetrics';
@@ -17,7 +17,7 @@ import { coverCrop, toViewInto, type CoverCrop } from '../ar-mirror/viewMapping'
 import { evaluate, type Evaluation, type Measurements } from './checks';
 import { ARMED, DISARMED, HOLD_MS, manualShot, stepGate, type GatePhase, type GateState } from './gate';
 import { stillFromVideo, type CapturedPhoto, type DeviceChecks } from './photo';
-import { type ViewSpec } from './views';
+import type { ViewSpec } from './views';
 
 /** The on-screen guide oval, relative to the preview box (the CSS draws the same ellipse). */
 export const OVAL = { rx: 0.38, ry: 0.43 } as const;

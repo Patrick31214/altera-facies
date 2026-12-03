@@ -1,11 +1,13 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NacreProvider } from '@af/ui';
+import { uiCatalogs } from '@af/ui/i18n';
+import { pwaMessages } from '../src/react/messages-all';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 afterEach(cleanup);
 import { EnablePushButton, OfflineBanner, PwaProvider } from '../src/react/index';
 
-const wrap = (ui: React.ReactNode) => render(<NacreProvider locale="pt-BR"><PwaProvider locale="pt-BR" serviceWorkerUrl={null}>{ui}</PwaProvider></NacreProvider>);
+const wrap = (ui: React.ReactNode) => render(<NacreProvider locale="pt-BR" catalog={uiCatalogs['pt-BR']}><PwaProvider messages={pwaMessages['pt-BR']} serviceWorkerUrl={null}>{ui}</PwaProvider></NacreProvider>);
 
 describe('PWA React parts', () => {
   it('always shows the offline state', async () => {
@@ -70,7 +72,7 @@ describe('safe update flow', () => {
     const reload = vi.fn();
     Object.defineProperty(window, 'location', { configurable: true, value: { ...window.location, reload } });
     const { UpdateBanner } = await import('../src/react/index');
-    render(<NacreProvider locale="pt-BR"><PwaProvider locale="pt-BR"><UpdateBanner /></PwaProvider></NacreProvider>);
+    render(<NacreProvider locale="pt-BR" catalog={uiCatalogs['pt-BR']}><PwaProvider messages={pwaMessages['pt-BR']}><UpdateBanner /></PwaProvider></NacreProvider>);
     const button = await screen.findByRole('button', { name: 'Atualizar' });
     listeners.controllerchange?.forEach((fn) => fn());
     expect(reload).not.toHaveBeenCalled();

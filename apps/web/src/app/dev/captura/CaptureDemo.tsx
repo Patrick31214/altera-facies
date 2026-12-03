@@ -3,12 +3,7 @@
 import dynamic from 'next/dynamic';
 import { EngineLoading } from '@/components/EngineLoading';
 import { useEffect, useState } from 'react';
-import {
-  type CaptureMode,
-  type CaptureProgress,
-  type CapturedPhoto,
-  type ServerGateResult,
-} from '@/features/face-capture';
+import type { CaptureMode, CaptureProgress, CapturedPhoto, ServerGateResult } from '@/features/face-capture';
 
 // Client-only engine (camera, WebGL): loaded after the page is interactive (first-load budget).
 const FaceCapture = dynamic(() => import('@/features/face-capture').then((m) => m.FaceCapture), {

@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useControllable } from '../lib/controllable';
 import { cx } from '../lib/cx';
 import { ROVING_ATTR, ROVING_GROUP_ATTR, rovingKeyDown } from '../lib/roving';

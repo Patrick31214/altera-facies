@@ -6,7 +6,7 @@ import { Pill, type PillTone } from '@af/ui';
 import type { MessageKey, TFunction } from '@/i18n';
 import { ErrorText } from '@/components/ErrorText';
 import { useApp } from '@/lib/app-context';
-import { type useFmt } from '../founder/shared';
+import type { useFmt } from '../founder/shared';
 
 type Get<P extends keyof paths> = paths[P] extends { get: { responses: { 200: { content: { 'application/json': infer R } } } } } ? R : never;
 

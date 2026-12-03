@@ -2,7 +2,7 @@ import { InviteOverlay } from '../InviteOverlay';
 import { OverlayDenied } from '../OverlayDenied';
 import { loadCatalog, loadRoles, teamContext } from '../server';
 import type { TeamSpace } from '../types';
-import { type Mode } from './shared';
+import type { Mode } from './shared';
 
 export async function InviteOverlayRoute({ space, mode }: { space: TeamSpace; mode: Mode }) {
   const { scope, gate } = await teamContext(space);

@@ -5,12 +5,7 @@ import { EngineLoading } from '@/components/EngineLoading';
 import { Button, EstimatedBadge, Icon, ProgressBar } from '@af/ui';
 import { ArrowRight, Cube, ShieldCheck, X } from '@af/ui/icons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  type CaptureProgress,
-  type CaptureView,
-  type CapturedPhoto,
-  type ServerGateResult,
-} from '@/features/face-capture';
+import type { CaptureProgress, CaptureView, CapturedPhoto, ServerGateResult } from '@/features/face-capture';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
 import { apiUploadTransport, uploadBlob, type UploadSession } from '../upload';

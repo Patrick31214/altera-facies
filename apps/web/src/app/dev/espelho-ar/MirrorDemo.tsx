@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import { EngineLoading } from '@/components/EngineLoading';
 import { useEffect, useMemo, useState } from 'react';
 import type { ArMirrorRecordingMeta, MirrorLayerInput } from '@/features/ar-mirror';
-import { type PlannedPointView } from '@/features/face3d/model';
+import type { PlannedPointView } from '@/features/face3d/model';
 
 // Client-only engine (camera, WebGL): loaded after the page is interactive (first-load budget).
 const ArMirror = dynamic(() => import('@/features/ar-mirror').then((m) => m.ArMirror), {

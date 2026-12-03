@@ -3,10 +3,10 @@
 import { Button, GlassPanel, Icon, Pill, ProgressBar, Spinner, Theme, cx } from '@af/ui';
 import { Camera, CheckCircle, Circle, ImageSquare, ShieldCheck, WarningCircle } from '@af/ui/icons';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { type MessageKey } from '@/i18n';
+import type { MessageKey } from '@/i18n';
 import { useT } from '@/lib/app-context';
 import { CameraProblem } from '../camera/CameraProblem';
-import { type CheckId } from './checks';
+import type { CheckId } from './checks';
 import { FaceCaptureEngine } from './engine';
 import type * as FilesModule from './files';
 import { PhotoError, type CapturedPhoto } from './photo';

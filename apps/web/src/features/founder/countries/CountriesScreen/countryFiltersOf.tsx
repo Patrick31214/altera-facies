@@ -1,4 +1,4 @@
-import { type CountryFilters } from '../CountriesView';
+import type { CountryFilters } from '../CountriesView';
 import { CONTINENTS, type Continent } from './shared';
 
 export function countryFiltersOf(sp: Record<string, string | string[] | undefined>): CountryFilters {
