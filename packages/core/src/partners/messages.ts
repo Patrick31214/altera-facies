@@ -2,6 +2,8 @@ import { L, registerMessages } from '../i18n/index';
 
 /** Server texts of the partner program (Build 4): invitation e-mail and validation messages. */
 registerMessages({
+  'partners.invitation.title.partner': L('Parceiro', 'Partner', 'Socio'),
+  'partners.invitation.title.affiliate': L('Afiliado', 'Affiliate', 'Afiliado'),
   'email.partner_invitation.subject': L('Convite para o programa de parceiros · {brand}', 'Invitation to the partner program · {brand}', 'Invitación al programa de socios · {brand}'),
   'email.partner_invitation.body': L(
     'Olá {name},\n\nVocê foi convidado(a) para o programa de parceiros do {brand}: seus links de indicação, comissões e repasses ficam no seu portal.\n\nCrie seu acesso pelo link abaixo (válido até {expires}):\n{link}\n\nDepois, o portal fica em {portal}.\n\nSe você não esperava este convite, ignore esta mensagem.',

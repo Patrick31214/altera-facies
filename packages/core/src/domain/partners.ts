@@ -295,7 +295,7 @@ async function invitePartner(ctx: ActionContext, partner: PartnerRow, email: str
     emailCiphertext: ctx.services.crypto.encrypt(email, aadFor('invitations', 'email', id)),
     emailBidx: ctx.services.crypto.blindIndex('email', email),
     displayName: partner.displayName,
-    title: partner.kind === 'partner' ? 'Parceiro' : 'Afiliado',
+    title: t(ctx.locale, (partner.kind === 'partner' ? 'partners.invitation.title.partner' : 'partners.invitation.title.affiliate') as MessageKey),
     tokenHash: hash,
     expiresAt,
     invitedBy: actor.userId,
