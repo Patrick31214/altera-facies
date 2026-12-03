@@ -25,6 +25,8 @@ const NO_SOFT_DELETE: Record<string, string> = {
   patient_counters: 'per-organization sequence for patient numbers',
   patient_search_terms: 'derived blind-index search terms, rewritten when a name changes',
   stock_movements: 'append-only stock ledger; corrections are reversing movements',
+  // Build 2 · patient portal
+  portal_sign_in_events: 'append-only sign-in attempt log (rate limits and lockout)',
   // Build 4
   invoice_number_sequences: 'one counter row per year; never deleted (guarded by a trigger)',
   // Build 4 — partners and affiliates
@@ -51,6 +53,8 @@ const HARD_DELETE_ALLOWED = new Set([
   'spend_counters',
   // Build 2: a derived index (rewritten from the encrypted name)
   'patient_search_terms',
+  // Build 2 · patient portal: one-time sign-in codes (security secrets)
+  'portal_codes',
   // Build 4 — growth: the daily analytics salt is a security secret.
   'analytics_salts',
 ]);

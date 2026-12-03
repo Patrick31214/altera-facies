@@ -278,6 +278,36 @@ export class GraphClient {
     return id;
   }
 
+  /**
+   * Build 2 · patient portal: sends a one-time code with an approved AUTHENTICATION template
+   * (the body carries the code and the copy-code button repeats it, as Meta requires).
+   */
+  async sendAuthenticationCode(
+    phoneNumberId: string,
+    to: string,
+    t: { readonly name: string; readonly language: string; readonly code: string },
+  ): Promise<string> {
+    const r = await this.request<{ messages?: { id: string }[] }>('POST', `${phoneNumberId}/messages`, {
+      json: {
+        messaging_product: 'whatsapp',
+        recipient_type: 'individual',
+        to,
+        type: 'template',
+        template: {
+          name: t.name,
+          language: { code: t.language },
+          components: [
+            { type: 'body', parameters: [{ type: 'text', text: t.code }] },
+            { type: 'button', sub_type: 'url', index: '0', parameters: [{ type: 'text', text: t.code }] },
+          ],
+        },
+      },
+    });
+    const id = r.messages?.[0]?.id;
+    if (!id) throw new GraphApiError(200, null, null, 'no message id in the response', false);
+    return id;
+  }
+
   async markRead(phoneNumberId: string, providerMessageId: string): Promise<void> {
     await this.request('POST', `${phoneNumberId}/messages`, {
       json: { messaging_product: 'whatsapp', status: 'read', message_id: providerMessageId },

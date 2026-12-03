@@ -302,6 +302,16 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 | `care.protocol.manage` | Criar e editar protocolos de cuidados | platform, organization | yes |  |
 | `care.portal.use` | Responder ao próprio acompanhamento no portal | own records |  | yes |
 
+## portal
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `portal.self.use` | Usar o portal do paciente (os próprios dados) | own records |  | yes |
+| `portal.access.read` | Ver o acesso do paciente ao portal | platform, organization, unit (clinic), own records |  |  |
+| `portal.access.invite` | Convidar pacientes para o portal | platform, organization, unit (clinic), own records |  |  |
+| `portal.access.revoke` | Revogar o acesso do paciente ao portal | platform, organization, unit (clinic), own records | yes |  |
+| `portal.photo.share` | Mostrar fotos ao paciente no portal | platform, organization, unit (clinic), own records |  |  |
+
 ## voice
 
 | Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
@@ -529,6 +539,10 @@ Acesso completo à organização e a todas as unidades.
 - `care.alert.manage` — organization
 - `care.protocol.read` — organization
 - `care.protocol.manage` — organization
+- `portal.access.read` — organization
+- `portal.access.invite` — organization
+- `portal.access.revoke` — organization
+- `portal.photo.share` — organization
 - `voice.dictation.use` — organization
 - `emergency.assist.use` — organization
 - `emergency.protocol.read` — organization
@@ -662,6 +676,10 @@ Equipe e permissões da própria unidade.
 - `care.plan.manage` — unit (clinic)
 - `care.alert.manage` — unit (clinic)
 - `care.protocol.read` — unit (clinic)
+- `portal.access.read` — unit (clinic)
+- `portal.access.invite` — unit (clinic)
+- `portal.access.revoke` — unit (clinic)
+- `portal.photo.share` — unit (clinic)
 - `emergency.assist.use` — unit (clinic)
 - `emergency.protocol.read` — unit (clinic)
 - `emergency.protocol.manage` — unit (clinic)
@@ -755,6 +773,10 @@ Dentistas, médicos, biomédicos e outros profissionais.
 - `care.plan.manage` — own records
 - `care.alert.manage` — own records
 - `care.protocol.read` — unit (clinic)
+- `portal.access.read` — own records
+- `portal.access.invite` — own records
+- `portal.access.revoke` — own records
+- `portal.photo.share` — own records
 - `voice.dictation.use` — own records
 - `emergency.assist.use` — unit (clinic)
 - `emergency.protocol.read` — unit (clinic)
@@ -816,6 +838,8 @@ Atendimento, agenda e mensagens da unidade.
 - `messaging.quick_reply.manage` — unit (clinic)
 - `messaging.settings.read` — unit (clinic)
 - `care.plan.read` — unit (clinic)
+- `portal.access.read` — unit (clinic)
+- `portal.access.invite` — unit (clinic)
 - `emergency.assist.use` — unit (clinic)
 - `emergency.incident.read` — own records
 
@@ -999,6 +1023,10 @@ Opera clínicas, planos e a equipe da plataforma.
 - `care.alert.manage` — platform
 - `care.protocol.read` — platform
 - `care.protocol.manage` — platform
+- `portal.access.read` — platform
+- `portal.access.invite` — platform
+- `portal.access.revoke` — platform
+- `portal.photo.share` — platform
 - `voice.dictation.use` — platform
 - `emergency.assist.use` — platform
 - `emergency.protocol.read` — platform
@@ -1121,6 +1149,7 @@ Vê planos e promoções e acompanha clínicas.
 | `whatsapp.message.utility` | WhatsApp · utilidade | mensagem |
 | `whatsapp.message.authentication` | WhatsApp · autenticação | mensagem |
 | `whatsapp.message.service` | WhatsApp · atendimento | mensagem |
+| `marketing.email` | Marketing · e-mail | e-mail |
 | `ai.credit` | IA · créditos | crédito |
 | `face3d.reconstruction` | Reconstrução 3D | reconstrução |
 | `ai.tokens.input` | IA · tokens de entrada | token |

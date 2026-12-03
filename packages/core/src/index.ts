@@ -80,6 +80,8 @@ export { sendConfirmationReminders, purgeWaitlist, analyticsRollup } from './gro
 export * from './domain/messaging/public';
 export * from './domain/care/public';
 export * from './domain/marketing/public';
+// Build 2 · the patient portal (sign-in, sessions, patient push)
+export * from './domain/portal/public';
 // Build 3B · 3D faces
 export * from './face3d/engine-client';
 export * from './face3d/ports';

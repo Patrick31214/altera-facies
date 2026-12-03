@@ -8,7 +8,7 @@ import { AppError } from '../errors';
  * other module sends through this contract and never talks to a provider directly.
  * Nothing is sent by itself: callers are actions a person triggered or rules a person configured.
  */
-export type MessagePurpose = 'otp' | 'care_followup' | 'beauty_plan' | 'appointment' | 'media' | 'secretary' | 'campaign' | 'document' | 'passport';
+export type MessagePurpose = 'otp' | 'care_followup' | 'beauty_plan' | 'appointment' | 'media' | 'secretary' | 'campaign' | 'document' | 'passport' | /* Build 2 · portal invitations */ 'portal_invite';
 
 export interface PatientMessage {
   readonly orgId: string;

@@ -16,3 +16,4 @@ export * from '../domain/clinical/index';
 export * from './patient-session';
 export * from './patient-messenger';
 export * from './briefing';
+export * from './patient-notifier';

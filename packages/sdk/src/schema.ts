@@ -9220,6 +9220,678 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/patients/{patientId}/portal': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Acesso do paciente ao portal
+     * @description The patient’s portal access
+     */
+    get: operations['portalAccessGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/portal/invite': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Convidar o paciente para o portal
+     * @description Invite the patient to the portal
+     */
+    post: operations['portalAccessInvite'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/portal/revoke': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Revogar o acesso do paciente ao portal
+     * @description Revoke the patient’s portal access
+     */
+    post: operations['portalAccessRevoke'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/appointments/history': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Minhas consultas anteriores
+     * @description My past appointments
+     */
+    get: operations['portalAppointmentsHistory'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/devices': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Aparelhos conectados
+     * @description Signed-in devices
+     */
+    get: operations['portalDevicesList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/devices/{sessionId}/revoke': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Desconectar um aparelho
+     * @description Sign out a device
+     */
+    post: operations['portalDevicesRevoke'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/home': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Início do portal
+     * @description Portal home
+     */
+    get: operations['portalHome'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/invitations/{token}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Ver o convite para o portal
+     * @description View the portal invitation
+     */
+    get: operations['portalInvitationGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/invitations/{token}/code': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Receber o código para aceitar o convite
+     * @description Get the code to accept the invitation
+     */
+    post: operations['portalInvitationRequestCode'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/messages/read': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Marcar as mensagens como lidas
+     * @description Mark the messages as read
+     */
+    post: operations['portalMessagesMarkRead'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/notifications': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Meus avisos
+     * @description My notifications
+     */
+    get: operations['portalNotificationsList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/notifications/preferences': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Minhas preferências de notificação
+     * @description My notification preferences
+     */
+    get: operations['portalNotificationsPreferencesGet'];
+    /**
+     * Alterar minhas preferências de notificação
+     * @description Change my notification preferences
+     */
+    put: operations['portalNotificationsPreferencesUpdate'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/notifications/read': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Marcar avisos como lidos
+     * @description Mark notifications as read
+     */
+    post: operations['portalNotificationsRead'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/passkeys': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Minhas passkeys
+     * @description My passkeys
+     */
+    get: operations['portalPasskeysList'];
+    put?: never;
+    /**
+     * Criar uma passkey neste aparelho
+     * @description Create a passkey on this device
+     */
+    post: operations['portalPasskeysRegister'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/passkeys/options': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Opções para criar uma passkey
+     * @description Options to create a passkey
+     */
+    post: operations['portalPasskeysOptions'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/passkeys/{passkeyId}/remove': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Remover uma passkey
+     * @description Remove a passkey
+     */
+    post: operations['portalPasskeysRemove'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/photos': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Minha evolução: fotos
+     * @description My progress: photos
+     */
+    get: operations['portalPhotosList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/portal/photos/{photoId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Voltar a mostrar a foto no portal
+     * @description Show the photo in the portal again
+     */
+    post: operations['portalPhotosRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/portal/photos/share': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Mostrar fotos ao paciente no portal
+     * @description Show photos to the patient in the portal
+     */
+    post: operations['portalPhotosShare'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/portal/photos': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Fotos mostradas ao paciente no portal
+     * @description Photos shown to the patient in the portal
+     */
+    get: operations['portalPhotosShared'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/portal/photos/{photoId}/unshare': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Deixar de mostrar a foto no portal
+     * @description Stop showing the photo in the portal
+     */
+    post: operations['portalPhotosUnshare'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/profile': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Alterar minhas preferências do portal
+     * @description Change my portal preferences
+     */
+    patch: operations['portalProfileUpdate'];
+    trace?: never;
+  };
+  '/portal/push/config': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Configuração de notificações push
+     * @description Push notification settings
+     */
+    get: operations['portalPushConfig'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/push/devices': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Aparelhos com notificações
+     * @description Devices with notifications
+     */
+    get: operations['portalPushDevices'];
+    put?: never;
+    /**
+     * Ativar notificações neste celular
+     * @description Turn on notifications on this phone
+     */
+    post: operations['portalPushSubscribe'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/push/devices/{subscriptionId}/remove': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Remover este aparelho das notificações
+     * @description Remove this device from notifications
+     */
+    post: operations['portalPushRemove'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/session': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Minha sessão no portal
+     * @description My portal session
+     */
+    get: operations['portalSessionGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/auth/options': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Formas de entrar no portal
+     * @description Ways to sign in to the portal
+     */
+    get: operations['portalSignInOptions'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/auth/passkey': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Entrar com passkey
+     * @description Sign in with a passkey
+     */
+    post: operations['portalSignInPasskey'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/auth/passkey/options': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Opções para entrar com passkey
+     * @description Options to sign in with a passkey
+     */
+    post: operations['portalSignInPasskeyOptions'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/auth/code': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Receber um código para entrar
+     * @description Get a code to sign in
+     */
+    post: operations['portalSignInRequestCode'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/auth/code/verify': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Entrar com o código recebido
+     * @description Sign in with the code received
+     */
+    post: operations['portalSignInVerifyCode'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/auth/sign-out': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Sair deste aparelho
+     * @description Sign out of this device
+     */
+    post: operations['portalSignOut'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/auth/sign-out-everywhere': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Sair de todos os aparelhos
+     * @description Sign out of every device
+     */
+    post: operations['portalSignOutEverywhere'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/procedures': {
     parameters: {
       query?: never;
@@ -44835,6 +45507,1402 @@ export interface operations {
             totals: {
               [key: string]: number;
             };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalAccessGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            status: 'none' | 'invited' | 'active' | 'revoked';
+            linkId: string | null;
+            clinicId: string | null;
+            contactKind: ('phone' | 'email') | null;
+            contactHint: string | null;
+            invitedAt: string | null;
+            invitedBy: string | null;
+            inviteChannel: ('whatsapp' | 'email') | null;
+            inviteExpiresAt: string | null;
+            acceptedAt: string | null;
+            revokedAt: string | null;
+            revokeReason: string | null;
+            contacts: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'phone' | 'email';
+              hint: string;
+              /** @enum {string} */
+              channel: 'whatsapp' | 'email';
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalAccessInvite: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          contactId: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            status: 'none' | 'invited' | 'active' | 'revoked';
+            linkId: string | null;
+            clinicId: string | null;
+            contactKind: ('phone' | 'email') | null;
+            contactHint: string | null;
+            invitedAt: string | null;
+            invitedBy: string | null;
+            inviteChannel: ('whatsapp' | 'email') | null;
+            inviteExpiresAt: string | null;
+            acceptedAt: string | null;
+            revokedAt: string | null;
+            revokeReason: string | null;
+            contacts: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'phone' | 'email';
+              hint: string;
+              /** @enum {string} */
+              channel: 'whatsapp' | 'email';
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalAccessRevoke: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            status: 'none' | 'invited' | 'active' | 'revoked';
+            linkId: string | null;
+            clinicId: string | null;
+            contactKind: ('phone' | 'email') | null;
+            contactHint: string | null;
+            invitedAt: string | null;
+            invitedBy: string | null;
+            inviteChannel: ('whatsapp' | 'email') | null;
+            inviteExpiresAt: string | null;
+            acceptedAt: string | null;
+            revokedAt: string | null;
+            revokeReason: string | null;
+            contacts: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'phone' | 'email';
+              hint: string;
+              /** @enum {string} */
+              channel: 'whatsapp' | 'email';
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalAppointmentsHistory: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+      };
+      header?: never;
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: date-time */
+              startsAt: string;
+              endsAt: string | null;
+              timeZone: string;
+              clinicName: string;
+              professionalName: string | null;
+              procedureName: string | null;
+              /** @enum {string} */
+              status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+              /** @enum {string} */
+              confirmation: 'unconfirmed' | 'requested' | 'confirmed' | 'declined';
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalDevicesList: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              label: string;
+              /** @enum {string} */
+              method: 'code_whatsapp' | 'code_email' | 'passkey';
+              current: boolean;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              lastSeenAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalDevicesRevoke: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        sessionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalHome: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            clinic: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              timeZone: string;
+            };
+            nextAppointments: {
+              /** Format: uuid */
+              id: string;
+              /** Format: date-time */
+              startsAt: string;
+              endsAt: string | null;
+              timeZone: string;
+              clinicName: string;
+              professionalName: string | null;
+              procedureName: string | null;
+              /** @enum {string} */
+              status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled' | 'no_show';
+              /** @enum {string} */
+              confirmation: 'unconfirmed' | 'requested' | 'confirmed' | 'declined';
+            }[];
+            care: {
+              /** Format: uuid */
+              planId: string;
+              protocolName: string;
+              day: number;
+              /** @enum {string} */
+              status: 'starting' | 'active';
+              awaitingAnswer: boolean;
+            }[];
+            messages: {
+              unread: number;
+              lastAt: string | null;
+            };
+            notificationsUnread: number;
+            sharedPhotos: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalInvitationGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            clinicName: string;
+            /** @enum {string} */
+            contactKind: 'phone' | 'email';
+            hint: string;
+            /** Format: date-time */
+            expiresAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalInvitationRequestCode: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            challengeId: string;
+            /** @enum {string} */
+            channel: 'whatsapp' | 'email';
+            hint: string;
+            /** Format: date-time */
+            expiresAt: string;
+            resendAfterSeconds: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalMessagesMarkRead: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalNotificationsList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              category: string;
+              title: string;
+              body: string | null;
+              link: string;
+              read: boolean;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            nextCursor: string | null;
+            unread: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalNotificationsPreferencesGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            categories: {
+              key: string;
+              label: string;
+              description: string;
+              push: boolean;
+              required: boolean;
+            }[];
+            quietHours: {
+              enabled: boolean;
+              start: string;
+              end: string;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalNotificationsPreferencesUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          categories?: {
+            [key: string]: boolean;
+          };
+          quietHours?: {
+            enabled: boolean;
+            start: string;
+            end: string;
+          };
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            categories: {
+              key: string;
+              label: string;
+              description: string;
+              push: boolean;
+              required: boolean;
+            }[];
+            quietHours: {
+              enabled: boolean;
+              start: string;
+              end: string;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalNotificationsRead: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          ids?: string[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+            updated: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalPasskeysList: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              /** Format: date-time */
+              createdAt: string;
+              lastUsedAt: string | null;
+              backedUp: boolean;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalPasskeysRegister: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          response: {
+            id: string;
+            rawId: string;
+            /** @constant */
+            type: 'public-key';
+            response: {
+              [key: string]: unknown;
+            };
+            /** @default {} */
+            clientExtensionResults?: {
+              [key: string]: unknown;
+            };
+            authenticatorAttachment?: string;
+          } & {
+            [key: string]: unknown;
+          };
+          /** @default Passkey */
+          name?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: date-time */
+            createdAt: string;
+            lastUsedAt: string | null;
+            backedUp: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalPasskeysOptions: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            options: {
+              [key: string]: unknown;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalPasskeysRemove: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        passkeyId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalPhotosList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+      };
+      header?: never;
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: date-time */
+              takenAt: string;
+              /** @enum {string} */
+              angle:
+                | 'front'
+                | 'left_45'
+                | 'right_45'
+                | 'left_profile'
+                | 'right_profile'
+                | 'top'
+                | 'bottom'
+                | 'other';
+              /** @enum {string} */
+              expression:
+                | 'neutral'
+                | 'smile'
+                | 'frown'
+                | 'raised_brows'
+                | 'eyes_closed'
+                | 'pucker'
+                | 'squint'
+                | 'other';
+              url: string;
+              thumbnailUrl: string | null;
+              /** Format: date-time */
+              urlExpiresAt: string;
+              width: number | null;
+              height: number | null;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalPhotosRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+        photoId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalPhotosShare: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          photoIds: string[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            shared: number;
+            alreadyShared: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalPhotosShared: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              photoId: string;
+              /** Format: date-time */
+              sharedAt: string;
+              /** Format: uuid */
+              sharedBy: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalPhotosUnshare: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+        photoId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalProfileUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          locale: 'pt-BR' | 'en' | 'es';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalPushConfig: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            available: boolean;
+            vapidPublicKey: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalPushDevices: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              label: string;
+              current: boolean;
+              /** @enum {string} */
+              status: 'active' | 'expired' | 'removed';
+              /** Format: date-time */
+              createdAt: string;
+              lastSuccessAt: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalPushSubscribe: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uri */
+          endpoint: string;
+          keys: {
+            p256dh: string;
+            auth: string;
+          };
+          /**
+           * @default portal
+           * @constant
+           */
+          app?: 'portal';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            current: boolean;
+            /** @enum {string} */
+            status: 'active' | 'expired' | 'removed';
+            /** Format: date-time */
+            createdAt: string;
+            lastSuccessAt: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalPushRemove: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        subscriptionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalSessionGet: {
+    parameters: {
+      query?: {
+        rotate?: 'true' | 'false';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            accountId: string;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            contacts: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'phone' | 'email';
+              hint: string;
+            }[];
+            passkeys: number;
+            clinics: {
+              /** Format: uuid */
+              patientId: string;
+              /** Format: uuid */
+              organizationId: string;
+              organizationName: string;
+              clinic: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                timeZone: string;
+              };
+              firstName: string;
+              since: string | null;
+            }[];
+            rotated: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalSignInOptions: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            whatsapp: boolean;
+            email: boolean;
+            passkey: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalSignInPasskey: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          challengeId: string;
+          response: {
+            id: string;
+            rawId: string;
+            /** @constant */
+            type: 'public-key';
+            response: {
+              [key: string]: unknown;
+            };
+            /** @default {} */
+            clientExtensionResults?: {
+              [key: string]: unknown;
+            };
+            authenticatorAttachment?: string;
+          } & {
+            [key: string]: unknown;
+          };
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            accountId: string;
+            clinics: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalSignInPasskeyOptions: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            challengeId: string;
+            options: {
+              [key: string]: unknown;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalSignInRequestCode: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          kind: 'phone' | 'email';
+          value: string;
+          /** @default BR */
+          country?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            challengeId: string;
+            /** @enum {string} */
+            channel: 'whatsapp' | 'email';
+            hint: string;
+            /** Format: date-time */
+            expiresAt: string;
+            resendAfterSeconds: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalSignInVerifyCode: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          challengeId: string;
+          code: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            accountId: string;
+            clinics: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalSignOut: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalSignOutEverywhere: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+            revoked: number;
           };
         };
       };

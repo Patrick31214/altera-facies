@@ -699,6 +699,42 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `marketing.portal.set_preference` | `PUT /v1/portal/patients/{patientId}/marketing/{channel}` | `marketing.portal.preference` | patient | none |  | never | mutation |  | Aceitar ou recusar comunicações de marketing |
 | `messaging.portal.messages` | `GET /v1/portal/patients/{patientId}/messages` | `messaging.portal.use` | patient | none |  | never | read |  | Minhas mensagens com a clínica |
 | `messaging.portal.send` | `POST /v1/portal/patients/{patientId}/messages` | `messaging.portal.use` | patient | none |  | never | mutation |  | Escrever para a clínica |
+| `portal.access.get` | `GET /v1/patients/{patientId}/portal` | `portal.access.read` | session | organization |  | read | none |  | Acesso do paciente ao portal |
+| `portal.access.invite` | `POST /v1/patients/{patientId}/portal/invite` | `portal.access.invite` | session | organization |  | propose | mutation |  | Convidar o paciente para o portal |
+| `portal.access.revoke` | `POST /v1/patients/{patientId}/portal/revoke` | `portal.access.revoke` | session | organization | yes | propose | mutation |  | Revogar o acesso do paciente ao portal |
+| `portal.appointments.history` | `GET /v1/portal/patients/{patientId}/appointments/history` | `portal.self.use` | patient | none |  | never | read |  | Minhas consultas anteriores |
+| `portal.devices.list` | `GET /v1/portal/devices` | `portal.self.use` | patient | none |  | never | none |  | Aparelhos conectados |
+| `portal.devices.revoke` | `POST /v1/portal/devices/{sessionId}/revoke` | `portal.self.use` | patient | none |  | never | mutation |  | Desconectar um aparelho |
+| `portal.home` | `GET /v1/portal/patients/{patientId}/home` | `portal.self.use` | patient | none |  | never | read |  | Início do portal |
+| `portal.invitation.get` | `GET /v1/portal/invitations/{token}` | — | public | none |  | never | none |  | Ver o convite para o portal |
+| `portal.invitation.request_code` | `POST /v1/portal/invitations/{token}/code` | — | public | none |  | never | none |  | Receber o código para aceitar o convite |
+| `portal.messages.mark_read` | `POST /v1/portal/patients/{patientId}/messages/read` | `portal.self.use` | patient | none |  | never | none |  | Marcar as mensagens como lidas |
+| `portal.notifications.list` | `GET /v1/portal/notifications` | `portal.self.use` | patient | none |  | never | none |  | Meus avisos |
+| `portal.notifications.preferences.get` | `GET /v1/portal/notifications/preferences` | `portal.self.use` | patient | none |  | never | none |  | Minhas preferências de notificação |
+| `portal.notifications.preferences.update` | `PUT /v1/portal/notifications/preferences` | `portal.self.use` | patient | none |  | never | mutation |  | Alterar minhas preferências de notificação |
+| `portal.notifications.read` | `POST /v1/portal/notifications/read` | `portal.self.use` | patient | none |  | never | none |  | Marcar avisos como lidos |
+| `portal.passkeys.list` | `GET /v1/portal/passkeys` | `portal.self.use` | patient | none |  | never | none |  | Minhas passkeys |
+| `portal.passkeys.options` | `POST /v1/portal/passkeys/options` | `portal.self.use` | patient | none |  | never | none |  | Opções para criar uma passkey |
+| `portal.passkeys.register` | `POST /v1/portal/passkeys` | `portal.self.use` | patient | none |  | never | mutation |  | Criar uma passkey neste aparelho |
+| `portal.passkeys.remove` | `POST /v1/portal/passkeys/{passkeyId}/remove` | `portal.self.use` | patient | none |  | never | mutation |  | Remover uma passkey |
+| `portal.photos.list` | `GET /v1/portal/patients/{patientId}/photos` | `portal.self.use` | patient | none |  | never | read |  | Minha evolução: fotos |
+| `portal.photos.restore` | `POST /v1/patients/{patientId}/portal/photos/{photoId}/restore` | `portal.photo.share` | session | organization |  | propose | mutation |  | Voltar a mostrar a foto no portal |
+| `portal.photos.share` | `POST /v1/patients/{patientId}/portal/photos/share` | `portal.photo.share` | session | organization |  | propose | mutation |  | Mostrar fotos ao paciente no portal |
+| `portal.photos.shared` | `GET /v1/patients/{patientId}/portal/photos` | `portal.access.read` | session | organization |  | read | none |  | Fotos mostradas ao paciente no portal |
+| `portal.photos.unshare` | `POST /v1/patients/{patientId}/portal/photos/{photoId}/unshare` | `portal.photo.share` | session | organization |  | propose | mutation |  | Deixar de mostrar a foto no portal |
+| `portal.profile.update` | `PATCH /v1/portal/profile` | `portal.self.use` | patient | none |  | never | mutation |  | Alterar minhas preferências do portal |
+| `portal.push.config` | `GET /v1/portal/push/config` | `portal.self.use` | patient | none |  | never | none |  | Configuração de notificações push |
+| `portal.push.devices` | `GET /v1/portal/push/devices` | `portal.self.use` | patient | none |  | never | none |  | Aparelhos com notificações |
+| `portal.push.remove` | `POST /v1/portal/push/devices/{subscriptionId}/remove` | `portal.self.use` | patient | none |  | never | mutation |  | Remover este aparelho das notificações |
+| `portal.push.subscribe` | `POST /v1/portal/push/devices` | `portal.self.use` | patient | none |  | never | mutation |  | Ativar notificações neste celular |
+| `portal.session.get` | `GET /v1/portal/session` | `portal.self.use` | patient | none |  | never | none |  | Minha sessão no portal |
+| `portal.sign_in.options` | `GET /v1/portal/auth/options` | — | public | none |  | never | none |  | Formas de entrar no portal |
+| `portal.sign_in.passkey` | `POST /v1/portal/auth/passkey` | — | public | none |  | never | none |  | Entrar com passkey |
+| `portal.sign_in.passkey_options` | `POST /v1/portal/auth/passkey/options` | — | public | none |  | never | none |  | Opções para entrar com passkey |
+| `portal.sign_in.request_code` | `POST /v1/portal/auth/code` | — | public | none |  | never | none |  | Receber um código para entrar |
+| `portal.sign_in.verify_code` | `POST /v1/portal/auth/code/verify` | — | public | none |  | never | none |  | Entrar com o código recebido |
+| `portal.sign_out` | `POST /v1/portal/auth/sign-out` | `portal.self.use` | patient | none |  | never | mutation |  | Sair deste aparelho |
+| `portal.sign_out_everywhere` | `POST /v1/portal/auth/sign-out-everywhere` | `portal.self.use` | patient | none |  | never | mutation |  | Sair de todos os aparelhos |
 
 ## public
 

@@ -9,6 +9,8 @@ import { photoCaptureHref, photoCompareHref } from '../../photos/logic';
 import { PhotoThumb } from '../../photos/PhotoThumb';
 import type { PanelProps } from '../PatientRecord';
 import type { PatientPhoto } from '../types';
+// Build 2: the patient portal (the standardized photos the patient sees)
+import { PortalPhotoShareButton, usePortalPhotoShares } from '../../portal/PortalPhotoShare';
 
 const KINDS = ['all', 'standardized', 'clinical', 'incident', 'document'] as const;
 type Kind = (typeof KINDS)[number];
@@ -27,6 +29,7 @@ export function PhotosPanel({ patient }: PanelProps) {
   const photos = loaded?.key === key ? loaded.items : null;
   const [cursor, setCursor] = useState<string | null>(null);
   const [denied, setDenied] = useState(false);
+  const portalShares = usePortalPhotoShares(patient.id);
 
   const query = (c?: string) => ({ limit: 40, ...(kind === 'all' ? {} : { kind }), ...(archived ? { archived: 'true' as const } : {}), ...(c ? { cursor: c } : {}) });
 
@@ -99,6 +102,7 @@ export function PhotosPanel({ patient }: PanelProps) {
           {photos.map((p) => (
             <li key={p.id}>
               <PhotoThumb photo={p} patientId={patient.id} />
+              {p.kind === 'standardized' && p.status === 'available' && !archived && <PortalPhotoShareButton photoId={p.id} shares={portalShares} />}
             </li>
           ))}
         </ul>
