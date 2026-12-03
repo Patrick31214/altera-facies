@@ -50,7 +50,7 @@ jobs:
           pnpm sdk:generate
           git diff --exit-code -- docs/permissions.md docs/actions.md packages/sdk
       - name: Dependency audit (production dependencies)
-        run: pnpm audit --prod --audit-level=critical
+        run: pnpm audit --prod --audit-level=high
 
   test:
     name: Unit and integration tests (PostgreSQL 17, Valkey)
