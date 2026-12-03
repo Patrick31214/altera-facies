@@ -325,6 +325,17 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 | `portal.access.revoke` | Revogar o acesso do paciente ao portal | platform, organization, unit (clinic), own records | yes |  |
 | `portal.photo.share` | Mostrar fotos ao paciente no portal | platform, organization, unit (clinic), own records |  |  |
 
+## passport
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `passport.passport.read` | Ver o Beauty Passport do paciente | platform, organization, unit (clinic), own records |  |  |
+| `passport.link.read` | Ver os links de compartilhamento do Passport e quem os abriu | platform, organization, unit (clinic), own records |  |  |
+| `passport.link.create` | Criar link do Passport em nome do paciente (fica registrado) | platform, organization, unit (clinic), own records |  |  |
+| `passport.link.revoke` | Revogar links do Passport | platform, organization, unit (clinic), own records |  |  |
+| `passport.settings.manage` | Definir as regras dos links do Passport | platform, organization |  |  |
+| `passport.portal.share` | Compartilhar o próprio Passport (paciente) | own records |  | yes |
+
 ## voice
 
 | Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
@@ -343,6 +354,17 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 | `emergency.incident.read` | Ver intercorrências e suas linhas do tempo | platform, organization, unit (clinic), own records |  |  |
 | `emergency.incident.respond` | Ser acionado(a) em intercorrências e assumir o atendimento | platform, organization, unit (clinic) |  |  |
 | `emergency.settings.manage` | Definir quem é acionado e a escalada | platform, organization, unit (clinic) |  |  |
+
+## lgpd
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `lgpd.request.read` | Ver os pedidos de privacidade (LGPD) | platform, organization, unit (clinic) |  |  |
+| `lgpd.request.create` | Registrar pedido de privacidade em nome do paciente | platform, organization, unit (clinic) |  |  |
+| `lgpd.request.decide` | Decidir pedidos de privacidade (aplicar correções, recusar com base legal) | platform, organization, unit (clinic) | yes |  |
+| `lgpd.export.download` | Baixar a exportação de dados de um paciente | platform, organization, unit (clinic) | yes |  |
+| `lgpd.settings.manage` | Definir o encarregado de dados e as regras de privacidade | platform, organization |  |  |
+| `lgpd.portal.self` | Exercer os próprios direitos de titular (paciente) | own records |  | yes |
 
 ## reference
 
@@ -564,6 +586,11 @@ Acesso completo à organização e a todas as unidades.
 - `portal.access.invite` — organization
 - `portal.access.revoke` — organization
 - `portal.photo.share` — organization
+- `passport.passport.read` — organization
+- `passport.link.read` — organization
+- `passport.link.create` — organization
+- `passport.link.revoke` — organization
+- `passport.settings.manage` — organization
 - `voice.dictation.use` — organization
 - `emergency.assist.use` — organization
 - `emergency.protocol.read` — organization
@@ -573,6 +600,11 @@ Acesso completo à organização e a todas as unidades.
 - `emergency.incident.read` — organization
 - `emergency.incident.respond` — organization
 - `emergency.settings.manage` — organization
+- `lgpd.request.read` — organization
+- `lgpd.request.create` — organization
+- `lgpd.request.decide` — organization
+- `lgpd.export.download` — organization
+- `lgpd.settings.manage` — organization
 - `payments.account.read` — organization
 - `payments.account.manage` — organization
 - `payments.charge.read` — organization
@@ -707,6 +739,10 @@ Equipe e permissões da própria unidade.
 - `portal.access.invite` — unit (clinic)
 - `portal.access.revoke` — unit (clinic)
 - `portal.photo.share` — unit (clinic)
+- `passport.passport.read` — unit (clinic)
+- `passport.link.read` — unit (clinic)
+- `passport.link.create` — unit (clinic)
+- `passport.link.revoke` — unit (clinic)
 - `emergency.assist.use` — unit (clinic)
 - `emergency.protocol.read` — unit (clinic)
 - `emergency.protocol.manage` — unit (clinic)
@@ -714,6 +750,11 @@ Equipe e permissões da própria unidade.
 - `emergency.incident.read` — unit (clinic)
 - `emergency.incident.respond` — unit (clinic)
 - `emergency.settings.manage` — unit (clinic)
+- `lgpd.request.read` — unit (clinic)
+- `lgpd.request.create` — unit (clinic)
+- `lgpd.request.decide` — unit (clinic)
+- `lgpd.export.download` — unit (clinic)
+- `patients.consent.revoke` — unit (clinic)
 
 ### Profissional (`professional`, organization)
 
@@ -810,6 +851,10 @@ Dentistas, médicos, biomédicos e outros profissionais.
 - `portal.access.invite` — own records
 - `portal.access.revoke` — own records
 - `portal.photo.share` — own records
+- `passport.passport.read` — own records
+- `passport.link.read` — own records
+- `passport.link.create` — own records
+- `passport.link.revoke` — own records
 - `voice.dictation.use` — own records
 - `emergency.assist.use` — unit (clinic)
 - `emergency.protocol.read` — unit (clinic)
@@ -879,6 +924,8 @@ Atendimento, agenda e mensagens da unidade.
 - `portal.access.invite` — unit (clinic)
 - `emergency.assist.use` — unit (clinic)
 - `emergency.incident.read` — own records
+- `lgpd.request.read` — unit (clinic)
+- `lgpd.request.create` — unit (clinic)
 
 ### Financeiro (`finance`, organization)
 
@@ -1072,6 +1119,11 @@ Opera clínicas, planos e a equipe da plataforma.
 - `portal.access.invite` — platform
 - `portal.access.revoke` — platform
 - `portal.photo.share` — platform
+- `passport.passport.read` — platform
+- `passport.link.read` — platform
+- `passport.link.create` — platform
+- `passport.link.revoke` — platform
+- `passport.settings.manage` — platform
 - `voice.dictation.use` — platform
 - `emergency.assist.use` — platform
 - `emergency.protocol.read` — platform
@@ -1081,6 +1133,11 @@ Opera clínicas, planos e a equipe da plataforma.
 - `emergency.incident.read` — platform
 - `emergency.incident.respond` — platform
 - `emergency.settings.manage` — platform
+- `lgpd.request.read` — platform
+- `lgpd.request.create` — platform
+- `lgpd.request.decide` — platform
+- `lgpd.export.download` — platform
+- `lgpd.settings.manage` — platform
 - `platform.country.read` — platform
 - `platform.country.manage` — platform
 - `platform.payment_provider.read` — platform
