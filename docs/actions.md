@@ -600,6 +600,7 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `patients.photos.archive` | `POST /v1/patients/{patientId}/photos/{photoId}/archive` | `patients.photo.archive` | session | organization |  | never | mutation |  | Arquivar foto |
 | `patients.photos.compare` | `GET /v1/patients/{patientId}/photos/comparison` | `patients.photo.read` | session | organization |  | never | read |  | Comparação antes e depois |
 | `patients.photos.create` | `POST /v1/patients/{patientId}/photos` | `patients.photo.create` | session | organization |  | never | mutation |  | Registrar foto padronizada |
+| `patients.photos.get` | `GET /v1/patients/{patientId}/photos/{photoId}` | `patients.photo.read` | session | organization |  | never | read |  | Foto do paciente |
 | `patients.photos.list` | `GET /v1/patients/{patientId}/photos` | `patients.photo.read` | session | organization |  | never | read |  | Fotos do paciente |
 | `patients.photos.restore` | `POST /v1/patients/{patientId}/photos/{photoId}/restore` | `patients.photo.archive` | session | organization |  | never | mutation |  | Restaurar foto arquivada |
 | `photos.sessions.list` | `GET /v1/photos/sessions` | `patients.photo.read` | session | clinic |  | never | read |  | Sessões de fotos recentes da unidade |

@@ -215,6 +215,9 @@ describe('photos: archive and restore, recent photo sessions of the unit', () =>
     const archived = await call<{ items: Photo[] }>(h, 'patients.photos.list', { patientId, archived: 'true' }, { session: pro, tenant: c.tenant });
     expect(archived.items).toEqual([expect.objectContaining({ id: photoIds[0], archiveReason: 'Foto tremida' })]);
     expect(archived.items[0]!.url).toMatch(/\/v1\/files\/[0-9a-f-]+\/content\?v=original&exp=\d+&sig=/);
+    // The viewer opened from a link reads one photo, archived or not.
+    expect(await call<Photo>(h, 'patients.photos.get', { patientId, photoId: photoIds[0] }, { session: pro, tenant: c.tenant })).toMatchObject({ archiveReason: 'Foto tremida' });
+    await expectCode(call(h, 'patients.photos.get', { patientId, photoId: uuid() }, { session: pro, tenant: c.tenant }), 'not_found');
     const restored = await call<Photo>(h, 'patients.photos.restore', { patientId, photoId: photoIds[0] }, { session: pro, tenant: c.tenant });
     expect(restored).toMatchObject({ id: photoIds[0], archivedAt: null, archiveReason: null });
     await expectCode(call(h, 'patients.photos.restore', { patientId, photoId: photoIds[0] }, { session: pro, tenant: c.tenant }), 'invalid_state');

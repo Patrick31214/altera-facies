@@ -203,6 +203,34 @@ export const archivePhoto = defineAction({
   },
 });
 
+/** One photo (archived ones included, so the viewer opened from a link can restore it). */
+export const getPhoto = defineAction({
+  auth: 'session',
+  tenant: 'organization',
+  id: 'patients.photos.get',
+  method: 'GET',
+  path: '/patients/{patientId}/photos/{photoId}',
+  summary: S('Foto do paciente', 'Patient photo', 'Foto del paciente'),
+  tags: TAGS,
+  permission: 'patients.photo.read',
+  scope: ownScope,
+  audit: 'read',
+  ai: 'never',
+  input: z.object({ patientId: zId(), photoId: zId() }),
+  output: zPhoto,
+  handler: async (ctx, input) => {
+    const p = await loadPatient(ctx, input.patientId);
+    await assertPatientAccess(ctx, 'patients.photo.read', p);
+    const [r] = await ctx.tx
+      .select({ photo: patientPhotos, object: storedObjects })
+      .from(patientPhotos)
+      .innerJoin(storedObjects, eq(storedObjects.id, patientPhotos.objectId))
+      .where(and(eq(patientPhotos.id, input.photoId), eq(patientPhotos.patientId, p.id)));
+    if (!r) throw new AppError('not_found', { details: { resource: 'photo' } });
+    return photoOut(ctx, r);
+  },
+});
+
 /** Brings an archived photo back (nothing is ever deleted; the archive reason stays in the audit). */
 export const restorePhoto = defineAction({
   auth: 'session',
@@ -420,4 +448,4 @@ export const listPhotoSessions = defineAction({
   },
 });
 
-export const photoActions = [listPhotos, createPhoto, archivePhoto, restorePhoto, comparePhotos, listPhotoSessions];
+export const photoActions = [listPhotos, getPhoto, createPhoto, archivePhoto, restorePhoto, comparePhotos, listPhotoSessions];

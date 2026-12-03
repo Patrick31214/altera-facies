@@ -5064,6 +5064,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/patients/{patientId}/photos/{photoId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Foto do paciente
+     * @description Patient photo
+     */
+    get: operations['patientsPhotosGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/patients/{patientId}/photos/{photoId}/restore': {
     parameters: {
       query?: never;
@@ -27826,6 +27846,63 @@ export interface operations {
     responses: {
       /** @description OK */
       201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            sessionId: string | null;
+            /** Format: date-time */
+            takenAt: string;
+            /** @enum {string} */
+            angle:
+              | 'front'
+              | 'left_45'
+              | 'right_45'
+              | 'left_profile'
+              | 'right_profile'
+              | 'top'
+              | 'bottom'
+              | 'other';
+            url: string;
+            /** Format: date-time */
+            urlExpiresAt: string;
+            /** @enum {string} */
+            expression:
+              'neutral' | 'smile' | 'frown' | 'raised_brows' | 'eyes_closed' | 'pucker' | 'squint' | 'other';
+            /** @enum {string} */
+            kind: 'standardized' | 'clinical' | 'incident' | 'document';
+            /** @enum {string} */
+            status: 'processing' | 'available' | 'quarantined' | 'rejected';
+            thumbnailUrl: string | null;
+            width: number | null;
+            height: number | null;
+            archivedAt: string | null;
+            archiveReason: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  patientsPhotosGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        patientId: string;
+        photoId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
         headers: {
           [name: string]: unknown;
         };
