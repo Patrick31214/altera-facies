@@ -90,7 +90,7 @@ export const documentSigningRequests = pgTable('document_signing_requests', {
   clinicId: uuid('clinic_id'),
   documentId: uuid('document_id').notNull(),
   patientId: uuid('patient_id').notNull(),
-  channel: text('channel').$type<'whatsapp' | 'email'>().notNull(),
+  channel: text('channel').$type<'whatsapp' | 'email' | 'portal'>().notNull(),
   tokenHash: bytea('token_hash').notNull(),
   status: text('status').$type<SigningRequestStatus>().notNull().default('pending'),
   expiresAt: tstz('expires_at').notNull(),
