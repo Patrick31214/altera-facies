@@ -30,3 +30,4 @@ export * from './b2-voice';
 export * from './b2-emergency';
 export * from './b2-lgpd';
 
+export * from './face3d';

@@ -28,6 +28,7 @@ import { spendAlertsHandler } from './handlers/spend';
 // Build 4 — payments, subscription charging, growth and network
 import { registerNetworkJobs } from './handlers/network';
 import { registerPartnerJobs } from './handlers/partners';
+import { createFace3dServices, registerFace3dJobs } from './face3d';
 
 export interface WorkerRuntime {
   readonly services: Services;
@@ -72,6 +73,8 @@ export async function createWorkerRuntime(env: WorkerEnv, log: Logger, opts: { p
     jobs: new QueueJobEnqueuer(queues),
     realtime: platform.realtime,
     ai: platform.ai,
+    // Build 3B · 3D faces
+    face3d: createFace3dServices(env, queues),
   };
   const jobs = new JobRuntime(services, queues, connection, log, { concurrency: env.WORKER_CONCURRENCY, prefix: opts.prefix });
   jobs
@@ -93,6 +96,8 @@ export async function createWorkerRuntime(env: WorkerEnv, log: Logger, opts: { p
   registerNetworkJobs(jobs);
   registerPartnerJobs(jobs);
   registerBuild2Modules(jobs, platform);
+  // Build 3B · 3D faces
+  registerFace3dJobs(jobs);
   return {
     services,
     database,

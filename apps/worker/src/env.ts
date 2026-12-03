@@ -38,6 +38,12 @@ export const workerEnvSchema = z
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
     // Build 2 (platform layer)
     ...platformEnvShape,
+    // Build 3B · face engine (services/face-engine), HMAC service auth (contracts §4); optional: without it the 3D
+    // actions answer face_engine_not_configured.
+    FACE_ENGINE_URL: z.string().url().optional(),
+    FACE_ENGINE_HMAC_KEY: z.string().min(32).optional(),
+    FACE_ENGINE_TIMEOUT_MS: envInt(30_000),
+    FACE3D_URL_TTL_SECONDS: envInt(600),
   })
   .superRefine((env, ctx) => {
     if (env.MAIL_TRANSPORT === 'smtp' && !env.SMTP_URL) ctx.addIssue({ code: 'custom', path: ['SMTP_URL'], message: 'required for MAIL_TRANSPORT=smtp' });

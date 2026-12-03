@@ -52,6 +52,12 @@ export const apiEnvSchema = z.object({
   RATE_LIMIT_ROUTE_MULTIPLIER: envInt(1),
   // Build 2 (platform layer)
   ...platformEnvShape,
+  // Build 3B · face engine (services/face-engine), HMAC service auth (contracts §4); optional: without it the 3D
+  // actions answer face_engine_not_configured.
+  FACE_ENGINE_URL: z.string().url().optional(),
+  FACE_ENGINE_HMAC_KEY: z.string().min(32).optional(),
+  FACE_ENGINE_TIMEOUT_MS: envInt(30_000),
+  FACE3D_URL_TTL_SECONDS: envInt(600),
 });
 
 export type ApiEnv = z.infer<typeof apiEnvSchema>;

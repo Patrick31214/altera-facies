@@ -116,6 +116,10 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 | `platform.site.read` | Ver a página de pré-lançamento e a lista de espera | platform |  |  |
 | `platform.site.manage` | Editar a página de pré-lançamento por país | platform |  |  |
 | `platform.waitlist.manage` | Gerenciar a lista de espera (convites, exportação, remoções) | platform | yes |  |
+| `platform.face_engine.read` | Ver o motor 3D (fila, limites, estado) | platform |  |  |
+| `platform.face_engine.manage` | Pausar o motor 3D e parar processamentos | platform | yes |  |
+| `platform.face_pack.read` | Ver pacotes de anatomia e modelos 3D | platform |  |  |
+| `platform.face_pack.manage` | Enviar, verificar, instalar e retirar pacotes licenciados | platform | yes |  |
 
 ## copilot
 
@@ -241,6 +245,31 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 |---|---|---|---|---|
 | `help.article.read` | Ler a central de ajuda | own records |  | yes |
 
+## face3d
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `face3d.reconstruction.read` | Ver rostos 3D e seus resultados | platform, organization, unit (clinic), own records |  |  |
+| `face3d.reconstruction.create` | Processar rostos 3D (fotos ou escaneamento; gera custo) | organization, unit (clinic), own records |  |  |
+| `face3d.reconstruction.cancel` | Cancelar o processamento 3D | organization, unit (clinic), own records |  |  |
+| `face3d.reconstruction.delete` | Excluir e restaurar rostos 3D (pedidos LGPD) | organization, unit (clinic) | yes |  |
+| `face3d.reconstruction.export` | Exportar dados biométricos 3D (LGPD) | organization, unit (clinic) | yes |  |
+| `face3d.scan.capture` | Escanear e enviar rostos 3D (iPhone e iPad) | organization, unit (clinic), own records |  |  |
+| `face3d.builtin.read` | Usar os modelos 3D de referência | platform, organization, unit (clinic), own records |  |  |
+| `face3d.map.read` | Ver o Smart Face Map (pontos planejados) | organization, unit (clinic), own records |  |  |
+| `face3d.map.manage` | Planejar pontos no Smart Face Map | organization, unit (clinic), own records |  |  |
+| `face3d.evolution.read` | Ver a Beauty Evolution (comparação 3D) | organization, unit (clinic), own records |  |  |
+| `face3d.ar_mirror.use` | Usar o espelho AR ao vivo | organization, unit (clinic), own records |  |  |
+| `face3d.ar_mirror.record` | Gravar explicações no espelho AR | organization, unit (clinic), own records |  |  |
+
+## face_ai
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `face_ai.analysis.read` | Ver análises da Face AI | organization, unit (clinic), own records |  |  |
+| `face_ai.analysis.create` | Rodar análises da Face AI (gera custo) | organization, unit (clinic), own records |  |  |
+| `face_ai.photo.check` | Verificar e alinhar fotos padronizadas (Photo AI) | organization, unit (clinic), own records |  |  |
+
 ## Role templates
 
 Roles are editable templates that pre-fill grants. Each new organization gets the organization templates; the platform team gets the platform templates. Editing a template does not change grants already given.
@@ -350,6 +379,11 @@ Equipe e permissões da própria unidade.
 - `billing.entitlement.read` — unit (clinic)
 - `ai.proposal.create` — unit (clinic)
 - `ai.proposal.read` — unit (clinic)
+- `face3d.reconstruction.read` — unit (clinic)
+- `face3d.builtin.read` — unit (clinic)
+- `face3d.map.read` — unit (clinic)
+- `face3d.evolution.read` — unit (clinic)
+- `face_ai.analysis.read` — unit (clinic)
 - `patients.patient.read` — unit (clinic)
 - `patients.patient.create` — unit (clinic)
 - `patients.patient.update` — unit (clinic)
@@ -412,6 +446,19 @@ Dentistas, médicos, biomédicos e outros profissionais.
 - `billing.entitlement.read` — unit (clinic)
 - `ai.proposal.create` — own records
 - `ai.proposal.read` — own records
+- `face3d.reconstruction.read` — unit (clinic)
+- `face3d.reconstruction.create` — unit (clinic)
+- `face3d.reconstruction.cancel` — unit (clinic)
+- `face3d.scan.capture` — unit (clinic)
+- `face3d.builtin.read` — unit (clinic)
+- `face3d.map.read` — unit (clinic)
+- `face3d.map.manage` — unit (clinic)
+- `face3d.evolution.read` — unit (clinic)
+- `face3d.ar_mirror.use` — unit (clinic)
+- `face3d.ar_mirror.record` — unit (clinic)
+- `face_ai.analysis.read` — unit (clinic)
+- `face_ai.analysis.create` — unit (clinic)
+- `face_ai.photo.check` — unit (clinic)
 - `copilot.conversation.use` — own records
 - `clinical.record.sign` — own records
 - `clinical.record.amend` — own records
@@ -670,6 +717,12 @@ Opera clínicas, planos e a equipe da plataforma.
 - `platform.site.read` — platform
 - `platform.site.manage` — platform
 - `platform.waitlist.manage` — platform
+- `face3d.reconstruction.read` — platform
+- `face3d.builtin.read` — platform
+- `platform.face_engine.read` — platform
+- `platform.face_engine.manage` — platform
+- `platform.face_pack.read` — platform
+- `platform.face_pack.manage` — platform
 
 ### Suporte (`platform_support`, platform)
 
@@ -741,3 +794,4 @@ Vê planos e promoções e acompanha clínicas.
 | `speech.transcription` | Transcrição de voz | segundo de áudio |
 | `esign.patient_otp` | Assinatura · código ao paciente | código |
 | `esign.icp_signature` | Assinatura ICP-Brasil | assinatura |
+| `face_ai.analysis` | Face AI · análise | análise |

@@ -25,8 +25,8 @@ No machine-learning models or datasets are used by this build.
 
 | Licence | Packages | Note |
 |---|---:|---|
-| Apache-2.0 | 124 | permissive |
-| MIT | 267 | permissive |
+| Apache-2.0 | 125 | permissive |
+| MIT | 270 | permissive |
 | OFL-1.1 | 2 | permissive |
 | LGPL-3.0-or-later | 2 | libvips, dynamically linked through sharp (Next.js image optimization); allowed for commercial use under the LGPL. |
 | ISC | 26 | permissive |
@@ -95,6 +95,7 @@ No machine-learning models or datasets are used by this build.
 | @js-sdsl/ordered-map | 4.4.2 | MIT |
 | @levischuck/tiny-cbor | 0.2.11 | MIT |
 | @lukeed/ms | 2.0.2 | MIT |
+| @mediapipe/tasks-vision | 1.2.3 | Apache-2.0 |
 | @msgpackr-extract/msgpackr-extract-linux-x64 | 3.0.7 | MIT |
 | @next/env | 16.4.6 | MIT |
 | @next/swc-linux-x64-gnu | 16.4.6 | MIT |
@@ -330,6 +331,7 @@ No machine-learning models or datasets are used by this build.
 | fastify-plugin | 6.0.1 | MIT |
 | fastq | 1.20.3 | ISC |
 | fetch-blob | 3.2.0 | MIT |
+| fflate | 0.8.3 | MIT |
 | find-my-way | 9.10.2 | MIT |
 | find-up | 4.1.0 | MIT |
 | foreground-child | 3.3.1 | ISC |
@@ -367,6 +369,7 @@ No machine-learning models or datasets are used by this build.
 | lru-cache | 10.4.3 | ISC |
 | lru-cache | 11.5.4 | BlueOak-1.0.0 |
 | luxon | 3.7.2 | MIT |
+| meshoptimizer | 1.3.0 | MIT |
 | minimalistic-assert | 1.0.1 | ISC |
 | minimatch | 9.0.9 | ISC |
 | minipass | 7.1.3 | BlueOak-1.0.0 |
@@ -468,6 +471,7 @@ No machine-learning models or datasets are used by this build.
 | systeminformation | 5.33.30 | MIT |
 | tdigest | 0.1.3 | MIT |
 | thread-stream | 4.2.1 | MIT |
+| three | 0.187.0 | MIT |
 | toad-cache | 3.7.4 | MIT |
 | ts-algebra | 2.0.0 | MIT |
 | tslib | 1.14.1, 2.9.1 | 0BSD |

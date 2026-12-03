@@ -56,7 +56,8 @@ LAYER_COLOURS: dict[str, str] = {
 }
 
 
-def _rgba(hex_colour: str, alpha: float) -> tuple[float, float, float, float]:
+def layer_rgba(hex_colour: str, alpha: float) -> tuple[float, float, float, float]:
+    """glTF base colour factor (linear RGB) of a legend colour."""
     h = hex_colour.lstrip("#")
     r, g, b = (int(h[i : i + 2], 16) / 255.0 for i in (0, 2, 4))
 
@@ -77,13 +78,19 @@ class Embedding:
     """Tangential residual (3D) at the template."""
 
 
-def embed(assets: ModelAssets, points: F64) -> Embedding:
+def embed(assets: ModelAssets, points: F64, source: F64 | None = None) -> Embedding:
+    """Embed points on the template skin, or on `source` (any surface with the model topology)."""
     model = assets.model
     tri_ids = assets.skin_face_ids
-    query = _template_query(assets)
+    if source is None:
+        query = _template_query(assets)
+        normals = _template_normals(assets)
+    else:
+        query = MeshQuery(source, model.faces[tri_ids])
+        normals = vertex_normals(source, model.faces)
     cp = query.closest(points)
     f = tri_ids[cp.face_index]
-    n = barycentric_interpolate(_template_normals(assets), model.faces, f, cp.bary)
+    n = barycentric_interpolate(normals, model.faces, f, cp.bary)
     n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
     d = points - cp.points
     h = (d * n).sum(axis=1)
@@ -112,26 +119,30 @@ def _template_normals(assets: ModelAssets) -> F64:
 
 
 class LayerWarp:
-    """Deformation from the template to one patient head."""
+    """Deformation from the template (or another `source` surface with the model topology) to one patient head.
 
-    def __init__(self, assets: ModelAssets, patient_vertices: F64) -> None:
+    The anatomy converter uses a `source`: the template fitted to a vendor's skin, so vendor structures are carried
+    onto the template exactly as packs are carried onto patients.
+    """
+
+    def __init__(
+        self, assets: ModelAssets, patient_vertices: F64, source_vertices: F64 | None = None
+    ) -> None:
         model = assets.model
         self.assets = assets
+        self.source = None if source_vertices is None else np.asarray(source_vertices, dtype=np.float64)
+        src = model.v_template if self.source is None else self.source
         self.patient = np.asarray(patient_vertices, dtype=np.float64)
         self.normals = vertex_normals(self.patient, model.faces)
         # Overall head scale from the skin area (uniform scaling is reproduced exactly).
         skin_faces = model.faces[assets.skin_face_ids]
-        scale = float(
-            np.sqrt(
-                face_areas(self.patient, skin_faces).sum() / face_areas(model.v_template, skin_faces).sum()
-            )
-        )
+        scale = float(np.sqrt(face_areas(self.patient, skin_faces).sum() / face_areas(src, skin_faces).sum()))
         self.stretch = np.full(model.n_vertices, scale)
         skin_ids = np.nonzero(~model.eyeball_mask)[0]
-        ctrl = skin_ids[farthest_point_sampling(model.v_template[skin_ids], min(N_CONTROL, len(skin_ids)))]
+        ctrl = skin_ids[farthest_point_sampling(src[skin_ids], min(N_CONTROL, len(skin_ids)))]
         self.rbf = RBFInterpolator(
-            model.v_template[ctrl],
-            self.patient[ctrl] - model.v_template[ctrl],
+            src[ctrl],
+            self.patient[ctrl] - src[ctrl],
             kernel="thin_plate_spline",
             degree=1,
             smoothing=1e-9,
@@ -139,10 +150,12 @@ class LayerWarp:
         self.patient_query = MeshQuery(self.patient, model.faces[assets.skin_face_ids])
         self.patient_sdf = SignedDistance(self.patient, model.faces[assets.skin_face_ids])
 
-    def apply(self, points: F64, emb: Embedding | None = None) -> F64:
+    def apply(self, points: F64, emb: Embedding | None = None, stats: dict[str, Any] | None = None) -> F64:
+        """Warped points; `stats["pushedInside"]` (count) and `stats["pushedInsideMask"]` mark the points that had to
+        be moved back below the skin."""
         model = self.assets.model
         pts = np.asarray(points, dtype=np.float64)
-        e = emb or embed(self.assets, pts)
+        e = emb or embed(self.assets, pts, self.source)
         s = barycentric_interpolate(self.patient, model.faces, e.face_index, e.bary)
         n = barycentric_interpolate(self.normals, model.faces, e.face_index, e.bary)
         n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
@@ -155,8 +168,13 @@ class LayerWarp:
         out = w * surf + (1.0 - w) * smooth
         # Keep structures that were below the template skin below the patient's skin (a few passes, because
         # moving a point back under one part of a concave surface can bring it near another part).
+        before = out.copy()
         for _ in range(3):
             out = self._keep_inside(out, e, k)
+        if stats is not None:
+            moved = np.any(out != before, axis=1)
+            stats["pushedInside"] = int(moved.sum())
+            stats["pushedInsideMask"] = moved
         return np.asarray(out, dtype=np.float64)
 
     def _keep_inside(self, out: F64, e: Embedding, k: F64) -> F64:
@@ -213,7 +231,7 @@ def warp_pack(assets: ModelAssets, pack: AnatomyPack, patient_vertices: F64) -> 
         alpha = 0.55 if layer_id in ("risk_zones", "fat", "smas_ligaments") else 1.0
         out[f"{layer_id}.glb"] = build_layer_glb(
             meshes,
-            color_rgba=_rgba(LAYER_COLOURS[layer_id], alpha),
+            color_rgba=layer_rgba(LAYER_COLOURS[layer_id], alpha),
             extras={"layer": layer_id, "estimated": True, "labelKey": "label.anatomy_estimated"},
             copyright_text=copyright_text,
             layer_name=layer_id,

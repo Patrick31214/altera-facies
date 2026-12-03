@@ -141,6 +141,26 @@ const DEFS: Def[] = [
   ['platform.site.read', [P], L('Ver a página de pré-lançamento e a lista de espera', 'View the pre-launch page and the waitlist', 'Ver la página de prelanzamiento y la lista de espera')],
   ['platform.site.manage', [P], L('Editar a página de pré-lançamento por país', 'Edit the pre-launch page per country', 'Editar la página de prelanzamiento por país')],
   ['platform.waitlist.manage', [P], L('Gerenciar a lista de espera (convites, exportação, remoções)', 'Manage the waitlist (invitations, export, removals)', 'Gestionar la lista de espera (invitaciones, exportación, bajas)'), { sensitive: true }],
+  // ── Build 3B · 3D Studio, Face AI, Photo AI, AR mirror, scans, anatomy packs ──────────
+  ['face3d.reconstruction.read', [P, O, C, OWN], L('Ver rostos 3D e seus resultados', 'View 3D faces and their results', 'Ver rostros 3D y sus resultados')],
+  ['face3d.reconstruction.create', [O, C, OWN], L('Processar rostos 3D (fotos ou escaneamento; gera custo)', 'Process 3D faces (photos or scan; incurs cost)', 'Procesar rostros 3D (fotos o escaneo; genera costo)')],
+  ['face3d.reconstruction.cancel', [O, C, OWN], L('Cancelar o processamento 3D', 'Cancel 3D processing', 'Cancelar el procesamiento 3D')],
+  ['face3d.reconstruction.delete', [O, C], L('Excluir e restaurar rostos 3D (pedidos LGPD)', 'Delete and restore 3D faces (data-protection requests)', 'Eliminar y restaurar rostros 3D (solicitudes de protección de datos)'), { sensitive: true }],
+  ['face3d.reconstruction.export', [O, C], L('Exportar dados biométricos 3D (LGPD)', 'Export 3D biometric data (data protection)', 'Exportar datos biométricos 3D (protección de datos)'), { sensitive: true }],
+  ['face3d.scan.capture', [O, C, OWN], L('Escanear e enviar rostos 3D (iPhone e iPad)', 'Scan and upload 3D faces (iPhone and iPad)', 'Escanear y enviar rostros 3D (iPhone e iPad)')],
+  ['face3d.builtin.read', [P, O, C, OWN], L('Usar os modelos 3D de referência', 'Use the reference 3D models', 'Usar los modelos 3D de referencia')],
+  ['face3d.map.read', [O, C, OWN], L('Ver o Smart Face Map (pontos planejados)', 'View the Smart Face Map (planned points)', 'Ver el Smart Face Map (puntos planificados)')],
+  ['face3d.map.manage', [O, C, OWN], L('Planejar pontos no Smart Face Map', 'Plan points on the Smart Face Map', 'Planificar puntos en el Smart Face Map')],
+  ['face3d.evolution.read', [O, C, OWN], L('Ver a Beauty Evolution (comparação 3D)', 'View Beauty Evolution (3D comparison)', 'Ver la Beauty Evolution (comparación 3D)')],
+  ['face3d.ar_mirror.use', [O, C, OWN], L('Usar o espelho AR ao vivo', 'Use the live AR mirror', 'Usar el espejo AR en vivo')],
+  ['face3d.ar_mirror.record', [O, C, OWN], L('Gravar explicações no espelho AR', 'Record explanations in the AR mirror', 'Grabar explicaciones en el espejo AR')],
+  ['face_ai.analysis.read', [O, C, OWN], L('Ver análises da Face AI', 'View Face AI analyses', 'Ver análisis de la Face AI')],
+  ['face_ai.analysis.create', [O, C, OWN], L('Rodar análises da Face AI (gera custo)', 'Run Face AI analyses (incurs cost)', 'Ejecutar análisis de la Face AI (genera costo)')],
+  ['face_ai.photo.check', [O, C, OWN], L('Verificar e alinhar fotos padronizadas (Photo AI)', 'Check and align standardized photos (Photo AI)', 'Verificar y alinear fotos estandarizadas (Photo AI)')],
+  ['platform.face_engine.read', [P], L('Ver o motor 3D (fila, limites, estado)', 'View the 3D engine (queue, limits, state)', 'Ver el motor 3D (cola, límites, estado)')],
+  ['platform.face_engine.manage', [P], L('Pausar o motor 3D e parar processamentos', 'Pause the 3D engine and stop processing', 'Pausar el motor 3D y detener procesamientos'), { sensitive: true }],
+  ['platform.face_pack.read', [P], L('Ver pacotes de anatomia e modelos 3D', 'View anatomy packs and 3D models', 'Ver paquetes de anatomía y modelos 3D')],
+  ['platform.face_pack.manage', [P], L('Enviar, verificar, instalar e retirar pacotes licenciados', 'Upload, verify, install and retire licensed packs', 'Subir, verificar, instalar y retirar paquetes con licencia'), { sensitive: true }],
 ];
 
 export const PERMISSIONS: readonly PermissionDefinition[] = DEFS.map(([key, allowedScopes, label, flags]) => ({
@@ -176,6 +196,14 @@ export interface RoleTemplate {
 
 const all = (keys: string[], scope: ScopeType) => keys.map((key) => ({ key, scope }));
 
+// ── Build 3B · default grants of the 3D and Face AI modules in the role templates ─────
+/** Professionals plan, scan, analyse and explain at their unit; reconstructions they start are theirs. */
+const FACE3D_PROFESSIONAL = all(
+  ['face3d.reconstruction.read', 'face3d.reconstruction.create', 'face3d.reconstruction.cancel', 'face3d.scan.capture', 'face3d.builtin.read', 'face3d.map.read', 'face3d.map.manage', 'face3d.evolution.read', 'face3d.ar_mirror.use', 'face3d.ar_mirror.record', 'face_ai.analysis.read', 'face_ai.analysis.create', 'face_ai.photo.check'],
+  'clinic',
+);
+const FACE3D_UNIT_MANAGER = all(['face3d.reconstruction.read', 'face3d.builtin.read', 'face3d.map.read', 'face3d.evolution.read', 'face_ai.analysis.read'], 'clinic');
+
 const ORG_FULL = PERMISSIONS.filter((p) => !p.selfService && p.allowedScopes.includes('organization')).map((p) => p.key);
 
 /** Default templates created for every new organization (and the platform team); all editable. */
@@ -195,7 +223,7 @@ const BASE_ROLE_TEMPLATES: readonly RoleTemplate[] = [
     permissions: all(
       ['team.member.read', 'team.member.invite', 'team.member.update', 'team.invitation.read', 'team.invitation.revoke', 'team.grant.read', 'team.grant.manage', 'org.clinic.read', 'org.audit.read', 'billing.entitlement.read', 'ai.proposal.create', 'ai.proposal.read'],
       'clinic',
-    ),
+    ).concat(FACE3D_UNIT_MANAGER),
   },
   {
     systemKey: 'professional',
@@ -205,6 +233,7 @@ const BASE_ROLE_TEMPLATES: readonly RoleTemplate[] = [
     permissions: [
       ...all(['team.member.read', 'org.clinic.read', 'billing.entitlement.read'], 'clinic'),
       ...all(['ai.proposal.create', 'ai.proposal.read'], 'own'),
+      ...FACE3D_PROFESSIONAL,
     ],
   },
   {

@@ -1,6 +1,123 @@
 {
   "components": {
     "schemas": {
+      "Alignment": {
+        "additionalProperties": false,
+        "properties": {
+          "canonicalSize": {
+            "description": "[1024, 1280]: eye centres at (352, 540) and (672, 540).",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Canonicalsize",
+            "type": "array"
+          },
+          "eyeLine": {
+            "additionalProperties": true,
+            "description": "right/left eye centres in photo pixels and the line angle.",
+            "title": "Eyeline",
+            "type": "object"
+          },
+          "matrix": {
+            "description": "2x3 similarity [a, b, c, d, e, f] mapping photo pixels to the canonical frame.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Matrix",
+            "type": "array"
+          }
+        },
+        "required": [
+          "matrix",
+          "canonicalSize",
+          "eyeLine"
+        ],
+        "title": "Alignment",
+        "type": "object"
+      },
+      "AnalysisCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "enum": [
+              "light",
+              "exposure",
+              "evenness",
+              "sharpness",
+              "angle",
+              "roll",
+              "pitch",
+              "framing",
+              "distance",
+              "single_face",
+              "expression",
+              "resolution"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "message": {
+            "description": "pt-BR by default (Accept-Language: en, es).",
+            "title": "Message",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "id",
+          "ok",
+          "value",
+          "target",
+          "message"
+        ],
+        "title": "AnalysisCheck",
+        "type": "object"
+      },
+      "Body_photo_analysis_v1_photo_analysis_post": {
+        "properties": {
+          "orgId": {
+            "description": "Organisation (tenant) UUID.",
+            "title": "Orgid",
+            "type": "string"
+          },
+          "photo": {
+            "contentMediaType": "application/octet-stream",
+            "description": "JPEG, PNG or HEIC.",
+            "title": "Photo",
+            "type": "string"
+          },
+          "view": {
+            "description": "front | left | right | frown | raise_brows | smile | squint",
+            "title": "View",
+            "type": "string"
+          }
+        },
+        "required": [
+          "orgId",
+          "view",
+          "photo"
+        ],
+        "title": "Body_photo_analysis_v1_photo_analysis_post",
+        "type": "object"
+      },
       "Body_submit_v1_reconstructions_post": {
         "properties": {
           "front": {
@@ -73,6 +190,79 @@
         "title": "Body_submit_v1_reconstructions_post",
         "type": "object"
       },
+      "Body_wrinkle_analysis_v1_wrinkle_analysis_post": {
+        "properties": {
+          "frown": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Frowning (glabella).",
+            "title": "Frown"
+          },
+          "neutral": {
+            "contentMediaType": "application/octet-stream",
+            "description": "Neutral frontal photo.",
+            "title": "Neutral",
+            "type": "string"
+          },
+          "orgId": {
+            "description": "Organisation (tenant) UUID.",
+            "title": "Orgid",
+            "type": "string"
+          },
+          "raise_brows": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Raised brows (forehead).",
+            "title": "Raise Brows"
+          },
+          "smile": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Smile (periorbital, when no squint photo).",
+            "title": "Smile"
+          },
+          "squint": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Squint (periorbital).",
+            "title": "Squint"
+          }
+        },
+        "required": [
+          "orgId",
+          "neutral"
+        ],
+        "title": "Body_wrinkle_analysis_v1_wrinkle_analysis_post",
+        "type": "object"
+      },
       "BuiltinModel": {
         "additionalProperties": false,
         "properties": {
@@ -88,6 +278,28 @@
             "title": "Label",
             "type": "string"
           },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SHA-256 of the installed archive (overlay) or of the mounted head.json.",
+            "title": "Sha256"
+          },
+          "source": {
+            "description": "installed: uploaded through the admin API (overlay); mounted: FACE_ENGINE_BUILTIN_DIR.",
+            "enum": [
+              "installed",
+              "mounted",
+              "none"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
           "status": {
             "enum": [
               "installed",
@@ -100,7 +312,9 @@
         "required": [
           "id",
           "label",
-          "status"
+          "status",
+          "source",
+          "sha256"
         ],
         "title": "BuiltinModel",
         "type": "object"
@@ -545,6 +759,18 @@
               }
             ],
             "title": "Pack"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SHA-256 of the installed pack archive (overlay) or of the mounted pack.json.",
+            "title": "Sha256"
           }
         },
         "required": [
@@ -552,6 +778,522 @@
           "pack"
         ],
         "title": "LayersResponse",
+        "type": "object"
+      },
+      "PackFile": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "size",
+          "ok"
+        ],
+        "title": "PackFile",
+        "type": "object"
+      },
+      "PackInstallResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "commercialUse": {
+            "title": "Commercialuse",
+            "type": "boolean"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/PackFile"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "headId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Built-in heads only.",
+            "title": "Headid"
+          },
+          "installed": {
+            "const": true,
+            "title": "Installed",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "anatomy",
+              "builtin_head"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "layers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Layers",
+            "type": "array"
+          },
+          "licence": {
+            "additionalProperties": true,
+            "title": "Licence",
+            "type": "object"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "packId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Anatomy packs only.",
+            "title": "Packid"
+          },
+          "packVersion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Packversion"
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/PackProblem"
+            },
+            "title": "Problems",
+            "type": "array"
+          },
+          "sha256": {
+            "description": "SHA-256 of the uploaded archive.",
+            "title": "Sha256",
+            "type": "string"
+          },
+          "template": {
+            "$ref": "#/components/schemas/PackTemplate"
+          },
+          "vendor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor"
+          }
+        },
+        "required": [
+          "kind",
+          "ok",
+          "packVersion",
+          "vendor",
+          "licence",
+          "commercialUse",
+          "template",
+          "files",
+          "layers",
+          "problems",
+          "installed",
+          "sha256"
+        ],
+        "title": "PackInstallResponse",
+        "type": "object"
+      },
+      "PackProblem": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "description": "Stable snake_case problem code.",
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "PackProblem",
+        "type": "object"
+      },
+      "PackReport": {
+        "additionalProperties": false,
+        "properties": {
+          "commercialUse": {
+            "title": "Commercialuse",
+            "type": "boolean"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/PackFile"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "headId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Built-in heads only.",
+            "title": "Headid"
+          },
+          "kind": {
+            "enum": [
+              "anatomy",
+              "builtin_head"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "layers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Layers",
+            "type": "array"
+          },
+          "licence": {
+            "additionalProperties": true,
+            "title": "Licence",
+            "type": "object"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "packId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Anatomy packs only.",
+            "title": "Packid"
+          },
+          "packVersion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Packversion"
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/PackProblem"
+            },
+            "title": "Problems",
+            "type": "array"
+          },
+          "template": {
+            "$ref": "#/components/schemas/PackTemplate"
+          },
+          "vendor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor"
+          }
+        },
+        "required": [
+          "kind",
+          "ok",
+          "packVersion",
+          "vendor",
+          "licence",
+          "commercialUse",
+          "template",
+          "files",
+          "layers",
+          "problems"
+        ],
+        "title": "PackReport",
+        "type": "object"
+      },
+      "PackRetireResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "headId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headid"
+          },
+          "kind": {
+            "enum": [
+              "anatomy",
+              "builtin_head"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "retired": {
+            "const": true,
+            "title": "Retired",
+            "type": "boolean"
+          },
+          "retiredAs": {
+            "description": "Name of the retired record under <data_dir>/packs/retired/.",
+            "title": "Retiredas",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status after retirement (from the mounted directory, else not_installed).",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "retired",
+          "retiredAs",
+          "status"
+        ],
+        "title": "PackRetireResponse",
+        "type": "object"
+      },
+      "PackTemplate": {
+        "additionalProperties": false,
+        "properties": {
+          "matches": {
+            "title": "Matches",
+            "type": "boolean"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          }
+        },
+        "required": [
+          "model",
+          "sha256",
+          "matches"
+        ],
+        "title": "PackTemplate",
+        "type": "object"
+      },
+      "PhotoAnalysisResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "alignment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Alignment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/AnalysisCheck"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "imageSize": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Imagesize",
+            "type": "array"
+          },
+          "landmarks": {
+            "description": "478 MediaPipe points [x, y] in pixels (empty without a face).",
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Landmarks",
+            "type": "array"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "pose": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pose2D"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "proportions": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Front view only: facialThirds, browHeight, lipRatio, intercanthalWidthMm, alarWidthMm, symmetry.",
+            "title": "Proportions"
+          },
+          "scaleMmPerPx": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From the iris diameter (11.7 mm).",
+            "title": "Scalemmperpx"
+          },
+          "view": {
+            "enum": [
+              "front",
+              "left",
+              "right",
+              "frown",
+              "raise_brows",
+              "smile",
+              "squint"
+            ],
+            "title": "View",
+            "type": "string"
+          }
+        },
+        "required": [
+          "view",
+          "passed",
+          "checks",
+          "pose",
+          "imageSize",
+          "landmarks",
+          "alignment",
+          "proportions",
+          "scaleMmPerPx"
+        ],
+        "title": "PhotoAnalysisResponse",
+        "type": "object"
+      },
+      "Pose2D": {
+        "additionalProperties": false,
+        "properties": {
+          "pitchDeg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pitchdeg"
+          },
+          "rollDeg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rolldeg"
+          },
+          "yawDeg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yawdeg"
+          }
+        },
+        "required": [
+          "yawDeg",
+          "pitchDeg",
+          "rollDeg"
+        ],
+        "title": "Pose2D",
         "type": "object"
       },
       "Progress": {
@@ -633,6 +1375,186 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "WrinkleAnalysisResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "estimate": {
+            "const": true,
+            "title": "Estimate",
+            "type": "boolean"
+          },
+          "gradeLabels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Gradelabels",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "labelKey": {
+            "title": "Labelkey",
+            "type": "string"
+          },
+          "method": {
+            "const": "ridge-energy-v1",
+            "title": "Method",
+            "type": "string"
+          },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/WrinkleRegion"
+            },
+            "title": "Regions",
+            "type": "array"
+          },
+          "scale": {
+            "title": "Scale",
+            "type": "string"
+          },
+          "scaleMmPerPx": {
+            "title": "Scalemmperpx",
+            "type": "number"
+          },
+          "skipped": {
+            "items": {
+              "$ref": "#/components/schemas/WrinkleSkipped"
+            },
+            "title": "Skipped",
+            "type": "array"
+          }
+        },
+        "required": [
+          "regions",
+          "skipped",
+          "method",
+          "scale",
+          "gradeLabels",
+          "estimate",
+          "labelKey",
+          "label",
+          "scaleMmPerPx"
+        ],
+        "title": "WrinkleAnalysisResponse",
+        "type": "object"
+      },
+      "WrinkleReason": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "WrinkleReason",
+        "type": "object"
+      },
+      "WrinkleRegion": {
+        "additionalProperties": false,
+        "properties": {
+          "confidence": {
+            "enum": [
+              "ok",
+              "low"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "expressionScore": {
+            "title": "Expressionscore",
+            "type": "number"
+          },
+          "grade": {
+            "maximum": 4.0,
+            "minimum": 0.0,
+            "title": "Grade",
+            "type": "integer"
+          },
+          "id": {
+            "enum": [
+              "glabella",
+              "forehead",
+              "periorbital_left",
+              "periorbital_right"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "neutralScore": {
+            "title": "Neutralscore",
+            "type": "number"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/WrinkleReason"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "score": {
+            "description": "Dynamic score: expressionScore - neutralScore.",
+            "title": "Score",
+            "type": "number"
+          },
+          "view": {
+            "enum": [
+              "frown",
+              "raise_brows",
+              "smile",
+              "squint"
+            ],
+            "title": "View",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "grade",
+          "score",
+          "neutralScore",
+          "expressionScore",
+          "view",
+          "confidence",
+          "reasons"
+        ],
+        "title": "WrinkleRegion",
+        "type": "object"
+      },
+      "WrinkleSkipped": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "reason": {
+            "const": "expression_photo_missing",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "reason",
+          "message"
+        ],
+        "title": "WrinkleSkipped",
+        "type": "object"
       }
     }
   },
@@ -643,6 +1565,304 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/v1/admin/anatomy-pack": {
+      "put": {
+        "operationId": "install_anatomy_v1_admin_anatomy_pack_put",
+        "requestBody": {
+          "content": {
+            "application/zip": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "description": "The pack archive (ZIP) exactly as `face-engine convert-anatomy/convert-head --zip` writes.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackInstallResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, expired or replayed service signature"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "pack_invalid: details hold the full verification report"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Archive larger than FACE_ENGINE_MAX_PACK_MB (512 MB)"
+          }
+        },
+        "summary": "Install an anatomy pack (verified, atomic; the previous one is retired, never deleted)"
+      }
+    },
+    "/v1/admin/anatomy-pack/retire": {
+      "post": {
+        "operationId": "retire_anatomy_v1_admin_anatomy_pack_retire_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackRetireResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, expired or replayed service signature"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "pack_not_installed"
+          }
+        },
+        "summary": "Retire the installed anatomy pack (moved to retired/, the mounted pack applies again)"
+      }
+    },
+    "/v1/admin/builtin-heads/{modelId}": {
+      "put": {
+        "operationId": "install_builtin_v1_admin_builtin_heads__modelId__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "modelId",
+            "required": true,
+            "schema": {
+              "title": "Modelid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/zip": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "description": "The pack archive (ZIP) exactly as `face-engine convert-anatomy/convert-head --zip` writes.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackInstallResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, expired or replayed service signature"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "pack_invalid: details hold the full verification report"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Archive larger than FACE_ENGINE_MAX_PACK_MB (512 MB)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Install a built-in head (model_female | model_male)"
+      }
+    },
+    "/v1/admin/builtin-heads/{modelId}/retire": {
+      "post": {
+        "operationId": "retire_builtin_v1_admin_builtin_heads__modelId__retire_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "modelId",
+            "required": true,
+            "schema": {
+              "title": "Modelid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackRetireResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, expired or replayed service signature"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "pack_not_installed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retire an installed built-in head"
+      }
+    },
     "/v1/admin/cancel-all": {
       "post": {
         "operationId": "cancel_all_v1_admin_cancel_all_post",
@@ -757,6 +1977,195 @@
           }
         },
         "summary": "Pause or resume new jobs (Founder control)"
+      }
+    },
+    "/v1/admin/packs/verify": {
+      "post": {
+        "operationId": "verify_pack_v1_admin_packs_verify_post",
+        "parameters": [
+          {
+            "description": "anatomy | builtin_head",
+            "in": "header",
+            "name": "X-Pack-Kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "anatomy | builtin_head",
+              "title": "X-Pack-Kind"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/zip": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "description": "The pack archive (ZIP) exactly as `face-engine convert-anatomy/convert-head --zip` writes.",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, expired or replayed service signature"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Archive larger than FACE_ENGINE_MAX_PACK_MB (512 MB)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify a pack archive (dry run, nothing is installed)"
+      }
+    },
+    "/v1/anatomy/ar-packs/mediapipe_face_v1/{layerId}": {
+      "get": {
+        "operationId": "ar_pack_v1_anatomy_ar_packs_mediapipe_face_v1__layerId__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "layerId",
+            "required": true,
+            "schema": {
+              "title": "Layerid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-None-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-None-Match"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "pack.json + texture.png (+ ids.png for muscles). ETag = SHA-256 of the ZIP."
+          },
+          "304": {
+            "description": "Not modified (If-None-Match matched the ETag)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, expired or replayed service signature"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "layer_not_installed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "AR layer pack (ZIP) for the web AR mirror's MediaPipe face mesh"
       }
     },
     "/v1/anatomy/layers": {
@@ -901,6 +2310,94 @@
           }
         },
         "summary": "Engine, model and limits"
+      }
+    },
+    "/v1/photo-analysis": {
+      "post": {
+        "operationId": "photo_analysis_v1_photo_analysis_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_photo_analysis_v1_photo_analysis_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoAnalysisResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "invalid_request, photo_unreadable"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, expired or replayed service signature"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "photo_too_large (per-photo limit, 25 MB by default)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "tenant_limit_reached (concurrent analyses per organisation)"
+          }
+        },
+        "summary": "Photo AI: quality checks, pose, landmarks, alignment and proportions of one photo"
       }
     },
     "/v1/reconstructions": {
@@ -1426,6 +2923,94 @@
           }
         },
         "summary": "Result summary and file list"
+      }
+    },
+    "/v1/wrinkle-analysis": {
+      "post": {
+        "operationId": "wrinkle_analysis_v1_wrinkle_analysis_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_wrinkle_analysis_v1_wrinkle_analysis_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WrinkleAnalysisResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "invalid_request, photo_unreadable"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Missing, invalid, expired or replayed service signature"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not found"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "photo_too_large (per-photo limit, 25 MB by default)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "face_not_found (details.photo names the photo)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "tenant_limit_reached (concurrent analyses per organisation)"
+          }
+        },
+        "summary": "Face AI: dynamic wrinkle scale (0-4) per region from a neutral and expression photos (estimate)"
       }
     }
   }

@@ -15,6 +15,7 @@ import type { ObjectStorage } from '../platform/storage';
 import type { JobEnqueuer } from '../platform/jobs';
 import type { RealtimePublisher } from '../platform/realtime';
 import type { AiModelClient } from '../ai/model';
+import type { Face3dServices } from '../face3d/ports';
 
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 
@@ -68,6 +69,8 @@ export interface Services {
   readonly jobs: JobEnqueuer;
   readonly realtime: RealtimePublisher;
   readonly ai: AiModelClient;
+  /** Build 3B · face engine, storage, jobs and events of the 3D modules (absent in processes that do not use them). */
+  readonly face3d?: Face3dServices;
 }
 
 /** Instructions for the transport layer (cookies, tokens) produced by auth actions. */

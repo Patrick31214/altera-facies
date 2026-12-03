@@ -79,3 +79,16 @@ export { sendConfirmationReminders, purgeWaitlist, analyticsRollup } from './gro
 // Build 2 · messaging (WhatsApp, Secretary AI inbox) and Care AI follow-up
 export * from './domain/messaging/public';
 export * from './domain/care/public';
+// Build 3B · 3D faces
+export * from './face3d/engine-client';
+export * from './face3d/ports';
+export { runReconstruction, failStalledReconstruction, RetryableRunError } from './face3d/runner';
+export { runPackInstall } from './domain/face3d-platform';
+export { verifyArPack, AR_UV_LAYOUTS } from './face3d/ar-pack';
+export { ZipReader, ZipError, writeZip } from './face3d/zip';
+export { PLATFORM_ENGINE_ORG } from './face3d/views';
+export { syncFace3dEngine } from './face3d/sync';
+export * from './face3d/analysis';
+export { PlatformObjectStore, concatParts, FACE3D_PACK_KIND, FACE3D_RESULT_KIND } from './face3d/platform-store';
+export { platformFace3dEvents, face3dEvents, setReconstructionLinkResolver, FACE3D_TOPIC, FACE3D_READY_CATEGORY } from './face3d/events';
+export { runAnalysis } from './face3d/analysis-run';

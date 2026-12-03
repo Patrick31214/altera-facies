@@ -54,6 +54,8 @@ export function FounderShell({ children }: { children: ReactNode }) {
               {/* Build 4: invoices, dunning and payments */}
               {p('platform.invoice.read') && <SideNavItem icon={<NamedIcon name="Receipt" />} label={t('fbilling.nav')} href="/founder/cobranca" active={active('/founder/cobranca')} />}
               {p('platform.spend.read') && <SideNavItem icon={<NamedIcon name="Coins" />} label={t('shell.founder.spend')} href="/founder/gastos" active={active('/founder/gastos')} />}
+              {/* Build 3B · 3D engine and licensed packs */}
+              {p('platform.face_engine.read') && <SideNavItem icon={<NamedIcon name="Cube" />} label={t('face3d.founder.nav')} href="/founder/motor-3d" active={active('/founder/motor-3d')} />}
               {p('platform.audit.read') && <SideNavItem icon={<NamedIcon name="ClipboardText" />} label={t('shell.founder.audit')} href="/founder/auditoria" active={active('/founder/auditoria')} />}
               {p('platform.country.read') && <SideNavItem icon={<NamedIcon name="Globe" />} label={t('shell.founder.countries')} href="/founder/paises" active={active('/founder/paises')} />}
             </SideNavSection>

@@ -120,20 +120,33 @@ class CanonicalFace:
     faces: I32
     regions: I32
     """(468,) index into REGIONS."""
+    uv: F64
+    """(468, 2) texture coordinates of every vertex (OBJ convention, v up): the `mediapipe_face_v1` UV layout
+    used by the live MediaPipe face mesh in the web AR mirror."""
 
 
-def _parse_obj(text: str) -> tuple[F64, I32]:
+def _parse_obj(text: str) -> tuple[F64, I32, F64]:
     verts: list[list[float]] = []
+    tex: list[list[float]] = []
     faces: list[list[int]] = []
+    vertex_uv: dict[int, int] = {}
     for line in text.splitlines():
         parts = line.split()
         if not parts:
             continue
         if parts[0] == "v":
             verts.append([float(x) for x in parts[1:4]])
+        elif parts[0] == "vt":
+            tex.append([float(x) for x in parts[1:3]])
         elif parts[0] == "f":
-            faces.append([int(p.split("/")[0]) - 1 for p in parts[1:4]])
-    return np.asarray(verts, dtype=np.float64), np.asarray(faces, dtype=np.int32)
+            corners = [p.split("/") for p in parts[1:4]]
+            faces.append([int(c[0]) - 1 for c in corners])
+            for c in corners:
+                vi, ti = int(c[0]) - 1, int(c[1]) - 1
+                if vertex_uv.setdefault(vi, ti) != ti:
+                    raise RuntimeError("canonical face model: a vertex has two texture coordinates")
+    uv = np.asarray([tex[vertex_uv[i]] for i in range(len(verts))], dtype=np.float64)
+    return np.asarray(verts, dtype=np.float64), np.asarray(faces, dtype=np.int32), uv
 
 
 def _region_rules(v_cm: F64) -> I32:
@@ -166,10 +179,10 @@ def canonical_face() -> CanonicalFace:
     text = (
         resources.files("face_engine.data").joinpath("mediapipe_canonical_face_model.obj").read_text("utf-8")
     )
-    v_cm, faces = _parse_obj(text)
-    if v_cm.shape != (N_MESH, 3):
+    v_cm, faces, uv = _parse_obj(text)
+    if v_cm.shape != (N_MESH, 3) or uv.shape != (N_MESH, 2):
         raise RuntimeError("unexpected MediaPipe canonical face model")
-    return CanonicalFace(v_cm * 0.01, faces, _region_rules(v_cm))
+    return CanonicalFace(v_cm * 0.01, faces, _region_rules(v_cm), uv)
 
 
 def mirror_index() -> I32:

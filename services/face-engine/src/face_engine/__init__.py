@@ -1,15 +1,8 @@
 """Face engine: 3D head reconstruction from photos or TrueDepth scans."""
 
-import os as _os
+from face_engine.threads import pin_deterministic as _pin_deterministic
 
-# Deterministic results: pin BLAS to one thread unless the operator set otherwise (before NumPy loads).
-for _var in (
-    "OMP_NUM_THREADS",
-    "OPENBLAS_NUM_THREADS",
-    "MKL_NUM_THREADS",
-    "BLIS_NUM_THREADS",
-    "VECLIB_MAXIMUM_THREADS",
-):
-    _os.environ.setdefault(_var, "1")
+# Deterministic results: BLAS and OpenMP run on one thread (see face_engine.threads), set before NumPy loads.
+_pin_deterministic()
 
 __version__ = "1.0.0"

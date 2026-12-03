@@ -21,9 +21,10 @@ COPY src ./src
 RUN uv sync --frozen --no-dev --no-editable
 
 FROM ${PYTHON_IMAGE} AS runtime
-# OpenCV (pulled in by MediaPipe) needs libGL and GLib; OpenMP for the numeric libraries.
+# OpenCV (pulled in by MediaPipe) needs libGL and GLib; MediaPipe's runtime links EGL and GLES (CPU delegate only,
+# no display needed); OpenMP for the numeric libraries.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 libgomp1 \
+    && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 libgomp1 libegl1 libgles2 \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --system --gid 10001 engine \
     && useradd --system --uid 10001 --gid engine --home-dir /nonexistent --shell /usr/sbin/nologin engine \
@@ -35,8 +36,10 @@ ENV PATH=/opt/venv/bin:$PATH \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     OMP_NUM_THREADS=1 \
+    OMP_DYNAMIC=FALSE \
     OPENBLAS_NUM_THREADS=1 \
     MKL_NUM_THREADS=1 \
+    MKL_DYNAMIC=FALSE \
     BLIS_NUM_THREADS=1 \
     NUMBA_CACHE_DIR=/var/cache/face-engine/numba \
     MPLCONFIGDIR=/var/cache/face-engine/mpl \

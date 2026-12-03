@@ -43,11 +43,20 @@ def _now_iso() -> str:
 class EngineError(Exception):
     """Business error with a stable code, mapped to the contract error format by the API."""
 
-    def __init__(self, code: str, status: int, *, message_key: str | None = None, **params: Any) -> None:
+    def __init__(
+        self,
+        code: str,
+        status: int,
+        *,
+        message_key: str | None = None,
+        details: dict[str, Any] | None = None,
+        **params: Any,
+    ) -> None:
         super().__init__(code)
         self.code = code
         self.status = status
         self.message_key = message_key or f"error.{code}"
+        self.details = details
         self.params = params
 
 
@@ -138,6 +147,16 @@ class JobManager:
         if self.state_path.is_file():
             self._paused = bool(json.loads(self.state_path.read_text()).get("paused", False))
         env = {k: v for k, v in os.environ.items() if k.startswith(("FACE_ENGINE_", "NUMBA_"))}
+        # Workers use exactly the API's storage and pack locations (the installed-pack overlay lives there).
+        env.update(
+            {
+                "FACE_ENGINE_DATA_DIR": str(self.settings.data_dir),
+                "FACE_ENGINE_TEMP_DIR": str(self.settings.temp_dir),
+                "FACE_ENGINE_CACHE_DIR": str(self.settings.cache_dir),
+                "FACE_ENGINE_ANATOMY_DIR": str(self.settings.anatomy_dir),
+                "FACE_ENGINE_BUILTIN_DIR": str(self.settings.builtin_dir),
+            }
+        )
         env.update(self._worker_env)
         for i in range(self.settings.workers):
             w = _Worker(self._mp, env, i)

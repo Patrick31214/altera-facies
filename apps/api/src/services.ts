@@ -12,6 +12,7 @@ import { createDatabase, listen, type Database, type Listener } from '@af/db';
 import { JobQueues, redisConnection } from '@af/jobs';
 import { Redis } from 'ioredis';
 import { QueueMailer, RedisChallengeStore } from './adapters';
+import { createFace3dServices } from './face3d';
 import type { ApiEnv } from './env';
 // Build 2
 import { QueueJobEnqueuer } from '@af/jobs';
@@ -72,6 +73,8 @@ export async function createRuntime(env: ApiEnv, log: (msg: string, err?: unknow
     jobs: new QueueJobEnqueuer(queues),
     realtime: platform.realtime,
     ai: platform.ai,
+    // Build 3B · 3D faces
+    face3d: createFace3dServices(env, queues),
   };
   return {
     services,

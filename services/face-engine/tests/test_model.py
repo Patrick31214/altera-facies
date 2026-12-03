@@ -86,3 +86,21 @@ def test_uv_raster_maps_texels_to_the_surface() -> None:
     (rows, _cols), pts = r.surface_points(model.v_template, model.faces)
     assert len(rows) == r.mask.sum()
     assert np.isfinite(pts).all()
+
+
+def test_spherical_layout_does_not_depend_on_memory_alignment() -> None:
+    """NumPy's SIMD arctan2/arccos treat unaligned leading elements differently; the layout must not care."""
+    from face_engine.morphable.synthetic import HEAD_CENTRE
+    from face_engine.morphable.uv import build_spherical_layout
+
+    model, _ = model_and_assets()
+    eyes = model.eyeball_mask
+    results = set()
+    for offset in range(0, 64, 8):
+        buf = np.empty(model.v_template.nbytes + 128, dtype=np.uint8)
+        start = (-buf.ctypes.data) % 64 + offset
+        v = buf[start : start + model.v_template.nbytes].view(np.float64).reshape(model.v_template.shape)
+        v[...] = model.v_template
+        layout = build_spherical_layout(v, model.faces, eyes, HEAD_CENTRE)
+        results.add(layout.coords.tobytes())
+    assert len(results) == 1

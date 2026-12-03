@@ -1336,6 +1336,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/anatomy/layer-packs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Pacotes de camadas para o espelho AR
+     * @description Layer packs for the AR mirror
+     */
+    get: operations['anatomyLayerPacksList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/auth/enroll/passkey/options': {
     parameters: {
       query?: never;
@@ -6832,6 +6852,90 @@ export interface paths {
     patch: operations['teamRoleUpdate'];
     trace?: never;
   };
+  '/sessions/{sessionId}/planned-points': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Pontos planejados da sessão (Smart Face Map)
+     * @description Planned points of the session (Smart Face Map)
+     */
+    get: operations['treatmentPlansPointsList'];
+    put?: never;
+    /**
+     * Planejar um ponto no rosto 3D
+     * @description Plan a point on the 3D face
+     */
+    post: operations['treatmentPlansPointsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/sessions/{sessionId}/planned-points/record-draft': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Rascunho do prontuário a partir dos pontos planejados
+     * @description Record draft from the planned points
+     */
+    get: operations['treatmentPlansPointsRecordDraft'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/planned-points/{pointId}/remove': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Remover um ponto planejado (restaurável)
+     * @description Remove a planned point (restorable)
+     */
+    post: operations['treatmentPlansPointsRemove'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/planned-points/{pointId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Alterar um ponto planejado
+     * @description Change a planned point
+     */
+    patch: operations['treatmentPlansPointsUpdate'];
+    trace?: never;
+  };
   '/uploads/{uploadId}/complete': {
     parameters: {
       query?: never;
@@ -11198,6 +11302,52 @@ export interface operations {
               };
             }[];
           };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  anatomyLayerPacksList: {
+    parameters: {
+      query?: {
+        platform?: 'ios_arkit_face' | 'web_mediapipe_face';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            layerId:
+              | 'skin'
+              | 'fat'
+              | 'smas_ligaments'
+              | 'muscles'
+              | 'arteries'
+              | 'veins'
+              | 'nerves'
+              | 'bone'
+              | 'risk_zones'
+              | 'planned_points';
+            /** @enum {string} */
+            status: 'installed' | 'not_installed';
+            version?: string | null;
+            downloadURL?: string | null;
+            sha256?: string | null;
+            byteSize?: number | null;
+            licence?: string | null;
+          }[];
         };
       };
       default: components['responses']['Error'];
@@ -29412,6 +29562,346 @@ export interface operations {
           'application/json': {
             /** @constant */
             ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  treatmentPlansPointsList: {
+    parameters: {
+      query?: {
+        client?: 'ios' | 'web';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        sessionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            regionId: string;
+            /** @enum {string} */
+            side: 'left' | 'right' | 'bilateral' | 'midline';
+            productKind: string;
+            productId: string | null;
+            productName: string | null;
+            quantity: {
+              value: number;
+              /** @enum {string} */
+              unit: 'U' | 'ml' | 'vial';
+            };
+            depth: string | null;
+            technique: string | null;
+            sites: number[][];
+            targetMuscleId: string | null;
+            plannedBy: string | null;
+            lotId: string | null;
+            lotCode: string | null;
+            notes: string | null;
+            anchor: {
+              vertices: [number, number, number];
+              barycentric: [number, number, number];
+              depthMm: number;
+            };
+            reconstructionId: string | null;
+            /** @enum {string} */
+            status: 'planned' | 'applied';
+            appliedRecordId: string | null;
+            /** Format: uuid */
+            sessionId: string;
+            /** Format: date-time */
+            createdAt: string;
+          }[];
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  treatmentPlansPointsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        sessionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          regionId: string;
+          /** @enum {string} */
+          side: 'left' | 'right' | 'bilateral' | 'midline';
+          /** @enum {string} */
+          productKind:
+            'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'skinbooster' | 'anesthetic' | 'other';
+          productId?: string | null;
+          productName?: string | null;
+          lotId?: string | null;
+          quantity: {
+            value: number;
+            /** @enum {string} */
+            unit: 'U' | 'ml' | 'vial';
+          };
+          depth?: string | null;
+          technique?: string | null;
+          targetMuscleId?: string | null;
+          notes?: string | null;
+          anchor: {
+            vertices: [number, number, number];
+            barycentric: [number, number, number];
+            depthMm: number;
+          };
+          reconstructionId?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            regionId: string;
+            /** @enum {string} */
+            side: 'left' | 'right' | 'bilateral' | 'midline';
+            productKind: string;
+            productId: string | null;
+            productName: string | null;
+            quantity: {
+              value: number;
+              /** @enum {string} */
+              unit: 'U' | 'ml' | 'vial';
+            };
+            depth: string | null;
+            technique: string | null;
+            sites: number[][];
+            targetMuscleId: string | null;
+            plannedBy: string | null;
+            lotId: string | null;
+            lotCode: string | null;
+            notes: string | null;
+            anchor: {
+              vertices: [number, number, number];
+              barycentric: [number, number, number];
+              depthMm: number;
+            };
+            reconstructionId: string | null;
+            /** @enum {string} */
+            status: 'planned' | 'applied';
+            appliedRecordId: string | null;
+            /** Format: uuid */
+            sessionId: string;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  treatmentPlansPointsRecordDraft: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        sessionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            sessionId: string;
+            /** Format: uuid */
+            patientId: string;
+            applications: {
+              /** Format: uuid */
+              id: string;
+              productKind: string;
+              productName: string | null;
+              region: {
+                id: string;
+                /** @enum {string} */
+                side: 'left' | 'right' | 'bilateral' | 'midline';
+              };
+              quantity: {
+                value: number;
+                /** @enum {string} */
+                unit: 'U' | 'ml' | 'vial';
+              };
+              lot: {
+                code: string;
+                productId: string | null;
+                productName: string | null;
+                productKind: string;
+              } | null;
+              depth: string | null;
+              technique: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  treatmentPlansPointsRemove: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        pointId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @default Removido do planejamento */
+          reason?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  treatmentPlansPointsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        pointId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          regionId?: string;
+          /** @enum {string} */
+          side?: 'left' | 'right' | 'bilateral' | 'midline';
+          /** @enum {string} */
+          productKind?:
+            'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'skinbooster' | 'anesthetic' | 'other';
+          productId?: string | null;
+          productName?: string | null;
+          lotId?: string | null;
+          quantity?: {
+            value: number;
+            /** @enum {string} */
+            unit: 'U' | 'ml' | 'vial';
+          };
+          depth?: string | null;
+          technique?: string | null;
+          targetMuscleId?: string | null;
+          notes?: string | null;
+          anchor?: {
+            vertices: [number, number, number];
+            barycentric: [number, number, number];
+            depthMm: number;
+          };
+          reconstructionId?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            regionId: string;
+            /** @enum {string} */
+            side: 'left' | 'right' | 'bilateral' | 'midline';
+            productKind: string;
+            productId: string | null;
+            productName: string | null;
+            quantity: {
+              value: number;
+              /** @enum {string} */
+              unit: 'U' | 'ml' | 'vial';
+            };
+            depth: string | null;
+            technique: string | null;
+            sites: number[][];
+            targetMuscleId: string | null;
+            plannedBy: string | null;
+            lotId: string | null;
+            lotCode: string | null;
+            notes: string | null;
+            anchor: {
+              vertices: [number, number, number];
+              barycentric: [number, number, number];
+              depthMm: number;
+            };
+            reconstructionId: string | null;
+            /** @enum {string} */
+            status: 'planned' | 'applied';
+            appliedRecordId: string | null;
+            /** Format: uuid */
+            sessionId: string;
+            /** Format: date-time */
+            createdAt: string;
           };
         };
       };

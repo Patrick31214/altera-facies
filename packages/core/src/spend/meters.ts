@@ -25,6 +25,8 @@ export const METERS: readonly MeterDefinition[] = [
   { key: 'speech.transcription', label: L('Transcrição de voz', 'Speech transcription', 'Transcripción de voz'), unit: L('segundo de áudio', 'audio second', 'segundo de audio') },
   { key: 'esign.patient_otp', label: L('Assinatura · código ao paciente', 'Signature · patient code', 'Firma · código al paciente'), unit: L('código', 'code', 'código') },
   { key: 'esign.icp_signature', label: L('Assinatura ICP-Brasil', 'ICP-Brasil signature', 'Firma ICP-Brasil'), unit: L('assinatura', 'signature', 'firma') },
+  // Build 3B · Face AI and Photo AI analyses on the face engine (CPU on our servers).
+  { key: 'face_ai.analysis', label: L('Face AI · análise', 'Face AI · analysis', 'Face AI · análisis'), unit: L('análise', 'analysis', 'análisis') },
 ];
 
 export const METER_KEYS = METERS.map((m) => m.key) as [string, ...string[]];

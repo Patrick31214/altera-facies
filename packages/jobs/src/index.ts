@@ -18,3 +18,4 @@ export * as passportJobs from './build2/passport';
 export * as voiceJobs from './build2/voice';
 export * as emergencyJobs from './build2/emergency';
 export * as lgpdJobs from './build2/lgpd';
+export * from './face3d';
