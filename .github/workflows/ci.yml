@@ -120,6 +120,8 @@ jobs:
       # Build 2: first-load JavaScript budget per route (design.md "Mobile PWA": 170 KB gzipped).
       - name: First-load JS budget (web)
         run: node packages/pwa/scripts/js-budget.mjs apps/web 170
+      - name: First-load JS budget (patient portal)
+        run: node packages/pwa/scripts/js-budget.mjs apps/portal 170
       - name: Validate the compose stack
         run: |
           sed 's/REPLACE_ME/ci-placeholder/' infra/.env.example > infra/.env
@@ -199,6 +201,8 @@ jobs:
       RATE_LIMIT_ROUTE_MULTIPLIER: '50'
       # Build 4: the public site's origin (waitlist e-mail links; the API accepts its public posts)
       PUBLIC_SITE_URL: http://localhost:3001
+      # Build 2: the patient portal's origin (invitation links, passkey origin, allowed origin)
+      PORTAL_URL: http://localhost:3002
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -260,6 +264,30 @@ jobs:
         run: pnpm --filter @af/site test:e2e
         env:
           PLAYWRIGHT_SITE_URL: http://localhost:3001
+      # ── Build 2: the patient portal (apps/portal) against the same stack ──
+      - name: Build and start the patient portal
+        run: |
+          pnpm --filter @af/portal build
+          cp -r apps/portal/.next/static apps/portal/.next/standalone/apps/portal/.next/static
+          cp -r apps/portal/public apps/portal/.next/standalone/apps/portal/public
+          (cd apps/portal/.next/standalone && PORT=3002 HOSTNAME=0.0.0.0 nohup node apps/portal/server.js > "$GITHUB_WORKSPACE/.tmp/portal.log" 2>&1 &)
+          for i in $(seq 1 30); do
+            if curl -fs -o /dev/null http://127.0.0.1:3002/entrar; then echo "Portal ready after $((i * 2)) s"; exit 0; fi
+            sleep 2
+          done
+          echo "::error::The patient portal did not become ready within 1 minute"
+          tail -n 100 .tmp/portal.log
+          exit 1
+      - name: End-to-end tests of the patient portal
+        run: pnpm test:e2e:portal
+        env:
+          PLAYWRIGHT_BASE_URL: http://localhost:3002
+          PLAYWRIGHT_API_URL: http://127.0.0.1:4000
+      - name: Patient portal logs (on failure)
+        if: failure()
+        run: |
+          tail -n 200 .tmp/portal.log || true
+          for f in apps/portal/test-results/*/error-context.md; do echo "--- $f"; head -n 60 "$f"; done 2>/dev/null || true
       - name: Public site logs (on failure)
         if: failure()
         run: |
@@ -280,3 +308,5 @@ jobs:
             .tmp/*.log
             apps/site/playwright-report
             apps/site/test-results
+            apps/portal/playwright-report
+            apps/portal/test-results
