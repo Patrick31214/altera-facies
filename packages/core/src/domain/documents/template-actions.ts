@@ -18,6 +18,11 @@ import { DOCUMENT_TEMPLATES, documentTemplateByKey, renderDocumentTemplate, unkn
  * version it was issued from. A template is linked to the procedures it is offered for.
  */
 export const TAGS = ['documents'];
+/**
+ * Templates are the clinic's configuration, not something to propose from a patient conversation:
+ * their own tag keeps them out of the secretary's proposable actions (which pick by tag).
+ */
+const TEMPLATE_TAGS = ['document-templates'];
 type TemplateRow = typeof documentTemplates.$inferSelect;
 type VersionRow = typeof documentTemplateVersions.$inferSelect;
 
@@ -233,7 +238,7 @@ export async function installTemplate(ctx: ActionContext, key: string, locale: L
   return row!;
 }
 
-const base = { tags: TAGS, auth: 'session' as const, tenant: 'organization' as const, scope: unitScope };
+const base = { tags: TEMPLATE_TAGS, auth: 'session' as const, tenant: 'organization' as const, scope: unitScope };
 
 export const listTemplates = defineAction({
   ...base,

@@ -214,28 +214,10 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `reference.country.list` | `GET /v1/countries` | `reference.country.read` | session | none |  | read | none |  | Países (ISO 3166-1) com moeda e códigos de telefone |
 | `reference.country.validate` | `POST /v1/countries/{countryCode}/validate` | `reference.country.read` | session | none |  | never | read |  | Validar e formatar documento fiscal, telefone e endereço de um país |
 
-## documents
+## document-templates
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
 |---|---|---|---|---|---|---|---|---|---|
-| `documents.archive` | `POST /v1/documents/{documentId}/archive` | `documents.document.archive` | session | organization |  | propose | mutation |  | Arquivar documento |
-| `documents.download` | `POST /v1/documents/{documentId}/download` | `documents.document.read` | session | organization |  | never | read |  | Baixar o PDF do documento |
-| `documents.evidence` | `GET /v1/documents/{documentId}/evidence` | `documents.evidence.read` | session | organization |  | never | read |  | Evidências da assinatura |
-| `documents.get` | `GET /v1/documents/{documentId}` | `documents.document.read` | session | organization |  | read | read |  | Documento do paciente |
-| `documents.icp.complete` | `POST /v1/documents/icp/complete` | — | public | none |  | never | none |  | Concluir a assinatura ICP-Brasil (retorno do PSC) |
-| `documents.icp.providers` | `GET /v1/documents/icp/providers` | `documents.signature.professional` | session | organization |  | read | none |  | Provedores de assinatura ICP-Brasil |
-| `documents.icp.start` | `POST /v1/documents/icp/sessions` | `documents.signature.professional` | session | organization | yes | never | mutation |  | Assinar com certificado ICP-Brasil |
-| `documents.issue` | `POST /v1/documents` | `documents.document.issue` | session | organization |  | propose | mutation |  | Emitir documento para o paciente |
-| `documents.issue_options` | `GET /v1/documents/options` | `documents.document.issue` | session | organization |  | read | none |  | Opções para emitir um documento |
-| `documents.list` | `GET /v1/documents` | `documents.document.read` | session | organization |  | read | none |  | Documentos do paciente |
-| `documents.restore` | `POST /v1/documents/{documentId}/restore` | `documents.document.archive` | session | organization |  | propose | mutation |  | Restaurar documento |
-| `documents.signing.cancel` | `POST /v1/documents/{documentId}/signing-requests/{requestId}/cancel` | `documents.signature.request` | session | organization |  | propose | mutation |  | Cancelar pedido de assinatura |
-| `documents.signing.read` | `POST /v1/documents/signing/{token}/read` | — | public | none |  | never | none |  | Ler o documento a assinar (link do paciente) |
-| `documents.signing.send` | `POST /v1/documents/{documentId}/signing-requests` | `documents.signature.request` | session | organization |  | propose | mutation |  | Enviar documento para o paciente assinar |
-| `documents.signing.send_code` | `POST /v1/documents/signing/{token}/code` | — | public | none |  | never | none |  | Enviar o código de assinatura (link do paciente) |
-| `documents.signing.sign` | `POST /v1/documents/signing/{token}/sign` | — | public | none |  | never | none |  | Assinar o documento (link do paciente) |
-| `documents.signing.verify_code` | `POST /v1/documents/signing/{token}/verify` | — | public | none |  | never | none |  | Confirmar o código de assinatura (link do paciente) |
-| `documents.signing.view` | `GET /v1/documents/signing/{token}` | — | public | none |  | never | none |  | Ver o pedido de assinatura (link do paciente) |
 | `documents.templates.archive` | `POST /v1/documents/templates/{templateId}/archive` | `documents.template.manage` | session | organization |  | propose | mutation |  | Arquivar modelo de documento |
 | `documents.templates.create` | `POST /v1/documents/templates` | `documents.template.manage` | session | organization |  | propose | mutation |  | Criar modelo de documento |
 | `documents.templates.discard_draft` | `POST /v1/documents/templates/{templateId}/draft/discard` | `documents.template.manage` | session | organization |  | propose | mutation |  | Descartar rascunho do modelo |
@@ -247,6 +229,29 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `documents.templates.restore` | `POST /v1/documents/templates/{templateId}/restore` | `documents.template.manage` | session | organization |  | propose | mutation |  | Restaurar modelo de documento |
 | `documents.templates.save_draft` | `PUT /v1/documents/templates/{templateId}/draft` | `documents.template.manage` | session | organization |  | propose | mutation |  | Salvar rascunho do modelo |
 | `documents.templates.update` | `PATCH /v1/documents/templates/{templateId}` | `documents.template.manage` | session | organization |  | propose | mutation |  | Alterar dados do modelo de documento |
+
+## documents
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `documents.archive` | `POST /v1/documents/{documentId}/archive` | `documents.document.archive` | session | organization |  | never | mutation |  | Arquivar documento |
+| `documents.download` | `POST /v1/documents/{documentId}/download` | `documents.document.read` | session | organization |  | never | read |  | Baixar o PDF do documento |
+| `documents.evidence` | `GET /v1/documents/{documentId}/evidence` | `documents.evidence.read` | session | organization |  | never | read |  | Evidências da assinatura |
+| `documents.get` | `GET /v1/documents/{documentId}` | `documents.document.read` | session | organization |  | read | read |  | Documento do paciente |
+| `documents.icp.complete` | `POST /v1/documents/icp/complete` | — | public | none |  | never | none |  | Concluir a assinatura ICP-Brasil (retorno do PSC) |
+| `documents.icp.providers` | `GET /v1/documents/icp/providers` | `documents.signature.professional` | session | organization |  | read | none |  | Provedores de assinatura ICP-Brasil |
+| `documents.icp.start` | `POST /v1/documents/icp/sessions` | `documents.signature.professional` | session | organization | yes | never | mutation |  | Assinar com certificado ICP-Brasil |
+| `documents.issue` | `POST /v1/documents` | `documents.document.issue` | session | organization |  | propose | mutation |  | Emitir documento para o paciente |
+| `documents.issue_options` | `GET /v1/documents/options` | `documents.document.issue` | session | organization |  | read | none |  | Opções para emitir um documento |
+| `documents.list` | `GET /v1/documents` | `documents.document.read` | session | organization |  | read | none |  | Documentos do paciente |
+| `documents.restore` | `POST /v1/documents/{documentId}/restore` | `documents.document.archive` | session | organization |  | never | mutation |  | Restaurar documento |
+| `documents.signing.cancel` | `POST /v1/documents/{documentId}/signing-requests/{requestId}/cancel` | `documents.signature.request` | session | organization |  | propose | mutation |  | Cancelar pedido de assinatura |
+| `documents.signing.read` | `POST /v1/documents/signing/{token}/read` | — | public | none |  | never | none |  | Ler o documento a assinar (link do paciente) |
+| `documents.signing.send` | `POST /v1/documents/{documentId}/signing-requests` | `documents.signature.request` | session | organization |  | propose | mutation |  | Enviar documento para o paciente assinar |
+| `documents.signing.send_code` | `POST /v1/documents/signing/{token}/code` | — | public | none |  | never | none |  | Enviar o código de assinatura (link do paciente) |
+| `documents.signing.sign` | `POST /v1/documents/signing/{token}/sign` | — | public | none |  | never | none |  | Assinar o documento (link do paciente) |
+| `documents.signing.verify_code` | `POST /v1/documents/signing/{token}/verify` | — | public | none |  | never | none |  | Confirmar o código de assinatura (link do paciente) |
+| `documents.signing.view` | `GET /v1/documents/signing/{token}` | — | public | none |  | never | none |  | Ver o pedido de assinatura (link do paciente) |
 | `documents.verify` | `GET /v1/documents/{documentId}/verification` | `documents.document.read` | session | organization |  | read | none |  | Verificar a integridade e as assinaturas |
 
 ## emergency

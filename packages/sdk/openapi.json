@@ -37164,7 +37164,7 @@
         "x-action-id": "documents.archive",
         "x-permission": "documents.document.archive",
         "x-step-up": false,
-        "x-ai-policy": "propose",
+        "x-ai-policy": "never",
         "x-spend-meter": null,
         "x-audit": "mutation"
       }
@@ -40092,7 +40092,7 @@
         "x-action-id": "documents.restore",
         "x-permission": "documents.document.archive",
         "x-step-up": false,
-        "x-ai-policy": "propose",
+        "x-ai-policy": "never",
         "x-spend-meter": null,
         "x-audit": "mutation"
       }
@@ -43038,7 +43038,7 @@
         "summary": "Arquivar modelo de documento",
         "description": "Archive a document template",
         "tags": [
-          "documents"
+          "document-templates"
         ],
         "parameters": [
           {
@@ -43127,7 +43127,7 @@
         "summary": "Criar modelo de documento",
         "description": "Create a document template",
         "tags": [
-          "documents"
+          "document-templates"
         ],
         "parameters": [
           {
@@ -43630,7 +43630,7 @@
         "summary": "Modelos de documentos",
         "description": "Document templates",
         "tags": [
-          "documents"
+          "document-templates"
         ],
         "parameters": [
           {
@@ -43845,7 +43845,7 @@
         "summary": "Descartar rascunho do modelo",
         "description": "Discard the template draft",
         "tags": [
-          "documents"
+          "document-templates"
         ],
         "parameters": [
           {
@@ -44256,7 +44256,7 @@
         "summary": "Modelo de documento",
         "description": "Document template",
         "tags": [
-          "documents"
+          "document-templates"
         ],
         "parameters": [
           {
@@ -44651,7 +44651,7 @@
         "summary": "Alterar dados do modelo de documento",
         "description": "Change the document template’s settings",
         "tags": [
-          "documents"
+          "document-templates"
         ],
         "parameters": [
           {
@@ -45105,7 +45105,7 @@
         "summary": "Instalar modelo de documento",
         "description": "Install a document template",
         "tags": [
-          "documents"
+          "document-templates"
         ],
         "parameters": [
           {
@@ -45522,7 +45522,7 @@
         "summary": "Vincular modelo aos procedimentos",
         "description": "Link the template to procedures",
         "tags": [
-          "documents"
+          "document-templates"
         ],
         "parameters": [
           {
@@ -45946,7 +45946,7 @@
         "summary": "Publicar nova versão do modelo",
         "description": "Publish the template’s new version",
         "tags": [
-          "documents"
+          "document-templates"
         ],
         "parameters": [
           {
@@ -46365,7 +46365,7 @@
         "summary": "Restaurar modelo de documento",
         "description": "Restore a document template",
         "tags": [
-          "documents"
+          "document-templates"
         ],
         "parameters": [
           {
@@ -46445,7 +46445,7 @@
         "summary": "Salvar rascunho do modelo",
         "description": "Save the template draft",
         "tags": [
-          "documents"
+          "document-templates"
         ],
         "parameters": [
           {

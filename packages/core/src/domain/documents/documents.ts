@@ -563,7 +563,7 @@ export const archiveDocument = defineAction({
   permission: PERM.DOCUMENT_ARCHIVE,
   scope: unitScope,
   audit: 'mutation',
-  ai: 'propose',
+  ai: 'never', // like patients.archive: removing clinical documents is a person's call
   input: z.object({ documentId: zId(), reason: zReason() }),
   output: okOutput,
   handler: async (ctx, input) => {
@@ -597,7 +597,7 @@ export const restoreDocument = defineAction({
   permission: PERM.DOCUMENT_ARCHIVE,
   scope: unitScope,
   audit: 'mutation',
-  ai: 'propose',
+  ai: 'never',
   input: z.object({ documentId: zId() }),
   output: okOutput,
   handler: async (ctx, input) => {
