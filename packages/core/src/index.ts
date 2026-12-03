@@ -86,6 +86,7 @@ export * from './domain/portal/public';
 export * from './domain/documents/public';
 // Build 2 · Beauty Passport and LGPD self-service
 export * from './domain/passport/public';
+export * from './domain/lgpd/public';
 // Build 3B · 3D faces
 export * from './face3d/engine-client';
 export * from './face3d/ports';
