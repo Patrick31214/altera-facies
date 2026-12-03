@@ -64,7 +64,7 @@ test('builds an audience with a live count, over the audiences list', async ({ p
   await page.getByRole('link', { name: 'Novo público' }).first().click();
   await expect(page).toHaveURL(/\/marketing\/publicos\/novo$/);
   const sheet = page.getByRole('dialog', { name: 'Novo público' });
-  await sheet.getByLabel('Nome', { exact: true }).fill(audience);
+  await sheet.getByRole('textbox', { name: /^Nome/ }).fill(audience);
   await sheet.getByRole('checkbox', { name: 'toxina' }).click();
   await sheet.getByRole('switch', { name: /Manutenção vencida/ }).click();
   const count = sheet.getByRole('status').filter({ hasText: 'Contagem ao vivo' });

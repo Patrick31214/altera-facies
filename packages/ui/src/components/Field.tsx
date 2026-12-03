@@ -75,7 +75,14 @@ export function Field({
         <label className="af-field__label" htmlFor={controlId} id={labelId}>
           {label}
           {required && <span className="af-visually-hidden"> ({t.common.required})</span>}
-          {optional && <span className="af-field__optional">{t.common.optional}</span>}
+          {optional && (
+            <span className="af-field__optional">
+              {/* Hidden parentheses keep the accessible name readable: "Descrição (opcional)". */}
+              <span className="af-visually-hidden"> (</span>
+              {t.common.optional}
+              <span className="af-visually-hidden">)</span>
+            </span>
+          )}
         </label>
         {labelAside}
       </div>

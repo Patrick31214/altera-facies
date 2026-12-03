@@ -25,8 +25,8 @@ test.describe('Daily Briefing (Início)', () => {
 
     const agenda = page.getByRole('region', { name: /Agenda de hoje/ });
     await expect(agenda).toBeVisible();
-    // The clinical seed books Helena Duarte today with Dr. Rafael.
-    const helena = agenda.getByRole('link', { name: /Helena Duarte/ });
+    // The clinical seed books Helena Duarte today with Dr. Rafael for toxin (other specs may book her too).
+    const helena = agenda.getByRole('link', { name: /Helena Duarte/ }).filter({ hasText: 'Toxina' }).first();
     await expect(helena).toBeVisible();
     await helena.click();
     await expect(page).toHaveURL(/\/agenda\/consultas\/[0-9a-f-]{36}/);

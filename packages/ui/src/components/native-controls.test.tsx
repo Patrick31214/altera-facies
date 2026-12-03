@@ -169,3 +169,21 @@ describe('ProgressBar', () => {
     expect(bar).toHaveAttribute('aria-valuetext', 'US$ 3,10 de US$ 5,00');
   });
 });
+
+describe('Field', () => {
+  it('names optional and required controls with a readable suffix', async () => {
+    const { Field, TextInput } = await import('./Field');
+    renderWithNacre(
+      <>
+        <Field label="Descrição" optional>
+          <TextInput />
+        </Field>
+        <Field label="Nome" required>
+          <TextInput />
+        </Field>
+      </>,
+    );
+    expect(screen.getByRole('textbox', { name: /^Descrição ?\(opcional\)$/ })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: /^Nome ?\(obrigatório\)$/ })).toBeInTheDocument();
+  });
+});

@@ -36,7 +36,7 @@ const procedureName = `Bioestimulador e2e ${unique()}`;
 
 test('overview: period in the URL, sections by permission and the CSV export', async ({ page }) => {
   await signIn(page, DEV.finance);
-  const { orgId, clinicId } = await useCentro(page);
+  const { orgId } = await useCentro(page);
   await page.goto('/financeiro');
   await expect(page.getByRole('heading', { name: 'Financeiro', level: 1 })).toBeVisible();
   const nav = page.getByRole('navigation', { name: 'Seções do financeiro' });
@@ -59,7 +59,8 @@ test('overview: period in the URL, sections by permission and the CSV export', a
   const href = (await link.getAttribute('href'))!;
   expect(href).toContain('/v1/finance/export.csv?kind=revenue');
   expect(href).toContain(`org=${orgId}`);
-  expect(href).toContain(`clinic=${clinicId}`);
+  // The finance role works across the organization: its export covers every unit (no unit in the link).
+  expect(href).not.toContain('clinic=');
   const csv = await page.request.get(href);
   expect(csv.status()).toBe(200);
   expect(csv.headers()['content-type']).toContain('text/csv');
