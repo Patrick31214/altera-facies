@@ -563,6 +563,7 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `patients.contacts.add` | `POST /v1/patients/{patientId}/contacts` | `patients.patient.update` | session | organization |  | never | mutation |  | Adicionar telefone ou e-mail |
 | `patients.contacts.remove` | `POST /v1/patients/{patientId}/contacts/{contactId}/remove` | `patients.patient.update` | session | organization |  | never | mutation |  | Remover telefone ou e-mail |
 | `patients.create` | `POST /v1/patients` | `patients.patient.create` | session | organization |  | propose | mutation |  | Cadastrar paciente |
+| `patients.document_types` | `GET /v1/patient-document-types` | `patients.patient.read` | session | organization |  | read | none |  | Tipos de documento do paciente |
 | `patients.documents.add` | `POST /v1/patients/{patientId}/documents` | `patients.patient.update` | session | organization |  | never | mutation |  | Adicionar documento |
 | `patients.documents.remove` | `POST /v1/patients/{patientId}/documents/{documentId}/remove` | `patients.patient.update` | session | organization |  | never | mutation |  | Remover documento |
 | `patients.get` | `GET /v1/patients/{patientId}` | `patients.patient.read` | session | organization |  | read | read |  | Ficha do paciente |

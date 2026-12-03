@@ -6,6 +6,7 @@ import {
   SpendGuard,
   defaultCoreConfig,
   syncPermissionCatalog,
+  syncRoleTemplates,
   type Services,
 } from '@af/core';
 import { createDatabase, listen, type Database, type Listener } from '@af/db';
@@ -36,6 +37,7 @@ export async function createRuntime(env: ApiEnv, log: (msg: string, err?: unknow
   const crypto = new FieldEncryption(database.db, { keks: env.ENCRYPTION_KEKS, activeKekId: env.ENCRYPTION_ACTIVE_KEK, blindIndexKey: env.BLIND_INDEX_KEY });
   await crypto.init();
   await syncPermissionCatalog(database.db);
+  await syncRoleTemplates(database.db);
   const permissions = new PermissionEngine(database.db);
   // Instant permission invalidation across every API and worker process.
   const listener: Listener = listen(

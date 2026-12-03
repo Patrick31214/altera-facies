@@ -65349,6 +65349,12 @@
                               "null"
                             ]
                           },
+                          "display": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "hint": {
                             "type": [
                               "string",
@@ -65384,6 +65390,7 @@
                           "id",
                           "kind",
                           "value",
+                          "display",
                           "hint",
                           "label",
                           "isPrimary",
@@ -65920,6 +65927,12 @@
                               "null"
                             ]
                           },
+                          "display": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "hint": {
                             "type": [
                               "string",
@@ -65955,6 +65968,7 @@
                           "id",
                           "kind",
                           "value",
+                          "display",
                           "hint",
                           "label",
                           "isPrimary",
@@ -66258,7 +66272,6 @@
                     "pattern": "^[A-Za-z]{2}$"
                   },
                   "preferredLocale": {
-                    "default": "pt-BR",
                     "type": "string",
                     "enum": [
                       "pt-BR",
@@ -66794,6 +66807,12 @@
                               "null"
                             ]
                           },
+                          "display": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "hint": {
                             "type": [
                               "string",
@@ -66829,6 +66848,7 @@
                           "id",
                           "kind",
                           "value",
+                          "display",
                           "hint",
                           "label",
                           "isPrimary",
@@ -67335,6 +67355,94 @@
         "x-audit": "none"
       }
     },
+    "/patient-document-types": {
+      "get": {
+        "operationId": "patientsDocumentTypes",
+        "summary": "Tipos de documento do paciente",
+        "description": "Patient document types",
+        "tags": [
+          "patients"
+        ],
+        "parameters": [
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/OrgId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "country": {
+                      "type": "string"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "abbreviation": {
+                            "type": "string"
+                          },
+                          "taxId": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "abbreviation",
+                          "taxId"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "country",
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          },
+          {
+            "bearerToken": [],
+            "deviceId": []
+          }
+        ],
+        "x-action-id": "patients.document_types",
+        "x-permission": "patients.patient.read",
+        "x-step-up": false,
+        "x-ai-policy": "read",
+        "x-spend-meter": null,
+        "x-audit": "none"
+      }
+    },
     "/patients/{patientId}/documents": {
       "post": {
         "operationId": "patientsDocumentsAdd",
@@ -67612,6 +67720,12 @@
                               "null"
                             ]
                           },
+                          "display": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "hint": {
                             "type": [
                               "string",
@@ -67647,6 +67761,7 @@
                           "id",
                           "kind",
                           "value",
+                          "display",
                           "hint",
                           "label",
                           "isPrimary",
@@ -68183,6 +68298,12 @@
                               "null"
                             ]
                           },
+                          "display": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "hint": {
                             "type": [
                               "string",
@@ -68218,6 +68339,7 @@
                           "id",
                           "kind",
                           "value",
+                          "display",
                           "hint",
                           "label",
                           "isPrimary",
@@ -68721,6 +68843,12 @@
                               "null"
                             ]
                           },
+                          "display": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "hint": {
                             "type": [
                               "string",
@@ -68756,6 +68884,7 @@
                           "id",
                           "kind",
                           "value",
+                          "display",
                           "hint",
                           "label",
                           "isPrimary",
@@ -69524,6 +69653,12 @@
                               "null"
                             ]
                           },
+                          "display": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "hint": {
                             "type": [
                               "string",
@@ -69559,6 +69694,7 @@
                           "id",
                           "kind",
                           "value",
+                          "display",
                           "hint",
                           "label",
                           "isPrimary",

@@ -4896,6 +4896,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/patient-document-types': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Tipos de documento do paciente
+     * @description Patient document types
+     */
+    get: operations['patientsDocumentTypes'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/patients/{patientId}/documents': {
     parameters: {
       query?: never;
@@ -26504,6 +26524,7 @@ export interface operations {
               /** @enum {string} */
               kind: 'phone' | 'email';
               value: string | null;
+              display: string | null;
               hint: string | null;
               label: string | null;
               isPrimary: boolean;
@@ -26619,6 +26640,7 @@ export interface operations {
               /** @enum {string} */
               kind: 'phone' | 'email';
               value: string | null;
+              display: string | null;
               hint: string | null;
               label: string | null;
               isPrimary: boolean;
@@ -26736,10 +26758,7 @@ export interface operations {
           fullName: string;
           birthDate?: string | null;
           country?: string;
-          /**
-           * @default pt-BR
-           * @enum {string}
-           */
+          /** @enum {string} */
           preferredLocale?: 'pt-BR' | 'en' | 'es';
           primaryClinicId?: string | null;
           responsibleProfessionalId?: string | null;
@@ -26828,6 +26847,7 @@ export interface operations {
               /** @enum {string} */
               kind: 'phone' | 'email';
               value: string | null;
+              display: string | null;
               hint: string | null;
               label: string | null;
               isPrimary: boolean;
@@ -26872,6 +26892,38 @@ export interface operations {
             }[];
             /** Format: date-time */
             createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  patientsDocumentTypes: {
+    parameters: {
+      query?: {
+        country?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            country: string;
+            items: {
+              id: string;
+              abbreviation: string;
+              taxId: boolean;
+            }[];
           };
         };
       };
@@ -26944,6 +26996,7 @@ export interface operations {
               /** @enum {string} */
               kind: 'phone' | 'email';
               value: string | null;
+              display: string | null;
               hint: string | null;
               label: string | null;
               isPrimary: boolean;
@@ -27059,6 +27112,7 @@ export interface operations {
               /** @enum {string} */
               kind: 'phone' | 'email';
               value: string | null;
+              display: string | null;
               hint: string | null;
               label: string | null;
               isPrimary: boolean;
@@ -27166,6 +27220,7 @@ export interface operations {
               /** @enum {string} */
               kind: 'phone' | 'email';
               value: string | null;
+              display: string | null;
               hint: string | null;
               label: string | null;
               isPrimary: boolean;
@@ -27308,6 +27363,7 @@ export interface operations {
               /** @enum {string} */
               kind: 'phone' | 'email';
               value: string | null;
+              display: string | null;
               hint: string | null;
               label: string | null;
               isPrimary: boolean;

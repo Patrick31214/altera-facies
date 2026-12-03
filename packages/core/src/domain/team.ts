@@ -9,6 +9,7 @@ import {
   newId,
   organizations,
   rolePermissions,
+  roleTemplateOffers,
   roles,
   users,
   type Tx,
@@ -1209,6 +1210,8 @@ export async function seedRoleTemplates(tx: Tx, orgId: string | null, locale: 'p
     await tx.insert(roles).values({ id, organizationId: orgId, name: localizedText(tpl.name, locale), description: localizedText(tpl.description, locale), systemKey: tpl.systemKey });
     for (const p of tpl.permissions) {
       await tx.insert(rolePermissions).values({ id: newId(), roleId: id, organizationId: orgId, permissionKey: p.key, scopeType: p.scope });
+      // Offered once: a later removal by the organization is never undone by syncRoleTemplates.
+      await tx.insert(roleTemplateOffers).values({ id: newId(), roleId: id, organizationId: orgId, permissionKey: p.key, scopeType: p.scope }).onConflictDoNothing();
     }
     ids.set(tpl.systemKey, id);
   }

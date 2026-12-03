@@ -71,6 +71,15 @@ export const rolePermissions = pgTable('role_permissions', {
   scopeType: text('scope_type').$type<ScopeType>().notNull(),
 });
 
+/** Migration 0204: template permissions already offered to a built-in role (granted once, never re-added). */
+export const roleTemplateOffers = pgTable('role_template_offers', {
+  ...standardColumns(),
+  roleId: uuid('role_id').notNull(),
+  organizationId: uuid('organization_id'),
+  permissionKey: text('permission_key').notNull(),
+  scopeType: text('scope_type').$type<ScopeType>().notNull(),
+});
+
 export const grants = pgTable('grants', {
   ...standardColumns(),
   userId: uuid('user_id').notNull(),

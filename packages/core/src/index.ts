@@ -24,7 +24,7 @@ export { netMrr } from './domain/founder-subscriptions';
 export { regenerateRecoveryCodes } from './domain/auth';
 export { actorFromToken } from './auth/actor';
 export { bootstrapFounder, FounderBootstrapError } from './domain/founder-bootstrap';
-export { syncPermissionCatalog } from './permissions/sync';
+export { syncPermissionCatalog, syncRoleTemplates } from './permissions/sync';
 export { createPendingSession, upsertDevice, deviceNameFromUserAgent } from './auth/sessions';
 export { resolveTenant } from './auth/tenant';
 // Build 2 (platform layer)
