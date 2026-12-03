@@ -20,7 +20,7 @@ let managerUserId: string;
 const notes: NetworkNotification[] = [];
 const sys = <T>(fn: Parameters<typeof withContext<T>>[2]) => withContext(h.services.db, { scope: 'system' }, fn);
 
-const tokenFrom = (text: string, kind: 'confirmar' | 'sair') => new RegExp(`/${kind}\\?token=([\\w-]+)`).exec(text)![1]!;
+const tokenFrom = (text: string, kind: 'confirmar' | 'descadastrar') => new RegExp(`/${kind}\\?token=([\\w-]+)`).exec(text)![1]!;
 const join = (email: string, extra: Record<string, unknown> = {}) =>
   callOut<{ status: string }>('public.waitlist.join', { email, name: 'Dra. Teste', countryCode: 'BR', locale: 'pt-BR', profession: 'Dentista', consent: { privacy: true, marketing: true, version: '2026-11' }, ...extra });
 /** The action's output without the harness's effects field. */
@@ -131,7 +131,7 @@ describe('waitlist: double opt-in, consent, referrals, privacy', () => {
     await join('davi@example.com');
     const mail = lastMailTo('davi@example.com');
     await call(h, 'public.waitlist.confirm', { token: tokenFrom(mail.text, 'confirmar') });
-    await call(h, 'public.waitlist.unsubscribe', { token: tokenFrom(mail.text, 'sair') });
+    await call(h, 'public.waitlist.unsubscribe', { token: tokenFrom(mail.text, 'descadastrar') });
     const row = await sys((tx) => tx.execute<{ status: string; email_ciphertext: string | null; deleted_at: Date | null }>(sql`select status, email_ciphertext, deleted_at from waitlist_entries where referral_code is not null order by created_at desc limit 1`));
     expect(row.rows[0]).toMatchObject({ status: 'erased', email_ciphertext: null });
     expect(row.rows[0]!.deleted_at).not.toBeNull();
@@ -158,6 +158,17 @@ describe('waitlist: double opt-in, consent, referrals, privacy', () => {
     const pendingId = (await call<{ items: { id: string; email: string }[] }>(h, 'platform.waitlist.list', { status: 'pending' }, { session: founder })).items[0]!.id;
     await call(h, 'platform.waitlist.erase', { entryId: pendingId, reason: 'pedido do titular' }, { session: founder });
     await expectCode(call(h, 'platform.waitlist.invite', { entryId: pendingId }, { session: founder }), 'not_found');
+  });
+
+  it('the invitation e-mail carries a working unsubscribe link and no dead link', async () => {
+    await join('convite@example.com');
+    await call(h, 'public.waitlist.confirm', { token: tokenFrom(lastMailTo('convite@example.com').text, 'confirmar') });
+    const entry = (await call<{ items: { id: string; email: string }[] }>(h, 'platform.waitlist.list', { email: 'convite@example.com' }, { session: founder })).items[0]!;
+    await call(h, 'platform.waitlist.invite', { entryId: entry.id }, { session: founder });
+    const mail = lastMailTo('convite@example.com');
+    expect(mail.text).toContain('http://localhost:3001/pt-br/descadastrar?token=');
+    expect(mail.text).not.toMatch(/\/(sair|assinar)\b/);
+    await call(h, 'public.waitlist.unsubscribe', { token: tokenFrom(mail.text, 'descadastrar') });
   });
 
   it('purges personal data of entries never confirmed', async () => {

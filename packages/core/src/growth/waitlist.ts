@@ -16,12 +16,12 @@ registerMessages({
     'Hola {name},\n\nConfirme su correo para unirse a la lista de espera de {brand}:\n{link}\n\nDespués de confirmar, invite a colegas y suba {bonus} posiciones por cada referido confirmado.\n\nSi no lo solicitó, ignore este mensaje; no se usará ningún dato. Para salir en cualquier momento: {unsubscribe}',
   ),
   'growth.mail.reminder.subject': L('Falta só confirmar sua vaga · {brand}', 'Just confirm your place · {brand}', 'Solo falta confirmar su lugar · {brand}'),
-  'growth.mail.invite.subject': L('Sua vez chegou: assine o {brand}', 'It’s your turn: subscribe to {brand}', 'Llegó su turno: suscríbase a {brand}'),
+  'growth.mail.invite.subject': L('Sua vez chegou no {brand}', 'It’s your turn at {brand}', 'Llegó su turno en {brand}'),
   'growth.mail.invite.team': L('nossa equipe', 'our team', 'nuestro equipo'),
   'growth.mail.invite.body': L(
-    'Olá {name},\n\nO {brand} abriu para você. Fale com {agent} ou comece agora:\n{link}\n\nPara sair da lista: {unsubscribe}',
-    'Hello {name},\n\n{brand} is open for you. Talk to {agent} or start now:\n{link}\n\nTo leave the list: {unsubscribe}',
-    'Hola {name},\n\n{brand} está abierto para usted. Hable con {agent} o empiece ahora:\n{link}\n\nPara salir de la lista: {unsubscribe}',
+    'Olá {name},\n\nO {brand} abriu para você: {agent} vai entrar em contato nos próximos dias para ativar sua clínica.\n\nPara sair da lista: {unsubscribe}',
+    'Hello {name},\n\n{brand} is open for you: {agent} will get in touch in the next few days to activate your clinic.\n\nTo leave the list: {unsubscribe}',
+    'Hola {name},\n\n{brand} está abierto para usted: {agent} se pondrá en contacto en los próximos días para activar su clínica.\n\nPara salir de la lista: {unsubscribe}',
   ),
 });
 
@@ -111,7 +111,7 @@ export function confirmationMail(services: Services, input: { locale: Locale; na
       name: input.name,
       link: `${base}/confirmar?token=${encodeURIComponent(input.token)}`,
       bonus: input.bonus,
-      unsubscribe: `${base}/sair?token=${encodeURIComponent(input.unsubscribeToken)}`,
+      unsubscribe: `${base}/descadastrar?token=${encodeURIComponent(input.unsubscribeToken)}`,
     }),
   };
 }

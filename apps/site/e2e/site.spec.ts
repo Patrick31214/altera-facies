@@ -124,6 +124,13 @@ test('the e-mailed link confirms the place in line and gives a referral link tha
   // An invalid confirmation link says so.
   await page.goto('/pt-br/confirmar?token=invalid-token-0000000000');
   await expect(page.getByRole('heading', { name: 'Link inválido ou expirado' })).toBeVisible();
+
+  // The e-mail's unsubscribe link opens a real page; leaving needs a click (scanners only GET).
+  const unsubscribe = /https?:\/\/[^\s]+\/descadastrar\?token=[\w-]+/.exec(mail.text)?.[0];
+  expect(unsubscribe).toBeTruthy();
+  await page.goto(new URL(unsubscribe!).pathname + new URL(unsubscribe!).search);
+  await page.getByRole('button', { name: 'Sair da lista' }).click();
+  await expect(page.getByText('Pronto: você saiu da lista.', { exact: false })).toBeVisible();
 });
 
 test.describe('accessibility', () => {

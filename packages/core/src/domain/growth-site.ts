@@ -699,7 +699,7 @@ export const founderWaitlistInvite = defineAction({
         to: email,
         kind: 'waitlist' as const,
         subject: t(e.locale, 'growth.mail.invite.subject' as never),
-        text: t(e.locale, 'growth.mail.invite.body' as never, { name, agent: lead?.name ?? t(e.locale, 'growth.mail.invite.team' as never), link: `${base}/assinar?ref=${e.referralCode}`, unsubscribe: `${base}/sair?token=${unsubscribe.token}` }),
+        text: t(e.locale, 'growth.mail.invite.body' as never, { name, agent: lead?.name ?? t(e.locale, 'growth.mail.invite.team' as never), unsubscribe: `${base}/descadastrar?token=${unsubscribe.token}` }),
       };
       ctx.afterCommit(() => ctx.services.mailer.send(mail));
     }
