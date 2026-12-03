@@ -21564,6 +21564,10 @@ export interface operations {
               kind: 'consent' | 'image_use' | 'treatment' | 'post_care' | 'contract' | 'other';
               installed: boolean;
             }[];
+            purposes: {
+              key: string;
+              label: string;
+            }[];
           };
         };
       };

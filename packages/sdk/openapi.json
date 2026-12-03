@@ -43806,11 +43806,31 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "purposes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "label"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
                     "items",
-                    "builtins"
+                    "builtins",
+                    "purposes"
                   ],
                   "additionalProperties": false
                 }

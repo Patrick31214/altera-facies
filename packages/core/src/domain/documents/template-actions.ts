@@ -253,6 +253,8 @@ export const listTemplates = defineAction({
   output: z.object({
     items: z.array(zTemplate),
     builtins: z.array(z.object({ key: z.string(), name: z.string(), description: z.string(), kind: z.enum(KINDS), installed: z.boolean() })),
+    /** Consent purposes a template can record when signed (keys and names in the request's language). */
+    purposes: z.array(z.object({ key: z.string(), label: z.string() })),
   }),
   handler: async (ctx, input) => {
     const rows = await ctx.tx
@@ -270,6 +272,7 @@ export const listTemplates = defineAction({
     return {
       items: rows.map((r) => templateOut(r, versions, links)),
       builtins: DOCUMENT_TEMPLATES.map((d) => ({ key: d.key, name: d.name[ctx.locale], description: d.description[ctx.locale], kind: d.kind, installed: installed.has(d.key) })),
+      purposes: consentPurposes().map((p) => ({ key: p.key, label: p.label[ctx.locale] })),
     };
   },
 });

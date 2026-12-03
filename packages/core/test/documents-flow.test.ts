@@ -121,8 +121,9 @@ afterAll(async () => {
 
 describe('templates', () => {
   it('installs built-ins once, linked to the procedures of their categories', async () => {
-    const list = await as<{ items: Tpl[]; builtins: { key: string; installed: boolean }[] }>(rec, 'documents.templates.list', {});
+    const list = await as<{ items: Tpl[]; builtins: { key: string; installed: boolean }[]; purposes: { key: string; label: string }[] }>(rec, 'documents.templates.list', {});
     expect(list.builtins.every((b) => b.installed)).toBe(true);
+    expect(list.purposes).toContainEqual({ key: 'treatment', label: expect.any(String) as string });
     const tox = list.items.find((t) => t.templateKey === 'consent_toxin')!;
     expect(tox.procedureIds).toEqual([toxin]);
     expect(tox.publishedNumber).toBe(1);
