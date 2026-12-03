@@ -107,16 +107,12 @@ export {
   useField,
   TextInput,
   Textarea,
-  PasswordInput,
-  NumberInput,
-  MoneyInput,
   type FieldProps,
   type TextInputProps,
   type TextareaProps,
-  type PasswordInputProps,
-  type NumberInputProps,
-  type MoneyInputProps,
 } from './components/Field';
+export { PasswordInput, type PasswordInputProps } from './components/PasswordInput';
+export { NumberInput, MoneyInput, type NumberInputProps, type MoneyInputProps } from './components/NumberInput';
 export { Checkbox, type CheckboxProps } from './components/Checkbox';
 export { RadioCardGroup, type RadioCardGroupProps, type RadioCardOption } from './components/RadioCard';
 export { Toggle, ToggleRow, ToggleGrid, type ToggleProps, type ToggleRowProps } from './components/Toggle';

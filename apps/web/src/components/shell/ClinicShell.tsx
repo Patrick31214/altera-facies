@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { useApp } from '@/lib/app-context';
-import { NamedIcon } from './icons';
+import type { NavIcons } from './icons';
 import { CLINIC_MODULES } from './modules';
 import { ProfileMenu } from './ProfileMenu';
 import { TenantSwitcher } from './TenantSwitcher';
@@ -14,7 +14,7 @@ import { NotificationBell } from '@/features/platform/NotificationBell';
 import { EmergencyButton } from '@/features/platform/EmergencyButton';
 
 /** The clinic app shell (screen 1): left navigation, then each page renders its TopBar. */
-export function ClinicShell({ children }: { children: ReactNode }) {
+export function ClinicShell({ icons, children }: { icons: NavIcons; children: ReactNode }) {
   const pathname = usePathname();
   const { t, can, session } = useApp();
   const active = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
@@ -32,10 +32,10 @@ export function ClinicShell({ children }: { children: ReactNode }) {
           footer={
             <SideNavSection>
               {session?.platformAccess && (
-                <SideNavItem icon={<NamedIcon name="Key" />} label={t('shell.nav.founderConsole')} href="/founder" />
+                <SideNavItem icon={icons.Key} label={t('shell.nav.founderConsole')} href="/founder" />
               )}
-              <SideNavItem icon={<NamedIcon name="Question" />} label={t('shell.nav.help')} href="/ajuda" active={active('/ajuda')} />
-              <SideNavItem icon={<NamedIcon name="GearSix" />} label={t('shell.nav.settings')} href="/conta" active={active('/conta')} />
+              <SideNavItem icon={icons.Question} label={t('shell.nav.help')} href="/ajuda" active={active('/ajuda')} />
+              <SideNavItem icon={icons.GearSix} label={t('shell.nav.settings')} href="/conta" active={active('/conta')} />
             </SideNavSection>
           }
         >
@@ -43,7 +43,7 @@ export function ClinicShell({ children }: { children: ReactNode }) {
             {CLINIC_MODULES.map((m) => (
               <SideNavItem
                 key={m.slug}
-                icon={<NamedIcon name={m.icon} />}
+                icon={icons[m.icon]}
                 label={t(m.label)}
                 href={`/${m.slug}`}
                 active={active(`/${m.slug}`)}
@@ -51,14 +51,14 @@ export function ClinicShell({ children }: { children: ReactNode }) {
               />
             ))}
             {can('team.member.read') && (
-              <SideNavItem icon={<NamedIcon name="UsersThree" />} label={t('shell.nav.team')} href="/equipe" active={active('/equipe')} />
+              <SideNavItem icon={icons.UsersThree} label={t('shell.nav.team')} href="/equipe" active={active('/equipe')} />
             )}
             {/* Build 4: receiving accounts and patient charges; the organization's subscription */}
             {can('payments.account.read') && (
-              <SideNavItem icon={<NamedIcon name="Receipt" />} label={t('payments.nav')} href="/financeiro/recebimentos" active={active('/financeiro/recebimentos')} />
+              <SideNavItem icon={icons.Receipt} label={t('payments.nav')} href="/financeiro/recebimentos" active={active('/financeiro/recebimentos')} />
             )}
             {can('billing.subscription.read') && (
-              <SideNavItem icon={<NamedIcon name="CreditCard" />} label={t('billing.nav')} href="/assinatura" active={active('/assinatura')} />
+              <SideNavItem icon={icons.CreditCard} label={t('billing.nav')} href="/assinatura" active={active('/assinatura')} />
             )}
           </SideNavSection>
         </SideNav>

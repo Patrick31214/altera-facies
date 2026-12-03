@@ -36,3 +36,20 @@ export const COMING_SOON_SLUGS = new Map<string, MessageKey>([
 
 export const FOUNDER_COMING_SOON = new Map<string, MessageKey>([
 ]);
+
+/** Every icon the clinic navigation shows (rendered on the server, see NavIcons). */
+export const CLINIC_NAV_ICONS: readonly string[] = [
+  ...CLINIC_MODULES.map((m) => m.icon),
+  'Key',
+  'Question',
+  'GearSix',
+  'UsersThree',
+  'Receipt',
+  'CreditCard',
+];
+
+/** Every icon the Founder console navigation shows. */
+export const FOUNDER_NAV_ICONS: readonly string[] = [
+  'ShieldCheck', 'House', 'ChartLineUp', 'Buildings', 'Tag', 'Ticket', 'Handshake', 'Users', 'UserCircle',
+  'RocketLaunch', 'UsersThree', 'Lifebuoy', 'Receipt', 'Coins', 'Cube', 'ClipboardText', 'Globe',
+];
