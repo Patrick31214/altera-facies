@@ -31,7 +31,7 @@ describe('header chips (screen 4)', () => {
         { id: 'a', kind: 'allergy', severity: 'critical', description: 'Látex', blocks: [], source: 'manual', active: true, createdAt: '' },
         { id: 'b', kind: 'allergy', severity: 'high', description: 'Dipirona', blocks: [], source: 'anamnesis', active: true, createdAt: '' },
       ],
-      consents: [{ id: 'c', purpose: 'data_processing', grantedAt: '', revokedAt: null, recordedBy: null, textVersion: '1', method: 'attested', sessionId: null }],
+      consents: [{ id: 'c', purpose: 'data_processing', grantedAt: '', revokedAt: null, recordedBy: null, textVersion: '1', method: 'attested', sessionId: null, documentId: null }],
     });
     expect(headerChips(t, p, null, true).map((c) => c.label)).toEqual(['Látex', 'Consentimento LGPD']);
     expect(headerChips(t, p, null, false).map((c) => c.label)).toEqual(['Látex']);
