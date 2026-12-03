@@ -783,7 +783,6 @@ Assinatura, consumo e gastos da organização.
 - `stock.lot.read` — organization
 - `plans.plan.read` — organization
 - `briefing.daily.read` — organization
-- `marketing.insight.read` — organization
 - `marketing.campaign.read` — organization
 
 ### Gerente da plataforma (`platform_admin`, platform)

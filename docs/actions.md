@@ -471,7 +471,7 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
 |---|---|---|---|---|---|---|---|---|---|
 | `marketing.ai_draft.create` | `POST /v1/marketing/ai-drafts` | `marketing.ai.use` | session | clinic |  | never | mutation | ai.tokens.output | Pedir à IA um rascunho de campanha (tem custo) |
-| `marketing.ai_draft.estimate` | `POST /v1/marketing/ai-drafts/estimate` | `marketing.ai.use` | session | clinic |  | never | none |  | Custo máximo do rascunho da IA |
+| `marketing.ai_draft.estimate` | `POST /v1/marketing/ai-drafts/estimate` | `marketing.ai.use` | session | clinic |  | never | read |  | Custo máximo do rascunho da IA |
 | `marketing.campaigns.archive` | `POST /v1/marketing/campaigns/{campaignId}/archive` | `marketing.campaign.write` | session | clinic |  | never | mutation |  | Arquivar campanha |
 | `marketing.campaigns.confirm` | `POST /v1/marketing/campaigns/{campaignId}/confirm` | `marketing.campaign.send` | session | clinic | yes | never | mutation |  | Confirmar e enviar campanha (tem custo) |
 | `marketing.campaigns.create` | `POST /v1/marketing/campaigns` | `marketing.campaign.write` | session | clinic |  | propose | mutation |  | Criar rascunho de campanha |
@@ -496,7 +496,7 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `marketing.preferences.get` | `GET /v1/patients/{patientId}/marketing` | `marketing.preference.read` | session | organization |  | read | read |  | Preferências de marketing do paciente |
 | `marketing.preferences.set` | `PUT /v1/patients/{patientId}/marketing/{channel}` | `marketing.preference.manage` | session | organization |  | never | mutation |  | Registrar aceite ou recusa de marketing por canal |
 | `marketing.segments.archive` | `POST /v1/marketing/segments/{segmentId}/archive` | `marketing.segment.manage` | session | organization |  | propose | mutation |  | Arquivar público de marketing |
-| `marketing.segments.count` | `POST /v1/marketing/segments/count` | `marketing.segment.read` | session | organization |  | propose | none |  | Contar quem está em um público (ao vivo) |
+| `marketing.segments.count` | `POST /v1/marketing/segments/count` | `marketing.segment.read` | session | organization |  | propose | read |  | Contar quem está em um público (ao vivo) |
 | `marketing.segments.create` | `POST /v1/marketing/segments` | `marketing.segment.manage` | session | organization |  | propose | mutation |  | Criar público de marketing |
 | `marketing.segments.get` | `GET /v1/marketing/segments/{segmentId}` | `marketing.segment.read` | session | organization |  | read | none |  | Público de marketing |
 | `marketing.segments.list` | `GET /v1/marketing/segments` | `marketing.segment.read` | session | organization |  | read | none |  | Públicos de marketing |

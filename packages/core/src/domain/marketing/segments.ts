@@ -158,7 +158,7 @@ export const countSegmentAction = defineAction({
   path: '/marketing/segments/count',
   summary: S('Contar quem está em um público (ao vivo)', 'Count who is in an audience (live)', 'Contar quién está en un público (en vivo)'),
   permission: PERM.SEGMENT_READ,
-  audit: 'none',
+  audit: 'read',
   ai: 'propose',
   successStatus: 200,
   rateLimit: { max: 120, windowSeconds: 60, by: 'user' },

@@ -72,6 +72,6 @@ export const permissions: ModulePermissions = {
     ]),
     professional: at(C, [INSIGHT_READ, PREFERENCE_READ, PREFERENCE_MANAGE]),
     reception: at(C, [INSIGHT_READ, SEGMENT_READ, CAMPAIGN_READ, PREFERENCE_READ, PREFERENCE_MANAGE]),
-    finance: at(O, [INSIGHT_READ, CAMPAIGN_READ]),
+    finance: at(O, [CAMPAIGN_READ]),
   },
 };

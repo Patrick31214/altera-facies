@@ -11,6 +11,7 @@ import {
 import { defineAction } from '../../actions/define';
 import type { ActionContext } from '../../actions/types';
 import { AppError } from '../../errors';
+import { L, localizedText, type LocalizedText } from '../../i18n/index';
 import { defineBriefingSource, type BriefingItem, type BriefingScope } from '../../platform/briefing';
 import { addDays, dayRange, localParts, zonedToUtc } from '../agenda/time';
 import { clinicTimeZone } from '../clinical/stock';
@@ -124,19 +125,19 @@ export async function detectReturningRate(ctx: Ctx, s: DetectorScope): Promise<I
   const t1 = new Date(s.now.getTime() - w);
   const r = await ctx.tx.execute<{ cur_total: string; cur_returning: string; prev_total: string; prev_returning: string }>(sql`
     with seen as (
-      select s.patient_id, (s.starts_at >= ${ts(t1)}) as current
+      select s.patient_id, (s.starts_at >= ${ts(t1)}) as is_current
       from treatment_sessions s
       where s.clinic_id = ${s.clinicId} and s.status = 'completed' and s.deleted_at is null and s.starts_at >= ${ts(t0)} and s.starts_at < ${ts(s.now)}
-      group by s.patient_id, (s.starts_at >= ${ts(t1)})
+      group by 1, 2
     ), flagged as (
-      select seen.current, exists (
+      select seen.is_current, exists (
         select 1 from treatment_sessions b where b.patient_id = seen.patient_id and b.status = 'completed' and b.deleted_at is null
-          and b.starts_at < case when seen.current then ${ts(t1)} else ${ts(t0)} end
-      ) as returning
+          and b.starts_at < case when seen.is_current then ${ts(t1)} else ${ts(t0)} end
+      ) as is_returning
       from seen
     )
-    select count(*) filter (where current) as cur_total, count(*) filter (where current and returning) as cur_returning,
-           count(*) filter (where not current) as prev_total, count(*) filter (where not current and returning) as prev_returning
+    select count(*) filter (where is_current) as cur_total, count(*) filter (where is_current and is_returning) as cur_returning,
+           count(*) filter (where not is_current) as prev_total, count(*) filter (where not is_current and is_returning) as prev_returning
     from flagged`);
   const row = r.rows[0];
   const curTotal = Number(row?.cur_total ?? 0);
@@ -420,6 +421,20 @@ export const restoreInsight = defineAction({
 });
 
 // ── Daily Briefing ───────────────────────────────────────────────────────────────
+/** Category names for briefing lines (the briefing renders server params as they are). */
+const CATEGORY_LABEL: Record<ProcedureCategory, LocalizedText> = {
+  toxin: L('toxina', 'toxin', 'toxina'),
+  filler: L('preenchimento', 'filler', 'relleno'),
+  biostimulator: L('bioestimulador', 'biostimulator', 'bioestimulador'),
+  skin: L('pele', 'skin', 'piel'),
+  thread: L('fios', 'threads', 'hilos'),
+  peel: L('peeling', 'peel', 'peeling'),
+  laser: L('laser', 'laser', 'láser'),
+  consultation: L('consulta', 'consultation', 'consulta'),
+  follow_up: L('retorno', 'follow-up', 'control'),
+  other: L('outros', 'other', 'otros'),
+};
+
 /** The insights that need attention today (cheap detectors only), each opening its card. */
 export const MARKETING_BRIEFING = defineBriefingSource({
   key: 'marketing',
@@ -429,7 +444,11 @@ export const MARKETING_BRIEFING = defineBriefingSource({
     const items = await computeInsights({ ...ctx, tenant: { orgId: scope.orgId, clinicId: scope.clinicId } }, scope.clinicId, ['maintenance_due', 'churn_risk', 'no_show_trend']);
     return items
       .filter((i) => i.severity === 'attention' && !i.snoozedUntil)
-      .map((i) => ({ id: i.key, kind: `marketing.${i.kind}`, severity: 'attention' as const, params: i.params, href: `/marketing?insight=${encodeURIComponent(i.key)}`, at: null }));
+      .map((i) => {
+        const category = i.params.category as ProcedureCategory | undefined;
+        const params = category ? { ...i.params, category: localizedText(CATEGORY_LABEL[category], ctx.locale) } : i.params;
+        return { id: i.key, kind: `marketing.${i.kind}`, severity: 'attention' as const, params, href: `/marketing?insight=${encodeURIComponent(i.key)}`, at: null };
+      });
   },
 });
 

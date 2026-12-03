@@ -51432,7 +51432,7 @@
         "x-step-up": false,
         "x-ai-policy": "never",
         "x-spend-meter": null,
-        "x-audit": "none"
+        "x-audit": "read"
       }
     },
     "/marketing/campaigns/{campaignId}/archive": {
@@ -60571,7 +60571,7 @@
         "x-step-up": false,
         "x-ai-policy": "propose",
         "x-spend-meter": null,
-        "x-audit": "none"
+        "x-audit": "read"
       }
     },
     "/marketing/segments": {

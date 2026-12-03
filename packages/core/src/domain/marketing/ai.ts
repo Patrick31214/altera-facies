@@ -248,7 +248,7 @@ export const draftEstimate = defineAction({
   path: '/marketing/ai-drafts/estimate',
   summary: S('Custo máximo do rascunho da IA', 'Maximum cost of the AI draft', 'Costo máximo del borrador de la IA'),
   permission: PERM.AI_USE,
-  audit: 'none',
+  audit: 'read',
   ai: 'never',
   successStatus: 200,
   input: zDraftRequest,
