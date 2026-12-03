@@ -232,6 +232,25 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 | `anamnesis.response.write` | Preencher e concluir anamneses | platform, organization, unit (clinic), own records |  |  |
 | `anamnesis.response.correct` | Corrigir anamneses concluídas (fica registrado) | platform, organization, unit (clinic), own records | yes |  |
 
+## marketing
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `marketing.insight.read` | Ver os insights do negócio | platform, organization, unit (clinic) |  |  |
+| `marketing.insight.manage` | Adiar e restaurar insights | platform, organization, unit (clinic) |  |  |
+| `marketing.settings.manage` | Configurar intervalos de manutenção, horários e limites de campanhas | platform, organization |  |  |
+| `marketing.ai.use` | Pedir análises e rascunhos à IA de marketing (tem custo) | platform, organization, unit (clinic) |  |  |
+| `marketing.segment.read` | Ver públicos e suas contagens | platform, organization, unit (clinic) |  |  |
+| `marketing.segment.manage` | Criar, editar e arquivar públicos | platform, organization, unit (clinic) |  |  |
+| `marketing.audience.read` | Ver quais pacientes estão em um público | platform, organization, unit (clinic) |  |  |
+| `marketing.preference.read` | Ver as preferências de marketing do paciente | platform, organization, unit (clinic) |  |  |
+| `marketing.preference.manage` | Registrar aceite ou recusa de marketing por canal | platform, organization, unit (clinic) |  |  |
+| `marketing.campaign.read` | Ver campanhas e resultados | platform, organization, unit (clinic) |  |  |
+| `marketing.campaign.write` | Criar, editar e enviar campanhas para revisão | platform, organization, unit (clinic) |  |  |
+| `marketing.campaign.send` | Aprovar o custo e confirmar o envio de campanhas | platform, organization, unit (clinic) | yes |  |
+| `marketing.campaign.stop` | Interromper campanhas em andamento | platform, organization, unit (clinic) |  |  |
+| `marketing.portal.preference` | Escolher receber ou não comunicações de marketing | own records |  | yes |
+
 ## messaging
 
 | Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
@@ -443,6 +462,19 @@ Acesso completo à organização e a todas as unidades.
 - `anamnesis.response.read` — organization
 - `anamnesis.response.write` — organization
 - `anamnesis.response.correct` — organization
+- `marketing.insight.read` — organization
+- `marketing.insight.manage` — organization
+- `marketing.settings.manage` — organization
+- `marketing.ai.use` — organization
+- `marketing.segment.read` — organization
+- `marketing.segment.manage` — organization
+- `marketing.audience.read` — organization
+- `marketing.preference.read` — organization
+- `marketing.preference.manage` — organization
+- `marketing.campaign.read` — organization
+- `marketing.campaign.write` — organization
+- `marketing.campaign.send` — organization
+- `marketing.campaign.stop` — organization
 - `messaging.conversation.read` — organization
 - `messaging.conversation.reply` — organization
 - `messaging.conversation.assign` — organization
@@ -556,6 +588,18 @@ Equipe e permissões da própria unidade.
 - `anamnesis.response.read` — unit (clinic)
 - `anamnesis.response.write` — unit (clinic)
 - `anamnesis.response.correct` — unit (clinic)
+- `marketing.insight.read` — unit (clinic)
+- `marketing.insight.manage` — unit (clinic)
+- `marketing.ai.use` — unit (clinic)
+- `marketing.segment.read` — unit (clinic)
+- `marketing.segment.manage` — unit (clinic)
+- `marketing.audience.read` — unit (clinic)
+- `marketing.preference.read` — unit (clinic)
+- `marketing.preference.manage` — unit (clinic)
+- `marketing.campaign.read` — unit (clinic)
+- `marketing.campaign.write` — unit (clinic)
+- `marketing.campaign.send` — unit (clinic)
+- `marketing.campaign.stop` — unit (clinic)
 - `messaging.conversation.read` — unit (clinic)
 - `messaging.conversation.reply` — unit (clinic)
 - `messaging.conversation.assign` — unit (clinic)
@@ -651,6 +695,9 @@ Dentistas, médicos, biomédicos e outros profissionais.
 - `anamnesis.response.read` — own records
 - `anamnesis.response.write` — own records
 - `anamnesis.response.correct` — own records
+- `marketing.insight.read` — unit (clinic)
+- `marketing.preference.read` — unit (clinic)
+- `marketing.preference.manage` — unit (clinic)
 - `messaging.conversation.read` — own records
 - `messaging.conversation.reply` — own records
 - `messaging.note.write` — own records
@@ -704,6 +751,11 @@ Atendimento, agenda e mensagens da unidade.
 - `agenda.waitlist.manage` — unit (clinic)
 - `briefing.daily.read` — unit (clinic)
 - `anamnesis.form.read` — unit (clinic)
+- `marketing.insight.read` — unit (clinic)
+- `marketing.segment.read` — unit (clinic)
+- `marketing.campaign.read` — unit (clinic)
+- `marketing.preference.read` — unit (clinic)
+- `marketing.preference.manage` — unit (clinic)
 - `messaging.conversation.read` — unit (clinic)
 - `messaging.conversation.reply` — unit (clinic)
 - `messaging.conversation.assign` — unit (clinic)
@@ -731,6 +783,8 @@ Assinatura, consumo e gastos da organização.
 - `stock.lot.read` — organization
 - `plans.plan.read` — organization
 - `briefing.daily.read` — organization
+- `marketing.insight.read` — organization
+- `marketing.campaign.read` — organization
 
 ### Gerente da plataforma (`platform_admin`, platform)
 
@@ -835,6 +889,19 @@ Opera clínicas, planos e a equipe da plataforma.
 - `anamnesis.response.read` — platform
 - `anamnesis.response.write` — platform
 - `anamnesis.response.correct` — platform
+- `marketing.insight.read` — platform
+- `marketing.insight.manage` — platform
+- `marketing.settings.manage` — platform
+- `marketing.ai.use` — platform
+- `marketing.segment.read` — platform
+- `marketing.segment.manage` — platform
+- `marketing.audience.read` — platform
+- `marketing.preference.read` — platform
+- `marketing.preference.manage` — platform
+- `marketing.campaign.read` — platform
+- `marketing.campaign.write` — platform
+- `marketing.campaign.send` — platform
+- `marketing.campaign.stop` — platform
 - `messaging.conversation.read` — platform
 - `messaging.conversation.reply` — platform
 - `messaging.conversation.assign` — platform
