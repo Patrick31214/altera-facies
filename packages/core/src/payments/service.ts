@@ -18,6 +18,7 @@ import { aadFor, type FieldEncryption } from '../crypto/fields';
 import { isProviderId, methodsOf, maxInstallmentsOf, type MethodKind, type ProviderId } from './catalog';
 import { paymentsRouterOf, type PaymentsRouter } from './router';
 import type { AccountContext, AccountSnapshot, ChargeSnapshot, ChargeStatus, NormalizedEvent, PaymentGateway, VerifiedEvent } from './types';
+import { notifyAccountChange, notifyChargeChange, notifyPayoutFailed } from './notify';
 
 type ChargeRow = typeof paymentCharges.$inferSelect;
 type AccountRow = typeof paymentAccounts.$inferSelect;
@@ -128,6 +129,7 @@ export async function applyChargeSnapshot(tx: Tx, services: Services, charge: Ch
     for (const fn of [...(chargeListeners.get(updated.sourceType ?? '') ?? []), ...(chargeListeners.get('*') ?? [])]) {
       await fn(tx, services, { charge: updated, previousStatus: charge.status });
     }
+    await notifyChargeChange(tx, services, updated, charge.status);
     return true;
   }
   return Object.keys(patch).length > 1;
@@ -240,7 +242,10 @@ export async function applyEvent(tx: Tx, services: Services, provider: ProviderI
       const account = await accountByRef(tx, provider, event.accountRef);
       if (!account) return 'unknown';
       const snap = await gatewayOf(services, provider).getConnectedAccount?.(await accountContext(services.crypto, account));
-      if (snap) await tx.update(paymentAccounts).set(snapshotAccountPatch(snap, now)).where(eq(paymentAccounts.id, account.id));
+      if (snap) {
+        await tx.update(paymentAccounts).set(snapshotAccountPatch(snap, now)).where(eq(paymentAccounts.id, account.id));
+        await notifyAccountChange(tx, services, account, snap);
+      }
       return 'applied';
     }
     case 'payout': {
@@ -251,11 +256,12 @@ export async function applyEvent(tx: Tx, services: Services, provider: ProviderI
           .update(paymentPayouts)
           .set({ status: event.status, ...(event.status === 'paid' && !p.paidAt ? { paidAt: now } : {}), failureReason: event.failureReason })
           .where(eq(paymentPayouts.id, p.id));
+        if (event.status === 'failed' && p.status !== 'failed') await notifyPayoutFailed(tx, services, p, event.failureReason ?? null);
         return 'applied';
       }
       const account = await accountByRef(tx, provider, verified.accountRef);
       if (!account?.organizationId || !event.amountCents || !event.currency) return 'unknown';
-      await tx
+      const [incoming] = await tx
         .insert(paymentPayouts)
         .values({
           id: newId(),
@@ -274,7 +280,9 @@ export async function applyEvent(tx: Tx, services: Services, provider: ProviderI
           failureReason: event.failureReason,
           idempotencyKey: `incoming:${provider}:${event.providerPayoutRef}`,
         })
-        .onConflictDoUpdate({ target: paymentPayouts.idempotencyKey, set: { status: event.status, failureReason: event.failureReason } });
+        .onConflictDoUpdate({ target: paymentPayouts.idempotencyKey, set: { status: event.status, failureReason: event.failureReason } })
+        .returning();
+      if (event.status === 'failed' && incoming) await notifyPayoutFailed(tx, services, incoming, event.failureReason ?? null);
       return 'applied';
     }
     case 'subscription_invoice':
@@ -480,6 +488,7 @@ export async function syncPaymentAccounts(services: Services, limit = 200): Prom
         if (gateway.getConnectedAccount) {
           const snap = await gateway.getConnectedAccount(ctx);
           await tx.update(paymentAccounts).set(snapshotAccountPatch(snap, now)).where(eq(paymentAccounts.id, row.id));
+          await notifyAccountChange(tx, services, row, snap);
           synced++;
         }
       });
@@ -512,12 +521,12 @@ export async function sendPayout(services: Services, payoutId: string, destinati
         .update(paymentPayouts)
         .set({ providerPayoutRef: r.providerPayoutRef, status: r.status, failureReason: r.failureReason ?? null, ...(r.status === 'paid' ? { paidAt: services.now() } : {}) })
         .where(eq(paymentPayouts.id, p.id));
+      if (r.status === 'failed' || r.status === 'canceled') await notifyPayoutFailed(tx, services, p, r.failureReason ?? null);
       return r.status === 'canceled' ? 'failed' : r.status;
     } catch (error) {
-      await tx
-        .update(paymentPayouts)
-        .set({ status: 'failed', failureReason: String(error instanceof AppError ? error.code : error instanceof Error ? error.message : error).slice(0, 300) })
-        .where(eq(paymentPayouts.id, p.id));
+      const failureReason = String(error instanceof AppError ? error.code : error instanceof Error ? error.message : error).slice(0, 300);
+      await tx.update(paymentPayouts).set({ status: 'failed', failureReason }).where(eq(paymentPayouts.id, p.id));
+      await notifyPayoutFailed(tx, services, p, failureReason);
       return 'failed';
     }
   });
