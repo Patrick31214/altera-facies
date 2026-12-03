@@ -79,6 +79,8 @@ test.describe('Standardized photos', () => {
       }
       await sheet.getByRole('button', { name: 'Concluir' }).click();
       await expect(page.getByText(`Fotos salvas: ${shots}`).first()).toBeVisible();
+      // Closing the sheet navigates back to the record; the next page.goto must not race it.
+      await page.waitForURL((u) => !u.pathname.endsWith('/fotos/nova'));
     };
 
     // First session: front, 45° left and 45° right (the required set), in the standard order.

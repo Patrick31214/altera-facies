@@ -178,7 +178,8 @@ function ReceiveForm({ initialProductId }: { initialProductId: string | null }) 
           label={t('stock.receive.expiresOn')}
           error={expired ? t('stock.err.lotExpired') : fieldMessage(t, error, 'expiresOn')}
         >
-          <DatePicker value={expiresOn} onValueChange={setExpiresOn} min={today} />
+          {/* No `min`: a past date must reach the form so the expired-lot rule names it and blocks the entry. */}
+          <DatePicker value={expiresOn} onValueChange={setExpiresOn} />
         </Field>
       </div>
       <div className="stock-form__row">

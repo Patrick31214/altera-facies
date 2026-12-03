@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { DEV, expect, signIn, test } from './fixtures';
+import { DEV, expect, signIn, test, useUnit } from './fixtures';
 
 /** Selects Clínica Aurora · Aurora Centro (the unit whose stock holds the seeded lots) and returns its ids. */
 async function useCentro(page: Page) {
@@ -80,8 +80,10 @@ test.describe('Session screen', () => {
     await expect(page.getByText('Alterações salvas').first()).toBeVisible();
 
     // Stock deducted by lot exactly once at the human confirmation.
+    // (The toast above may still be the checklist's: wait for the record itself before reading the lot.)
+    await expect(sheet.getByRole('button', { name: 'Assinar registro' })).toBeVisible();
+    await expect.poll(async () => Math.round((before.remaining.value - (await lotJV()).remaining.value) * 1000) / 1000).toBe(0.1);
     const afterCreate = await lotJV();
-    expect(Math.round((before.remaining.value - afterCreate.remaining.value) * 1000) / 1000).toBe(0.1);
 
     // Sign (step-up when the sign-in is not recent): the signed record cannot change any more.
     await sheet.getByRole('button', { name: 'Assinar registro' }).click();
@@ -151,7 +153,7 @@ test.describe('Session screen', () => {
 
     await page.context().clearCookies();
     await signIn(page, DEV.reception);
-    await useCentro(page);
+    await useUnit(page, 'Aurora Jardins'); // reception works in Jardins only
     await page.goto('/sessoes/checklist');
     await expect(page.getByText('Você não tem permissão para editar o modelo do Checklist Clínico')).toBeVisible();
   });

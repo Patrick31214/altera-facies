@@ -215,6 +215,9 @@ jobs:
           echo "ENCRYPTION_KEKS=ci-kek:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
           echo "BLIND_INDEX_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
           echo "SECRET_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          # A throwaway self-signed platform seal, so the e-signature e2e tests sign real PAdES documents.
+          echo "DOCUMENT_SEAL_P12_PASSWORD=ci-seal-password" >> "$GITHUB_ENV"
+          echo "DOCUMENT_SEAL_P12_BASE64=$(cd packages/core && npx tsx -e "import {sealP12} from './test/documents-pki.ts'; process.stdout.write(sealP12('ci-seal-password').base64)")" >> "$GITHUB_ENV"
       - run: pnpm --filter @af/api --filter @af/worker --filter @af/web build
       - name: Migrate, bootstrap the Founder, seed development data
         run: |

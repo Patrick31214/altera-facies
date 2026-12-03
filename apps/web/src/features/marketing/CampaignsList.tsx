@@ -145,7 +145,7 @@ export function CampaignsList() {
         <EmptyState
           size="roomy"
           title={t('messaging.pickUnit.title')}
-          description={t('messaging.pickUnit.body')}
+          description={t('marketing.pickUnit.body')}
         />
       ) : (
         <>

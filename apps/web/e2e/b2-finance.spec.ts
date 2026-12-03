@@ -15,7 +15,12 @@ async function useCentro(page: Page) {
     memberships: { organizationId: string; organizationName: string; clinics: { id: string; name: string }[] }[];
   };
   const m = session.memberships.find((x) => x.organizationName === 'Clínica Aurora')!;
-  const clinicId = m.clinics.find((c) => c.name === 'Aurora Centro')!.id;
+  // Organization-wide roles (finance) belong to no unit: the unit comes from the organization's list.
+  let clinicId = m.clinics.find((c) => c.name === 'Aurora Centro')?.id;
+  if (!clinicId) {
+    const list = (await (await page.request.get('/v1/org/clinics', { headers: { 'x-org-id': m.organizationId } })).json()) as { items: { id: string; name: string }[] };
+    clinicId = list.items.find((c) => c.name === 'Aurora Centro')!.id;
+  }
   const url = new URL(process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000');
   await page.context().addCookies([
     { name: 'af_org', value: m.organizationId, domain: url.hostname, path: '/' },

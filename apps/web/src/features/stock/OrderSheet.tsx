@@ -821,7 +821,6 @@ function ReceiveOrder({ order, onCancel }: { order: Order; onCancel: () => void 
                     <DatePicker
                       value={x.expiresOn}
                       onValueChange={(v) => set(x.key, { expiresOn: v })}
-                      min={today}
                     />
                   </Field>
                   <Field label={t('purchasing.order.packages')} error={at('packages')}>

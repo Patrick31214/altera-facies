@@ -1,10 +1,11 @@
-import { DEV, expect, signIn, test, unique } from './fixtures';
+import { DEV, expect, signIn, test, unique, useUnit } from './fixtures';
 
 /**
  * Business AI and Marketing AI, end to end: the insights home shows computed insights with their
  * evidence; the settings save inside their sheet; an audience is built with a live count; a campaign
  * is drafted over the list (nothing sent), submitted, and the review modal shows the cost and blocks
- * confirmation until a permitted person ticks it (or something blocks it). Reception can read
+ * confirmation until a permitted person ticks it (or something blocks it). Campaigns are made in
+ * Aurora Jardins, the unit reception works in, so reception can read
  * campaigns but never confirm. The public unsubscribe page refuses unknown links. On a 360 px phone
  * no marketing page scrolls sideways.
  */
@@ -18,6 +19,7 @@ test('the insights home shows computed insights with evidence and the AI cost be
   page,
 }) => {
   await signIn(page, DEV.owner);
+  await useUnit(page, 'Aurora Centro'); // the unit with the seeded history
   await page.goto('/marketing');
   await expect(page.getByRole('heading', { name: 'Marketing', level: 1 })).toBeVisible();
   const churn = page.locator('article#insight-churn_risk');
@@ -42,6 +44,7 @@ test('the insights home shows computed insights with evidence and the AI cost be
 
 test('saves the marketing settings in their sheet and returns to the page', async ({ page }) => {
   await signIn(page, DEV.owner);
+  await useUnit(page, 'Aurora Jardins');
   await page.goto('/marketing');
   await page.locator('a[href="/marketing/configuracoes"]').first().click();
   await expect(page).toHaveURL(/\/marketing\/configuracoes$/);
@@ -55,6 +58,7 @@ test('saves the marketing settings in their sheet and returns to the page', asyn
 
 test('builds an audience with a live count, over the audiences list', async ({ page }) => {
   await signIn(page, DEV.owner);
+  await useUnit(page, 'Aurora Jardins');
   await page.goto('/marketing/publicos');
   await expect(page.getByRole('heading', { name: 'Públicos', level: 1 })).toBeVisible();
   await page.getByRole('link', { name: 'Novo público' }).first().click();
@@ -76,6 +80,7 @@ test('drafts an e-mail campaign over the list: saving sends nothing, then it is 
   page,
 }) => {
   await signIn(page, DEV.owner);
+  await useUnit(page, 'Aurora Jardins');
   await page.goto('/marketing/campanhas');
   await page.getByRole('link', { name: 'Nova campanha' }).first().click();
   await expect(page).toHaveURL(/\/marketing\/campanhas\/nova$/);
@@ -109,6 +114,7 @@ test('the review shows who receives it, the cost and blocks confirming until tic
 }) => {
   test.skip(!campaignUrl, 'needs the campaign from the previous test');
   await signIn(page, DEV.owner);
+  await useUnit(page, 'Aurora Jardins');
   await page.goto(campaignUrl);
   await page.getByRole('link', { name: 'Revisar e confirmar' }).click();
   await expect(page).toHaveURL(/\/revisar$/);
@@ -147,10 +153,8 @@ test('reception reads campaigns but cannot confirm or stop them', async ({ page 
 
 test('the patient record opens the patient’s marketing preferences over the record', async ({ page }) => {
   await signIn(page, DEV.owner);
-  const session = (await (await page.request.get('/v1/auth/session')).json()) as { memberships: { organizationId: string; organizationName: string; clinics: { id: string; name: string }[] }[] };
-  const m = session.memberships.find((x) => x.organizationName === 'Clínica Aurora')!;
-  const clinicId = m.clinics.find((c) => c.name === 'Aurora Centro')!.id;
-  const found = (await (await page.request.get('/v1/patients?q=Helena', { headers: { 'x-org-id': m.organizationId, 'x-clinic-id': clinicId } })).json()) as { items: { id: string }[] };
+  const { orgId, clinicId } = await useUnit(page, 'Aurora Centro');
+  const found = (await (await page.request.get('/v1/patients?q=Helena', { headers: { 'x-org-id': orgId, 'x-clinic-id': clinicId } })).json()) as { items: { id: string }[] };
   const id = found.items[0]!.id;
   await page.goto(`/pacientes/${id}`);
   await page.locator(`main a[href="/marketing/preferencias/${id}"]`).click();
@@ -168,6 +172,7 @@ test.describe('on a 360 px phone', () => {
 
   test('no marketing page scrolls sideways', async ({ page }) => {
     await signIn(page, DEV.owner);
+    await useUnit(page, 'Aurora Jardins');
     for (const path of [
       '/marketing',
       '/marketing/campanhas',

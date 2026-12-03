@@ -51,6 +51,22 @@ export async function signIn(page: Page, email: string, password = DEV.password,
 }
 
 /**
+ * Chooses the unit the app works in (the selector at the top keeps it in the af_org/af_clinic
+ * cookies): needed for accounts that belong to more than one unit, such as the owner.
+ */
+export async function useUnit(page: Page, clinicName = 'Aurora Centro', organizationName = 'Clínica Aurora'): Promise<{ orgId: string; clinicId: string }> {
+  const session = (await (await page.request.get('/v1/auth/session')).json()) as { memberships: { organizationId: string; organizationName: string; clinics: { id: string; name: string }[] }[] };
+  const m = session.memberships.find((x) => x.organizationName === organizationName)!;
+  const clinicId = m.clinics.find((c) => c.name === clinicName)!.id;
+  const host = new URL(page.url()).hostname;
+  await page.context().addCookies([
+    { name: 'af_org', value: m.organizationId, domain: host, path: '/' },
+    { name: 'af_clinic', value: clinicId, domain: host, path: '/' },
+  ]);
+  return { orgId: m.organizationId, clinicId };
+}
+
+/**
  * Accepts an invitation link as a brand-new account through the real screens: name and password on
  * /convite/<token>, then the mandatory authenticator setup on /entrar/configurar-2fa and the
  * recovery codes. Returns the password and the TOTP secret of the new account.

@@ -31,6 +31,8 @@ async function useCentro(page: Page) {
 }
 
 const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+/** The date fields are typed as dd/mm/aaaa (pt-BR). */
+const typed = (offset: number) => day(offset).split('-').reverse().join('/');
 const lotCode = `E2E-${unique()}`.toUpperCase();
 const supplierName = `Distribuidora Teste ${unique()}`;
 
@@ -69,7 +71,7 @@ test('receives a lot over the page: the package price becomes the cost per stock
   await sheet.getByRole('combobox', { name: 'Produto' }).click();
   await page.getByRole('option', { name: /Botox 100U/ }).click();
   await sheet.getByLabel('Código do lote').fill(lotCode);
-  await sheet.getByLabel('Validade').fill(day(200));
+  await sheet.getByLabel('Validade').fill(typed(200));
   await sheet.getByLabel('Embalagens').fill('2');
   // R$ 1.200,00 for a 100 U vial: R$ 12,00 per U.
   await sheet.getByLabel('Preço por embalagem').fill('1200,00');
@@ -77,10 +79,10 @@ test('receives a lot over the page: the package price becomes the cost per stock
   await expect(sheet.getByText(/R\$\s?12,00 por U/)).toBeVisible();
 
   // An expired date is refused on the spot.
-  await sheet.getByLabel('Validade').fill(day(-1));
+  await sheet.getByLabel('Validade').fill(typed(-1));
   await expect(sheet.getByText('Lote vencido: não pode entrar nem ser usado.')).toBeVisible();
   await expect(sheet.getByRole('button', { name: 'Dar entrada' })).toBeDisabled();
-  await sheet.getByLabel('Validade').fill(day(200));
+  await sheet.getByLabel('Validade').fill(typed(200));
 
   await sheet.getByRole('button', { name: 'Dar entrada' }).click();
   await expect(page.getByText('Lote recebido', { exact: true })).toBeVisible();
@@ -157,7 +159,7 @@ test('registers a supplier, drafts, sends and receives a purchase order', async 
   const order = page.getByRole('dialog', { name: 'Pedido de compra' });
   await expect(order.getByText('Rascunho').first()).toBeVisible();
   await order.getByRole('button', { name: 'Enviar ao fornecedor' }).click();
-  await order.getByLabel('Previsão de entrega').fill(day(5));
+  await order.getByLabel('Previsão de entrega').fill(typed(5));
   await order.getByRole('button', { name: 'Confirmar envio' }).click();
   await expect(page.getByText('Pedido marcado como enviado')).toBeVisible();
 
@@ -170,7 +172,7 @@ test('registers a supplier, drafts, sends and receives a purchase order', async 
   await order.getByRole('button', { name: 'Receber mercadoria' }).click();
   await expect(page).toHaveURL(/acao=receber/);
   await order.getByLabel('Código do lote').first().fill(`HY-${lotCode}`);
-  await order.getByLabel('Validade').first().fill(day(400));
+  await order.getByLabel('Validade').first().fill(typed(400));
   // The invoice price per package shows what one stock unit will cost.
   await expect(order.getByText('Custo por unidade de estoque').first()).toBeVisible();
   await order.getByRole('button', { name: 'Confirmar recebimento' }).click();

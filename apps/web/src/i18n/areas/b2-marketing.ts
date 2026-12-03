@@ -2,6 +2,7 @@ import type { Translations } from '../types';
 
 /** Business AI and Marketing AI: interface text (with the Daily Briefing lines of the module). */
 export const ptBR = {
+  'marketing.pickUnit.body': 'Os insights e as campanhas são de cada unidade. Escolha a unidade no seletor do topo.',
   'marketing.title': 'Marketing',
   'marketing.subtitle':
     'O que os dados da clínica mostram hoje, e campanhas que só saem com a sua confirmação',
@@ -440,6 +441,7 @@ export const ptBR = {
 } as const;
 
 export const en: Translations<typeof ptBR> = {
+  'marketing.pickUnit.body': 'Insights and campaigns belong to each unit. Choose the unit in the selector at the top.',
   'marketing.title': 'Marketing',
   'marketing.subtitle':
     'What the clinic’s data shows today, and campaigns that only go out with your confirmation',
@@ -863,6 +865,7 @@ export const en: Translations<typeof ptBR> = {
 };
 
 export const es: Translations<typeof ptBR> = {
+  'marketing.pickUnit.body': 'Los insights y las campañas son de cada unidad. Elija la unidad en el selector superior.',
   'marketing.title': 'Marketing',
   'marketing.subtitle':
     'Lo que muestran hoy los datos de la clínica, y campañas que solo salen con tu confirmación',
