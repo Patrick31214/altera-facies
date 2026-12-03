@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { newId, procedures, products, stockLocations } from '@af/db';
 import { defineAction } from '../../actions/define';
@@ -274,11 +274,16 @@ export const listLocations = defineAction({
   permission: 'stock.lot.read',
   audit: 'none',
   ai: 'read',
-  input: z.object({}),
-  output: z.object({ items: z.array(zLocation) }),
-  handler: async (ctx) => {
-    const rows = await ctx.tx.select().from(stockLocations).where(and(eq(stockLocations.clinicId, clinicOf(ctx)), isNull(stockLocations.deletedAt))).orderBy(asc(stockLocations.name));
-    return { items: rows.map(locationOut) };
+  /** `archived: true` lists the archived locations instead (to restore one). */
+  input: z.object({ archived: z.coerce.boolean().optional() }),
+  output: z.object({ items: z.array(zLocation.extend({ archivedReason: z.string().nullable() })) }),
+  handler: async (ctx, input) => {
+    const rows = await ctx.tx
+      .select()
+      .from(stockLocations)
+      .where(and(eq(stockLocations.clinicId, clinicOf(ctx)), input.archived ? isNotNull(stockLocations.deletedAt) : isNull(stockLocations.deletedAt)))
+      .orderBy(asc(stockLocations.name));
+    return { items: rows.map((l) => ({ ...locationOut(l), archivedReason: l.deletedAt ? l.deletionReason : null })) };
   },
 });
 
@@ -328,4 +333,38 @@ export const archiveLocation = defineAction({
   },
 });
 
-export const catalogActions = [listProcedures, createProcedure, updateProcedure, listProducts, createProduct, updateProduct, listLocations, createLocation, archiveLocation];
+export const restoreLocation = defineAction({
+  auth: 'session',
+  tenant: 'clinic',
+  id: 'stock.locations.restore',
+  method: 'POST',
+  path: '/stock/locations/{locationId}/restore',
+  summary: S('Restaurar local de estoque', 'Restore a stock location', 'Restaurar ubicación de stock'),
+  tags: ['stock'],
+  permission: 'stock.location.manage',
+  audit: 'mutation',
+  ai: 'propose',
+  successStatus: 200,
+  input: z.object({ locationId: zId() }),
+  output: zLocation,
+  handler: async (ctx, input) => {
+    const [loc] = await ctx.tx
+      .select()
+      .from(stockLocations)
+      .where(and(eq(stockLocations.id, input.locationId), eq(stockLocations.clinicId, clinicOf(ctx))))
+      .for('update');
+    if (!loc) throw new AppError('not_found', { details: { resource: 'location' } });
+    if (!loc.deletedAt) return locationOut(loc);
+    const [row] = await ctx.tx.update(stockLocations).set({ deletedAt: null, deletedBy: null, deletionReason: null, active: true }).where(eq(stockLocations.id, loc.id)).returning();
+    await ctx.audit({
+      action: 'stock.locations.restore',
+      targetType: 'stock_location',
+      targetId: loc.id,
+      before: { archived: true, reason: loc.deletionReason },
+      after: { archived: false },
+    });
+    return locationOut(row!);
+  },
+});
+
+export const catalogActions = [listProcedures, createProcedure, updateProcedure, listProducts, createProduct, updateProduct, listLocations, createLocation, archiveLocation, restoreLocation];

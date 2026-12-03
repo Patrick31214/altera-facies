@@ -683,6 +683,7 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `stock.locations.archive` | `POST /v1/stock/locations/{locationId}/archive` | `stock.location.manage` | session | clinic |  | never | mutation |  | Arquivar local de estoque |
 | `stock.locations.create` | `POST /v1/stock/locations` | `stock.location.manage` | session | clinic |  | propose | mutation |  | Criar local de estoque |
 | `stock.locations.list` | `GET /v1/stock/locations` | `stock.lot.read` | session | clinic |  | read | none |  | Locais de estoque |
+| `stock.locations.restore` | `POST /v1/stock/locations/{locationId}/restore` | `stock.location.manage` | session | clinic |  | propose | mutation |  | Restaurar local de estoque |
 | `stock.lots.adjust` | `POST /v1/stock/lots/{lotId}/adjust` | `stock.lot.adjust` | session | clinic | yes | propose | mutation |  | Ajustar ou descartar estoque de um lote |
 | `stock.lots.fefo` | `GET /v1/stock/products/{productId}/fefo` | `stock.lot.read` | session | clinic |  | read | none |  | Lote a usar primeiro (o que vence antes) |
 | `stock.lots.get` | `GET /v1/stock/lots/{lotId}` | `stock.lot.read` | session | clinic |  | read | none |  | Lote e movimentações |

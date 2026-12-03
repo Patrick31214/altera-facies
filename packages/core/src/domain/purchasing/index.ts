@@ -8,4 +8,11 @@ import { suggestionActions } from './suggestions';
 import { supplierActions } from './suppliers';
 
 /** Smart Stock & Purchase: suppliers, stock alerts, purchase orders, receiving: actions (registered by ../build2.ts). */
-export const actions: AnyAction[] = [...overviewActions, ...alertActions, ...supplierActions, ...orderActions, ...ruleActions, ...suggestionActions];
+export const actions: AnyAction[] = [
+  ...overviewActions,
+  ...alertActions,
+  ...supplierActions,
+  ...orderActions,
+  ...ruleActions,
+  ...suggestionActions,
+];

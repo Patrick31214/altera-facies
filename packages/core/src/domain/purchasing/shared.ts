@@ -7,11 +7,22 @@ import { iso } from '../shared';
 export const TAGS = ['stock', 'purchasing'];
 
 export const zCurrency = () => z.string().regex(/^[A-Z]{3}$/);
-export const zMoney = () => z.object({ amountCents: z.number().int().min(0).max(100_000_000_000), currency: zCurrency() });
+export const zMoney = () =>
+  z.object({ amountCents: z.number().int().min(0).max(100_000_000_000), currency: zCurrency() });
 export const zMoneyOut = z.object({ amountCents: z.number().int(), currency: z.string() });
-export const zDate = () => z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((s) => !Number.isNaN(Date.parse(`${s}T00:00:00Z`)) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s, 'validation.date');
+export const zDate = () =>
+  z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .refine(
+      (s) =>
+        !Number.isNaN(Date.parse(`${s}T00:00:00Z`)) &&
+        new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s,
+      'validation.date',
+    );
 
-export const money = (cents: number | null, currency: string | null) => (cents !== null && currency ? { amountCents: cents, currency } : null);
+export const money = (cents: number | null, currency: string | null) =>
+  cents !== null && currency ? { amountCents: cents, currency } : null;
 export const isoN = (d: Date | null | undefined) => (d ? iso(d) : null);
 
 export interface StockSettingsValue {
@@ -35,8 +46,14 @@ export const DEFAULT_SETTINGS: StockSettingsValue = {
 };
 
 /** The unit's stock settings (defaults when never saved). */
-export async function loadSettings(tx: Tx, clinicId: string): Promise<StockSettingsValue & { id: string | null }> {
-  const [s] = await tx.select().from(stockSettings).where(and(eq(stockSettings.clinicId, clinicId), isNull(stockSettings.deletedAt)));
+export async function loadSettings(
+  tx: Tx,
+  clinicId: string,
+): Promise<StockSettingsValue & { id: string | null }> {
+  const [s] = await tx
+    .select()
+    .from(stockSettings)
+    .where(and(eq(stockSettings.clinicId, clinicId), isNull(stockSettings.deletedAt)));
   if (!s) return { id: null, ...DEFAULT_SETTINGS };
   return {
     id: s.id,

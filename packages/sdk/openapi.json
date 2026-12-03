@@ -141280,6 +141280,14 @@
         ],
         "parameters": [
           {
+            "name": "archived",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "$ref": "#/components/parameters/OrgId"
           },
           {
@@ -141317,6 +141325,12 @@
                           },
                           "active": {
                             "type": "boolean"
+                          },
+                          "archivedReason": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -141324,7 +141338,8 @@
                           "clinicId",
                           "name",
                           "refrigerated",
-                          "active"
+                          "active",
+                          "archivedReason"
                         ],
                         "additionalProperties": false
                       }
@@ -141358,6 +141373,108 @@
         "x-ai-policy": "read",
         "x-spend-meter": null,
         "x-audit": "none"
+      }
+    },
+    "/stock/locations/{locationId}/restore": {
+      "post": {
+        "operationId": "stockLocationsRestore",
+        "summary": "Restaurar local de estoque",
+        "description": "Restore a stock location",
+        "tags": [
+          "stock"
+        ],
+        "parameters": [
+          {
+            "name": "locationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/OrgId"
+          },
+          {
+            "$ref": "#/components/parameters/ClinicId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "clinicId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "refrigerated": {
+                      "type": "boolean"
+                    },
+                    "active": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "clinicId",
+                    "name",
+                    "refrigerated",
+                    "active"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          },
+          {
+            "bearerToken": [],
+            "deviceId": []
+          }
+        ],
+        "x-action-id": "stock.locations.restore",
+        "x-permission": "stock.location.manage",
+        "x-step-up": false,
+        "x-ai-policy": "propose",
+        "x-spend-meter": null,
+        "x-audit": "mutation"
       }
     },
     "/stock/lots/{lotId}/adjust": {

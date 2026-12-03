@@ -1,7 +1,24 @@
 import { and, eq, gt, inArray, isNull, sql } from 'drizzle-orm';
-import { products, stockLocations, stockLots, stockReorderRules, supplierProducts, suppliers, type Tx } from '@af/db';
+import {
+  products,
+  stockLocations,
+  stockLots,
+  stockReorderRules,
+  supplierProducts,
+  suppliers,
+  type Tx,
+} from '@af/db';
 import { clinicTimeZone, localDate } from '../clinical/stock';
-import { daysBetween, dailyUse, hyaluronidaseStatus, r3, suggest, type HyaluronidaseStatus, type ProjectedLot, type SuggestionResult } from './engine';
+import {
+  daysBetween,
+  dailyUse,
+  hyaluronidaseStatus,
+  r3,
+  suggest,
+  type HyaluronidaseStatus,
+  type ProjectedLot,
+  type SuggestionResult,
+} from './engine';
 import { loadSettings, type StockSettingsValue } from './shared';
 
 /**
@@ -36,7 +53,13 @@ export interface ProductState {
   readonly lots: LotView[];
   readonly usable: number;
   readonly expiredQuantity: number;
-  readonly byLocation: { locationId: string | null; usable: number; expired: number; minPackages: number | null; belowMinimum: boolean }[];
+  readonly byLocation: {
+    locationId: string | null;
+    usable: number;
+    expired: number;
+    minPackages: number | null;
+    belowMinimum: boolean;
+  }[];
   readonly minPackages: number;
   readonly reorderPointPackages: number;
   readonly targetPackages: number | null;
@@ -67,7 +90,11 @@ export interface ClinicStock {
 const num = (v: string | number) => Number(v);
 
 /** Consumption (applications net of their reversals) per product since `since`, and the first movement in that window. */
-async function consumption(tx: Tx, clinicId: string, since: Date): Promise<Map<string, { consumed: number; first: Date }>> {
+async function consumption(
+  tx: Tx,
+  clinicId: string,
+  since: Date,
+): Promise<Map<string, { consumed: number; first: Date }>> {
   const r = await tx.execute<{ product_id: string; consumed: string; first_at: Date | string }>(sql`
     select m.product_id,
            coalesce(sum(case when m.kind = 'application' then -m.quantity
@@ -78,7 +105,12 @@ async function consumption(tx: Tx, clinicId: string, since: Date): Promise<Map<s
     left join stock_movements r on r.id = m.reverses_id
     where m.clinic_id = ${clinicId} and m.occurred_at >= ${since.toISOString()}::timestamptz
     group by m.product_id`);
-  return new Map(r.rows.map((x) => [x.product_id, { consumed: Math.max(0, num(x.consumed)), first: new Date(x.first_at) }]));
+  return new Map(
+    r.rows.map((x) => [
+      x.product_id,
+      { consumed: Math.max(0, num(x.consumed)), first: new Date(x.first_at) },
+    ]),
+  );
 }
 
 /** Packages on order (sent or partially received, not yet received) per product. */
@@ -105,10 +137,25 @@ async function supplierChoices(tx: Tx, orgId: string, productIds: string[]): Pro
     .select({ sp: supplierProducts, s: suppliers })
     .from(supplierProducts)
     .innerJoin(suppliers, eq(suppliers.id, supplierProducts.supplierId))
-    .where(and(eq(supplierProducts.organizationId, orgId), inArray(supplierProducts.productId, productIds), isNull(supplierProducts.deletedAt), isNull(suppliers.deletedAt), eq(suppliers.active, true)));
+    .where(
+      and(
+        eq(supplierProducts.organizationId, orgId),
+        inArray(supplierProducts.productId, productIds),
+        isNull(supplierProducts.deletedAt),
+        isNull(suppliers.deletedAt),
+        eq(suppliers.active, true),
+      ),
+    );
   for (const { sp, s } of rows) {
     const list = out.get(sp.productId) ?? [];
-    list.push({ supplierId: s.id, name: s.name, leadTimeDays: sp.leadTimeDays ?? s.leadTimeDays, unitPriceCents: sp.lastPriceCents, currency: sp.currency ?? s.currency, preferred: sp.preferred });
+    list.push({
+      supplierId: s.id,
+      name: s.name,
+      leadTimeDays: sp.leadTimeDays ?? s.leadTimeDays,
+      unitPriceCents: sp.lastPriceCents,
+      currency: sp.currency ?? s.currency,
+      preferred: sp.preferred,
+    });
     out.set(sp.productId, list);
   }
   return out;
@@ -122,35 +169,80 @@ function pickSupplier(list: Choice[] | undefined, ...preferredIds: (string | nul
   }
   const marked = list.find((s) => s.preferred);
   if (marked) return marked;
-  return [...list].sort((a, b) => (a.unitPriceCents ?? Number.MAX_SAFE_INTEGER) - (b.unitPriceCents ?? Number.MAX_SAFE_INTEGER) || a.name.localeCompare(b.name))[0]!;
+  return [...list].sort(
+    (a, b) =>
+      (a.unitPriceCents ?? Number.MAX_SAFE_INTEGER) - (b.unitPriceCents ?? Number.MAX_SAFE_INTEGER) ||
+      a.name.localeCompare(b.name),
+  )[0]!;
 }
 
 /** Loads and computes the unit's stock (see the module comment). `productIds` narrows it (suggestions, one product). */
-export async function loadClinicStock(tx: Tx, orgId: string, clinicId: string, now: Date, opts: { productIds?: string[] } = {}): Promise<ClinicStock> {
+export async function loadClinicStock(
+  tx: Tx,
+  orgId: string,
+  clinicId: string,
+  now: Date,
+  opts: { productIds?: string[] } = {},
+): Promise<ClinicStock> {
   const timeZone = await clinicTimeZone(tx, clinicId);
   const today = localDate(now, timeZone);
   const settings = await loadSettings(tx, clinicId);
   const productRows = await tx
     .select()
     .from(products)
-    .where(and(eq(products.organizationId, orgId), isNull(products.deletedAt), eq(products.active, true), opts.productIds ? inArray(products.id, opts.productIds) : undefined));
+    .where(
+      and(
+        eq(products.organizationId, orgId),
+        isNull(products.deletedAt),
+        eq(products.active, true),
+        opts.productIds ? inArray(products.id, opts.productIds) : undefined,
+      ),
+    );
   const lotRows: LotRow[] = await tx
     .select()
     .from(stockLots)
-    .where(and(eq(stockLots.clinicId, clinicId), isNull(stockLots.deletedAt), eq(stockLots.status, 'active'), gt(stockLots.quantityRemaining, '0'), opts.productIds ? inArray(stockLots.productId, opts.productIds) : undefined));
-  const ruleRows: RuleRow[] = await tx.select().from(stockReorderRules).where(and(eq(stockReorderRules.clinicId, clinicId), isNull(stockReorderRules.deletedAt)));
-  const locRows = await tx.select({ id: stockLocations.id, name: stockLocations.name }).from(stockLocations).where(eq(stockLocations.clinicId, clinicId));
+    .where(
+      and(
+        eq(stockLots.clinicId, clinicId),
+        isNull(stockLots.deletedAt),
+        eq(stockLots.status, 'active'),
+        gt(stockLots.quantityRemaining, '0'),
+        opts.productIds ? inArray(stockLots.productId, opts.productIds) : undefined,
+      ),
+    );
+  const ruleRows: RuleRow[] = await tx
+    .select()
+    .from(stockReorderRules)
+    .where(and(eq(stockReorderRules.clinicId, clinicId), isNull(stockReorderRules.deletedAt)));
+  const locRows = await tx
+    .select({ id: stockLocations.id, name: stockLocations.name })
+    .from(stockLocations)
+    .where(eq(stockLocations.clinicId, clinicId));
   const since = new Date(now.getTime() - settings.forecastWindowDays * 86_400_000);
   const used = await consumption(tx, clinicId, since);
   const incoming = await onOrder(tx, clinicId);
-  const choices = await supplierChoices(tx, orgId, productRows.map((p) => p.id));
+  const choices = await supplierChoices(
+    tx,
+    orgId,
+    productRows.map((p) => p.id),
+  );
 
   // Hyaluronic-acid products usable in the unit (the hyaluronidase rule applies there).
   const byProduct = new Map<string, LotView[]>();
   for (const l of lotRows) {
     const daysToExpiry = daysBetween(today, l.expiresOn);
     const list = byProduct.get(l.productId) ?? [];
-    list.push({ id: l.id, code: l.code, expiresOn: l.expiresOn, quantity: r3(num(l.quantityRemaining)), productId: l.productId, locationId: l.locationId, packagesSealed: l.packagesSealed, expired: daysToExpiry < 0, daysToExpiry });
+    list.push({
+      id: l.id,
+      code: l.code,
+      expiresOn: l.expiresOn,
+      quantity: r3(num(l.quantityRemaining)),
+      productId: l.productId,
+      locationId: l.locationId,
+      packagesSealed: l.packagesSealed,
+      expired: daysToExpiry < 0,
+      daysToExpiry,
+    });
     byProduct.set(l.productId, list);
   }
   const ha = await tx.execute<{ yes: boolean }>(sql`
@@ -163,20 +255,33 @@ export async function loadClinicStock(tx: Tx, orgId: string, clinicId: string, n
 
   const states: ProductState[] = productRows.map((product) => {
     const perPackage = num(product.quantityPerPackage);
-    const lots = (byProduct.get(product.id) ?? []).sort((a, b) => (a.expiresOn < b.expiresOn ? -1 : a.expiresOn > b.expiresOn ? 1 : a.id < b.id ? -1 : 1));
+    const lots = (byProduct.get(product.id) ?? []).sort((a, b) =>
+      a.expiresOn < b.expiresOn ? -1 : a.expiresOn > b.expiresOn ? 1 : a.id < b.id ? -1 : 1,
+    );
     const usableLots = lots.filter((l) => !l.expired);
     const usable = r3(usableLots.reduce((s, l) => s + l.quantity, 0));
     const expiredQuantity = r3(lots.filter((l) => l.expired).reduce((s, l) => s + l.quantity, 0));
     const rules = ruleRows.filter((r) => r.productId === product.id);
     const unitRule = rules.find((r) => r.locationId === null) ?? null;
     const locationRules = rules.filter((r) => r.locationId !== null);
-    const minPackages = unitRule ? unitRule.minPackages : Math.max(product.minStockPackages, locationRules.reduce((s, r) => s + r.minPackages, 0));
-    const reorderPointPackages = unitRule ? unitRule.reorderPointPackages : Math.max(product.reorderPackages, minPackages);
+    const minPackages = unitRule
+      ? unitRule.minPackages
+      : Math.max(
+          product.minStockPackages,
+          locationRules.reduce((s, r) => s + r.minPackages, 0),
+        );
+    const reorderPointPackages = unitRule
+      ? unitRule.reorderPointPackages
+      : Math.max(product.reorderPackages, minPackages);
     const targetPackages = unitRule?.targetPackages ?? null;
     const c = used.get(product.id);
     const historyDays = c ? Math.max(1, daysBetween(localDate(c.first, timeZone), today) + 1) : 0;
     const rate = dailyUse(c?.consumed ?? 0, settings.forecastWindowDays, historyDays);
-    const supplier = pickSupplier(choices.get(product.id), unitRule?.preferredSupplierId ?? null, product.preferredSupplierId);
+    const supplier = pickSupplier(
+      choices.get(product.id),
+      unitRule?.preferredSupplierId ?? null,
+      product.preferredSupplierId,
+    );
     const leadTimeDays = supplier?.leadTimeDays ?? settings.defaultLeadTimeDays;
     const hyaluronidaseGuard = product.kind === 'hyaluronidase' && stocksHyaluronicAcid;
     const incomingPackages = incoming.get(product.id) ?? 0;
@@ -194,17 +299,37 @@ export async function loadClinicStock(tx: Tx, orgId: string, clinicId: string, n
       hyaluronidaseGuard,
       today,
     });
-    const locIds = new Set<string | null>([...lots.map((l) => l.locationId), ...locationRules.map((r) => r.locationId)]);
+    const locIds = new Set<string | null>([
+      ...lots.map((l) => l.locationId),
+      ...locationRules.map((r) => r.locationId),
+    ]);
     const byLocation = [...locIds].map((locationId) => {
       const here = lots.filter((l) => l.locationId === locationId);
       const u = r3(here.filter((l) => !l.expired).reduce((s, l) => s + l.quantity, 0));
       const rule = locationId ? locationRules.find((r) => r.locationId === locationId) : undefined;
-      return { locationId, usable: u, expired: r3(here.filter((l) => l.expired).reduce((s, l) => s + l.quantity, 0)), minPackages: rule ? rule.minPackages : null, belowMinimum: !!rule && rule.minPackages > 0 && u + 1e-9 < rule.minPackages * perPackage };
+      return {
+        locationId,
+        usable: u,
+        expired: r3(here.filter((l) => l.expired).reduce((s, l) => s + l.quantity, 0)),
+        minPackages: rule ? rule.minPackages : null,
+        belowMinimum: !!rule && rule.minPackages > 0 && u + 1e-9 < rule.minPackages * perPackage,
+      };
     });
     // Below the minimum now (whatever is on order): the unit's minimum, or one package of hyaluronidase where it is mandatory.
-    const below = (minPackages > 0 && usable + 1e-9 < minPackages * perPackage) || (hyaluronidaseGuard && usable + 1e-9 < Math.max(1, minPackages) * perPackage);
+    const below =
+      (minPackages > 0 && usable + 1e-9 < minPackages * perPackage) ||
+      (hyaluronidaseGuard && usable + 1e-9 < Math.max(1, minPackages) * perPackage);
     const relevant = minPackages > 0 || reorderPointPackages > 0 || rate > 0 || hyaluronidaseGuard;
-    const status: ProductState['status'] = usable <= 0 && relevant ? 'out' : below ? 'below_minimum' : suggestion.packages > 0 ? 'reorder' : usable <= 0 && lots.length === 0 && !relevant ? 'idle' : 'ok';
+    const status: ProductState['status'] =
+      usable <= 0 && relevant
+        ? 'out'
+        : below
+          ? 'below_minimum'
+          : suggestion.packages > 0
+            ? 'reorder'
+            : usable <= 0 && lots.length === 0 && !relevant
+              ? 'idle'
+              : 'ok';
     return {
       product,
       perPackage,
@@ -239,7 +364,13 @@ export async function loadClinicStock(tx: Tx, orgId: string, clinicId: string, n
     products: states,
     locations: new Map(locRows.map((l) => [l.id, l.name])),
     hyaluronidase: hyaluronidaseStatus(
-      hyal.map((s) => ({ productId: s.product.id, name: s.product.name, perPackage: s.perPackage, usable: s.usable, minPackages: s.minPackages })),
+      hyal.map((s) => ({
+        productId: s.product.id,
+        name: s.product.name,
+        perPackage: s.perPackage,
+        usable: s.usable,
+        minPackages: s.minPackages,
+      })),
       stocksHyaluronicAcid,
     ),
   };

@@ -33,7 +33,9 @@ export function daysBetween(from: string, to: string): number {
 
 /** `date` (YYYY-MM-DD) plus `days`. */
 export function addDays(date: string, days: number): string {
-  const d = new Date(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10)) + days));
+  const d = new Date(
+    Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10)) + days),
+  );
   return d.toISOString().slice(0, 10);
 }
 
@@ -63,14 +65,24 @@ export interface FefoProjection {
   /** Stock units projected to expire unused (FEFO at the daily rate, within the projection). */
   readonly waste: number;
   /** Lots in FEFO order with what is projected to be used and wasted. */
-  readonly lots: { readonly id: string; readonly code: string; readonly expiresOn: string; readonly used: number; readonly wasted: number }[];
+  readonly lots: {
+    readonly id: string;
+    readonly code: string;
+    readonly expiresOn: string;
+    readonly used: number;
+    readonly wasted: number;
+  }[];
   /** The lot to use first: the earliest-expiring lot that is still usable today. */
   readonly useFirst: ProjectedLot | null;
 }
 
 /** Sorts lots first-expiry-first-out (ties by id, so the order is stable). */
-export function fefoOrder<T extends { readonly expiresOn: string; readonly id: string }>(lots: readonly T[]): T[] {
-  return [...lots].sort((a, b) => (a.expiresOn < b.expiresOn ? -1 : a.expiresOn > b.expiresOn ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+export function fefoOrder<T extends { readonly expiresOn: string; readonly id: string }>(
+  lots: readonly T[],
+): T[] {
+  return [...lots].sort((a, b) =>
+    a.expiresOn < b.expiresOn ? -1 : a.expiresOn > b.expiresOn ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
+  );
 }
 
 /**
@@ -79,7 +91,12 @@ export function fefoOrder<T extends { readonly expiresOn: string; readonly id: s
  * or with no quantity are ignored. With `untilDays`, the projection stops at that time and also
  * returns what remains usable then.
  */
-export function projectFefo(lots: readonly ProjectedLot[], rate: number, today: string, untilDays?: number): FefoProjection & { remainingAt: number } {
+export function projectFefo(
+  lots: readonly ProjectedLot[],
+  rate: number,
+  today: string,
+  untilDays?: number,
+): FefoProjection & { remainingAt: number } {
   const usable = fefoOrder(lots.filter((l) => l.quantity > EPS && daysBetween(today, l.expiresOn) >= 0));
   const limit = untilDays ?? Number.POSITIVE_INFINITY;
   let t = 0;
@@ -93,7 +110,13 @@ export function projectFefo(lots: readonly ProjectedLot[], rate: number, today: 
       const expiresInWindow = end <= limit;
       if (expiresInWindow) waste += lot.quantity;
       else remainingAt += lot.quantity;
-      out.push({ id: lot.id, code: lot.code, expiresOn: lot.expiresOn, used: 0, wasted: expiresInWindow ? r3(lot.quantity) : 0 });
+      out.push({
+        id: lot.id,
+        code: lot.code,
+        expiresOn: lot.expiresOn,
+        used: 0,
+        wasted: expiresInWindow ? r3(lot.quantity) : 0,
+      });
       continue;
     }
     const start = Math.min(t, limit);
@@ -112,7 +135,13 @@ export function projectFefo(lots: readonly ProjectedLot[], rate: number, today: 
     out.push({ id: lot.id, code: lot.code, expiresOn: lot.expiresOn, used: r3(used), wasted: r3(wasted) });
   }
   const first = usable[0] ?? null;
-  return { daysLeft: rate > 0 ? r1(Math.min(t, limit)) : null, waste: r3(waste), lots: out, useFirst: first, remainingAt: r3(remainingAt) };
+  return {
+    daysLeft: rate > 0 ? r1(Math.min(t, limit)) : null,
+    waste: r3(waste),
+    lots: out,
+    useFirst: first,
+    remainingAt: r3(remainingAt),
+  };
 }
 
 /** The usable lot that holds `quantity` and expires first (FEFO pick), or null. */
@@ -142,8 +171,19 @@ export interface HyaluronidaseStatus {
   /** True when the unit stocks hyaluronic-acid products (the rule applies). */
   readonly required: boolean;
   /** The product that best covers the minimum (the most packages above its minimum). */
-  readonly best: { readonly productId: string; readonly name: string; readonly usablePackages: number; readonly minPackages: number } | null;
-  readonly products: { readonly productId: string; readonly name: string; readonly usablePackages: number; readonly minPackages: number; readonly ok: boolean }[];
+  readonly best: {
+    readonly productId: string;
+    readonly name: string;
+    readonly usablePackages: number;
+    readonly minPackages: number;
+  } | null;
+  readonly products: {
+    readonly productId: string;
+    readonly name: string;
+    readonly usablePackages: number;
+    readonly minPackages: number;
+    readonly ok: boolean;
+  }[];
 }
 
 /**
@@ -151,13 +191,25 @@ export interface HyaluronidaseStatus {
  * above its minimum. Each hyaluronidase product's minimum is at least one package (a minimum of zero
  * is never accepted here). The unit is safe when at least one hyaluronidase product holds its minimum.
  */
-export function hyaluronidaseStatus(products: readonly HyaluronidaseProduct[], stocksHyaluronicAcid: boolean): HyaluronidaseStatus {
+export function hyaluronidaseStatus(
+  products: readonly HyaluronidaseProduct[],
+  stocksHyaluronicAcid: boolean,
+): HyaluronidaseStatus {
   const rows = products.map((p) => {
     const usablePackages = r3(p.usable / p.perPackage);
     const minPackages = Math.max(1, p.minPackages);
-    return { productId: p.productId, name: p.name, usablePackages, minPackages, ok: usablePackages + EPS >= minPackages };
+    return {
+      productId: p.productId,
+      name: p.name,
+      usablePackages,
+      minPackages,
+      ok: usablePackages + EPS >= minPackages,
+    };
   });
-  const ranked = [...rows].sort((a, b) => b.usablePackages - b.minPackages - (a.usablePackages - a.minPackages) || (a.name < b.name ? -1 : 1));
+  const ranked = [...rows].sort(
+    (a, b) =>
+      b.usablePackages - b.minPackages - (a.usablePackages - a.minPackages) || (a.name < b.name ? -1 : 1),
+  );
   const best = ranked[0] ?? null;
   const total = rows.reduce((s, p) => s + p.usablePackages, 0);
   let state: HyaluronidaseState;
@@ -165,11 +217,30 @@ export function hyaluronidaseStatus(products: readonly HyaluronidaseProduct[], s
   else if (rows.some((p) => p.ok)) state = 'ok';
   else if (total > EPS) state = 'low';
   else state = 'missing';
-  return { state, required: stocksHyaluronicAcid, best: best ? { productId: best.productId, name: best.name, usablePackages: best.usablePackages, minPackages: best.minPackages } : null, products: rows };
+  return {
+    state,
+    required: stocksHyaluronicAcid,
+    best: best
+      ? {
+          productId: best.productId,
+          name: best.name,
+          usablePackages: best.usablePackages,
+          minPackages: best.minPackages,
+        }
+      : null,
+    products: rows,
+  };
 }
 
 // ── Purchase suggestions ───────────────────────────────────────────────────────────────
-export type SuggestionReason = 'below_minimum' | 'reorder_point' | 'forecast' | 'expiring_stock' | 'hyaluronidase_safety' | 'out_of_stock' | 'on_order';
+export type SuggestionReason =
+  | 'below_minimum'
+  | 'reorder_point'
+  | 'forecast'
+  | 'expiring_stock'
+  | 'hyaluronidase_safety'
+  | 'out_of_stock'
+  | 'on_order';
 
 export interface SuggestionInput {
   readonly perPackage: number;
@@ -219,16 +290,28 @@ export function suggest(input: SuggestionInput): SuggestionResult {
 
   const minQty = Math.max(0, input.minPackages) * per;
   const guardQty = input.hyaluronidaseGuard ? Math.max(1, input.minPackages) * per : 0;
-  const reorderLevel = r3(Math.max(Math.max(0, input.reorderPointPackages) * per, minQty, guardQty, rate * input.safetyDays));
-  const orderUpTo = r3(input.targetPackages !== null ? Math.max(input.targetPackages * per, reorderLevel) : Math.max(reorderLevel + rate * input.reviewDays, reorderLevel + per));
+  const reorderLevel = r3(
+    Math.max(Math.max(0, input.reorderPointPackages) * per, minQty, guardQty, rate * input.safetyDays),
+  );
+  const orderUpTo = r3(
+    input.targetPackages !== null
+      ? Math.max(input.targetPackages * per, reorderLevel)
+      : Math.max(reorderLevel + rate * input.reviewDays, reorderLevel + per),
+  );
 
   const reasons: SuggestionReason[] = [];
   if (usableQuantity <= EPS && (rate > 0 || reorderLevel > 0)) reasons.push('out_of_stock');
   if (minQty > 0 && usableQuantity + EPS < minQty) reasons.push('below_minimum');
   if (input.hyaluronidaseGuard && usableQuantity + EPS < guardQty) reasons.push('hyaluronidase_safety');
   const triggered = reorderLevel > EPS && positionAtArrival <= reorderLevel + EPS;
-  if (triggered && input.reorderPointPackages > 0 && positionAtArrival <= input.reorderPointPackages * per + EPS) reasons.push('reorder_point');
-  if (rate > 0 && full.daysLeft !== null && full.daysLeft < input.leadTimeDays + input.safetyDays) reasons.push('forecast');
+  if (
+    triggered &&
+    input.reorderPointPackages > 0 &&
+    positionAtArrival <= input.reorderPointPackages * per + EPS
+  )
+    reasons.push('reorder_point');
+  if (rate > 0 && full.daysLeft !== null && full.daysLeft < input.leadTimeDays + input.safetyDays)
+    reasons.push('forecast');
   if (full.waste > EPS) reasons.push('expiring_stock');
 
   let packages = 0;
@@ -249,7 +332,13 @@ export function suggest(input: SuggestionInput): SuggestionResult {
 }
 
 /** Totals per currency (integer minor units), ignoring lines without a known price. */
-export function totalsByCurrency(lines: readonly { readonly packages: number; readonly unitPriceCents: number | null; readonly currency: string | null }[]): { amountCents: number; currency: string }[] {
+export function totalsByCurrency(
+  lines: readonly {
+    readonly packages: number;
+    readonly unitPriceCents: number | null;
+    readonly currency: string | null;
+  }[],
+): { amountCents: number; currency: string }[] {
   const sums = new Map<string, number>();
   for (const l of lines) {
     if (l.unitPriceCents === null || l.currency === null || l.packages <= 0) continue;
@@ -257,7 +346,9 @@ export function totalsByCurrency(lines: readonly { readonly packages: number; re
     if (!Number.isSafeInteger(amount)) throw new RangeError('amount out of range');
     sums.set(l.currency, (sums.get(l.currency) ?? 0) + amount);
   }
-  return [...sums.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([currency, amountCents]) => ({ amountCents, currency }));
+  return [...sums.entries()]
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .map(([currency, amountCents]) => ({ amountCents, currency }));
 }
 
 /**
@@ -267,8 +358,10 @@ export function totalsByCurrency(lines: readonly { readonly packages: number; re
  * `quantity used × unit cost`; purchase orders and receipts keep their per-package prices.
  */
 export function costPerStockUnit(packageCents: number, quantityPerPackage: number): number {
-  if (!Number.isSafeInteger(packageCents) || packageCents < 0) throw new RangeError('package price must be a non-negative integer of minor units');
-  if (!Number.isFinite(quantityPerPackage) || quantityPerPackage <= 0) throw new RangeError('quantity per package must be positive');
+  if (!Number.isSafeInteger(packageCents) || packageCents < 0)
+    throw new RangeError('package price must be a non-negative integer of minor units');
+  if (!Number.isFinite(quantityPerPackage) || quantityPerPackage <= 0)
+    throw new RangeError('quantity per package must be positive');
   return Math.round(packageCents / quantityPerPackage);
 }
 

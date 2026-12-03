@@ -17,13 +17,31 @@ export async function seed(ctx: SeedContext): Promise<void> {
 
   const medsul = await run<{ id: string }>(
     'purchasing.suppliers.create',
-    { name: 'MedSul Distribuidora', legalName: 'MedSul Distribuidora de Produtos Médicos Ltda.', taxId: '11.222.333/0001-81', contactName: 'Renata Alves', email: 'pedidos@medsul.example', phone: '+5511940001000', whatsapp: true, leadTimeDays: 5, paymentTerms: '28 dias', minOrder: { amountCents: 100_000, currency: 'BRL' } },
+    {
+      name: 'MedSul Distribuidora',
+      legalName: 'MedSul Distribuidora de Produtos Médicos Ltda.',
+      taxId: '11.222.333/0001-81',
+      contactName: 'Renata Alves',
+      email: 'pedidos@medsul.example',
+      phone: '+5511940001000',
+      whatsapp: true,
+      leadTimeDays: 5,
+      paymentTerms: '28 dias',
+      minOrder: { amountCents: 100_000, currency: 'BRL' },
+    },
     centro,
     actors.owner,
   );
   const estetica = await run<{ id: string }>(
     'purchasing.suppliers.create',
-    { name: 'Estética Pro Atacado', contactName: 'Marcos Lima', email: 'comercial@esteticapro.example', phone: '+5521940002000', leadTimeDays: 9, paymentTerms: 'À vista' },
+    {
+      name: 'Estética Pro Atacado',
+      contactName: 'Marcos Lima',
+      email: 'comercial@esteticapro.example',
+      phone: '+5521940002000',
+      leadTimeDays: 9,
+      paymentTerms: 'À vista',
+    },
     centro,
     actors.owner,
   );
@@ -34,19 +52,57 @@ export async function seed(ctx: SeedContext): Promise<void> {
     [estetica.id, products.filler, 64_000, true, null],
     [estetica.id, products.biostimulator, 175_000, true, 12],
   ] as const) {
-    await run('purchasing.suppliers.products.set', { supplierId, productId, lastPrice: { amountCents: cents, currency: 'BRL' }, preferred, leadTimeDays }, centro, actors.owner);
+    await run(
+      'purchasing.suppliers.products.set',
+      { supplierId, productId, lastPrice: { amountCents: cents, currency: 'BRL' }, preferred, leadTimeDays },
+      centro,
+      actors.owner,
+    );
   }
 
   // The unit manager works in Centro only; the owner answers for Jardins.
-  await run('stock.settings.update', { hyaluronidaseGuardianId: actors.unitManager.userId, escalationMinutes: 30 }, centro, actors.owner);
-  await run('stock.settings.update', { hyaluronidaseGuardianId: actors.owner.userId, escalationMinutes: 30 }, jardins, actors.owner);
-  await run('stock.rules.set', { productId: products.toxin, minPackages: 2, reorderPointPackages: 3, targetPackages: 6, preferredSupplierId: medsul.id }, centro, actors.unitManager);
-  await run('stock.rules.set', { productId: products.hyaluronidase, minPackages: 2, reorderPointPackages: 3 }, centro, actors.unitManager);
+  await run(
+    'stock.settings.update',
+    { hyaluronidaseGuardianId: actors.unitManager.userId, escalationMinutes: 30 },
+    centro,
+    actors.owner,
+  );
+  await run(
+    'stock.settings.update',
+    { hyaluronidaseGuardianId: actors.owner.userId, escalationMinutes: 30 },
+    jardins,
+    actors.owner,
+  );
+  await run(
+    'stock.rules.set',
+    {
+      productId: products.toxin,
+      minPackages: 2,
+      reorderPointPackages: 3,
+      targetPackages: 6,
+      preferredSupplierId: medsul.id,
+    },
+    centro,
+    actors.unitManager,
+  );
+  await run(
+    'stock.rules.set',
+    { productId: products.hyaluronidase, minPackages: 2, reorderPointPackages: 3 },
+    centro,
+    actors.unitManager,
+  );
 
   // An order sent to MedSul, received in part (one lot of toxin), and a draft for Estética Pro.
   const sent = await run<{ id: string; lines: { id: string; productId: string }[] }>(
     'purchasing.orders.create',
-    { supplierId: medsul.id, lines: [{ productId: products.toxin, packages: 3 }, { productId: products.hyaluronidase, packages: 2 }], notes: 'Entregar na recepção da unidade Centro.' },
+    {
+      supplierId: medsul.id,
+      lines: [
+        { productId: products.toxin, packages: 3 },
+        { productId: products.hyaluronidase, packages: 2 },
+      ],
+      notes: 'Entregar na recepção da unidade Centro.',
+    },
     centro,
     actors.unitManager,
   );
@@ -54,16 +110,46 @@ export async function seed(ctx: SeedContext): Promise<void> {
   const toxinLine = sent.lines.find((l) => l.productId === products.toxin)!;
   await run(
     'purchasing.orders.receive',
-    { orderId: sent.id, invoice: { number: '48213', date: day(0), total: { amountCents: 236_000, currency: 'BRL' } }, lines: [{ lineId: toxinLine.id, code: 'C4410C', expiresOn: day(330), packages: 2 }] },
+    {
+      orderId: sent.id,
+      invoice: { number: '48213', date: day(0), total: { amountCents: 236_000, currency: 'BRL' } },
+      lines: [{ lineId: toxinLine.id, code: 'C4410C', expiresOn: day(330), packages: 2 }],
+    },
     centro,
     actors.unitManager,
   );
-  await run('purchasing.orders.create', { supplierId: estetica.id, lines: [{ productId: products.biostimulator, packages: 2 }] }, centro, actors.unitManager);
+  await run(
+    'purchasing.orders.create',
+    { supplierId: estetica.id, lines: [{ productId: products.biostimulator, packages: 2 }] },
+    centro,
+    actors.unitManager,
+  );
 
   // Jardins stocks a filler but no hyaluronidase: the safety alert opens there.
-  await run('stock.lots.receive', { productId: products.filler, code: 'JV-90112', expiresOn: day(390), packages: 3, supplierId: estetica.id, unitCost: { amountCents: 64_000, currency: 'BRL' } }, jardins, actors.owner);
+  await run(
+    'stock.lots.receive',
+    {
+      productId: products.filler,
+      code: 'JV-90112',
+      expiresOn: day(390),
+      packages: 3,
+      supplierId: estetica.id,
+      unitCost: { amountCents: 64_000, currency: 'BRL' },
+    },
+    jardins,
+    actors.owner,
+  );
 
   for (const unit of [centro, jardins]) await checkClinicStock(services, orgId, unit.clinicId);
-  const suggestion = await run<{ id: string }>('purchasing.suggestions.generate', {}, centro, actors.unitManager);
-  Object.assign(data, { suppliers: { medsul: medsul.id, estetica: estetica.id }, purchaseOrders: { sent: sent.id }, suggestions: { centro: suggestion.id } });
+  const suggestion = await run<{ id: string }>(
+    'purchasing.suggestions.generate',
+    {},
+    centro,
+    actors.unitManager,
+  );
+  Object.assign(data, {
+    suppliers: { medsul: medsul.id, estetica: estetica.id },
+    purchaseOrders: { sent: sent.id },
+    suggestions: { centro: suggestion.id },
+  });
 }

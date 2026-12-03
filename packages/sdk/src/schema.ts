@@ -9484,6 +9484,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/stock/locations/{locationId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar local de estoque
+     * @description Restore a stock location
+     */
+    post: operations['stockLocationsRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/stock/lots/{lotId}/adjust': {
     parameters: {
       query?: never;
@@ -45061,7 +45081,9 @@ export interface operations {
   };
   stockLocationsList: {
     parameters: {
-      query?: never;
+      query?: {
+        archived?: boolean;
+      };
       header?: {
         'X-Org-Id'?: components['parameters']['OrgId'];
         'X-Clinic-Id'?: components['parameters']['ClinicId'];
@@ -45086,6 +45108,7 @@ export interface operations {
               name: string;
               refrigerated: boolean;
               active: boolean;
+              archivedReason: string | null;
             }[];
           };
         };
@@ -45116,6 +45139,45 @@ export interface operations {
     responses: {
       /** @description OK */
       201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clinicId: string;
+            name: string;
+            refrigerated: boolean;
+            active: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockLocationsRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        locationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
         headers: {
           [name: string]: unknown;
         };

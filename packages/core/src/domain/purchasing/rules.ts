@@ -37,8 +37,14 @@ const zRule = z.object({
 type RuleRow = typeof stockReorderRules.$inferSelect;
 
 async function rulesOut(ctx: ActionContext, rows: RuleRow[]) {
-  const prods = await ctx.tx.select({ id: products.id, name: products.name, kind: products.kind }).from(products).where(eq(products.organizationId, orgOf(ctx)));
-  const locs = await ctx.tx.select({ id: stockLocations.id, name: stockLocations.name }).from(stockLocations).where(eq(stockLocations.clinicId, clinicOf(ctx)));
+  const prods = await ctx.tx
+    .select({ id: products.id, name: products.name, kind: products.kind })
+    .from(products)
+    .where(eq(products.organizationId, orgOf(ctx)));
+  const locs = await ctx.tx
+    .select({ id: stockLocations.id, name: stockLocations.name })
+    .from(stockLocations)
+    .where(eq(stockLocations.clinicId, clinicOf(ctx)));
   return rows.map((r) => {
     const p = prods.find((x) => x.id === r.productId);
     return {
@@ -57,14 +63,25 @@ async function rulesOut(ctx: ActionContext, rows: RuleRow[]) {
   });
 }
 
-const ruleAudit = (r: RuleRow) => ({ productId: r.productId, locationId: r.locationId, minPackages: r.minPackages, reorderPointPackages: r.reorderPointPackages, targetPackages: r.targetPackages, preferredSupplierId: r.preferredSupplierId });
+const ruleAudit = (r: RuleRow) => ({
+  productId: r.productId,
+  locationId: r.locationId,
+  minPackages: r.minPackages,
+  reorderPointPackages: r.reorderPointPackages,
+  targetPackages: r.targetPackages,
+  preferredSupplierId: r.preferredSupplierId,
+});
 
 export const listRules = defineAction({
   ...unit,
   id: 'stock.rules.list',
   method: 'GET',
   path: '/stock/rules',
-  summary: S('Estoque mínimo e ponto de reposição', 'Minimum stock and reorder points', 'Stock mínimo y punto de reposición'),
+  summary: S(
+    'Estoque mínimo e ponto de reposição',
+    'Minimum stock and reorder points',
+    'Stock mínimo y punto de reposición',
+  ),
   permission: 'stock.lot.read',
   audit: 'none',
   ai: 'read',
@@ -74,7 +91,13 @@ export const listRules = defineAction({
     const rows = await ctx.tx
       .select()
       .from(stockReorderRules)
-      .where(and(eq(stockReorderRules.clinicId, clinicOf(ctx)), input.archived ? isNotNull(stockReorderRules.deletedAt) : isNull(stockReorderRules.deletedAt), input.productId ? eq(stockReorderRules.productId, input.productId) : undefined))
+      .where(
+        and(
+          eq(stockReorderRules.clinicId, clinicOf(ctx)),
+          input.archived ? isNotNull(stockReorderRules.deletedAt) : isNull(stockReorderRules.deletedAt),
+          input.productId ? eq(stockReorderRules.productId, input.productId) : undefined,
+        ),
+      )
       .orderBy(asc(stockReorderRules.productId), asc(stockReorderRules.createdAt))
       .limit(2000);
     return { items: await rulesOut(ctx, rows) };
@@ -86,7 +109,11 @@ export const setRule = defineAction({
   id: 'stock.rules.set',
   method: 'PUT',
   path: '/stock/rules',
-  summary: S('Definir mínimo e ponto de reposição de um produto', 'Set a product’s minimum and reorder point', 'Definir mínimo y punto de reposición de un producto'),
+  summary: S(
+    'Definir mínimo e ponto de reposição de um produto',
+    'Set a product’s minimum and reorder point',
+    'Definir mínimo y punto de reposición de un producto',
+  ),
   permission: P.RULE_MANAGE,
   audit: 'mutation',
   ai: 'propose',
@@ -103,28 +130,95 @@ export const setRule = defineAction({
   handler: async (ctx, input) => {
     const clinicId = clinicOf(ctx);
     const orgId = orgOf(ctx);
-    if (input.reorderPointPackages < input.minPackages) throw new AppError('validation_failed', { details: { fields: { reorderPointPackages: 'below_minimum' } } });
-    if (input.targetPackages !== null && input.targetPackages !== undefined && input.targetPackages < input.reorderPointPackages) throw new AppError('validation_failed', { details: { fields: { targetPackages: 'below_reorder_point' } } });
-    const [product] = await ctx.tx.select().from(products).where(and(eq(products.id, input.productId), eq(products.organizationId, orgId), isNull(products.deletedAt)));
+    if (input.reorderPointPackages < input.minPackages)
+      throw new AppError('validation_failed', {
+        details: { fields: { reorderPointPackages: 'below_minimum' } },
+      });
+    if (
+      input.targetPackages !== null &&
+      input.targetPackages !== undefined &&
+      input.targetPackages < input.reorderPointPackages
+    )
+      throw new AppError('validation_failed', {
+        details: { fields: { targetPackages: 'below_reorder_point' } },
+      });
+    const [product] = await ctx.tx
+      .select()
+      .from(products)
+      .where(
+        and(eq(products.id, input.productId), eq(products.organizationId, orgId), isNull(products.deletedAt)),
+      );
     if (!product) throw new AppError('not_found', { details: { resource: 'product' } });
     if (input.locationId) {
-      const [loc] = await ctx.tx.select({ id: stockLocations.id }).from(stockLocations).where(and(eq(stockLocations.id, input.locationId), eq(stockLocations.clinicId, clinicId), isNull(stockLocations.deletedAt)));
+      const [loc] = await ctx.tx
+        .select({ id: stockLocations.id })
+        .from(stockLocations)
+        .where(
+          and(
+            eq(stockLocations.id, input.locationId),
+            eq(stockLocations.clinicId, clinicId),
+            isNull(stockLocations.deletedAt),
+          ),
+        );
       if (!loc) throw new AppError('not_found', { details: { resource: 'location' } });
     }
     if (input.preferredSupplierId) {
-      const [s] = await ctx.tx.select({ id: suppliers.id }).from(suppliers).where(and(eq(suppliers.id, input.preferredSupplierId), eq(suppliers.organizationId, orgId), isNull(suppliers.deletedAt)));
+      const [s] = await ctx.tx
+        .select({ id: suppliers.id })
+        .from(suppliers)
+        .where(
+          and(
+            eq(suppliers.id, input.preferredSupplierId),
+            eq(suppliers.organizationId, orgId),
+            isNull(suppliers.deletedAt),
+          ),
+        );
       if (!s) throw new AppError('not_found', { details: { resource: 'supplier' } });
     }
     const [existing] = await ctx.tx
       .select()
       .from(stockReorderRules)
-      .where(and(eq(stockReorderRules.clinicId, clinicId), eq(stockReorderRules.productId, product.id), input.locationId ? eq(stockReorderRules.locationId, input.locationId) : isNull(stockReorderRules.locationId), isNull(stockReorderRules.deletedAt)))
+      .where(
+        and(
+          eq(stockReorderRules.clinicId, clinicId),
+          eq(stockReorderRules.productId, product.id),
+          input.locationId
+            ? eq(stockReorderRules.locationId, input.locationId)
+            : isNull(stockReorderRules.locationId),
+          isNull(stockReorderRules.deletedAt),
+        ),
+      )
       .for('update');
-    const values = { minPackages: input.minPackages, reorderPointPackages: input.reorderPointPackages, targetPackages: input.targetPackages ?? null, preferredSupplierId: input.preferredSupplierId ?? null };
+    const values = {
+      minPackages: input.minPackages,
+      reorderPointPackages: input.reorderPointPackages,
+      targetPackages: input.targetPackages ?? null,
+      preferredSupplierId: input.preferredSupplierId ?? null,
+    };
     const [row] = existing
-      ? await ctx.tx.update(stockReorderRules).set(values).where(eq(stockReorderRules.id, existing.id)).returning()
-      : await ctx.tx.insert(stockReorderRules).values({ id: newId(), organizationId: orgId, clinicId, productId: product.id, locationId: input.locationId ?? null, ...values }).returning();
-    await ctx.audit({ action: 'stock.rules.set', targetType: 'stock_reorder_rule', targetId: row!.id, before: existing ? ruleAudit(existing) : null, after: ruleAudit(row!) });
+      ? await ctx.tx
+          .update(stockReorderRules)
+          .set(values)
+          .where(eq(stockReorderRules.id, existing.id))
+          .returning()
+      : await ctx.tx
+          .insert(stockReorderRules)
+          .values({
+            id: newId(),
+            organizationId: orgId,
+            clinicId,
+            productId: product.id,
+            locationId: input.locationId ?? null,
+            ...values,
+          })
+          .returning();
+    await ctx.audit({
+      action: 'stock.rules.set',
+      targetType: 'stock_reorder_rule',
+      targetId: row!.id,
+      before: existing ? ruleAudit(existing) : null,
+      after: ruleAudit(row!),
+    });
     requestStockCheck(ctx, orgOf(ctx), clinicOf(ctx));
     return (await rulesOut(ctx, [row!]))[0]!;
   },
@@ -135,7 +229,11 @@ export const removeRule = defineAction({
   id: 'stock.rules.remove',
   method: 'POST',
   path: '/stock/rules/{ruleId}/remove',
-  summary: S('Remover regra de reposição (volta ao padrão do produto)', 'Remove a reorder rule (back to the product default)', 'Quitar regla de reposición (vuelve al valor del producto)'),
+  summary: S(
+    'Remover regra de reposição (volta ao padrão do produto)',
+    'Remove a reorder rule (back to the product default)',
+    'Quitar regla de reposición (vuelve al valor del producto)',
+  ),
   permission: P.RULE_MANAGE,
   audit: 'mutation',
   ai: 'propose',
@@ -144,10 +242,29 @@ export const removeRule = defineAction({
   output: okOutput,
   handler: async (ctx, input) => {
     const actor = requireActor(ctx);
-    const [r] = await ctx.tx.select().from(stockReorderRules).where(and(eq(stockReorderRules.id, input.ruleId), eq(stockReorderRules.clinicId, clinicOf(ctx)), isNull(stockReorderRules.deletedAt))).for('update');
+    const [r] = await ctx.tx
+      .select()
+      .from(stockReorderRules)
+      .where(
+        and(
+          eq(stockReorderRules.id, input.ruleId),
+          eq(stockReorderRules.clinicId, clinicOf(ctx)),
+          isNull(stockReorderRules.deletedAt),
+        ),
+      )
+      .for('update');
     if (!r) throw new AppError('not_found', { details: { resource: 'stock_reorder_rule' } });
-    await ctx.tx.update(stockReorderRules).set({ deletedAt: ctx.services.now(), deletedBy: actor.userId, deletionReason: input.reason }).where(eq(stockReorderRules.id, r.id));
-    await ctx.audit({ action: 'stock.rules.remove', targetType: 'stock_reorder_rule', targetId: r.id, reason: input.reason, before: ruleAudit(r) });
+    await ctx.tx
+      .update(stockReorderRules)
+      .set({ deletedAt: ctx.services.now(), deletedBy: actor.userId, deletionReason: input.reason })
+      .where(eq(stockReorderRules.id, r.id));
+    await ctx.audit({
+      action: 'stock.rules.remove',
+      targetType: 'stock_reorder_rule',
+      targetId: r.id,
+      reason: input.reason,
+      before: ruleAudit(r),
+    });
     requestStockCheck(ctx, orgOf(ctx), clinicOf(ctx));
     return OK;
   },
@@ -166,16 +283,40 @@ export const restoreRule = defineAction({
   input: z.object({ ruleId: zId() }),
   output: zRule,
   handler: async (ctx, input) => {
-    const [r] = await ctx.tx.select().from(stockReorderRules).where(and(eq(stockReorderRules.id, input.ruleId), eq(stockReorderRules.clinicId, clinicOf(ctx)))).for('update');
+    const [r] = await ctx.tx
+      .select()
+      .from(stockReorderRules)
+      .where(and(eq(stockReorderRules.id, input.ruleId), eq(stockReorderRules.clinicId, clinicOf(ctx))))
+      .for('update');
     if (!r) throw new AppError('not_found', { details: { resource: 'stock_reorder_rule' } });
     if (!r.deletedAt) return (await rulesOut(ctx, [r]))[0]!;
     const [dup] = await ctx.tx
       .select({ id: stockReorderRules.id })
       .from(stockReorderRules)
-      .where(and(eq(stockReorderRules.clinicId, r.clinicId), eq(stockReorderRules.productId, r.productId), r.locationId ? eq(stockReorderRules.locationId, r.locationId) : isNull(stockReorderRules.locationId), isNull(stockReorderRules.deletedAt)));
-    if (dup) throw new AppError('already_exists', { details: { resource: 'stock_reorder_rule', ruleId: dup.id } });
-    const [row] = await ctx.tx.update(stockReorderRules).set({ deletedAt: null, deletedBy: null, deletionReason: null }).where(eq(stockReorderRules.id, r.id)).returning();
-    await ctx.audit({ action: 'stock.rules.restore', targetType: 'stock_reorder_rule', targetId: r.id, before: { archived: true, reason: r.deletionReason }, after: ruleAudit(row!) });
+      .where(
+        and(
+          eq(stockReorderRules.clinicId, r.clinicId),
+          eq(stockReorderRules.productId, r.productId),
+          r.locationId
+            ? eq(stockReorderRules.locationId, r.locationId)
+            : isNull(stockReorderRules.locationId),
+          isNull(stockReorderRules.deletedAt),
+        ),
+      );
+    if (dup)
+      throw new AppError('already_exists', { details: { resource: 'stock_reorder_rule', ruleId: dup.id } });
+    const [row] = await ctx.tx
+      .update(stockReorderRules)
+      .set({ deletedAt: null, deletedBy: null, deletionReason: null })
+      .where(eq(stockReorderRules.id, r.id))
+      .returning();
+    await ctx.audit({
+      action: 'stock.rules.restore',
+      targetType: 'stock_reorder_rule',
+      targetId: r.id,
+      before: { archived: true, reason: r.deletionReason },
+      after: ruleAudit(row!),
+    });
     requestStockCheck(ctx, orgOf(ctx), clinicOf(ctx));
     return (await rulesOut(ctx, [row!]))[0]!;
   },
@@ -201,7 +342,13 @@ async function settingsOut(ctx: ActionContext) {
   const clinicId = clinicOf(ctx);
   const s = await loadSettings(ctx.tx, clinicId);
   const candidates = await holdersAt(ctx.tx, orgOf(ctx), clinicId, P.ALERT_MANAGE);
-  const guardian = s.hyaluronidaseGuardianId ? (await ctx.tx.execute<{ id: string; display_name: string }>(sql`select id, display_name from users where id = ${s.hyaluronidaseGuardianId}`)).rows[0] : undefined;
+  const guardian = s.hyaluronidaseGuardianId
+    ? (
+        await ctx.tx.execute<{ id: string; display_name: string }>(
+          sql`select id, display_name from users where id = ${s.hyaluronidaseGuardianId}`,
+        )
+      ).rows[0]
+    : undefined;
   return {
     hyaluronidaseGuardian: guardian ? { id: guardian.id, name: guardian.display_name } : null,
     escalationMinutes: s.escalationMinutes,
@@ -221,7 +368,11 @@ export const getSettings = defineAction({
   id: 'stock.settings.get',
   method: 'GET',
   path: '/stock/settings',
-  summary: S('Configurações de estoque da unidade', 'Stock settings of the unit', 'Configuración de stock de la unidad'),
+  summary: S(
+    'Configurações de estoque da unidade',
+    'Stock settings of the unit',
+    'Configuración de stock de la unidad',
+  ),
   permission: P.ALERT_READ,
   audit: 'none',
   ai: 'read',
@@ -235,7 +386,11 @@ export const updateSettings = defineAction({
   id: 'stock.settings.update',
   method: 'PATCH',
   path: '/stock/settings',
-  summary: S('Configurar o estoque da unidade', 'Configure the unit’s stock', 'Configurar el stock de la unidad'),
+  summary: S(
+    'Configurar o estoque da unidade',
+    'Configure the unit’s stock',
+    'Configurar el stock de la unidad',
+  ),
   permission: P.SETTINGS_MANAGE,
   audit: 'mutation',
   ai: 'propose',
@@ -255,12 +410,20 @@ export const updateSettings = defineAction({
     const before = await loadSettings(ctx.tx, clinicId);
     if (input.hyaluronidaseGuardianId) {
       const holders = await holdersAt(ctx.tx, orgId, clinicId, P.ALERT_MANAGE);
-      if (!holders.some((h) => h.id === input.hyaluronidaseGuardianId)) throw new AppError('validation_failed', { details: { fields: { hyaluronidaseGuardianId: 'not_alert_manager' } } });
+      if (!holders.some((h) => h.id === input.hyaluronidaseGuardianId))
+        throw new AppError('validation_failed', {
+          details: { fields: { hyaluronidaseGuardianId: 'not_alert_manager' } },
+        });
     }
     const next = {
-      hyaluronidaseGuardianId: input.hyaluronidaseGuardianId === undefined ? before.hyaluronidaseGuardianId : input.hyaluronidaseGuardianId,
+      hyaluronidaseGuardianId:
+        input.hyaluronidaseGuardianId === undefined
+          ? before.hyaluronidaseGuardianId
+          : input.hyaluronidaseGuardianId,
       escalationMinutes: input.escalationMinutes ?? before.escalationMinutes,
-      expiryAlertDays: input.expiryAlertDays ? [...new Set(input.expiryAlertDays)].sort((a, b) => b - a) : before.expiryAlertDays,
+      expiryAlertDays: input.expiryAlertDays
+        ? [...new Set(input.expiryAlertDays)].sort((a, b) => b - a)
+        : before.expiryAlertDays,
       forecastWindowDays: input.forecastWindowDays ?? before.forecastWindowDays,
       safetyDays: input.safetyDays ?? before.safetyDays,
       reviewDays: input.reviewDays ?? before.reviewDays,
@@ -269,7 +432,13 @@ export const updateSettings = defineAction({
     if (before.id) await ctx.tx.update(stockSettings).set(next).where(eq(stockSettings.id, before.id));
     else await ctx.tx.insert(stockSettings).values({ id: newId(), organizationId: orgId, clinicId, ...next });
     const { id: _id, ...prev } = before;
-    await ctx.audit({ action: 'stock.settings.update', targetType: 'stock_settings', targetId: clinicId, before: before.id ? prev : { ...DEFAULT_SETTINGS }, after: next });
+    await ctx.audit({
+      action: 'stock.settings.update',
+      targetType: 'stock_settings',
+      targetId: clinicId,
+      before: before.id ? prev : { ...DEFAULT_SETTINGS },
+      after: next,
+    });
     requestStockCheck(ctx, orgId, clinicId);
     return settingsOut(ctx);
   },
@@ -291,7 +460,12 @@ export const listArchivedProducts = defineAction({
   input: z.object({}),
   output: z.object({ items: z.array(zProduct.extend({ archivedReason: z.string().nullable() })) }),
   handler: async (ctx) => {
-    const rows = await ctx.tx.select().from(products).where(and(eq(products.organizationId, orgOf(ctx)), isNotNull(products.deletedAt))).orderBy(asc(products.name)).limit(1000);
+    const rows = await ctx.tx
+      .select()
+      .from(products)
+      .where(and(eq(products.organizationId, orgOf(ctx)), isNotNull(products.deletedAt)))
+      .orderBy(asc(products.name))
+      .limit(1000);
     return { items: rows.map((p) => ({ ...productOut(p), archivedReason: p.deletionReason })) };
   },
 });
@@ -303,7 +477,11 @@ export const getProduct = defineAction({
   id: 'stock.products.get',
   method: 'GET',
   path: '/products/{productId}',
-  summary: S('Produto do catálogo (também arquivado)', 'Catalog product (archived ones too)', 'Producto del catálogo (también archivado)'),
+  summary: S(
+    'Produto do catálogo (também arquivado)',
+    'Catalog product (archived ones too)',
+    'Producto del catálogo (también archivado)',
+  ),
   permission: 'stock.product.read',
   scope: unitScope,
   audit: 'none',
@@ -311,7 +489,10 @@ export const getProduct = defineAction({
   input: z.object({ productId: zId() }),
   output: zProduct.extend({ archived: z.boolean(), archivedReason: z.string().nullable() }),
   handler: async (ctx, input) => {
-    const [p] = await ctx.tx.select().from(products).where(and(eq(products.id, input.productId), eq(products.organizationId, orgOf(ctx))));
+    const [p] = await ctx.tx
+      .select()
+      .from(products)
+      .where(and(eq(products.id, input.productId), eq(products.organizationId, orgOf(ctx))));
     if (!p) throw new AppError('not_found', { details: { resource: 'product' } });
     return { ...productOut(p), archived: p.deletedAt !== null, archivedReason: p.deletionReason };
   },
@@ -333,14 +514,44 @@ export const archiveProduct = defineAction({
   output: okOutput,
   handler: async (ctx, input) => {
     const actor = requireActor(ctx);
-    const [p] = await ctx.tx.select().from(products).where(and(eq(products.id, input.productId), eq(products.organizationId, orgOf(ctx)), isNull(products.deletedAt))).for('update');
+    const [p] = await ctx.tx
+      .select()
+      .from(products)
+      .where(
+        and(
+          eq(products.id, input.productId),
+          eq(products.organizationId, orgOf(ctx)),
+          isNull(products.deletedAt),
+        ),
+      )
+      .for('update');
     if (!p) throw new AppError('not_found', { details: { resource: 'product' } });
-    const inStock = await ctx.tx.execute(sql`select 1 from stock_lots where product_id = ${p.id} and status = 'active' and quantity_remaining > 0 and deleted_at is null limit 1`);
-    if (inStock.rows.length) throw new AppError('invalid_state', { details: { reason: 'product_has_stock' } });
-    const onOrder = await ctx.tx.execute(sql`select 1 from purchase_order_lines l join purchase_orders o on o.id = l.order_id where l.product_id = ${p.id} and l.deleted_at is null and o.deleted_at is null and o.status in ('draft', 'sent', 'partially_received') limit 1`);
+    const inStock = await ctx.tx.execute(
+      sql`select 1 from stock_lots where product_id = ${p.id} and status = 'active' and quantity_remaining > 0 and deleted_at is null limit 1`,
+    );
+    if (inStock.rows.length)
+      throw new AppError('invalid_state', { details: { reason: 'product_has_stock' } });
+    const onOrder = await ctx.tx.execute(
+      sql`select 1 from purchase_order_lines l join purchase_orders o on o.id = l.order_id where l.product_id = ${p.id} and l.deleted_at is null and o.deleted_at is null and o.status in ('draft', 'sent', 'partially_received') limit 1`,
+    );
     if (onOrder.rows.length) throw new AppError('invalid_state', { details: { reason: 'product_on_order' } });
-    await ctx.tx.update(products).set({ deletedAt: ctx.services.now(), deletedBy: actor.userId, deletionReason: input.reason, active: false }).where(eq(products.id, p.id));
-    await ctx.audit({ action: 'stock.products.archive', targetType: 'product', targetId: p.id, reason: input.reason, before: { archived: false, active: p.active }, after: { archived: true, active: false } });
+    await ctx.tx
+      .update(products)
+      .set({
+        deletedAt: ctx.services.now(),
+        deletedBy: actor.userId,
+        deletionReason: input.reason,
+        active: false,
+      })
+      .where(eq(products.id, p.id));
+    await ctx.audit({
+      action: 'stock.products.archive',
+      targetType: 'product',
+      targetId: p.id,
+      reason: input.reason,
+      before: { archived: false, active: p.active },
+      after: { archived: true, active: false },
+    });
     return OK;
   },
 });
@@ -360,15 +571,49 @@ export const restoreProduct = defineAction({
   input: z.object({ productId: zId() }),
   output: zProduct,
   handler: async (ctx, input) => {
-    const [p] = await ctx.tx.select().from(products).where(and(eq(products.id, input.productId), eq(products.organizationId, orgOf(ctx)))).for('update');
+    const [p] = await ctx.tx
+      .select()
+      .from(products)
+      .where(and(eq(products.id, input.productId), eq(products.organizationId, orgOf(ctx))))
+      .for('update');
     if (!p) throw new AppError('not_found', { details: { resource: 'product' } });
     if (!p.deletedAt) return productOut(p);
-    const [dup] = await ctx.tx.select({ id: products.id }).from(products).where(and(eq(products.organizationId, p.organizationId), sql`lower(${products.name}) = ${p.name.toLowerCase()}`, isNull(products.deletedAt)));
+    const [dup] = await ctx.tx
+      .select({ id: products.id })
+      .from(products)
+      .where(
+        and(
+          eq(products.organizationId, p.organizationId),
+          sql`lower(${products.name}) = ${p.name.toLowerCase()}`,
+          isNull(products.deletedAt),
+        ),
+      );
     if (dup) throw new AppError('already_exists', { details: { resource: 'product', productId: dup.id } });
-    const [row] = await ctx.tx.update(products).set({ deletedAt: null, deletedBy: null, deletionReason: null, active: true }).where(eq(products.id, p.id)).returning();
-    await ctx.audit({ action: 'stock.products.restore', targetType: 'product', targetId: p.id, before: { archived: true, reason: p.deletionReason }, after: { archived: false, active: true } });
+    const [row] = await ctx.tx
+      .update(products)
+      .set({ deletedAt: null, deletedBy: null, deletionReason: null, active: true })
+      .where(eq(products.id, p.id))
+      .returning();
+    await ctx.audit({
+      action: 'stock.products.restore',
+      targetType: 'product',
+      targetId: p.id,
+      before: { archived: true, reason: p.deletionReason },
+      after: { archived: false, active: true },
+    });
     return productOut(row!);
   },
 });
 
-export const ruleActions = [listRules, setRule, removeRule, restoreRule, getSettings, updateSettings, listArchivedProducts, getProduct, archiveProduct, restoreProduct];
+export const ruleActions = [
+  listRules,
+  setRule,
+  removeRule,
+  restoreRule,
+  getSettings,
+  updateSettings,
+  listArchivedProducts,
+  getProduct,
+  archiveProduct,
+  restoreProduct,
+];

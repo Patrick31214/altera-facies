@@ -43,7 +43,12 @@ type AlertRow = typeof stockAlerts.$inferSelect;
 type AlertInsert = typeof stockAlerts.$inferInsert;
 
 export interface StockCheckResult {
-  readonly opened: { readonly expiring: number; readonly expired: number; readonly belowMinimum: number; readonly hyaluronidase: number };
+  readonly opened: {
+    readonly expiring: number;
+    readonly expired: number;
+    readonly belowMinimum: number;
+    readonly hyaluronidase: number;
+  };
   readonly resolved: number;
   readonly notified: number;
 }
@@ -52,24 +57,49 @@ const T = (pt: string, en: string, es: string) => ({ 'pt-BR': pt, en, es });
 
 async function runSystem<R>(services: Services, fn: (ctx: WatchCtx) => Promise<R>): Promise<R> {
   const after: (() => Promise<void>)[] = [];
-  const out = await withContext(services.db, { scope: 'system' }, (tx) => fn({ tx, services, afterCommit: (f) => after.push(f) }));
+  const out = await withContext(services.db, { scope: 'system' }, (tx) =>
+    fn({ tx, services, afterCommit: (f) => after.push(f) }),
+  );
   for (const f of after) await f().catch(() => undefined);
   return out;
 }
 
 /** Who manages the unit's stock alerts; with nobody, whoever can see the unit's stock (nobody is left unanswered). */
-async function recipients(tx: Tx, orgId: string, clinicId: string): Promise<{ id: string; displayName: string }[]> {
+async function recipients(
+  tx: Tx,
+  orgId: string,
+  clinicId: string,
+): Promise<{ id: string; displayName: string }[]> {
   const managers = await holdersAt(tx, orgId, clinicId, P.ALERT_MANAGE);
   return managers.length ? managers : holdersAt(tx, orgId, clinicId, 'stock.lot.read');
 }
 
 /** Checks one unit's stock: opens, resolves and notifies alerts (see the module comment). */
-export async function checkClinicStock(services: Services, orgId: string, clinicId: string): Promise<StockCheckResult> {
+export async function checkClinicStock(
+  services: Services,
+  orgId: string,
+  clinicId: string,
+): Promise<StockCheckResult> {
   return runSystem(services, async (ctx) => {
     // One check per unit at a time (stock changes, the daily sweep and settings may overlap).
-    await ctx.tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`purchasing.stock_check:${clinicId}`}, 0))`);
-    const [clinic] = await ctx.tx.select({ id: clinics.id, name: clinics.name, orgId: clinics.organizationId, deletedAt: clinics.deletedAt }).from(clinics).where(eq(clinics.id, clinicId));
-    if (!clinic || clinic.orgId !== orgId || clinic.deletedAt) return { opened: { expiring: 0, expired: 0, belowMinimum: 0, hyaluronidase: 0 }, resolved: 0, notified: 0 };
+    await ctx.tx.execute(
+      sql`select pg_advisory_xact_lock(hashtextextended(${`purchasing.stock_check:${clinicId}`}, 0))`,
+    );
+    const [clinic] = await ctx.tx
+      .select({
+        id: clinics.id,
+        name: clinics.name,
+        orgId: clinics.organizationId,
+        deletedAt: clinics.deletedAt,
+      })
+      .from(clinics)
+      .where(eq(clinics.id, clinicId));
+    if (!clinic || clinic.orgId !== orgId || clinic.deletedAt)
+      return {
+        opened: { expiring: 0, expired: 0, belowMinimum: 0, hyaluronidase: 0 },
+        resolved: 0,
+        notified: 0,
+      };
     const now = services.now();
     const stock = await loadClinicStock(ctx.tx, orgId, clinicId, now);
     const people = await recipients(ctx.tx, orgId, clinicId);
@@ -78,12 +108,29 @@ export async function checkClinicStock(services: Services, orgId: string, clinic
     const hyal = await checkHyaluronidase(ctx, stock, clinic.name, now);
     const due = await escalateDue(ctx, now, clinicId);
     const result = {
-      opened: { expiring: expiry.expiring, expired: expiry.expired, belowMinimum: minimum.opened, hyaluronidase: hyal.opened },
+      opened: {
+        expiring: expiry.expiring,
+        expired: expiry.expired,
+        belowMinimum: minimum.opened,
+        hyaluronidase: hyal.opened,
+      },
       resolved: expiry.resolved + minimum.resolved + hyal.resolved,
       notified: expiry.notified + minimum.notified + hyal.notified + due,
     };
-    if (result.opened.expiring + result.opened.expired + result.opened.belowMinimum + result.opened.hyaluronidase + result.resolved > 0) {
-      ctx.afterCommit(() => services.realtime.publish(clinicChannel(orgId, clinicId, 'stock'), { type: 'stock.alerts.changed', data: { clinicId } }));
+    if (
+      result.opened.expiring +
+        result.opened.expired +
+        result.opened.belowMinimum +
+        result.opened.hyaluronidase +
+        result.resolved >
+      0
+    ) {
+      ctx.afterCommit(() =>
+        services.realtime.publish(clinicChannel(orgId, clinicId, 'stock'), {
+          type: 'stock.alerts.changed',
+          data: { clinicId },
+        }),
+      );
     }
     return result;
   });
@@ -109,21 +156,45 @@ async function checkExpiry(ctx: WatchCtx, stock: ClinicStock, people: { id: stri
         status: 'open',
         openedAt: now,
         lastNotifiedAt: now,
-        data: { productName: s.product.name, lotCode: lot.code, expiresOn: lot.expiresOn, quantity: lot.quantity, stockUnit: s.product.stockUnit, daysToExpiry: lot.daysToExpiry },
+        data: {
+          productName: s.product.name,
+          lotCode: lot.code,
+          expiresOn: lot.expiresOn,
+          quantity: lot.quantity,
+          stockUnit: s.product.stockUnit,
+          daysToExpiry: lot.daysToExpiry,
+        },
       });
     }
   }
-  const created = rows.length ? await ctx.tx.insert(stockAlerts).values(rows).onConflictDoNothing().returning() : [];
+  const created = rows.length
+    ? await ctx.tx.insert(stockAlerts).values(rows).onConflictDoNothing().returning()
+    : [];
   let resolved = 0;
   if (created.length) {
     // The tighter threshold (or the expiry itself) supersedes the looser alerts of the same lot.
     const tightest = new Map<string, number>();
-    for (const a of created) tightest.set(a.lotId!, Math.min(tightest.get(a.lotId!) ?? Number.MAX_SAFE_INTEGER, a.thresholdDays!));
+    for (const a of created)
+      tightest.set(a.lotId!, Math.min(tightest.get(a.lotId!) ?? Number.MAX_SAFE_INTEGER, a.thresholdDays!));
     for (const [lotId, days] of tightest) {
       const sup = await ctx.tx
         .update(stockAlerts)
-        .set({ status: 'resolved', resolvedAt: now, resolution: 'superseded', nextEscalationAt: null, updatedAt: now })
-        .where(and(eq(stockAlerts.clinicId, stock.clinicId), eq(stockAlerts.lotId, lotId), eq(stockAlerts.kind, 'expiring'), ne(stockAlerts.status, 'resolved'), gt(stockAlerts.thresholdDays, days)))
+        .set({
+          status: 'resolved',
+          resolvedAt: now,
+          resolution: 'superseded',
+          nextEscalationAt: null,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(stockAlerts.clinicId, stock.clinicId),
+            eq(stockAlerts.lotId, lotId),
+            eq(stockAlerts.kind, 'expiring'),
+            ne(stockAlerts.status, 'resolved'),
+            gt(stockAlerts.thresholdDays, days),
+          ),
+        )
         .returning({ id: stockAlerts.id });
       resolved += sup.length;
     }
@@ -144,19 +215,49 @@ async function checkExpiry(ctx: WatchCtx, stock: ClinicStock, people: { id: stri
   for (const a of created) byBucket.set(a.thresholdDays!, [...(byBucket.get(a.thresholdDays!) ?? []), a]);
   for (const [bucket, alerts] of [...byBucket.entries()].sort(([a], [b]) => a - b)) {
     const one = alerts.length === 1 ? alerts[0]! : null;
-    const params = { count: alerts.length, days: bucket, product: String(one?.data.productName ?? ''), lot: String(one?.data.lotCode ?? ''), expiresOn: String(one?.data.expiresOn ?? '') };
+    const params = {
+      count: alerts.length,
+      days: bucket,
+      product: String(one?.data.productName ?? ''),
+      lot: String(one?.data.lotCode ?? ''),
+      expiresOn: String(one?.data.expiresOn ?? ''),
+    };
     const title =
       bucket === 0
         ? one
-          ? T('Lote vencido em estoque: {product} ({lot})', 'Expired lot in stock: {product} ({lot})', 'Lote vencido en stock: {product} ({lot})')
-          : T('{count} lotes vencidos em estoque', '{count} expired lots in stock', '{count} lotes vencidos en stock')
+          ? T(
+              'Lote vencido em estoque: {product} ({lot})',
+              'Expired lot in stock: {product} ({lot})',
+              'Lote vencido en stock: {product} ({lot})',
+            )
+          : T(
+              '{count} lotes vencidos em estoque',
+              '{count} expired lots in stock',
+              '{count} lotes vencidos en stock',
+            )
         : one
-          ? T('{product} ({lot}) vence em até {days} dias', '{product} ({lot}) expires within {days} days', '{product} ({lot}) vence en hasta {days} días')
-          : T('{count} lotes vencem em até {days} dias', '{count} lots expire within {days} days', '{count} lotes vencen en hasta {days} días');
+          ? T(
+              '{product} ({lot}) vence em até {days} dias',
+              '{product} ({lot}) expires within {days} days',
+              '{product} ({lot}) vence en hasta {days} días',
+            )
+          : T(
+              '{count} lotes vencem em até {days} dias',
+              '{count} lots expire within {days} days',
+              '{count} lotes vencen en hasta {days} días',
+            );
     const body =
       bucket === 0
-        ? T('Lotes vencidos ficam bloqueados para uso. Descarte-os registrando o motivo.', 'Expired lots are blocked for use. Discard them, recording the reason.', 'Los lotes vencidos quedan bloqueados para su uso. Descártelos registrando el motivo.')
-        : T('Use primeiro os lotes que vencem antes.', 'Use the lots that expire first.', 'Use primero los lotes que vencen antes.');
+        ? T(
+            'Lotes vencidos ficam bloqueados para uso. Descarte-os registrando o motivo.',
+            'Expired lots are blocked for use. Discard them, recording the reason.',
+            'Los lotes vencidos quedan bloqueados para su uso. Descártelos registrando el motivo.',
+          )
+        : T(
+            'Use primeiro os lotes que vencem antes.',
+            'Use the lots that expire first.',
+            'Use primero los lotes que vencen antes.',
+          );
     const ids = await notify(ctx, {
       userIds: people.map((p) => p.id),
       category: EXPIRY_CATEGORY.key,
@@ -171,7 +272,12 @@ async function checkExpiry(ctx: WatchCtx, stock: ClinicStock, people: { id: stri
     });
     notified += ids.length;
   }
-  return { expiring: created.filter((a) => a.kind === 'expiring').length, expired: created.filter((a) => a.kind === 'expired').length, resolved, notified };
+  return {
+    expiring: created.filter((a) => a.kind === 'expiring').length,
+    expired: created.filter((a) => a.kind === 'expired').length,
+    resolved,
+    notified,
+  };
 }
 
 // ── Minimums ───────────────────────────────────────────────────────────────────────────
@@ -181,14 +287,27 @@ async function checkMinimums(ctx: WatchCtx, stock: ClinicStock, people: { id: st
   const covered = (kind: string) => kind === 'hyaluronidase' && stock.hyaluronidase.required;
   for (const s of stock.products) {
     if (covered(s.product.kind)) continue;
-    const base = { organizationId: stock.orgId, clinicId: stock.clinicId, kind: 'below_minimum' as const, productId: s.product.id, status: 'open' as const, openedAt: now, lastNotifiedAt: now };
+    const base = {
+      organizationId: stock.orgId,
+      clinicId: stock.clinicId,
+      kind: 'below_minimum' as const,
+      productId: s.product.id,
+      status: 'open' as const,
+      openedAt: now,
+      lastNotifiedAt: now,
+    };
     if (s.minPackages > 0 && s.usable + 1e-9 < s.minPackages * s.perPackage) {
       wanted.set(`min:${s.product.id}`, {
         ...base,
         id: newId(),
         severity: s.usable <= 0 ? 'urgent' : 'attention',
         dedupeKey: `min:${s.product.id}`,
-        data: { productName: s.product.name, usablePackages: Math.round((s.usable / s.perPackage) * 1000) / 1000, minPackages: s.minPackages, locationName: null },
+        data: {
+          productName: s.product.name,
+          usablePackages: Math.round((s.usable / s.perPackage) * 1000) / 1000,
+          minPackages: s.minPackages,
+          locationName: null,
+        },
       });
     }
     for (const b of s.byLocation) {
@@ -198,28 +317,58 @@ async function checkMinimums(ctx: WatchCtx, stock: ClinicStock, people: { id: st
         id: newId(),
         severity: 'attention',
         dedupeKey: `min:${s.product.id}:${b.locationId}`,
-        data: { productName: s.product.name, usablePackages: Math.round((b.usable / s.perPackage) * 1000) / 1000, minPackages: b.minPackages, locationName: stock.locations.get(b.locationId) ?? null, locationId: b.locationId },
+        data: {
+          productName: s.product.name,
+          usablePackages: Math.round((b.usable / s.perPackage) * 1000) / 1000,
+          minPackages: b.minPackages,
+          locationName: stock.locations.get(b.locationId) ?? null,
+          locationId: b.locationId,
+        },
       });
     }
   }
-  const open = await ctx.tx.select().from(stockAlerts).where(and(eq(stockAlerts.clinicId, stock.clinicId), eq(stockAlerts.kind, 'below_minimum'), ne(stockAlerts.status, 'resolved'), isNull(stockAlerts.deletedAt)));
+  const open = await ctx.tx
+    .select()
+    .from(stockAlerts)
+    .where(
+      and(
+        eq(stockAlerts.clinicId, stock.clinicId),
+        eq(stockAlerts.kind, 'below_minimum'),
+        ne(stockAlerts.status, 'resolved'),
+        isNull(stockAlerts.deletedAt),
+      ),
+    );
   let resolved = 0;
   for (const a of open) {
     const still = wanted.get(a.dedupeKey);
     if (still) {
       // Still below: keep the figures shown with the alert current.
-      if (JSON.stringify(still.data) !== JSON.stringify(a.data)) await ctx.tx.update(stockAlerts).set({ data: still.data, severity: still.severity, updatedAt: now }).where(eq(stockAlerts.id, a.id));
+      if (JSON.stringify(still.data) !== JSON.stringify(a.data))
+        await ctx.tx
+          .update(stockAlerts)
+          .set({ data: still.data, severity: still.severity, updatedAt: now })
+          .where(eq(stockAlerts.id, a.id));
       continue;
     }
     const s = stock.products.find((p) => p.product.id === a.productId);
     const [, , locationId] = a.dedupeKey.split(':');
-    const stillRuled = s ? (locationId ? s.byLocation.some((b) => b.locationId === locationId && (b.minPackages ?? 0) > 0) : s.minPackages > 0) : false;
-    const resolution = s && covered(s.product.kind) ? 'superseded' : stillRuled ? 'stock_restored' : 'rule_removed';
-    await ctx.tx.update(stockAlerts).set({ status: 'resolved', resolvedAt: now, resolution, nextEscalationAt: null, updatedAt: now }).where(eq(stockAlerts.id, a.id));
+    const stillRuled = s
+      ? locationId
+        ? s.byLocation.some((b) => b.locationId === locationId && (b.minPackages ?? 0) > 0)
+        : s.minPackages > 0
+      : false;
+    const resolution =
+      s && covered(s.product.kind) ? 'superseded' : stillRuled ? 'stock_restored' : 'rule_removed';
+    await ctx.tx
+      .update(stockAlerts)
+      .set({ status: 'resolved', resolvedAt: now, resolution, nextEscalationAt: null, updatedAt: now })
+      .where(eq(stockAlerts.id, a.id));
     resolved++;
   }
   const fresh = [...wanted.values()].filter((w) => !open.some((a) => a.dedupeKey === w.dedupeKey));
-  const created = fresh.length ? await ctx.tx.insert(stockAlerts).values(fresh).onConflictDoNothing().returning() : [];
+  const created = fresh.length
+    ? await ctx.tx.insert(stockAlerts).values(fresh).onConflictDoNothing().returning()
+    : [];
   let notified = 0;
   for (const a of created) {
     const where = a.data.locationName ? T(' em {location}', ' at {location}', ' en {location}') : null;
@@ -229,10 +378,23 @@ async function checkMinimums(ctx: WatchCtx, stock: ClinicStock, people: { id: st
       orgId: stock.orgId,
       clinicId: stock.clinicId,
       title: where
-        ? T('{product} abaixo do mínimo em {location}', '{product} below minimum at {location}', '{product} por debajo del mínimo en {location}')
+        ? T(
+            '{product} abaixo do mínimo em {location}',
+            '{product} below minimum at {location}',
+            '{product} por debajo del mínimo en {location}',
+          )
         : T('{product} abaixo do mínimo', '{product} below minimum', '{product} por debajo del mínimo'),
-      body: T('{packages} embalagem(ns) utilizável(is); o mínimo é {min}.', '{packages} usable package(s); the minimum is {min}.', '{packages} envase(s) utilizable(s); el mínimo es {min}.'),
-      params: { product: String(a.data.productName), location: String(a.data.locationName ?? ''), packages: Number(a.data.usablePackages ?? 0), min: Number(a.data.minPackages ?? 0) },
+      body: T(
+        '{packages} embalagem(ns) utilizável(is); o mínimo é {min}.',
+        '{packages} usable package(s); the minimum is {min}.',
+        '{packages} envase(s) utilizable(s); el mínimo es {min}.',
+      ),
+      params: {
+        product: String(a.data.productName),
+        location: String(a.data.locationName ?? ''),
+        packages: Number(a.data.usablePackages ?? 0),
+        min: Number(a.data.minPackages ?? 0),
+      },
       link: HREF.product(a.productId!),
       data: { alertId: a.id, productId: a.productId },
       source: { type: 'stock_alert', id: a.id },
@@ -249,24 +411,57 @@ async function checkHyaluronidase(ctx: WatchCtx, stock: ClinicStock, clinicName:
   const [open] = await ctx.tx
     .select()
     .from(stockAlerts)
-    .where(and(eq(stockAlerts.clinicId, stock.clinicId), eq(stockAlerts.kind, 'hyaluronidase_low'), ne(stockAlerts.status, 'resolved'), isNull(stockAlerts.deletedAt)))
+    .where(
+      and(
+        eq(stockAlerts.clinicId, stock.clinicId),
+        eq(stockAlerts.kind, 'hyaluronidase_low'),
+        ne(stockAlerts.status, 'resolved'),
+        isNull(stockAlerts.deletedAt),
+      ),
+    )
     .for('update');
-  const data = { state: h.state, usablePackages: h.best?.usablePackages ?? 0, minPackages: h.best?.minPackages ?? 1, productName: h.best?.name ?? null };
+  const data = {
+    state: h.state,
+    usablePackages: h.best?.usablePackages ?? 0,
+    minPackages: h.best?.minPackages ?? 1,
+    productName: h.best?.name ?? null,
+  };
   if (!breach) {
     if (!open) return { opened: 0, resolved: 0, notified: 0 };
     await ctx.tx
       .update(stockAlerts)
-      .set({ status: 'resolved', resolvedAt: now, resolution: h.state === 'not_required' ? 'no_fillers' : 'stock_restored', nextEscalationAt: null, data: { ...open.data, ...data }, updatedAt: now })
+      .set({
+        status: 'resolved',
+        resolvedAt: now,
+        resolution: h.state === 'not_required' ? 'no_fillers' : 'stock_restored',
+        nextEscalationAt: null,
+        data: { ...open.data, ...data },
+        updatedAt: now,
+      })
       .where(eq(stockAlerts.id, open.id));
     return { opened: 0, resolved: 1, notified: 0 };
   }
   if (open) {
-    if (open.data.state !== data.state || open.data.usablePackages !== data.usablePackages) await ctx.tx.update(stockAlerts).set({ data: { ...open.data, ...data }, updatedAt: now }).where(eq(stockAlerts.id, open.id));
+    if (open.data.state !== data.state || open.data.usablePackages !== data.usablePackages)
+      await ctx.tx
+        .update(stockAlerts)
+        .set({ data: { ...open.data, ...data }, updatedAt: now })
+        .where(eq(stockAlerts.id, open.id));
     return { opened: 0, resolved: 0, notified: 0 };
   }
   const [created] = await ctx.tx
     .insert(stockAlerts)
-    .values({ id: newId(), organizationId: stock.orgId, clinicId: stock.clinicId, kind: 'hyaluronidase_low', severity: 'urgent', dedupeKey: 'hyaluronidase', status: 'open', openedAt: now, data: { ...data, clinicName } })
+    .values({
+      id: newId(),
+      organizationId: stock.orgId,
+      clinicId: stock.clinicId,
+      kind: 'hyaluronidase_low',
+      severity: 'urgent',
+      dedupeKey: 'hyaluronidase',
+      status: 'open',
+      openedAt: now,
+      data: { ...data, clinicName },
+    })
     .onConflictDoNothing()
     .returning();
   if (!created) return { opened: 0, resolved: 0, notified: 0 };
@@ -275,10 +470,16 @@ async function checkHyaluronidase(ctx: WatchCtx, stock: ClinicStock, clinicName:
 }
 
 /** Who is alerted at `level`: 0 the named responsible person (if they still manage alerts), else everyone who does. */
-export async function hyaluronidasePlan(tx: Tx, alert: AlertRow, level: number): Promise<{ userIds: string[]; escalationMinutes: number; hasNext: boolean }> {
-  const [s] = await tx.execute<{ guardian: string | null; minutes: number }>(
-    sql`select hyaluronidase_guardian_id as guardian, escalation_minutes as minutes from stock_settings where clinic_id = ${alert.clinicId} and deleted_at is null`,
-  ).then((r) => r.rows);
+export async function hyaluronidasePlan(
+  tx: Tx,
+  alert: AlertRow,
+  level: number,
+): Promise<{ userIds: string[]; escalationMinutes: number; hasNext: boolean }> {
+  const [s] = await tx
+    .execute<{ guardian: string | null; minutes: number }>(
+      sql`select hyaluronidase_guardian_id as guardian, escalation_minutes as minutes from stock_settings where clinic_id = ${alert.clinicId} and deleted_at is null`,
+    )
+    .then((r) => r.rows);
   const minutes = s?.minutes ?? 60;
   const people = await recipients(tx, alert.organizationId, alert.clinicId);
   const guardian = s?.guardian && people.some((p) => p.id === s.guardian) ? s.guardian : null;
@@ -301,8 +502,16 @@ async function callLevel(ctx: WatchCtx, alert: AlertRow, level: number, now: Dat
     clinicId: alert.clinicId,
     title:
       level === 0
-        ? T('Hialuronidase abaixo do mínimo · {clinic}', 'Hyaluronidase below minimum · {clinic}', 'Hialuronidasa por debajo del mínimo · {clinic}')
-        : T('Sem resposta há {minutes} min: hialuronidase abaixo do mínimo · {clinic}', 'No answer for {minutes} min: hyaluronidase below minimum · {clinic}', 'Sin respuesta hace {minutes} min: hialuronidasa por debajo del mínimo · {clinic}'),
+        ? T(
+            'Hialuronidase abaixo do mínimo · {clinic}',
+            'Hyaluronidase below minimum · {clinic}',
+            'Hialuronidasa por debajo del mínimo · {clinic}',
+          )
+        : T(
+            'Sem resposta há {minutes} min: hialuronidase abaixo do mínimo · {clinic}',
+            'No answer for {minutes} min: hyaluronidase below minimum · {clinic}',
+            'Sin respuesta hace {minutes} min: hialuronidasa por debajo del mínimo · {clinic}',
+          ),
     body: T(
       'A unidade usa ácido hialurônico e tem {packages} embalagem(ns) de hialuronidase utilizável(is); o mínimo é {min}. Reponha e confirme que viu o alerta.',
       'The unit uses hyaluronic acid and has {packages} usable package(s) of hyaluronidase; the minimum is {min}. Restock and acknowledge the alert.',
@@ -316,7 +525,12 @@ async function callLevel(ctx: WatchCtx, alert: AlertRow, level: number, now: Dat
   });
   await ctx.tx
     .update(stockAlerts)
-    .set({ escalationLevel: level, lastNotifiedAt: now, nextEscalationAt: plan.hasNext ? new Date(now.getTime() + plan.escalationMinutes * 60_000) : null, updatedAt: now })
+    .set({
+      escalationLevel: level,
+      lastNotifiedAt: now,
+      nextEscalationAt: plan.hasNext ? new Date(now.getTime() + plan.escalationMinutes * 60_000) : null,
+      updatedAt: now,
+    })
     .where(eq(stockAlerts.id, alert.id));
   return ids.length;
 }
@@ -326,12 +540,20 @@ async function escalateDue(ctx: WatchCtx, now: Date, clinicId?: string): Promise
   const due = await ctx.tx
     .select()
     .from(stockAlerts)
-    .where(and(eq(stockAlerts.status, 'open'), lte(stockAlerts.nextEscalationAt, now), isNull(stockAlerts.deletedAt), clinicId ? eq(stockAlerts.clinicId, clinicId) : undefined))
+    .where(
+      and(
+        eq(stockAlerts.status, 'open'),
+        lte(stockAlerts.nextEscalationAt, now),
+        isNull(stockAlerts.deletedAt),
+        clinicId ? eq(stockAlerts.clinicId, clinicId) : undefined,
+      ),
+    )
     .orderBy(asc(stockAlerts.nextEscalationAt))
     .limit(200)
     .for('update', { skipLocked: true });
   let notified = 0;
-  for (const a of due) notified += await callLevel(ctx, a, Math.min(a.escalationLevel + 1, MAX_ESCALATION_LEVEL), now);
+  for (const a of due)
+    notified += await callLevel(ctx, a, Math.min(a.escalationLevel + 1, MAX_ESCALATION_LEVEL), now);
   return notified;
 }
 
@@ -365,7 +587,11 @@ export async function sweepStockClinics(services: Services): Promise<{ enqueued:
         .limit(500),
     );
     for (const c of batch) {
-      await services.jobs.enqueue(STOCK_CHECK_JOB, { organizationId: c.orgId, clinicId: c.id, window: `day-${localDate(now, c.timeZone)}` });
+      await services.jobs.enqueue(STOCK_CHECK_JOB, {
+        organizationId: c.orgId,
+        clinicId: c.id,
+        window: `day-${localDate(now, c.timeZone)}`,
+      });
       enqueued++;
     }
     if (batch.length < 500) break;

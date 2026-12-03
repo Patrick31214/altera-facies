@@ -10,7 +10,11 @@ registerMessages({
 /** The hard safety rule: hyaluronidase below its minimum in a unit that stocks hyaluronic-acid products. */
 export const HYALURONIDASE_CATEGORY = defineNotificationCategory({
   key: 'stock.hyaluronidase_low',
-  label: L('Hialuronidase abaixo do mínimo', 'Hyaluronidase below minimum', 'Hialuronidasa por debajo del mínimo'),
+  label: L(
+    'Hialuronidase abaixo do mínimo',
+    'Hyaluronidase below minimum',
+    'Hialuronidasa por debajo del mínimo',
+  ),
   description: L(
     'Quando a hialuronidase de uma unidade que usa ácido hialurônico fica abaixo do mínimo. Avisa primeiro o responsável e, sem resposta, todos que cuidam dos alertas de estoque.',
     'When the hyaluronidase of a unit that uses hyaluronic acid falls below its minimum. The person responsible is told first; without an answer, everyone who handles stock alerts.',
@@ -41,7 +45,11 @@ export const EXPIRY_CATEGORY = defineNotificationCategory({
 export const MINIMUM_CATEGORY = defineNotificationCategory({
   key: 'stock.below_minimum',
   label: L('Estoque abaixo do mínimo', 'Stock below minimum', 'Stock por debajo del mínimo'),
-  description: L('Quando um produto fica abaixo do estoque mínimo da unidade.', 'When a product falls below the unit’s minimum stock.', 'Cuando un producto queda por debajo del stock mínimo de la unidad.'),
+  description: L(
+    'Quando um produto fica abaixo do estoque mínimo da unidade.',
+    'When a product falls below the unit’s minimum stock.',
+    'Cuando un producto queda por debajo del stock mínimo de la unidad.',
+  ),
   audience: 'staff',
   defaults: { inApp: true, push: true, email: false },
   pushPrivacy: 'full',

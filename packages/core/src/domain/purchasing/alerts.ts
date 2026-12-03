@@ -34,7 +34,9 @@ const zAlert = z.object({
   acknowledgedBy: z.object({ id: zId(), name: z.string() }).nullable(),
   acknowledgeNote: z.string().nullable(),
   resolvedAt: zIso().nullable(),
-  resolution: z.enum(['stock_restored', 'lot_depleted', 'lot_removed', 'no_fillers', 'rule_removed', 'superseded']).nullable(),
+  resolution: z
+    .enum(['stock_restored', 'lot_depleted', 'lot_removed', 'no_fillers', 'rule_removed', 'superseded'])
+    .nullable(),
   escalationLevel: z.number().int(),
   nextEscalationAt: zIso().nullable(),
   data: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()])),
@@ -59,7 +61,9 @@ function alertOut(a: AlertRow, names: Map<string, string>): z.infer<typeof zAler
     thresholdDays: a.thresholdDays,
     openedAt: iso(a.openedAt),
     acknowledgedAt: isoN(a.acknowledgedAt),
-    acknowledgedBy: a.acknowledgedBy ? { id: a.acknowledgedBy, name: names.get(a.acknowledgedBy) ?? '' } : null,
+    acknowledgedBy: a.acknowledgedBy
+      ? { id: a.acknowledgedBy, name: names.get(a.acknowledgedBy) ?? '' }
+      : null,
     acknowledgeNote: a.acknowledgeNote,
     resolvedAt: isoN(a.resolvedAt),
     resolution: a.resolution,
@@ -103,15 +107,23 @@ export const listAlerts = defineAction({
           input.kind ? eq(stockAlerts.kind, input.kind) : undefined,
           input.productId ? eq(stockAlerts.productId, input.productId) : undefined,
           input.lotId ? eq(stockAlerts.lotId, input.lotId) : undefined,
-          cursor ? sql`(${stockAlerts.openedAt}, ${stockAlerts.id}) < (${cursor[0]}::timestamptz, ${cursor[1]}::uuid)` : undefined,
+          cursor
+            ? sql`(${stockAlerts.openedAt}, ${stockAlerts.id}) < (${cursor[0]}::timestamptz, ${cursor[1]}::uuid)`
+            : undefined,
         ),
       )
       .orderBy(desc(stockAlerts.openedAt), desc(stockAlerts.id))
       .limit(limit + 1);
     const page = rows.slice(0, limit);
-    const names = await displayNames(ctx.tx, page.map((a) => a.acknowledgedBy));
+    const names = await displayNames(
+      ctx.tx,
+      page.map((a) => a.acknowledgedBy),
+    );
     const last = page[page.length - 1];
-    return { items: page.map((a) => alertOut(a, names)), nextCursor: rows.length > limit && last ? encodeCursor([iso(last.openedAt), last.id]) : null };
+    return {
+      items: page.map((a) => alertOut(a, names)),
+      nextCursor: rows.length > limit && last ? encodeCursor([iso(last.openedAt), last.id]) : null,
+    };
   },
 });
 
@@ -120,7 +132,11 @@ export const acknowledgeAlert = defineAction({
   id: 'stock.alerts.acknowledge',
   method: 'POST',
   path: '/stock/alerts/{alertId}/acknowledge',
-  summary: S('Confirmar que viu um alerta de estoque', 'Acknowledge a stock alert', 'Confirmar que vio una alerta de stock'),
+  summary: S(
+    'Confirmar que viu um alerta de estoque',
+    'Acknowledge a stock alert',
+    'Confirmar que vio una alerta de stock',
+  ),
   permission: P.ALERT_MANAGE,
   audit: 'mutation',
   ai: 'propose',
@@ -128,25 +144,52 @@ export const acknowledgeAlert = defineAction({
   output: zAlert,
   handler: async (ctx, input) => {
     const clinicId = clinicOf(ctx);
-    const [a] = await ctx.tx.select().from(stockAlerts).where(and(eq(stockAlerts.id, input.alertId), eq(stockAlerts.clinicId, clinicId), isNull(stockAlerts.deletedAt))).for('update');
+    const [a] = await ctx.tx
+      .select()
+      .from(stockAlerts)
+      .where(
+        and(
+          eq(stockAlerts.id, input.alertId),
+          eq(stockAlerts.clinicId, clinicId),
+          isNull(stockAlerts.deletedAt),
+        ),
+      )
+      .for('update');
     if (!a) throw new AppError('not_found', { details: { resource: 'stock_alert' } });
     if (a.status !== 'open') throw new AppError('invalid_state', { details: { status: a.status } });
     const now = ctx.services.now();
     const userId = ctx.actor!.userId;
     const [row] = await ctx.tx
       .update(stockAlerts)
-      .set({ status: 'acknowledged', acknowledgedAt: now, acknowledgedBy: userId, acknowledgeNote: input.note || null, nextEscalationAt: null, updatedAt: now, updatedBy: userId })
+      .set({
+        status: 'acknowledged',
+        acknowledgedAt: now,
+        acknowledgedBy: userId,
+        acknowledgeNote: input.note || null,
+        nextEscalationAt: null,
+        updatedAt: now,
+        updatedBy: userId,
+      })
       .where(eq(stockAlerts.id, a.id))
       .returning();
     await ctx.audit({
       action: 'stock.alerts.acknowledge',
       targetType: 'stock_alert',
       targetId: a.id,
-      before: { status: a.status, escalationLevel: a.escalationLevel, nextEscalationAt: isoN(a.nextEscalationAt) },
+      before: {
+        status: a.status,
+        escalationLevel: a.escalationLevel,
+        nextEscalationAt: isoN(a.nextEscalationAt),
+      },
       after: { status: 'acknowledged', note: input.note ?? null },
     });
     const orgId = orgOf(ctx);
-    ctx.afterCommit(() => ctx.services.realtime.publish(clinicChannel(orgId, clinicId, 'stock'), { type: 'stock.alerts.changed', data: { clinicId } }));
+    ctx.afterCommit(() =>
+      ctx.services.realtime.publish(clinicChannel(orgId, clinicId, 'stock'), {
+        type: 'stock.alerts.changed',
+        data: { clinicId },
+      }),
+    );
     return alertOut(row!, await displayNames(ctx.tx, [userId]));
   },
 });
@@ -167,7 +210,14 @@ defineBriefingSource({
       const [alert] = await ctx.tx
         .select({ id: stockAlerts.id, openedAt: stockAlerts.openedAt })
         .from(stockAlerts)
-        .where(and(eq(stockAlerts.clinicId, scope.clinicId), eq(stockAlerts.kind, 'hyaluronidase_low'), ne(stockAlerts.status, 'resolved'), isNull(stockAlerts.deletedAt)));
+        .where(
+          and(
+            eq(stockAlerts.clinicId, scope.clinicId),
+            eq(stockAlerts.kind, 'hyaluronidase_low'),
+            ne(stockAlerts.status, 'resolved'),
+            isNull(stockAlerts.deletedAt),
+          ),
+        );
       items.push({
         id: 'hyaluronidase',
         kind: h.state === 'missing' ? 'stock.hyaluronidase_missing' : 'stock.hyaluronidase_low',
@@ -179,20 +229,71 @@ defineBriefingSource({
     }
     const lots = stock.products.flatMap((s) => s.lots);
     const expired = lots.filter((l) => l.daysToExpiry < 0).length;
-    if (expired) items.push({ id: 'expired', kind: 'stock.expired', severity: 'attention', params: { count: expired }, href: HREF.expired });
+    if (expired)
+      items.push({
+        id: 'expired',
+        kind: 'stock.expired',
+        severity: 'attention',
+        params: { count: expired },
+        href: HREF.expired,
+      });
     const soon = lots.filter((l) => l.daysToExpiry >= 0 && l.daysToExpiry <= 30).length;
-    if (soon) items.push({ id: 'expiring', kind: 'stock.expiring', severity: 'attention', params: { count: soon, days: 30 }, href: HREF.expiring(30) });
-    const below = stock.products.filter((s) => (s.status === 'below_minimum' || s.status === 'out') && !(s.product.kind === 'hyaluronidase' && h.required));
-    if (below.length === 1) items.push({ id: `min:${below[0]!.product.id}`, kind: 'stock.below_minimum_one', severity: 'attention', params: { product: below[0]!.product.name }, href: HREF.product(below[0]!.product.id) });
-    else if (below.length > 1) items.push({ id: 'below_minimum', kind: 'stock.below_minimum', severity: 'attention', params: { count: below.length }, href: HREF.belowMinimum });
+    if (soon)
+      items.push({
+        id: 'expiring',
+        kind: 'stock.expiring',
+        severity: 'attention',
+        params: { count: soon, days: 30 },
+        href: HREF.expiring(30),
+      });
+    const below = stock.products.filter(
+      (s) =>
+        (s.status === 'below_minimum' || s.status === 'out') &&
+        !(s.product.kind === 'hyaluronidase' && h.required),
+    );
+    if (below.length === 1)
+      items.push({
+        id: `min:${below[0]!.product.id}`,
+        kind: 'stock.below_minimum_one',
+        severity: 'attention',
+        params: { product: below[0]!.product.name },
+        href: HREF.product(below[0]!.product.id),
+      });
+    else if (below.length > 1)
+      items.push({
+        id: 'below_minimum',
+        kind: 'stock.below_minimum',
+        severity: 'attention',
+        params: { count: below.length },
+        href: HREF.belowMinimum,
+      });
     const late = await ctx.tx
-      .select({ id: purchaseOrders.id, number: purchaseOrders.number, expectedOn: purchaseOrders.expectedOn, supplier: suppliers.name })
+      .select({
+        id: purchaseOrders.id,
+        number: purchaseOrders.number,
+        expectedOn: purchaseOrders.expectedOn,
+        supplier: suppliers.name,
+      })
       .from(purchaseOrders)
       .innerJoin(suppliers, eq(suppliers.id, purchaseOrders.supplierId))
-      .where(and(eq(purchaseOrders.clinicId, scope.clinicId), inArray(purchaseOrders.status, ['sent', 'partially_received']), isNull(purchaseOrders.deletedAt), sql`${purchaseOrders.expectedOn} < ${scope.date}::date`))
+      .where(
+        and(
+          eq(purchaseOrders.clinicId, scope.clinicId),
+          inArray(purchaseOrders.status, ['sent', 'partially_received']),
+          isNull(purchaseOrders.deletedAt),
+          sql`${purchaseOrders.expectedOn} < ${scope.date}::date`,
+        ),
+      )
       .orderBy(purchaseOrders.expectedOn)
       .limit(5);
-    for (const o of late) items.push({ id: `order:${o.id}`, kind: 'stock.order_late', severity: 'info', params: { number: o.number, supplier: o.supplier, expectedOn: o.expectedOn ?? '' }, href: HREF.order(o.id) });
+    for (const o of late)
+      items.push({
+        id: `order:${o.id}`,
+        kind: 'stock.order_late',
+        severity: 'info',
+        params: { number: o.number, supplier: o.supplier, expectedOn: o.expectedOn ?? '' },
+        href: HREF.order(o.id),
+      });
     return items;
   },
 });
