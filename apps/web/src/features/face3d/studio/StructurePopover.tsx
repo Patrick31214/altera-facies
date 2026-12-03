@@ -1,7 +1,7 @@
 'use client';
 
 import { EstimatedBadge, GlassPanel, Icon, IconButton, Pill } from '@af/ui';
-import { X } from '@phosphor-icons/react';
+import { X } from '@af/ui/icons';
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { useApp } from '@/lib/app-context';
 import { LAYER_COLORS, type LayerId } from '../model';

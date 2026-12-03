@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowCounterClockwise, Trash } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, Trash } from '@af/ui/icons';
 import { Button, Field, Icon, Pill, SegmentedControl, Textarea, TextInput, Toggle } from '@af/ui';
 import { useMemo, useState } from 'react';
 import type { MessageKey } from '@/i18n';

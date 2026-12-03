@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Card, Icon, Pill, TopBar, formatMoney, useToast } from '@af/ui';
-import { Camera, ChatCircleText, Cube, Sparkle } from '@phosphor-icons/react';
+import { Camera, ChatCircleText, Cube, Sparkle } from '@af/ui/icons';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { ClinicTopActions } from '@/components/shell/ClinicShell';

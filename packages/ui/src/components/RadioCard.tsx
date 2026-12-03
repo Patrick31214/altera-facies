@@ -3,7 +3,7 @@
 import * as RadioGroup from '@radix-ui/react-radio-group';
 import { useId, type ReactNode } from 'react';
 import { cx } from '../lib/cx';
-import { useField } from './Field';
+import { useField } from './field-context';
 
 export interface RadioCardOption<V extends string = string> {
   value: V;

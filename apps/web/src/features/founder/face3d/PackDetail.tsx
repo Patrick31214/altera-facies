@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, DataTable, Icon, Pill, useToast } from '@af/ui';
-import { CheckCircle, DownloadSimple, ShieldCheck, XCircle } from '@phosphor-icons/react';
+import { CheckCircle, DownloadSimple, ShieldCheck, XCircle } from '@af/ui/icons';
 import { useState } from 'react';
 import { RouteSheet } from '@/components/overlay/RouteOverlay';
 import { useApi } from '@/lib/api/client';

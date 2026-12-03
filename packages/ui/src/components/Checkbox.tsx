@@ -1,10 +1,10 @@
 'use client';
 
-import { Check, Minus } from '@phosphor-icons/react';
+import { Check, Minus } from '../icons';
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
 import { useId, type ReactNode } from 'react';
 import { cx } from '../lib/cx';
-import { useField } from './Field';
+import { useField } from './field-context';
 import { Icon } from './Icon';
 
 export interface CheckboxProps {

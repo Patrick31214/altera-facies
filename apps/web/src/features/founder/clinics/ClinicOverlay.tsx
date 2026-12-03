@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Card, DatePicker, EmptyState, Field, Icon, IconButton, MetricRow, NumberInput, Pill, SegmentedControl, Select, TextInput, Toggle, ToggleRow } from '@af/ui';
-import { ArrowsClockwise, FloppyDisk, Pause, Play, Prohibit, Trash, XCircle } from '@phosphor-icons/react';
+import { ArrowsClockwise, FloppyDisk, Pause, Play, Prohibit, Trash, XCircle } from '@af/ui/icons';
 import { useState } from 'react';
 import { RouteSheet } from '@/components/overlay/RouteOverlay';
 import { useApi } from '@/lib/api/client';

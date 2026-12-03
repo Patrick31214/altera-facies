@@ -1,6 +1,6 @@
 'use client';
 
-import { MagnifyingGlass, X } from '@phosphor-icons/react';
+import { MagnifyingGlass, X } from '../icons';
 import { useRef, type InputHTMLAttributes, type ReactNode } from 'react';
 import { cx } from '../lib/cx';
 import { useUiText } from '../provider/context';

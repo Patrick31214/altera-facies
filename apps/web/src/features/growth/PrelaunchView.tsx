@@ -22,7 +22,7 @@ import {
   useToast,
   type PillTone,
 } from '@af/ui';
-import { ArrowSquareOut, DownloadSimple, Plus, Trash } from '@phosphor-icons/react';
+import { ArrowSquareOut, DownloadSimple, Plus, Trash } from '@af/ui/icons';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { FounderTopActions } from '@/components/shell/FounderShell';

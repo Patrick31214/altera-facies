@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell } from '@phosphor-icons/react/dist/ssr';
+import { Bell } from '@af/ui/icons';
 import { Icon } from '@af/ui';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';

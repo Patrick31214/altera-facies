@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Emph, EmptyState, Icon, PillTabs, TopBar } from '@af/ui';
-import { Gift, Plus, Ticket, Trash } from '@phosphor-icons/react';
+import { Gift, Plus, Ticket, Trash } from '@af/ui/icons';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { FounderTopActions } from '@/components/shell/FounderShell';

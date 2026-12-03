@@ -2,7 +2,7 @@
 
 import { BRAND_NAME } from '@af/config/brand';
 import { AreaChart, Button, Card, Emph, EmptyState, Icon, KpiTile, MetricRow, Pill, SegmentedControl, SpendBar, Theme, TopBar } from '@af/ui';
-import { ArrowRight, Pause } from '@phosphor-icons/react';
+import { ArrowRight, Pause } from '@af/ui/icons';
 import Link from 'next/link';
 import { useState } from 'react';
 import { FounderTopActions } from '@/components/shell/FounderShell';

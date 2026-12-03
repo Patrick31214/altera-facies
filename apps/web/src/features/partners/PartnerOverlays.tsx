@@ -2,7 +2,7 @@
 
 import { unwrap } from '@af/sdk';
 import { Button, Checkbox, DataTable, EmptyState, Field, Icon, IconButton, KpiTile, MoneyInput, NumberInput, Pill, SegmentedControl, Select, TextInput, Textarea, useToast } from '@af/ui';
-import { Plus, Trash } from '@phosphor-icons/react';
+import { Plus, Trash } from '@af/ui/icons';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { RouteModal, RouteSheet } from '@/components/overlay/RouteOverlay';

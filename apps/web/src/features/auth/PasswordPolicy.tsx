@@ -1,7 +1,7 @@
 'use client';
 
 import { Icon } from '@af/ui';
-import { CheckCircle, Circle } from '@phosphor-icons/react';
+import { CheckCircle, Circle } from '@af/ui/icons';
 import { useT } from '@/lib/app-context';
 
 export const PASSWORD_MIN = 12;

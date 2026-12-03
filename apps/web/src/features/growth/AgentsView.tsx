@@ -12,7 +12,7 @@ import {
   TopBar,
   type PillTone,
 } from '@af/ui';
-import { Kanban, Link as LinkIcon, ListChecks, Plus } from '@phosphor-icons/react';
+import { Kanban, Link as LinkIcon, ListChecks, Plus } from '@af/ui/icons';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { FounderTopActions } from '@/components/shell/FounderShell';

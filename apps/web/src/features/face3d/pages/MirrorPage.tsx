@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, GlassPanel, Icon, Modal, ProgressBar, useToast } from '@af/ui';
-import { ArrowCounterClockwise, CaretLeft } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, CaretLeft } from '@af/ui/icons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArMirror, type ArMirrorPlan, type ArMirrorRecordingMeta } from '@/features/ar-mirror';
 import { useApi } from '@/lib/api/client';

@@ -31,7 +31,8 @@ describe('Sheet', () => {
     const trigger = screen.getByRole('button', { name: 'Abrir paciente' });
     await userEvent.click(trigger);
 
-    const dialog = screen.getByRole('dialog', { name: 'Helena Duarte' });
+    // The dialog code loads after the first load (first-load budget): the first opening waits for it.
+    const dialog = await screen.findByRole('dialog', { name: 'Helena Duarte' });
     expect(dialog).toHaveAccessibleDescription('34 anos');
     expect(dialog).toContainElement(document.activeElement as HTMLElement);
 
@@ -93,7 +94,7 @@ describe('Modal', () => {
     renderWithNacre(<ModalHarness />);
     const trigger = screen.getByRole('button', { name: 'Excluir plano' });
     await userEvent.click(trigger);
-    const dialog = screen.getByRole('alertdialog', { name: 'Excluir plano?' });
+    const dialog = await screen.findByRole('alertdialog', { name: 'Excluir plano?' });
     expect(dialog).toContainElement(document.activeElement as HTMLElement);
     for (let i = 0; i < 4; i += 1) {
       await userEvent.tab();

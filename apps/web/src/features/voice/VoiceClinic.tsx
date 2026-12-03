@@ -2,7 +2,7 @@
 
 import { usePwa } from '@af/pwa/react';
 import { Button, Card, EmptyState, Pill, Textarea, useToast } from '@af/ui';
-import { ArrowsClockwise, Check, CheckCircle, Microphone, NotePencil, Sparkle, Stop, Waveform, WarningCircle } from '@phosphor-icons/react';
+import { ArrowsClockwise, Check, CheckCircle, Microphone, NotePencil, Sparkle, Stop, Waveform, WarningCircle } from '@af/ui/icons';
 import { ApiError, type paths } from '@af/sdk';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';

@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Card, EmptyState, Icon, Pill } from '@af/ui';
-import { Ruler, Sparkle, Scales } from '@phosphor-icons/react';
+import { Ruler, Sparkle, Scales } from '@af/ui/icons';
 import { useId, useMemo, useState } from 'react';
 import type { MessageKey, TFunction } from '@/i18n';
 import { useApp } from '@/lib/app-context';

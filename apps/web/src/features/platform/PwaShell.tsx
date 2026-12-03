@@ -1,7 +1,7 @@
 'use client';
 
 import { clearOfflineData } from '@af/pwa';
-import { OfflineBanner, PwaProvider, UpdateBanner, usePwa } from '@af/pwa/react';
+import { OfflineBanner, PwaProvider, UpdateBanner, usePwa, type PwaMessages } from '@af/pwa/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
 import { useApp } from '@/lib/app-context';
@@ -11,12 +11,12 @@ import { RealtimeProvider } from '@/lib/realtime';
  * The PWA shell of the web app (law 20): service worker, offline state always visible, safe
  * updates, the app badge and the realtime connection. Notification clicks navigate in-app.
  */
-export function PwaShell({ children }: { children: ReactNode }) {
+export function PwaShell({ messages, children }: { messages?: PwaMessages; children: ReactNode }) {
   const { locale, session } = useApp();
   const router = useRouter();
   const signedIn = session?.state === 'active';
   return (
-    <PwaProvider locale={locale} onNavigate={(url) => router.push(url)}>
+    <PwaProvider locale={locale} messages={messages} onNavigate={(url) => router.push(url)}>
       <UpdateBanner />
       <OfflineBanner />
       <OfflineDataGuard userId={signedIn ? (session?.user.id ?? null) : null} />

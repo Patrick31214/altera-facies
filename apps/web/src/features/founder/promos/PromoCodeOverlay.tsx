@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Checkbox, DatePicker, Eyebrow, Field, Icon, MoneyInput, NumberInput, Pill, SegmentedControl, TextInput, ToggleRow, type IsoDate } from '@af/ui';
-import { ArrowCounterClockwise, Trash } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, Trash } from '@af/ui/icons';
 import { useState } from 'react';
 import { RouteSheet } from '@/components/overlay/RouteOverlay';
 import { useApi } from '@/lib/api/client';

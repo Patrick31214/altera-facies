@@ -1,7 +1,7 @@
 'use client';
 
 import { EmptyState, Icon } from '@af/ui';
-import { ChatCircle } from '@phosphor-icons/react';
+import { ChatCircle } from '@af/ui/icons';
 import { useApp } from '@/lib/app-context';
 
 /** The right side of the inbox before a conversation is chosen (desktop and tablet). */

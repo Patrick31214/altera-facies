@@ -3,7 +3,7 @@
 import { usePwa } from '@af/pwa/react';
 import { uuidv7 } from '@af/pwa';
 import { Button, Card, EmptyState, Field, Pill, Sheet, TextInput, useToast } from '@af/ui';
-import { ArrowRight, FirstAidKit, Phone, ShieldCheck, Siren, WifiSlash } from '@phosphor-icons/react';
+import { ArrowRight, FirstAidKit, Phone, ShieldCheck, Siren, WifiSlash } from '@af/ui/icons';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useApp } from '@/lib/app-context';

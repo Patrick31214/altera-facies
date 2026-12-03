@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Checkbox, EmptyState, Field, NumberInput, SearchField, Select, Textarea, TextInput } from '@af/ui';
-import { Plus, Trash, WarningCircle } from '@phosphor-icons/react';
+import { Plus, Trash, WarningCircle } from '@af/ui/icons';
 import { ApiError, type paths } from '@af/sdk';
 import { useEffect, useMemo, useState } from 'react';
 import { RouteSheet, useOverlay } from '@/components/overlay/RouteOverlay';

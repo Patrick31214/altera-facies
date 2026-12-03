@@ -3,6 +3,8 @@ import '@af/pwa/styles.css';
 import '@/features/platform/platform.css';
 import './app.css';
 import { BRAND_NAME } from '@af/config/brand';
+import { pwaMessages } from '@af/pwa/messages';
+import { resolveUiLocale, uiCatalogs } from '@af/ui/i18n';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { Providers } from '@/components/Providers';
@@ -35,7 +37,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang={locale} data-theme="clinic">
       <body>
-        <Providers locale={locale} messages={messagesFor(locale)} session={session} selection={selection} timeZone={session?.user.timeZone ?? 'America/Sao_Paulo'}>
+        <Providers locale={locale} messages={messagesFor(locale)} uiCatalog={uiCatalogs[resolveUiLocale(locale)]} pwaMessages={pwaMessages[locale]} session={session} selection={selection} timeZone={session?.user.timeZone ?? 'America/Sao_Paulo'}>
           {children}
         </Providers>
       </body>

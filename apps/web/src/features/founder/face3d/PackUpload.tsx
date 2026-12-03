@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Field, Icon, ProgressBar, Select, TextInput, useToast } from '@af/ui';
-import { UploadSimple } from '@phosphor-icons/react';
+import { UploadSimple } from '@af/ui/icons';
 import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
 import { RouteSheet } from '@/components/overlay/RouteOverlay';

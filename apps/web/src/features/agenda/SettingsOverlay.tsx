@@ -1,6 +1,6 @@
 'use client';
 
-import { Plus, Trash } from '@phosphor-icons/react';
+import { Plus, Trash } from '@af/ui/icons';
 import { Button, Field, Icon, IconButton, Pill, Select, TextInput, Toggle, useToast } from '@af/ui';
 import { useEffect, useState } from 'react';
 import { ErrorText } from '@/components/ErrorText';

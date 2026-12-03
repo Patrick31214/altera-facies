@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Icon, useToast } from '@af/ui';
-import { Pause, Play } from '@phosphor-icons/react';
+import { Pause, Play } from '@af/ui/icons';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useApi } from '@/lib/api/client';

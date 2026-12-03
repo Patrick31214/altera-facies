@@ -2,7 +2,7 @@
 
 import { ApiError } from '@af/sdk';
 import { Button, Field, Icon, Modal, Pill, TextInput, Textarea, useToast, type IsoDate, type PillTone } from '@af/ui';
-import { Copy } from '@phosphor-icons/react';
+import { Copy } from '@af/ui/icons';
 import { useMemo, useState, type ReactNode } from 'react';
 import { ErrorText } from '@/components/ErrorText';
 import { useOverlay } from '@/components/overlay/RouteOverlay';

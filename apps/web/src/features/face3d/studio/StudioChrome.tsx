@@ -25,7 +25,7 @@ import {
   User,
   Warning,
   Clock,
-} from '@phosphor-icons/react';
+} from '@af/ui/icons';
 import Link from 'next/link';
 import { useApp } from '@/lib/app-context';
 import type { CameraPreset, FaceSourceId } from '../model';

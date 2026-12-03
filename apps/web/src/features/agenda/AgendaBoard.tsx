@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowClockwise, CalendarPlus, CaretLeft, CaretRight, ClockCounterClockwise, GearSix, ListChecks, Prohibit, UserCirclePlus, WifiSlash } from '@phosphor-icons/react';
+import { ArrowClockwise, CalendarPlus, CaretLeft, CaretRight, ClockCounterClockwise, GearSix, ListChecks, Prohibit, UserCirclePlus, WifiSlash } from '@af/ui/icons';
 import { ApiError } from '@af/sdk';
 import { usePwa } from '@af/pwa/react';
 import { Button, DatePicker, EmptyState, Icon, IconButton, Modal, Pill, SegmentedControl, Select, Skeleton, useToast } from '@af/ui';

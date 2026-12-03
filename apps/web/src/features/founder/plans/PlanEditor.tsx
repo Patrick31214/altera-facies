@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Card, Icon, Title, useToast } from '@af/ui';
-import { Archive, ArrowCounterClockwise, Copy, FloppyDisk, Trash } from '@phosphor-icons/react';
+import { Archive, ArrowCounterClockwise, Copy, FloppyDisk, Trash } from '@af/ui/icons';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { useApi } from '@/lib/api/client';

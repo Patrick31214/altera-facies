@@ -1,7 +1,7 @@
 'use client';
 
 import { Avatar, Button, Card, EmptyState, Icon, KpiTile, Pill, PillTabs, Skeleton, TopBar } from '@af/ui';
-import { FirstAid, Heartbeat } from '@phosphor-icons/react';
+import { FirstAid, Heartbeat } from '@af/ui/icons';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';

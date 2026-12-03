@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Field, Icon, Modal, Pill, Textarea, TextInput } from '@af/ui';
-import { Check, Copy } from '@phosphor-icons/react';
+import { Check, Copy } from '@af/ui/icons';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { ErrorText, fieldErrors } from '@/components/ErrorText';
 import { useOverlay } from '@/components/overlay/RouteOverlay';

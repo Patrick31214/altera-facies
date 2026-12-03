@@ -2,7 +2,7 @@
 
 import { BRAND_NAME } from '@af/config/brand';
 import { ComingSoon, GlassPanel, Icon, LayerRow, Pill, Spinner, Toggle, Tooltip, useUiText } from '@af/ui';
-import { CubeFocus, Info, Stack, Warning } from '@phosphor-icons/react';
+import { CubeFocus, Info, Stack, Warning } from '@af/ui/icons';
 import { useId, type ReactNode } from 'react';
 import { useApp } from '@/lib/app-context';
 import { LAYER_COLORS, type LayerId } from '../model';

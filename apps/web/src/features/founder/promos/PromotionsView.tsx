@@ -2,7 +2,7 @@
 
 import { unwrap } from '@af/sdk';
 import { Button, Card, DataTable, EmptyState, Icon, IconButton, Pill, PillTabs, TopBar, Tooltip, useToast } from '@af/ui';
-import { ArrowCounterClockwise, Copy, LinkSimple, Pause, Play, Plus, Ticket, Trash } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, Copy, LinkSimple, Pause, Play, Plus, Ticket, Trash } from '@af/ui/icons';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';

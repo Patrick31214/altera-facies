@@ -1,9 +1,7 @@
 'use client';
 
-import { Eye, EyeSlash } from '@phosphor-icons/react';
+import { Eye, EyeSlash } from '../icons';
 import {
-  createContext,
-  useContext,
   useEffect,
   useId,
   useRef,
@@ -28,26 +26,13 @@ import {
 } from '../lib/format';
 import { useUiText } from '../provider/context';
 import { Icon } from './Icon';
+import { FieldContext, useField, type FieldContextValue } from './field-context';
 
 /* ------------------------------------------------------------------------------------------------
  * Field: label, hint and error wiring shared by every control placed inside it.
  * ----------------------------------------------------------------------------------------------*/
 
-export interface FieldContextValue {
-  id: string;
-  describedBy: string | undefined;
-  invalid: boolean;
-  required: boolean;
-  disabled: boolean;
-  labelId: string;
-}
-
-const FieldContext = createContext<FieldContextValue | null>(null);
-
-/** The id/aria wiring of the enclosing Field (null outside a Field). */
-export function useField(): FieldContextValue | null {
-  return useContext(FieldContext);
-}
+export { useField, type FieldContextValue } from './field-context';
 
 export interface FieldProps {
   label: ReactNode;

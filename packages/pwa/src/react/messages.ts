@@ -1,7 +1,7 @@
 /** Interface text of the PWA parts (pt-BR first, en and es ready). */
 export type PwaLocale = 'pt-BR' | 'en' | 'es';
 
-const ptBR = {
+export const pwaMessagesPtBR = {
   offline: 'Sem conexão. Você está vendo a última versão salva.',
   offlineQueued: 'Sem conexão · {n} ação(ões) aguardando para enviar',
   backOnline: 'Conexão restabelecida',
@@ -28,62 +28,11 @@ const ptBR = {
   choosePhoto: 'Escolher foto',
 } as const;
 
-export type PwaMessages = Record<keyof typeof ptBR, string>;
+export type PwaMessages = Record<keyof typeof pwaMessagesPtBR, string>;
 
-export const pwaMessages: Record<PwaLocale, PwaMessages> = {
-  'pt-BR': ptBR,
-  en: {
-    offline: 'No connection. You are seeing the last saved version.',
-    offlineQueued: 'No connection · {n} action(s) waiting to be sent',
-    backOnline: 'Back online',
-    syncing: 'Sending pending actions…',
-    outboxFailed: '{n} action(s) could not be sent. Review them.',
-    updateReady: 'A new version is available.',
-    updateApply: 'Update',
-    enablePush: 'Turn on notifications on this phone',
-    enablePushDesktop: 'Turn on notifications on this device',
-    pushEnabled: 'Notifications are on. We sent a test now.',
-    pushDenied: 'Notifications are blocked in this browser. Allow them in the site settings.',
-    pushUnsupported: 'This browser does not support push notifications.',
-    pushUnavailable: 'Push notifications are not configured on this server yet.',
-    installTitle: 'Install the app to get notifications',
-    installIntro: 'On iPhone and iPad, notifications only work with the app on the Home Screen.',
-    installStep1: 'Tap Share',
-    installStep2: 'Choose “Add to Home Screen”',
-    installStep3: 'Open the app from the Home Screen and turn on notifications',
-    installButton: 'Install the app',
-    installDone: 'Got it',
-    removeDevice: 'Remove this device',
-    thisDevice: 'This device',
-    takePhoto: 'Take a photo',
-    choosePhoto: 'Choose a photo',
-  },
-  es: {
-    offline: 'Sin conexión. Estás viendo la última versión guardada.',
-    offlineQueued: 'Sin conexión · {n} acción(es) esperando para enviarse',
-    backOnline: 'Conexión restablecida',
-    syncing: 'Enviando acciones pendientes…',
-    outboxFailed: '{n} acción(es) no pudieron enviarse. Revísalas.',
-    updateReady: 'Hay una nueva versión disponible.',
-    updateApply: 'Actualizar',
-    enablePush: 'Activar notificaciones en este celular',
-    enablePushDesktop: 'Activar notificaciones en este dispositivo',
-    pushEnabled: 'Notificaciones activadas. Enviamos una prueba ahora.',
-    pushDenied: 'Las notificaciones están bloqueadas en este navegador. Permítelas en la configuración del sitio.',
-    pushUnsupported: 'Este navegador no admite notificaciones push.',
-    pushUnavailable: 'Las notificaciones push aún no están configuradas en este servidor.',
-    installTitle: 'Instala la app para recibir notificaciones',
-    installIntro: 'En iPhone y iPad, las notificaciones solo funcionan con la app en la pantalla de inicio.',
-    installStep1: 'Toca Compartir',
-    installStep2: 'Elige “Agregar a inicio”',
-    installStep3: 'Abre la app desde la pantalla de inicio y activa las notificaciones',
-    installButton: 'Instalar la app',
-    installDone: 'Entendido',
-    removeDevice: 'Quitar este dispositivo',
-    thisDevice: 'Este dispositivo',
-    takePhoto: 'Tomar foto',
-    choosePhoto: 'Elegir foto',
-  },
-};
+/** Loads one locale's messages on demand, so a bundle only carries pt-BR (the default) up front. */
+export function loadPwaMessages(locale: PwaLocale): Promise<PwaMessages> {
+  return import('./messages-all').then((m) => m.pwaMessages[locale]);
+}
 
 export const fmt = (s: string, params: Record<string, string | number> = {}) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in params ? String(params[k]) : m));

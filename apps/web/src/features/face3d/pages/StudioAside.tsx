@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, GlassPanel, Icon, ProgressBar } from '@af/ui';
-import { Camera, ClipboardText, Cube, X } from '@phosphor-icons/react';
+import { Camera, ClipboardText, Cube, X } from '@af/ui/icons';
 import { useState } from 'react';
 import { useApp } from '@/lib/app-context';
 import type { FaceSourceId } from '../model';

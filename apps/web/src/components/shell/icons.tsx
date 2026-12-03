@@ -33,8 +33,8 @@ import {
   Users,
   UsersThree,
   Wallet,
-  type Icon as PhosphorIcon,
-} from '@phosphor-icons/react';
+  type IconComponent as PhosphorIcon,
+} from '@af/ui/icons';
 import { Icon } from '@af/ui';
 
 const ICONS: Record<string, PhosphorIcon> = {

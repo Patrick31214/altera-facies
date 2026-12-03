@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckCircle } from '@phosphor-icons/react';
+import { CheckCircle } from '@af/ui/icons';
 import { Button, Checkbox, Field, Icon, NumberInput, Select, Textarea, TextInput } from '@af/ui';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState, type ReactNode } from 'react';

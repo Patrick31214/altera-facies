@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { flushOutbox, listOutbox, onOutboxChange, type OutboxEntry } from '../outbox';
 import { readBrowserEnv, type BrowserEnv } from '../platform';
-import { pwaMessages, type PwaLocale, type PwaMessages } from './messages';
+import { loadPwaMessages, pwaMessagesPtBR, type PwaLocale, type PwaMessages } from './messages';
 
 export interface PwaState {
   readonly online: boolean;
@@ -30,6 +30,8 @@ export function usePwa(): PwaState {
 
 export interface PwaProviderProps {
   readonly locale: PwaLocale;
+  /** The active locale's messages (e.g. passed by a server layout). Without it pt-BR is built in and en/es load on demand. */
+  readonly messages?: PwaMessages;
   /** Path of the generated worker (default /sw.js); null disables registration (tests, dev pages). */
   readonly serviceWorkerUrl?: string | null;
   /** Called when a notification click asks the open tab to go somewhere (client-side navigation). */
@@ -39,7 +41,21 @@ export interface PwaProviderProps {
   readonly children: ReactNode;
 }
 
-export function PwaProvider({ locale, serviceWorkerUrl = '/sw.js', onNavigate, badgeCount, children }: PwaProviderProps) {
+export function PwaProvider({ locale, messages, serviceWorkerUrl = '/sw.js', onNavigate, badgeCount, children }: PwaProviderProps) {
+  const [loaded, setLoaded] = useState<{ locale: PwaLocale; messages: PwaMessages } | null>(null);
+  const needsLoad = !messages && locale !== 'pt-BR' && loaded?.locale !== locale;
+  useEffect(() => {
+    if (!needsLoad) return;
+    let live = true;
+    void loadPwaMessages(locale).then((m) => {
+      if (live) setLoaded({ locale, messages: m });
+    });
+    return () => {
+      live = false;
+    };
+  }, [needsLoad, locale]);
+  const activeMessages =
+    messages ?? (locale === 'pt-BR' ? pwaMessagesPtBR : loaded?.locale === locale ? loaded.messages : pwaMessagesPtBR);
   const [online, setOnline] = useState(true);
   const [env, setEnv] = useState<BrowserEnv>(() => readBrowserEnv());
   const [registration, setRegistration] = useState<ServiceWorkerRegistration | null>(null);
@@ -166,9 +182,9 @@ export function PwaProvider({ locale, serviceWorkerUrl = '/sw.js', onNavigate, b
       syncing,
       flush,
       clearUserData: () => navigator.serviceWorker?.controller?.postMessage({ type: 'CLEAR_USER_DATA' }),
-      messages: pwaMessages[locale],
+      messages: activeMessages,
     }),
-    [online, env, registration, updateReady, outbox, syncing, flush, locale],
+    [online, env, registration, updateReady, outbox, syncing, flush, activeMessages],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

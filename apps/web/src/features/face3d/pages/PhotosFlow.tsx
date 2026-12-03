@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, EstimatedBadge, Icon, ProgressBar } from '@af/ui';
-import { ArrowRight, Cube, ShieldCheck, X } from '@phosphor-icons/react';
+import { ArrowRight, Cube, ShieldCheck, X } from '@af/ui/icons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FaceCapture,

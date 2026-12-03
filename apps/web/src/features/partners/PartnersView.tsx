@@ -2,7 +2,7 @@
 
 import { unwrap } from '@af/sdk';
 import { Button, Card, DataTable, EmptyState, Icon, KpiTile, Pill, PillTabs, TopBar } from '@af/ui';
-import { ArrowRight, Plus } from '@phosphor-icons/react';
+import { ArrowRight, Plus } from '@af/ui/icons';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FounderTopActions } from '@/components/shell/FounderShell';

@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Card, DataTable, EmptyState, Icon, KpiTile, Pill } from '@af/ui';
-import { Plus } from '@phosphor-icons/react';
+import { Plus } from '@af/ui/icons';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useApi } from '@/lib/api/client';

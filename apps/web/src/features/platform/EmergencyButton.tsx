@@ -1,6 +1,6 @@
 'use client';
 
-import { FirstAid } from '@phosphor-icons/react';
+import { FirstAid } from '@af/ui/icons';
 import { Icon } from '@af/ui';
 import Link from 'next/link';
 import { useApp } from '@/lib/app-context';

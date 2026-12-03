@@ -1,6 +1,6 @@
 'use client';
 
-import { Buildings, LockSimple } from '@phosphor-icons/react';
+import { Buildings, LockSimple } from '@af/ui/icons';
 import { Card, EmptyState, Icon } from '@af/ui';
 import { useT } from '@/lib/app-context';
 import type { TeamGate } from './types';

@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Icon } from '@af/ui';
-import { ArrowLeft } from '@phosphor-icons/react';
+import { ArrowLeft } from '@af/ui/icons';
 import { useT } from '@/lib/app-context';
 
 /** Back to "Minha conta", landing on its sessions summary. */

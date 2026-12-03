@@ -22,7 +22,7 @@ import {
   Stop,
   VideoCamera,
   X,
-} from '@phosphor-icons/react';
+} from '@af/ui/icons';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   FACE_REGIONS,

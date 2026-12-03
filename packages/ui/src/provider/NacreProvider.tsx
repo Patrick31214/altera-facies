@@ -1,17 +1,10 @@
 'use client';
 
-import { IconContext } from '@phosphor-icons/react';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
-import { useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ToastProvider } from '../components/Toast';
-import {
-  mergeMessages,
-  resolveUiLocale,
-  uiCatalogs,
-  type DeepPartial,
-  type UiLocale,
-  type UiMessages,
-} from '../i18n';
+import { loadUiCatalog, mergeMessages, resolveUiLocale } from '../i18n/format';
+import { ptBR } from '../i18n/pt-BR';
+import type { DeepPartial, UiLocale, UiMessages } from '../i18n/types';
 import type { ThemeName } from '../tokens';
 import { UiContext, type LinkComponent, type UiContextValue } from './context';
 import { Theme } from './Theme';
@@ -24,6 +17,12 @@ export interface NacreProviderProps {
    * `data-theme` on `<html>` (clinic by default).
    */
   theme?: ThemeName;
+  /**
+   * The catalog of the active locale (e.g. `uiCatalogs[locale]` from `@af/ui/i18n`, passed by a server
+   * layout). Without it pt-BR is built in and en/es are loaded on demand, so a client bundle never
+   * carries languages the user is not reading.
+   */
+  catalog?: UiMessages;
   /** Overrides for individual catalog strings. */
   messages?: DeepPartial<UiMessages>;
   /** Link component used for every `href` inside the design system (e.g. Next.js `Link`). */
@@ -37,15 +36,14 @@ export interface NacreProviderProps {
 
 const intlTags: Record<UiLocale, string> = { 'pt-BR': 'pt-BR', en: 'en-US', es: 'es' };
 
-const iconDefaults = { weight: 'light', size: 18, color: 'currentColor', mirrored: false } as const;
-
 /**
- * Root provider of the Nacre design system: message catalog, link component, Phosphor icons in Light weight,
- * tooltip timing and the toast system. Mount once near the root of every app.
+ * Root provider of the Nacre design system: message catalog, link component, time zone and the toast
+ * system (icons default to the Light weight; tooltips carry their own timing). Mount once near the root of every app.
  */
 export function NacreProvider({
   locale,
   theme,
+  catalog,
   messages,
   linkComponent,
   timeZone,
@@ -53,29 +51,38 @@ export function NacreProvider({
   children,
 }: NacreProviderProps) {
   const resolved = resolveUiLocale(locale);
+  const [loaded, setLoaded] = useState<{ locale: UiLocale; catalog: UiMessages } | null>(null);
+  const needsLoad = !catalog && resolved !== 'pt-BR' && loaded?.locale !== resolved;
+  useEffect(() => {
+    if (!needsLoad) return;
+    let live = true;
+    void loadUiCatalog(resolved).then((c) => {
+      if (live) setLoaded({ locale: resolved, catalog: c });
+    });
+    return () => {
+      live = false;
+    };
+  }, [needsLoad, resolved]);
+  const base =
+    catalog ?? (resolved === 'pt-BR' ? ptBR : loaded?.locale === resolved ? loaded.catalog : ptBR);
   const value = useMemo<UiContextValue>(
     () => ({
       locale: resolved,
       intlLocale:
         locale && resolveUiLocale(locale) === resolved && locale.includes('-') ? locale : intlTags[resolved],
-      messages: mergeMessages(uiCatalogs[resolved], messages),
+      messages: mergeMessages(base, messages),
       linkComponent: linkComponent ?? 'a',
       timeZone,
     }),
-    [resolved, locale, messages, linkComponent, timeZone],
+    [resolved, locale, base, messages, linkComponent, timeZone],
   );
 
   const content = (
-    <ToastProvider duration={toastDuration}>
-      <TooltipPrimitive.Provider delayDuration={350} skipDelayDuration={200}>
-        {children}
-      </TooltipPrimitive.Provider>
-    </ToastProvider>
+    <ToastProvider duration={toastDuration}>{children}</ToastProvider>
   );
 
   return (
     <UiContext.Provider value={value}>
-      <IconContext.Provider value={iconDefaults}>
         {theme ? (
           <Theme theme={theme} mode="contents">
             {content}
@@ -83,7 +90,6 @@ export function NacreProvider({
         ) : (
           content
         )}
-      </IconContext.Provider>
     </UiContext.Provider>
   );
 }

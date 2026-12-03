@@ -8,7 +8,8 @@
     ".": "./src/index.ts",
     "./react": "./src/react/index.ts",
     "./manifest": "./src/manifest.ts",
-    "./styles.css": "./src/react/pwa.css"
+    "./styles.css": "./src/react/pwa.css",
+    "./messages": "./src/react/messages-all.ts"
   },
   "scripts": {
     "lint": "eslint .",

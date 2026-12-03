@@ -6,7 +6,7 @@ import {
   CaretDoubleRight,
   CaretLeft,
   CaretRight,
-} from '@phosphor-icons/react';
+} from '../icons';
 import * as Popover from '@radix-ui/react-popover';
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { cx } from '../lib/cx';
@@ -31,7 +31,7 @@ import {
   type IsoDate,
 } from '../lib/date';
 import { useTheme, useUiContext, useUiText } from '../provider/context';
-import { useField } from './Field';
+import { useField } from './field-context';
 import { Icon } from './Icon';
 
 /* ------------------------------------------------------------------------------------------------

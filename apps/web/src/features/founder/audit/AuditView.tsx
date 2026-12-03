@@ -2,7 +2,7 @@
 
 import { unwrap } from '@af/sdk';
 import { Button, Card, EmptyState, Field, Icon, Pill, Select, TextInput, TopBar } from '@af/ui';
-import { ArrowSquareOut, Funnel, X } from '@phosphor-icons/react';
+import { ArrowSquareOut, Funnel, X } from '@af/ui/icons';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';

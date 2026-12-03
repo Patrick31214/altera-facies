@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarPlus, Sparkle } from '@phosphor-icons/react';
+import { CalendarPlus, Sparkle } from '@af/ui/icons';
 import { Button, EmptyState, Field, Icon, Pill, TextInput, useToast } from '@af/ui';
 import { useState } from 'react';
 import { ErrorText } from '@/components/ErrorText';

@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Card, Checkbox, EmptyState, Field, NumberInput, Pill, PillTabs, useToast } from '@af/ui';
-import { ArrowDown, ArrowUp, Plus, ShieldCheck, Trash } from '@phosphor-icons/react';
+import { ArrowDown, ArrowUp, Plus, ShieldCheck, Trash } from '@af/ui/icons';
 import type { paths } from '@af/sdk';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';

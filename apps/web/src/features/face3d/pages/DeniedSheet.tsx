@@ -1,7 +1,7 @@
 'use client';
 
 import { EmptyState, Icon } from '@af/ui';
-import { LockSimple, MagnifyingGlass } from '@phosphor-icons/react';
+import { LockSimple, MagnifyingGlass } from '@af/ui/icons';
 import { RouteSheet } from '@/components/overlay/RouteOverlay';
 import { useT } from '@/lib/app-context';
 

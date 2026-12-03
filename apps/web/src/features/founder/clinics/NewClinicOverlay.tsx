@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Field, Icon, IconButton, Select, TextInput } from '@af/ui';
-import { Plus, Trash } from '@phosphor-icons/react';
+import { Plus, Trash } from '@af/ui/icons';
 import { useState } from 'react';
 import { RouteSheet } from '@/components/overlay/RouteOverlay';
 import { useApi } from '@/lib/api/client';

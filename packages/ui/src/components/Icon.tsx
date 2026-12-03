@@ -1,14 +1,14 @@
-import type { Icon as PhosphorIcon, IconProps as PhosphorIconProps } from '@phosphor-icons/react';
+import type { IconComponent as PhosphorIcon, IconGlyphProps as PhosphorIconProps } from '../icons/glyph';
 
 export type { PhosphorIcon };
 
 export interface IconProps extends Omit<PhosphorIconProps, 'weight'> {
-  /** A Phosphor icon component, e.g. `House` from `@phosphor-icons/react`. */
+  /** A Phosphor icon component, e.g. `House` from `@af/ui/icons`. */
   icon: PhosphorIcon;
   /** Accessible name. Without it the icon is decorative (aria-hidden). */
   label?: string;
   /** Light is the Nacre weight; `fill` is allowed for filled states only. */
-  weight?: 'light' | 'fill';
+  weight?: 'light' | 'fill' | 'bold';
 }
 
 /** A Phosphor icon in the Nacre Light weight. Decorative unless `label` is given. */

@@ -2,7 +2,7 @@
 
 import { unwrap } from '@af/sdk';
 import { Button, Card, DataTable, EmptyState, Icon, Pill, TopBar, useToast, type PillTone } from '@af/ui';
-import { ArrowsClockwise, Cube, Pause, Play, StopCircle } from '@phosphor-icons/react';
+import { ArrowsClockwise, Cube, Pause, Play, StopCircle } from '@af/ui/icons';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';

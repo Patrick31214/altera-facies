@@ -28,6 +28,8 @@ export function Tooltip({
 }: TooltipProps) {
   const theme = useTheme();
   return (
+    // Each tooltip carries its own provider, so pages without tooltips never load them (first-load budget).
+    <TooltipPrimitive.Provider delayDuration={350} skipDelayDuration={200}>
     <TooltipPrimitive.Root open={open} onOpenChange={onOpenChange} delayDuration={delayDuration}>
       <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
@@ -43,5 +45,6 @@ export function Tooltip({
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>
     </TooltipPrimitive.Root>
+    </TooltipPrimitive.Provider>
   );
 }

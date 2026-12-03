@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, CalloutLayer, EmptyState, Icon, Skeleton, Spinner, type CalloutSpec } from '@af/ui';
-import { Cube, WarningCircle } from '@phosphor-icons/react';
+import { Cube, WarningCircle } from '@af/ui/icons';
 import { useEffect, useMemo, useState, type ReactNode, type RefObject } from 'react';
 import { useApp } from '@/lib/app-context';
 import type { FaceViewer } from '../viewer/FaceViewer';

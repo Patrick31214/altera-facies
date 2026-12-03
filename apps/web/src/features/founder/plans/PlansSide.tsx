@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Card, ComingSoon, DataTable, EmptyState, Icon, Pill, useToast } from '@af/ui';
-import { Gift, LinkSimple, Plus, Ticket } from '@phosphor-icons/react';
+import { Gift, LinkSimple, Plus, Ticket } from '@af/ui/icons';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';

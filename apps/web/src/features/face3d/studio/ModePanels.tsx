@@ -2,7 +2,7 @@
 
 import { DEFAULT_HEAT_RANGE_MM, heatMapGradientCss } from '@af/face3d/colormap';
 import { Button, ComingSoon, EmptyState, GlassPanel, Icon, Slider } from '@af/ui';
-import { ArrowCounterClockwise, ChartBar, MagicWand, ScanSmiley } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, ChartBar, MagicWand, ScanSmiley } from '@af/ui/icons';
 import { useApp } from '@/lib/app-context';
 import { signedNumber } from './format';
 import {

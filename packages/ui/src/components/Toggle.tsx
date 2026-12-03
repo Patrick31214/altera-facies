@@ -3,7 +3,7 @@
 import * as SwitchPrimitive from '@radix-ui/react-switch';
 import { useId, type ReactNode } from 'react';
 import { cx } from '../lib/cx';
-import { useField } from './Field';
+import { useField } from './field-context';
 
 export interface ToggleProps {
   checked?: boolean;

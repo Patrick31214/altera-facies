@@ -13,7 +13,7 @@ import {
   TextInput,
   TopBar,
 } from '@af/ui';
-import { Plus } from '@phosphor-icons/react';
+import { Plus } from '@af/ui/icons';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';

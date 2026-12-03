@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Icon } from '@af/ui';
-import { CameraSlash } from '@phosphor-icons/react';
+import { CameraSlash } from '@af/ui/icons';
 import { type ReactNode } from 'react';
 import { useT } from '@/lib/app-context';
 import { cameraGuidance, type CameraErrorKind, type PlatformInfo } from './stream';

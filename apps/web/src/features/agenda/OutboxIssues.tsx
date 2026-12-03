@@ -1,6 +1,6 @@
 'use client';
 
-import { Warning } from '@phosphor-icons/react';
+import { Warning } from '@af/ui/icons';
 import { flushOutbox, openOutbox, outboxDelete, outboxPut, type OutboxEntry } from '@af/pwa';
 import { usePwa } from '@af/pwa/react';
 import { Button, Icon } from '@af/ui';

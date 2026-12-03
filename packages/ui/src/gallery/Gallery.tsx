@@ -30,7 +30,7 @@ import {
   Users,
   Warning,
   WarningCircle,
-} from '@phosphor-icons/react';
+} from '../icons';
 import { useState, type ReactNode } from 'react';
 import { AreaChart } from '../components/AreaChart';
 import { Avatar } from '../components/Avatar';

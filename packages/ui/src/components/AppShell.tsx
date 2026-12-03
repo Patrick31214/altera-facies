@@ -1,9 +1,9 @@
 'use client';
 
-import { List } from '@phosphor-icons/react';
-import * as Dialog from '@radix-ui/react-dialog';
+import { List } from '../icons';
 import { createContext, useContext, useMemo, useState, type ReactElement, type ReactNode } from 'react';
 import { cx } from '../lib/cx';
+import { deferred, useDeferred } from '../lib/deferred';
 import { Slot } from '../lib/Slot';
 import { SmartLink } from '../lib/SmartLink';
 import { ThemeContext, useTheme, useUiText } from '../provider/context';
@@ -13,14 +13,14 @@ import { Icon } from './Icon';
  * AppShell
  * ----------------------------------------------------------------------------------------------*/
 
-interface AppShellContextValue {
+export interface AppShellContextValue {
   navOpen: boolean;
   setNavOpen: (open: boolean) => void;
   /** True inside the mobile navigation drawer. */
   inDrawer: boolean;
 }
 
-const AppShellContext = createContext<AppShellContextValue>({
+export const AppShellContext = createContext<AppShellContextValue>({
   navOpen: false,
   setNavOpen: () => undefined,
   inDrawer: false,
@@ -42,6 +42,10 @@ export interface AppShellProps {
   className?: string;
 }
 
+// The mobile drawer (Radix Dialog) loads after the first load; the menu button opens it when it arrives.
+const drawerImpl = deferred(() => import('./AppShellDrawer'));
+export const loadAppShellDrawer = () => drawerImpl.load();
+
 /** Left sidebar + main area, with a skip link and a mobile navigation drawer. */
 export function AppShell({
   sidebar,
@@ -55,6 +59,7 @@ export function AppShell({
   const [navOpen, setNavOpen] = useState(false);
   const value = useMemo(() => ({ navOpen, setNavOpen, inDrawer: false }), [navOpen]);
   const drawerValue = useMemo(() => ({ navOpen, setNavOpen, inDrawer: true }), [navOpen]);
+  const Drawer = useDeferred(drawerImpl)?.default;
   return (
     <AppShellContext.Provider value={value}>
       <div className={cx('af-shell', className)}>
@@ -69,24 +74,18 @@ export function AppShell({
         <main className="af-shell__main" id={mainId} tabIndex={-1}>
           {children}
         </main>
-        <Dialog.Root open={navOpen} onOpenChange={setNavOpen}>
-          <Dialog.Portal>
-            <Dialog.Overlay
-              className="af-overlay__backdrop af-shell__drawer-backdrop"
-              data-theme={pageTheme}
-            />
-            <Dialog.Content
-              className="af-shell__drawer"
-              data-theme={sidebarTheme}
-              aria-describedby={undefined}
-            >
-              <Dialog.Title className="af-visually-hidden">{t.nav.main}</Dialog.Title>
-              <ThemeContext.Provider value={sidebarTheme}>
-                <AppShellContext.Provider value={drawerValue}>{sidebar}</AppShellContext.Provider>
-              </ThemeContext.Provider>
-            </Dialog.Content>
-          </Dialog.Portal>
-        </Dialog.Root>
+        {Drawer && (
+          <Drawer
+            open={navOpen}
+            onOpenChange={setNavOpen}
+            pageTheme={pageTheme}
+            sidebarTheme={sidebarTheme}
+            title={t.nav.main}
+            value={drawerValue}
+          >
+            {sidebar}
+          </Drawer>
+        )}
       </div>
     </AppShellContext.Provider>
   );
@@ -258,7 +257,11 @@ export function TopBar({
           className="af-icon-btn af-icon-btn--ghost af-icon-btn--md af-topbar__menu"
           aria-label={navOpen ? t.common.closeMenu : t.common.openMenu}
           aria-expanded={navOpen}
-          onClick={() => setNavOpen(!navOpen)}
+          onPointerEnter={() => void loadAppShellDrawer().catch(() => undefined)}
+          onClick={() => {
+            void loadAppShellDrawer().catch(() => undefined);
+            setNavOpen(!navOpen);
+          }}
         >
           <span className="af-icon-btn__glyph" aria-hidden="true">
             <Icon icon={List} size={20} />

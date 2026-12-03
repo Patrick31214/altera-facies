@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Checkbox, EmptyState, Field, NumberInput, Pill, SegmentedControl, Select, Textarea, TextInput } from '@af/ui';
-import { ArrowDown, ArrowUp, Plus, Trash } from '@phosphor-icons/react';
+import { ArrowDown, ArrowUp, Plus, Trash } from '@af/ui/icons';
 import type { paths } from '@af/sdk';
 import { ApiError } from '@af/sdk';
 import { useEffect, useMemo, useState } from 'react';

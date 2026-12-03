@@ -9,7 +9,7 @@ import {
   HandTap,
   ListBullets,
   Stack,
-} from '@phosphor-icons/react';
+} from '@af/ui/icons';
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { MessageKey } from '@/i18n';

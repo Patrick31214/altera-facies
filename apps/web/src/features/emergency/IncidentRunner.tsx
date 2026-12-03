@@ -3,7 +3,7 @@
 import { uuidv7, sendOrQueue } from '@af/pwa';
 import { usePwa } from '@af/pwa/react';
 import { Button, Field, NumberInput, Select, Sheet, Textarea, Theme, useToast } from '@af/ui';
-import { ArrowLeft, CaretRight, Camera, Check, NotePencil, Phone, PhoneCall, Siren, StopCircle } from '@phosphor-icons/react';
+import { ArrowLeft, CaretRight, Camera, Check, NotePencil, Phone, PhoneCall, Siren, StopCircle } from '@af/ui/icons';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useApp } from '@/lib/app-context';

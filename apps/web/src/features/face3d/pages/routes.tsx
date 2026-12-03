@@ -1,5 +1,5 @@
 import { Button, EmptyState, Icon, TopBar } from '@af/ui';
-import { Buildings, LockSimple, MagnifyingGlass } from '@phosphor-icons/react/dist/ssr';
+import { Buildings, LockSimple, MagnifyingGlass } from '@af/ui/icons';
 import type { ReactNode } from 'react';
 import { ClinicTopActions } from '@/components/shell/ClinicShell';
 import type { MessageKey } from '@/i18n';

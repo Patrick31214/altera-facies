@@ -1,7 +1,7 @@
 'use client';
 
 import { Card, Icon, MetricRow, Pill } from '@af/ui';
-import { ArrowRight } from '@phosphor-icons/react';
+import { ArrowRight } from '@af/ui/icons';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { paths } from '@af/sdk';

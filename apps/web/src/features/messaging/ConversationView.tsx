@@ -17,7 +17,7 @@ import {
   TextInput,
   useToast,
 } from '@af/ui';
-import { ArrowLeft, Sparkle, Warning } from '@phosphor-icons/react';
+import { ArrowLeft, Sparkle, Warning } from '@af/ui/icons';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';

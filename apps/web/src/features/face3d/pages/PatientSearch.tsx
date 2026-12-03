@@ -1,7 +1,7 @@
 'use client';
 
 import { Avatar, Button, EmptyState, Icon, Pill, SearchField, Skeleton } from '@af/ui';
-import { MagnifyingGlass, Warning } from '@phosphor-icons/react';
+import { MagnifyingGlass, Warning } from '@af/ui/icons';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useApi } from '@/lib/api/client';

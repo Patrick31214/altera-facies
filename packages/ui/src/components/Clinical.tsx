@@ -1,6 +1,6 @@
 'use client';
 
-import { Info } from '@phosphor-icons/react';
+import { Info } from '../icons';
 import type { ReactNode } from 'react';
 import { cx } from '../lib/cx';
 import { useUiText } from '../provider/context';

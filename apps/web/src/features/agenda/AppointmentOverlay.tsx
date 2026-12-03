@@ -1,6 +1,6 @@
 'use client';
 
-import { CalendarCheck, ChatCircleText, CheckCircle, ClockCounterClockwise, Door, Prohibit, Stethoscope, UserCircle, XCircle } from '@phosphor-icons/react';
+import { CalendarCheck, ChatCircleText, CheckCircle, ClockCounterClockwise, Door, Prohibit, Stethoscope, UserCircle, XCircle } from '@af/ui/icons';
 import { ApiError } from '@af/sdk';
 import { Button, Checkbox, DatePicker, Field, Icon, NumberInput, Pill, SegmentedControl, Select, Textarea, TextInput, useToast } from '@af/ui';
 import Link from 'next/link';

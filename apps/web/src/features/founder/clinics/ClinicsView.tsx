@@ -2,7 +2,7 @@
 
 import { unwrap } from '@af/sdk';
 import { Button, Card, DataTable, EmptyState, Field, Icon, Pill, SearchField, Select, TopBar, type PillTone } from '@af/ui';
-import { Plus } from '@phosphor-icons/react';
+import { Plus } from '@af/ui/icons';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { FounderTopActions } from '@/components/shell/FounderShell';

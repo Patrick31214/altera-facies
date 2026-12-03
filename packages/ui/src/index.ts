@@ -17,6 +17,7 @@ export {
   resolveUiLocale,
   formatMessage,
   mergeMessages,
+  loadUiCatalog,
   type UiMessages,
   type UiLocale,
   type DeepPartial,

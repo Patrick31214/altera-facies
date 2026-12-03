@@ -10,7 +10,7 @@ import {
   PillTabsPanel,
   useUiText,
 } from '@af/ui';
-import { MapPin, PencilSimple, ShieldCheck, Siren, Warning, CheckCircle } from '@phosphor-icons/react';
+import { MapPin, PencilSimple, ShieldCheck, Siren, Warning, CheckCircle } from '@af/ui/icons';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useApp } from '@/lib/app-context';

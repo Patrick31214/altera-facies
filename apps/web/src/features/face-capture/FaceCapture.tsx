@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, GlassPanel, Icon, Pill, ProgressBar, Spinner, Theme, cx } from '@af/ui';
-import { Camera, CheckCircle, Circle, ImageSquare, ShieldCheck, WarningCircle } from '@phosphor-icons/react';
+import { Camera, CheckCircle, Circle, ImageSquare, ShieldCheck, WarningCircle } from '@af/ui/icons';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { type MessageKey } from '@/i18n';
 import { useT } from '@/lib/app-context';

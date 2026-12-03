@@ -2,7 +2,7 @@
 
 import { ApiError, unwrap } from '@af/sdk';
 import { Button, Card, DataTable, EmptyState, Field, Icon, IconButton, Pill, ProgressBar, Select, TopBar, Tooltip, useToast } from '@af/ui';
-import { ArrowCounterClockwise, PencilSimple, Plus, Trash } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, PencilSimple, Plus, Trash } from '@af/ui/icons';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';

@@ -1,7 +1,7 @@
 'use client';
 
 import { Avatar, Button, EmptyState, Icon, Pill, PillTabs, SearchField, Skeleton, Title, cx } from '@af/ui';
-import { GearSix, Plus } from '@phosphor-icons/react';
+import { GearSix, Plus } from '@af/ui/icons';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';

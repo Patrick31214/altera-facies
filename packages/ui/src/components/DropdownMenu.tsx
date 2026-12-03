@@ -1,10 +1,7 @@
 'use client';
 
-import * as Menu from '@radix-ui/react-dropdown-menu';
-import type { ReactElement, ReactNode } from 'react';
-import { cx } from '../lib/cx';
-import { SmartLink } from '../lib/SmartLink';
-import { useTheme } from '../provider/context';
+import { cloneElement, useState, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactElement, type ReactNode } from 'react';
+import { compose, deferred, useDeferred } from '../lib/deferred';
 
 export type DropdownMenuEntry =
   | {
@@ -37,77 +34,55 @@ export interface DropdownMenuProps {
   className?: string;
 }
 
-/** Themed action menu (arrow keys, typeahead, Escape to close). */
-export function DropdownMenu({
-  trigger,
-  items,
-  align = 'end',
-  side = 'bottom',
-  open,
-  onOpenChange,
-  modal = false,
-  className,
-}: DropdownMenuProps) {
-  const theme = useTheme();
-  return (
-    <Menu.Root open={open} onOpenChange={onOpenChange} modal={modal}>
-      <Menu.Trigger asChild>{trigger}</Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Content
-          align={align}
-          side={side}
-          sideOffset={6}
-          collisionPadding={12}
-          className={cx('af-menu', className)}
-          data-theme={theme}
-        >
-          {items.map((entry) => {
-            if (entry.type === 'separator')
-              return <Menu.Separator key={entry.key} className="af-menu__sep" />;
-            if (entry.type === 'label')
-              return (
-                <Menu.Label key={entry.key} className="af-menu__label">
-                  {entry.label}
-                </Menu.Label>
-              );
-            const inner = (
-              <>
-                {entry.icon && (
-                  <span className="af-menu__icon" aria-hidden="true">
-                    {entry.icon}
-                  </span>
-                )}
-                <span className="af-menu__text">{entry.label}</span>
-                {entry.shortcut && <span className="af-menu__shortcut">{entry.shortcut}</span>}
-              </>
-            );
-            const itemClass = cx('af-menu__item', entry.tone === 'danger' && 'af-menu__item--danger');
-            if (entry.href) {
-              return (
-                <Menu.Item
-                  key={entry.key}
-                  asChild
-                  disabled={entry.disabled}
-                  onSelect={entry.onSelect}
-                  className={itemClass}
-                >
-                  <SmartLink href={entry.href}>{inner}</SmartLink>
-                </Menu.Item>
-              );
-            }
-            return (
-              <Menu.Item
-                key={entry.key}
-                disabled={entry.disabled}
-                onSelect={entry.onSelect}
-                className={itemClass}
-              >
-                {inner}
-              </Menu.Item>
-            );
-          })}
-        </Menu.Content>
-      </Menu.Portal>
-    </Menu.Root>
-  );
+const impl = deferred(() => import('./DropdownMenuImpl'));
+
+type TriggerProps = {
+  onPointerEnter?: (e: PointerEvent) => void;
+  onPointerDown?: (e: PointerEvent) => void;
+  onFocus?: (e: FocusEvent) => void;
+  onBlur?: (e: FocusEvent) => void;
+  onKeyDown?: (e: KeyboardEvent) => void;
+};
+
+/**
+ * Themed action menu (arrow keys, typeahead, Escape to close). The trigger renders at once; the menu
+ * itself (Radix) loads when the browser is idle or at the first hover, focus or press, and a press
+ * made before it arrived opens the menu as soon as it does.
+ */
+export function DropdownMenu(props: DropdownMenuProps) {
+  const loaded = useDeferred(impl);
+  const [pending, setPending] = useState(false);
+  const [focused, setFocused] = useState(false);
+  if (loaded) {
+    const Impl = loaded.default;
+    return <Impl {...props} initialOpen={pending} focusTrigger={focused} />;
+  }
+  const trigger = props.trigger as ReactElement<TriggerProps & Record<string, unknown>>;
+  const own = trigger.props;
+  const openSoon = () => {
+    setPending(true);
+    void impl.load();
+  };
+  return cloneElement(trigger, {
+    'aria-haspopup': 'menu',
+    'aria-expanded': false,
+    'data-state': 'closed',
+    onPointerEnter: compose(own.onPointerEnter, () => void impl.load().catch(() => undefined)),
+    onFocus: compose(own.onFocus, () => {
+      setFocused(true);
+      void impl.load().catch(() => undefined);
+    }),
+    onBlur: compose(own.onBlur, () => {
+      setFocused(false);
+    }),
+    onPointerDown: compose(own.onPointerDown, (e: PointerEvent) => {
+      if (e.button === 0 && !e.ctrlKey) openSoon();
+    }),
+    onKeyDown: compose(own.onKeyDown, (e: KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        openSoon();
+      }
+    }),
+  });
 }

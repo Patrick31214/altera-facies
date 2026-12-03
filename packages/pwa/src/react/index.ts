@@ -3,4 +3,5 @@ export { OfflineBanner, UpdateBanner } from './Banners';
 export { InstallGuide, useInstallPrompt } from './InstallGuide';
 export { EnablePushButton, type PushApi } from './EnablePush';
 export { CameraCapture } from './CameraCapture';
-export { pwaMessages, fmt, type PwaLocale, type PwaMessages } from './messages';
+export { fmt, loadPwaMessages, pwaMessagesPtBR, type PwaLocale, type PwaMessages } from './messages';
+export { pwaMessages } from './messages-all';
