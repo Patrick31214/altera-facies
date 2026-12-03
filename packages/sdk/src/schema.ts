@@ -4332,6 +4332,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/messaging/unrouted/{unroutedId}/support-ticket': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Transformar a mensagem em chamado de suporte da plataforma
+     * @description Turn the message into a platform support ticket
+     */
+    post: operations['messagingUnroutedToSupportTicket'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/notifications/devices': {
     parameters: {
       query?: never;
@@ -24976,6 +24996,42 @@ export interface operations {
           'application/json': {
             /** Format: uuid */
             conversationId: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  messagingUnroutedToSupportTicket: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        unroutedId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @default null */
+          organizationId?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            ticketId: string;
+            number: number;
           };
         };
       };

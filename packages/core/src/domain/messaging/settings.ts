@@ -18,7 +18,7 @@ import { fold } from '../clinical/crypto';
 import { orgOf, unitScope } from '../clinical/shared';
 import { S, iso, isoOrNull, pageLimit, readCursor, requireActor, zId, zIso, zPageInput } from '../shared';
 import { GraphApiError, GraphClient, whatsAppConfig } from './graph';
-import { routeUnrouted } from './webhook';
+import { routeUnrouted, unroutedToSupportTicket } from './webhook';
 import { clinicAccount, dbCtx, loadSettings, open, seal, userNames, type AccountRow } from './store';
 
 /**
@@ -1124,6 +1124,37 @@ export const routeUnroutedAction = defineAction({
       targetType: 'whatsapp_unrouted_message',
       targetId: input.unroutedId,
       after: { clinicId: input.clinicId, conversationId: out.conversationId },
+    });
+    return out;
+  },
+});
+
+export const unroutedToTicketAction = defineAction({
+  id: 'messaging.unrouted.to_support_ticket',
+  method: 'POST',
+  path: '/messaging/unrouted/{unroutedId}/support-ticket',
+  summary: S(
+    'Transformar a mensagem em chamado de suporte da plataforma',
+    'Turn the message into a platform support ticket',
+    'Convertir el mensaje en una solicitud de soporte de la plataforma',
+  ),
+  tags: TAGS,
+  auth: 'session',
+  tenant: 'none',
+  permission: 'messaging.unrouted.manage',
+  audit: 'mutation',
+  ai: 'never',
+  successStatus: 200,
+  input: z.object({ unroutedId: zId(), organizationId: zId().nullable().default(null) }),
+  output: z.object({ ticketId: zId(), number: z.number().int() }),
+  handler: async (ctx, input) => {
+    const actor = requireActor(ctx);
+    const out = await unroutedToSupportTicket(dbCtx(ctx), input.unroutedId, input.organizationId, actor.userId);
+    await ctx.audit({
+      action: 'messaging.unrouted.to_support_ticket',
+      targetType: 'whatsapp_unrouted_message',
+      targetId: input.unroutedId,
+      after: { organizationId: input.organizationId, ticketId: out.ticketId },
     });
     return out;
   },

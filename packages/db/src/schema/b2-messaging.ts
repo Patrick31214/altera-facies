@@ -213,6 +213,7 @@ export const whatsappUnroutedMessages = pgTable('whatsapp_unrouted_messages', {
   routedBy: uuid('routed_by'),
   routedAt: tstz('routed_at'),
   routedMessageId: uuid('routed_message_id'),
+  supportTicketId: uuid('support_ticket_id'),
 });
 
 export const messagingSuggestions = pgTable('messaging_suggestions', {

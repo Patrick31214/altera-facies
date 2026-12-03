@@ -507,6 +507,7 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `messaging.templates.sync` | `POST /v1/messaging/templates/sync` | `messaging.template.manage` | session | optional |  | never | mutation |  | Sincronizar modelos com a Meta |
 | `messaging.unrouted.list` | `GET /v1/messaging/unrouted` | `messaging.unrouted.manage` | session | none |  | never | read |  | Mensagens do número da plataforma sem clínica |
 | `messaging.unrouted.route` | `POST /v1/messaging/unrouted/{unroutedId}/route` | `messaging.unrouted.manage` | session | none |  | never | mutation |  | Encaminhar a mensagem para uma clínica |
+| `messaging.unrouted.to_support_ticket` | `POST /v1/messaging/unrouted/{unroutedId}/support-ticket` | `messaging.unrouted.manage` | session | none |  | never | mutation |  | Transformar a mensagem em chamado de suporte da plataforma |
 | `patients.media.send` | `POST /v1/patients/{patientId}/media/send` | `messaging.media.send` | session | organization |  | propose | mutation |  | Enviar foto, vídeo ou documento ao paciente |
 
 ## notifications

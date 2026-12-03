@@ -19,6 +19,7 @@ import type { Services } from '../actions/types';
 import { AppError } from '../errors';
 import { aadFor } from '../crypto/fields';
 import { L, type LocalizedText } from '../i18n/index';
+import { orgUsersWith } from '../network/recipients';
 import { notifyNetwork } from '../network/notify';
 import { DEFAULT_SLA, addSlaMinutes, type Priority } from './sla';
 
@@ -294,20 +295,23 @@ export async function createTicketFromChannel(
   services: Services,
   input: NewTicketInput & { readonly threadRef?: string | null },
 ): Promise<{ ticketId: string; number: number; created: boolean }> {
-  return withContext(services.db, { scope: 'system' }, async (tx) => {
-    if (input.threadRef) {
-      const [open] = await tx
-        .select()
-        .from(supportTickets)
-        .where(and(eq(supportTickets.channel, input.channel), eq(supportTickets.externalRef, input.threadRef), inArray(supportTickets.status, ['open', 'pending_customer', 'pending_internal', 'resolved'])));
-      if (open) {
-        await customerReply(tx, services, open, { body: input.body, authorUserId: input.requesterUserId ?? null, attachments: input.attachments });
-        return { ticketId: open.id, number: open.number, created: false };
-      }
+  return withContext(services.db, { scope: 'system' }, (tx) => ticketFromChannel(tx, services, input));
+}
+
+/** The same, inside the caller's transaction. */
+export async function ticketFromChannel(tx: Tx, services: Services, input: NewTicketInput & { readonly threadRef?: string | null }): Promise<{ ticketId: string; number: number; created: boolean }> {
+  if (input.threadRef) {
+    const [open] = await tx
+      .select()
+      .from(supportTickets)
+      .where(and(eq(supportTickets.channel, input.channel), eq(supportTickets.externalRef, input.threadRef), inArray(supportTickets.status, ['open', 'pending_customer', 'pending_internal', 'resolved'])));
+    if (open) {
+      await customerReply(tx, services, open, { body: input.body, authorUserId: input.requesterUserId ?? null, attachments: input.attachments });
+      return { ticketId: open.id, number: open.number, created: false };
     }
-    const t = await createTicket(tx, services, { ...input, externalRef: input.threadRef ?? input.externalRef ?? null });
-    return { ticketId: t.id, number: t.number, created: true };
-  });
+  }
+  const t = await createTicket(tx, services, { ...input, externalRef: input.threadRef ?? input.externalRef ?? null });
+  return { ticketId: t.id, number: t.number, created: true };
 }
 
 export async function addMessage(
@@ -419,10 +423,13 @@ export async function teamReply(
     ? await tx.update(supportTickets).set(patch).where(eq(supportTickets.id, ticket.id)).returning()
     : await tx.select().from(supportTickets).where(eq(supportTickets.id, ticket.id));
   const answered = m.body && m.visibility === 'public';
-  if ((answered || m.status === 'resolved') && ticket.requesterUserId) {
+  // The requester hears the answer; a ticket that came from a channel without a signed-in requester
+  // (WhatsApp, e-mail) reaches the organization's people who follow its support tickets (law 10).
+  const recipients = ticket.requesterUserId ? [ticket.requesterUserId] : ticket.organizationId ? await orgUsersWith(tx, ticket.organizationId, 'support.ticket.read') : [];
+  if ((answered || m.status === 'resolved') && recipients.length) {
     const label = m.status === 'resolved' ? STATUS_LABEL.resolved! : STATUS_LABEL.answered!;
     await notifyNetwork(tx, services, {
-      userIds: [ticket.requesterUserId],
+      userIds: recipients,
       category: 'support',
       kind: m.status === 'resolved' ? 'ticket.resolved' : 'ticket.answered',
       title: label,

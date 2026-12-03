@@ -2,7 +2,7 @@
 
 import { ApiError } from '@af/sdk';
 import { Button, EmptyState, Field, Pill, SearchField, Select, Skeleton, TopBar, useToast } from '@af/ui';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
@@ -58,9 +58,11 @@ export function UnroutedView() {
 
 /** Pick the organization (search) and its unit, then route. */
 function RouteTo({ id, onDone }: { id: string; onDone: () => void }) {
-  const { t } = useApp();
+  const { t, can } = useApp();
   const { call } = useApi();
   const toast = useToast();
+  const router = useRouter();
+  const [ticketBusy, setTicketBusy] = useState(false);
   const [q, setQ] = useState('');
   const [orgs, setOrgs] = useState<{ id: string; name: string }[]>([]);
   const [orgId, setOrgId] = useState('');
@@ -137,6 +139,34 @@ function RouteTo({ id, onDone }: { id: string; onDone: () => void }) {
         }}
       >
         {t('messaging.unrouted.route')}
+      </Button>
+      <Button
+        size="sm"
+        variant="ghost"
+        loading={ticketBusy}
+        title={t('messaging.unrouted.toTicketHint')}
+        onClick={() => {
+          setTicketBusy(true);
+          call((api) =>
+            api.POST('/messaging/unrouted/{unroutedId}/support-ticket', {
+              params: { path: { unroutedId: id } },
+              body: { organizationId: orgId || null },
+            }),
+          ).then(
+            (r) => {
+              toast.success(t('messaging.unrouted.ticketOpened', { number: r.number }));
+              // Straight to the ticket when this person works the support queue (law 13).
+              if (can('platform.ticket.read')) router.push(`/founder/suporte?chamado=${r.ticketId}`);
+              else onDone();
+            },
+            (e: unknown) => {
+              toast.error(e instanceof ApiError ? e.message : undefined);
+              setTicketBusy(false);
+            },
+          );
+        }}
+      >
+        {t('messaging.unrouted.toTicket')}
       </Button>
     </div>
   );

@@ -1,10 +1,12 @@
 import { createHash } from 'node:crypto';
 import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import {
+  clinics,
   conversations,
   messages,
   messagingContacts,
   newId,
+  organizations,
   whatsappAccounts,
   whatsappTemplates,
   whatsappUnroutedMessages,
@@ -16,6 +18,7 @@ import { auditDetached } from '../../actions/executor';
 import { AppError } from '../../errors';
 import { L } from '../../i18n/index';
 import { notify } from '../../platform/notifications';
+import { createTicketFromChannel, ticketFromChannel } from '../../support/service';
 import { hintOf } from '../clinical/crypto';
 import { verifyWebhookSignature, whatsAppConfig } from './graph';
 import { afterInbound, MEDIA_FETCH_JOB } from './inbound';
@@ -364,6 +367,8 @@ async function handleInbound(
   let account: AccountRow | null = route.kind === 'own' ? route.account : null;
   if (route.kind === 'platform') account = await platformClinic(services, e164, content.text);
   if (!account) {
+    // A clinic writing to the platform from its registered phone is asking the platform for help.
+    if (route.kind === 'platform' && (await supportTicketFromClinicPhone(services, e164, content, msg.id))) return;
     await storeUnrouted(services, e164, profileName, msg, at);
     return;
   }
@@ -409,6 +414,51 @@ async function handleInbound(
     }
     await afterInbound(c, conversation, row, contact, content.text);
   });
+}
+
+/** The subject and body of a support ticket made from a WhatsApp message. */
+export function supportTicketText(content: { kind: string; text: string | null }): { subject: string; body: string } {
+  const text = content.text?.trim() || `[${content.kind}]`;
+  const firstLine = text.split('\n')[0]!.trim();
+  return { subject: firstLine.length > 120 ? `${firstLine.slice(0, 117)}…` : firstLine, body: text.slice(0, 20_000) };
+}
+
+/** The open support thread of one phone on the platform number (a blind index: no phone in clear). */
+const supportThreadRef = (services: Services, e164: string) => `wa:${phoneBidx(services, e164).toString('hex')}`;
+
+async function supportTicketFromClinicPhone(services: Services, e164: string, content: { kind: string; text: string | null }, providerMessageId: string): Promise<boolean> {
+  const clinic = await withContext(services.db, { scope: 'system' }, async (tx) => {
+    const rows = await tx
+      .select({ id: clinics.id, organizationId: clinics.organizationId })
+      .from(clinics)
+      .where(and(eq(clinics.phoneBidx, phoneBidx(services, e164)), isNull(clinics.deletedAt)))
+      .limit(2);
+    return rows.length === 1 ? rows[0]! : null;
+  });
+  if (!clinic) return false;
+  const { subject, body } = supportTicketText(content);
+  await createTicketFromChannel(services, { organizationId: clinic.organizationId, clinicId: clinic.id, channel: 'whatsapp', subject, body, externalRef: providerMessageId, threadRef: supportThreadRef(services, e164) });
+  return true;
+}
+
+/** A platform person decided an unrouted message is a clinic asking for help: it becomes a support ticket. */
+export async function unroutedToSupportTicket(c: DbCtx, unroutedId: string, organizationId: string | null, userId: string): Promise<{ ticketId: string; number: number }> {
+  const [u] = await c.tx.select().from(whatsappUnroutedMessages).where(eq(whatsappUnroutedMessages.id, unroutedId)).for('update');
+  if (!u || u.deletedAt) throw new AppError('not_found', { details: { resource: 'unrouted_message' } });
+  if (u.routedAt) throw new AppError('invalid_state', { details: { reason: 'already_routed' } });
+  if (organizationId) {
+    const [org] = await c.tx.select({ id: organizations.id }).from(organizations).where(and(eq(organizations.id, organizationId), isNull(organizations.deletedAt)));
+    if (!org) throw new AppError('not_found', { details: { resource: 'organization' } });
+  }
+  const msg = JSON.parse((await open(c.services, 'whatsapp_unrouted_messages', 'payload', u.id, u.payloadCiphertext))!) as WaInbound;
+  const e164 = (await open(c.services, 'whatsapp_unrouted_messages', 'phone', u.id, u.phoneCiphertext))!;
+  const { subject, body } = supportTicketText(inboundContent(msg));
+  const t = await ticketFromChannel(c.tx, c.services, { organizationId, channel: 'whatsapp', subject, body, externalRef: msg.id, threadRef: supportThreadRef(c.services, e164) });
+  await c.tx
+    .update(whatsappUnroutedMessages)
+    .set({ organizationId, routedBy: userId, routedAt: c.services.now(), supportTicketId: t.ticketId })
+    .where(eq(whatsappUnroutedMessages.id, u.id));
+  return { ticketId: t.ticketId, number: t.number };
 }
 
 async function storeUnrouted(

@@ -668,6 +668,74 @@ describe('Secretary AI inbox (screen 10)', () => {
       (await conversationsOf(rec, 'new')).items.some((x) => x.preview?.text === `${ch.routingCode} Olá!`),
     ).toBe(true);
   });
+
+  it('a clinic asking the platform for help on WhatsApp becomes a support ticket, answered back to the clinic', async () => {
+    const helpClinic = await clinicFixture(h, { founder: c.founder });
+    const clinicPhone = '+5511900007777';
+    await db((tx) =>
+      tx.execute(
+        sql`update clinics set phone_bidx = ${h.services.crypto.blindIndex('phone', clinicPhone)} where id = ${helpClinic.clinicId}`,
+      ),
+    );
+    const tickets = () =>
+      db((tx) =>
+        tx.execute<{ id: string; organization_id: string; clinic_id: string; channel: string; subject: string; status: string }>(
+          sql`select id, organization_id, clinic_id, channel, subject, status from support_tickets where organization_id = ${helpClinic.orgId} order by created_at`,
+        ),
+      ).then((r) => r.rows);
+    await webhook(inboundWebhook({ from: '5511900007777', text: 'A agenda não abre desde hoje cedo\nJá reiniciei o celular' }));
+    await webhook(inboundWebhook({ from: '5511900007777', text: 'Alguma novidade?' }));
+    const [ticket, ...more] = await tickets();
+    expect(more).toHaveLength(0);
+    expect(ticket).toMatchObject({ clinic_id: helpClinic.clinicId, channel: 'whatsapp', subject: 'A agenda não abre desde hoje cedo' });
+    const msgs = await db((tx) => tx.execute(sql`select 1 from support_messages where ticket_id = ${ticket!.id}`));
+    expect(msgs.rows).toHaveLength(2);
+    const unrouted = await call<{ items: { text: string }[] }>(h, 'messaging.unrouted.list', {}, { session: c.founder });
+    expect(unrouted.items.some((x) => x.text === 'Alguma novidade?')).toBe(false);
+
+    // The platform answers; with no signed-in requester, the clinic's people who follow support hear it.
+    await call(h, 'platform.ticket.reply', { ticketId: ticket!.id, body: 'Corrigimos: pode abrir a agenda de novo.', visibility: 'public' }, { session: c.founder });
+    const told = await notificationsFor(helpClinic.owner.userId, 'network.support');
+    expect(told.at(-1)?.link).toBe(`/ajuda/chamados/${ticket!.id}`);
+  });
+
+  it('a platform person turns an unrouted message into a support ticket', async () => {
+    const owner = await clinicFixture(h, { founder: c.founder });
+    await webhook(inboundWebhook({ from: '5511900006666', text: 'Sou da clínica, o sistema caiu' }));
+    const item = (
+      await call<{ items: { id: string; text: string }[] }>(h, 'messaging.unrouted.list', {}, { session: c.founder })
+    ).items.find((x) => x.text === 'Sou da clínica, o sistema caiu')!;
+    await expectCode(
+      call(h, 'messaging.unrouted.to_support_ticket', { unroutedId: item.id, organizationId: owner.orgId }, { session: rec }),
+      'permission_denied',
+    );
+    await expectCode(
+      call(h, 'messaging.unrouted.to_support_ticket', { unroutedId: item.id, organizationId: '00000000-0000-4000-8000-000000000000' }, { session: c.founder }),
+      'not_found',
+    );
+    const t = await call<{ ticketId: string; number: number }>(
+      h,
+      'messaging.unrouted.to_support_ticket',
+      { unroutedId: item.id, organizationId: owner.orgId },
+      { session: c.founder },
+    );
+    expect(t.number).toBeGreaterThan(0);
+    const [row] = (
+      await db((tx) => tx.execute<{ organization_id: string; subject: string }>(sql`select organization_id, subject from support_tickets where id = ${t.ticketId}`))
+    ).rows;
+    expect(row).toEqual({ organization_id: owner.orgId, subject: 'Sou da clínica, o sistema caiu' });
+    const left = await call<{ items: { id: string }[] }>(h, 'messaging.unrouted.list', {}, { session: c.founder });
+    expect(left.items.map((x) => x.id)).not.toContain(item.id);
+    await expectCode(
+      call(h, 'messaging.unrouted.to_support_ticket', { unroutedId: item.id, organizationId: null }, { session: c.founder }),
+      'invalid_state',
+    );
+    expect(await auditCount(h, { action: 'messaging.unrouted.to_support_ticket', outcome: 'success' })).toBe(1);
+    await expectCode(
+      call(h, 'messaging.unrouted.to_support_ticket', { unroutedId: '00000000-0000-4000-8000-000000000000', organizationId: null }, { session: c.founder }),
+      'not_found',
+    );
+  });
 });
 
 describe('the clinic’s own number (Embedded Signup) and its templates', () => {

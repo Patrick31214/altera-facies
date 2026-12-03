@@ -282,6 +282,9 @@ export const ptBR = {
   'messaging.unrouted.clinic': 'Unidade',
   'messaging.unrouted.route': 'Encaminhar',
   'messaging.unrouted.routed': 'Mensagem encaminhada à clínica',
+  'messaging.unrouted.toTicket': 'Abrir chamado de suporte',
+  'messaging.unrouted.toTicketHint': 'Use quando quem escreveu é uma clínica pedindo ajuda à plataforma.',
+  'messaging.unrouted.ticketOpened': 'Chamado #{number} aberto',
 } as const;
 export const en: Translations<typeof ptBR> = {
   'messaging.title': 'Messages',
@@ -561,6 +564,9 @@ export const en: Translations<typeof ptBR> = {
   'messaging.unrouted.clinic': 'Unit',
   'messaging.unrouted.route': 'Route',
   'messaging.unrouted.routed': 'Message routed to the clinic',
+  'messaging.unrouted.toTicket': 'Open a support ticket',
+  'messaging.unrouted.toTicketHint': 'Use it when the sender is a clinic asking the platform for help.',
+  'messaging.unrouted.ticketOpened': 'Ticket #{number} opened',
 };
 export const es: Translations<typeof ptBR> = {
   'messaging.title': 'Mensajes',
@@ -844,4 +850,7 @@ export const es: Translations<typeof ptBR> = {
   'messaging.unrouted.clinic': 'Unidad',
   'messaging.unrouted.route': 'Encaminar',
   'messaging.unrouted.routed': 'Mensaje encaminado a la clínica',
+  'messaging.unrouted.toTicket': 'Abrir solicitud de soporte',
+  'messaging.unrouted.toTicketHint': 'Úselo cuando quien escribió es una clínica pidiendo ayuda a la plataforma.',
+  'messaging.unrouted.ticketOpened': 'Solicitud #{number} abierta',
 };
