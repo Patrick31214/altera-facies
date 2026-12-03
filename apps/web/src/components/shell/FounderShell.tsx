@@ -1,6 +1,6 @@
 'use client';
 
-import { AppShell, ComingSoon, Eyebrow, Logo, SideNav, SideNavItem, SideNavSection, Theme, Wordmark } from '@af/ui';
+import { AppShell, Eyebrow, Logo, SideNav, SideNavItem, SideNavSection, Theme, Wordmark } from '@af/ui';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -13,7 +13,6 @@ export function FounderShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { t, can } = useApp();
   const active = (href: string, exact = false) => (exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
-  const soon = <ComingSoon />;
   const p = (key: string) => can(key, { kind: 'platform' });
   return (
     <AppShell
@@ -44,17 +43,19 @@ export function FounderShell({ children }: { children: ReactNode }) {
               {p('platform.promo.read') && <SideNavItem icon={<NamedIcon name="Ticket" />} label={t('shell.founder.promotions')} href="/founder/promocoes" active={active('/founder/promocoes')} />}
             </SideNavSection>
             <SideNavSection title={t('shell.founder.growth')}>
-              <SideNavItem icon={<NamedIcon name="Handshake" />} label={t('shell.founder.partners')} href="/founder/parceiros" active={active('/founder/parceiros')} aside={soon} />
-              <SideNavItem icon={<NamedIcon name="Users" />} label={t('shell.founder.affiliates')} href="/founder/afiliados" active={active('/founder/afiliados')} aside={soon} />
-              <SideNavItem icon={<NamedIcon name="UserCircle" />} label={t('shell.founder.agents')} href="/founder/agentes" active={active('/founder/agentes')} aside={soon} />
-              <SideNavItem icon={<NamedIcon name="RocketLaunch" />} label={t('shell.founder.prelaunch')} href="/founder/pre-lancamento" active={active('/founder/pre-lancamento')} aside={soon} />
+              {p('platform.partner.read') && <SideNavItem icon={<NamedIcon name="Handshake" />} label={t('shell.founder.partners')} href="/founder/parceiros" active={active('/founder/parceiros')} />}
+              {p('platform.partner.read') && <SideNavItem icon={<NamedIcon name="Users" />} label={t('shell.founder.affiliates')} href="/founder/afiliados" active={active('/founder/afiliados')} />}
+              {(p('platform.agent.read') || p('sales.lead.work')) && <SideNavItem icon={<NamedIcon name="UserCircle" />} label={t('shell.founder.agents')} href="/founder/agentes" active={active('/founder/agentes')} />}
+              {p('platform.site.read') && <SideNavItem icon={<NamedIcon name="RocketLaunch" />} label={t('shell.founder.prelaunch')} href="/founder/pre-lancamento" active={active('/founder/pre-lancamento')} />}
             </SideNavSection>
             <SideNavSection title={t('shell.founder.operation')}>
               {p('team.member.read') && <SideNavItem icon={<NamedIcon name="UsersThree" />} label={t('shell.founder.team')} href="/founder/equipe" active={active('/founder/equipe')} />}
-              <SideNavItem icon={<NamedIcon name="Lifebuoy" />} label={t('shell.founder.support')} href="/founder/suporte" active={active('/founder/suporte')} aside={soon} />
+              {p('platform.ticket.read') && <SideNavItem icon={<NamedIcon name="Lifebuoy" />} label={t('shell.founder.support')} href="/founder/suporte" active={active('/founder/suporte')} />}
+              {/* Build 4: invoices, dunning and payments */}
+              {p('platform.invoice.read') && <SideNavItem icon={<NamedIcon name="Receipt" />} label={t('fbilling.nav')} href="/founder/cobranca" active={active('/founder/cobranca')} />}
               {p('platform.spend.read') && <SideNavItem icon={<NamedIcon name="Coins" />} label={t('shell.founder.spend')} href="/founder/gastos" active={active('/founder/gastos')} />}
               {p('platform.audit.read') && <SideNavItem icon={<NamedIcon name="ClipboardText" />} label={t('shell.founder.audit')} href="/founder/auditoria" active={active('/founder/auditoria')} />}
-              <SideNavItem icon={<NamedIcon name="Globe" />} label={t('shell.founder.countries')} href="/founder/paises" active={active('/founder/paises')} aside={soon} />
+              {p('platform.country.read') && <SideNavItem icon={<NamedIcon name="Globe" />} label={t('shell.founder.countries')} href="/founder/paises" active={active('/founder/paises')} />}
             </SideNavSection>
           </SideNav>
         </Theme>

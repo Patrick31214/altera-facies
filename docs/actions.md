@@ -69,8 +69,41 @@ Every capability is one action, defined once in packages/core with Zod input/out
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
 |---|---|---|---|---|---|---|---|---|---|
+| `billing.checkout.create` | `POST /v1/org/billing/checkout` | `billing.checkout.create` | session | organization | yes | never | mutation |  | Assinar um plano e pagar pelo provedor do país |
+| `billing.checkout.preview` | `POST /v1/org/billing/checkout/preview` | `billing.subscription.read` | session | organization |  | never | read |  | Simular a assinatura: preço, desconto, teste grátis e primeira cobrança |
 | `billing.entitlement.get` | `GET /v1/org/entitlements` | `billing.entitlement.read` | session | organization |  | read | none |  | Recursos do plano da organização |
+| `billing.invoice.get` | `GET /v1/org/billing/invoices/{invoiceId}` | `billing.invoice.read` | session | organization |  | read | read |  | Uma fatura com o recibo |
+| `billing.invoice.list` | `GET /v1/org/billing/invoices` | `billing.invoice.read` | session | organization |  | read | none |  | Faturas e recibos da assinatura |
+| `billing.invoice.pay` | `POST /v1/org/billing/invoices/{invoiceId}/pay` | `billing.checkout.create` | session | organization | yes | never | mutation |  | Pagar agora uma fatura em aberto |
+| `billing.plan.catalog` | `GET /v1/org/billing/plans` | `billing.subscription.read` | session | organization |  | read | none |  | Planos disponíveis no país da clínica, com preços na moeda do país |
+| `billing.subscription.cancel` | `POST /v1/org/billing/subscription/cancel` | `billing.subscription.manage` | session | organization | yes | never | mutation |  | Cancelar a assinatura no fim do período pago |
+| `billing.subscription.change_plan` | `POST /v1/org/billing/subscription/change-plan` | `billing.subscription.manage` | session | organization | yes | propose | mutation |  | Trocar de plano (vale a partir do próximo ciclo) |
 | `billing.subscription.get` | `GET /v1/org/subscription` | `billing.subscription.read` | session | organization |  | read | none |  | Assinatura da organização |
+| `billing.subscription.payment_method` | `POST /v1/org/billing/subscription/payment-method` | `billing.subscription.manage` | session | organization | yes | never | mutation |  | Abrir a página segura do provedor para trocar o cartão |
+| `billing.subscription.resume` | `POST /v1/org/billing/subscription/resume` | `billing.subscription.manage` | session | organization | yes | propose | mutation |  | Desfazer o cancelamento agendado |
+| `billing.subscription.status` | `GET /v1/org/billing/subscription` | `billing.subscription.read` | session | organization |  | read | none |  | Assinatura, próxima cobrança e faturas em aberto |
+
+## copilot
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `copilot.conversations.get` | `GET /v1/copilot/conversations/{conversationId}` | `copilot.conversation.use` | session | optional |  | never | none |  | Uma conversa com o Copilot |
+| `copilot.conversations.list` | `GET /v1/copilot/conversations` | `copilot.conversation.use` | session | optional |  | never | none |  | Minhas conversas com o Copilot |
+| `copilot.messages.create` | `POST /v1/copilot/messages` | `copilot.conversation.use` | session | optional |  | never | mutation | ai.tokens.output | Perguntar ao Copilot |
+
+## countries
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `reference.country.get` | `GET /v1/countries/{countryCode}` | `reference.country.read` | session | none |  | read | none |  | Formatos de um país (endereço, telefone, documento fiscal, moeda) |
+| `reference.country.list` | `GET /v1/countries` | `reference.country.read` | session | none |  | read | none |  | Países (ISO 3166-1) com moeda e códigos de telefone |
+| `reference.country.validate` | `POST /v1/countries/{countryCode}/validate` | `reference.country.read` | session | none |  | never | read |  | Validar e formatar documento fiscal, telefone e endereço de um país |
+
+## files
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `files.link.create` | `POST /v1/files/{objectId}/link` | `files.link.create` | session | organization |  | never | read |  | Gerar um link temporário para um arquivo |
 
 ## founder
 
@@ -78,16 +111,72 @@ Every capability is one action, defined once in packages/core with Zod input/out
 |---|---|---|---|---|---|---|---|---|---|
 | `platform.audit.list` | `GET /v1/founder/audit` | `platform.audit.read` | session | none |  | read | read |  | Auditoria da plataforma |
 | `platform.billing.provider_status` | `GET /v1/founder/billing/provider` | `platform.subscription.read` | session | none |  | read | none |  | Estado do provedor de pagamentos |
+| `platform.commission.adjust` | `POST /v1/founder/partners/{partnerId}/adjustments` | `platform.commission.manage` | session | none | yes | propose | mutation |  | Lançar um ajuste de comissão (crédito ou débito, com motivo) |
+| `platform.commission.ledger` | `GET /v1/founder/partners/{partnerId}/ledger` | `platform.commission.read` | session | none |  | read | none |  | Livro de comissões de um afiliado ou parceiro |
+| `platform.commission.program_get` | `GET /v1/founder/partners/program` | `platform.commission.read` | session | none |  | read | none |  | Regras do programa (atribuição, carência, repasse mínimo) |
+| `platform.commission.program_update` | `PUT /v1/founder/partners/program` | `platform.commission.manage` | session | none | yes | propose | mutation |  | Definir as regras do programa de parceiros |
+| `platform.commission.rule_archive` | `POST /v1/founder/commission-rules/{ruleId}/archive` | `platform.commission.manage` | session | none | yes | propose | mutation |  | Arquivar ou reativar uma regra de comissão |
+| `platform.commission.rule_create` | `POST /v1/founder/commission-rules` | `platform.commission.manage` | session | none | yes | propose | mutation |  | Criar uma regra de comissão |
+| `platform.commission.rule_list` | `GET /v1/founder/commission-rules` | `platform.commission.read` | session | none |  | read | none |  | Regras de comissão |
+| `platform.commission.rule_update` | `PATCH /v1/founder/commission-rules/{ruleId}` | `platform.commission.manage` | session | none | yes | propose | mutation |  | Editar uma regra de comissão (vale para comissões futuras) |
+| `platform.country.get` | `GET /v1/founder/countries/{countryCode}` | `platform.country.read` | session | none |  | read | none |  | Configuração de venda de um país |
+| `platform.country.list` | `GET /v1/founder/countries` | `platform.country.read` | session | none |  | read | none |  | Países: vendas ligadas, moedas, provedores e clínicas |
+| `platform.country.price_history` | `GET /v1/founder/countries/{countryCode}/price-history` | `platform.country.read` | session | none |  | read | none |  | Histórico de preços de um país |
+| `platform.country.set_plan_prices` | `PUT /v1/founder/countries/{countryCode}/plan-prices` | `platform.country.manage` | session | none | yes | propose | mutation |  | Definir os preços dos planos em um país |
+| `platform.country.set_sale` | `POST /v1/founder/countries/{countryCode}/sale` | `platform.country.manage` | session | none | yes | propose | mutation |  | Ligar ou desligar as vendas em um país |
+| `platform.country.set_usage_price` | `POST /v1/founder/countries/{countryCode}/usage-prices` | `platform.country.manage` | session | none | yes | propose | mutation |  | Definir o preço de WhatsApp, IA ou 3D em um país |
+| `platform.country.update` | `PATCH /v1/founder/countries/{countryCode}` | `platform.country.manage` | session | none | yes | propose | mutation |  | Configurar um país (idiomas, moeda, fuso, provedores, meios de pagamento) |
+| `platform.dunning.list` | `GET /v1/founder/billing/dunning` | `platform.invoice.read` | session | none |  | read | none |  | Regras de cobrança, carência, suspensão e reativação |
+| `platform.dunning.remove` | `POST /v1/founder/billing/dunning/{countryCode}/remove` | `platform.dunning.manage` | session | none | yes | propose | mutation |  | Voltar um país às regras padrão de cobrança |
+| `platform.dunning.set` | `PUT /v1/founder/billing/dunning` | `platform.dunning.manage` | session | none | yes | propose | mutation |  | Definir as regras de cobrança (padrão ou de um país) |
 | `platform.flag.list` | `GET /v1/founder/flags` | `platform.flag.manage` | session | none |  | read | none |  | Feature flags |
 | `platform.flag.override` | `PUT /v1/founder/flags/{key}/overrides` | `platform.flag.manage` | session | none |  | propose | mutation |  | Ativar ou desativar uma flag para uma organização ou pessoa |
 | `platform.flag.upsert` | `PUT /v1/founder/flags/{key}` | `platform.flag.manage` | session | none |  | propose | mutation |  | Criar ou editar uma feature flag |
+| `platform.invoice.get` | `GET /v1/founder/invoices/{invoiceId}` | `platform.invoice.read` | session | none |  | read | read |  | Uma fatura de uma clínica |
+| `platform.invoice.list` | `GET /v1/founder/invoices` | `platform.invoice.read` | session | none |  | read | none |  | Faturas de todas as clínicas |
+| `platform.invoice.mark_paid` | `POST /v1/founder/invoices/{invoiceId}/mark-paid` | `platform.invoice.manage` | session | none | yes | never | mutation |  | Dar baixa manual em uma fatura paga fora do provedor |
+| `platform.invoice.void` | `POST /v1/founder/invoices/{invoiceId}/void` | `platform.invoice.manage` | session | none | yes | never | mutation |  | Anular uma fatura em aberto |
+| `platform.kb.create` | `POST /v1/founder/help/articles` | `platform.kb.manage` | session | none |  | propose | mutation |  | Escrever um artigo (rascunho) |
+| `platform.kb.delete` | `POST /v1/founder/help/articles/{articleId}/delete` | `platform.kb.manage` | session | none |  | propose | mutation |  | Mover um artigo para a lixeira (recuperável) |
+| `platform.kb.get` | `GET /v1/founder/help/articles/{articleId}` | `platform.ticket.read` | session | none |  | read | none |  | Um artigo da central de ajuda, por idioma |
+| `platform.kb.list` | `GET /v1/founder/help/articles` | `platform.ticket.read` | session | none |  | read | none |  | Artigos da central de ajuda (rascunhos e publicados) |
+| `platform.kb.publish` | `POST /v1/founder/help/articles/{articleId}/locales/{locale}/publish` | `platform.kb.manage` | session | none |  | propose | mutation |  | Publicar o rascunho de um idioma (a versão anterior fica no histórico) |
+| `platform.kb.restore` | `POST /v1/founder/help/articles/{articleId}/restore` | `platform.kb.manage` | session | none |  | propose | mutation |  | Restaurar um artigo da lixeira |
+| `platform.kb.save_draft` | `PUT /v1/founder/help/articles/{articleId}/locales/{locale}` | `platform.kb.manage` | session | none |  | propose | mutation |  | Salvar o rascunho de um idioma |
+| `platform.kb.unpublish` | `POST /v1/founder/help/articles/{articleId}/locales/{locale}/unpublish` | `platform.kb.manage` | session | none |  | propose | mutation |  | Despublicar um idioma (volta a rascunho se não houver outro) |
+| `platform.kb.update` | `PATCH /v1/founder/help/articles/{articleId}` | `platform.kb.manage` | session | none |  | propose | mutation |  | Mudar categoria, público ou ordem de um artigo |
 | `platform.kill_switch.activate` | `POST /v1/founder/spend/kill-switch/activate` | `platform.kill_switch.manage` | session | none | yes | never | mutation |  | Pausar todos os gastos (kill switch) |
 | `platform.kill_switch.release` | `POST /v1/founder/spend/kill-switch/release` | `platform.kill_switch.manage` | session | none | yes | never | mutation |  | Retomar os gastos |
+| `platform.macro.delete` | `POST /v1/founder/support/macros/{macroId}/delete` | `platform.macro.manage` | session | none |  | propose | mutation |  | Mover uma macro para a lixeira (recuperável) |
+| `platform.macro.list` | `GET /v1/founder/support/macros` | `platform.ticket.read` | session | none |  | read | none |  | Macros de atendimento |
+| `platform.macro.save` | `POST /v1/founder/support/macros` | `platform.macro.manage` | session | none |  | propose | mutation |  | Criar ou editar uma macro |
 | `platform.organization.create` | `POST /v1/founder/organizations` | `platform.organization.manage` | session | none |  | propose | mutation |  | Cadastrar uma organização com suas unidades e convidar o proprietário |
 | `platform.organization.get` | `GET /v1/founder/organizations/{organizationId}` | `platform.organization.read` | session | none |  | read | none |  | Ver uma clínica assinante |
 | `platform.organization.list` | `GET /v1/founder/organizations` | `platform.organization.read` | session | none |  | read | none |  | Listar clínicas assinantes |
 | `platform.organization.set_status` | `POST /v1/founder/organizations/{organizationId}/status` | `platform.organization.manage` | session | none |  | propose | mutation |  | Suspender ou reativar uma organização |
 | `platform.overview.get` | `GET /v1/founder/overview` | `platform.overview.read` | session | none |  | read | none |  | Visão geral da plataforma |
+| `platform.overview.network` | `GET /v1/founder/overview/network` | `platform.overview.read` | session | none |  | read | none |  | Visão geral: receita por país e moeda, testes, conversão, cancelamento, parceiros, repasses, suporte e lista de espera |
+| `platform.partner.create` | `POST /v1/founder/partners` | `platform.partner.manage` | session | none |  | propose | mutation |  | Cadastrar um afiliado ou parceiro, com link e convite |
+| `platform.partner.delete` | `POST /v1/founder/partners/{partnerId}/delete` | `platform.partner.manage` | session | none |  | propose | mutation |  | Excluir um afiliado ou parceiro (recuperável) |
+| `platform.partner.get` | `GET /v1/founder/partners/{partnerId}` | `platform.partner.read` | session | none |  | read | read |  | Um afiliado ou parceiro: links, indicações, comissões e repasses |
+| `platform.partner.invite` | `POST /v1/founder/partners/{partnerId}/invite` | `platform.partner.manage` | session | none |  | propose | mutation |  | Enviar de novo o convite do portal do parceiro |
+| `platform.partner.link_create` | `POST /v1/founder/partners/{partnerId}/links` | `platform.partner.manage` | session | none |  | propose | mutation |  | Criar um link ou código de indicação |
+| `platform.partner.link_update` | `PATCH /v1/founder/partner-links/{linkId}` | `platform.partner.manage` | session | none |  | propose | mutation |  | Pausar, reativar ou renomear um link de indicação |
+| `platform.partner.list` | `GET /v1/founder/partners` | `platform.partner.read` | session | none |  | read | none |  | Listar afiliados e parceiros |
+| `platform.partner.overview` | `GET /v1/founder/partners/overview` | `platform.partner.read` | session | none |  | read | none |  | Afiliados e parceiros: números, regra de comissão e repasses |
+| `platform.partner.restore` | `POST /v1/founder/partners/{partnerId}/restore` | `platform.partner.manage` | session | none |  | propose | mutation |  | Restaurar um afiliado ou parceiro |
+| `platform.partner.set_status` | `POST /v1/founder/partners/{partnerId}/status` | `platform.partner.manage` | session | none |  | propose | mutation |  | Ativar ou suspender um afiliado ou parceiro |
+| `platform.partner.update` | `PATCH /v1/founder/partners/{partnerId}` | `platform.partner.manage` | session | none |  | propose | mutation |  | Editar um afiliado ou parceiro |
+| `platform.payment.charges` | `GET /v1/founder/payments/charges` | `platform.payment.read` | session | none |  | read | none |  | Cobranças de todas as clínicas |
+| `platform.payment.event_replay` | `POST /v1/founder/payments/events/{eventId}/replay` | `platform.payment.manage` | session | none | yes | never | mutation |  | Reprocessar uma notificação de pagamento |
+| `platform.payment.events` | `GET /v1/founder/payments/events` | `platform.payment.read` | session | none |  | read | none |  | Notificações recebidas dos provedores de pagamento |
+| `platform.payment.overview` | `GET /v1/founder/payments` | `platform.payment.read` | session | none |  | read | none |  | Pagamentos da plataforma: provedores, volume, disputas e notificações |
+| `platform.payment.reconcile` | `POST /v1/founder/payments/reconcile` | `platform.payment.manage` | session | none | yes | never | mutation |  | Conciliar agora as cobranças abertas com os provedores |
+| `platform.payout.approve` | `POST /v1/founder/payouts/{payoutId}/approve` | `platform.payout.approve` | session | none | yes | never | mutation |  | Aprovar e enviar um repasse |
+| `platform.payout.create` | `POST /v1/founder/partners/{partnerId}/payouts` | `platform.payout.approve` | session | none | yes | propose | mutation |  | Preparar um repasse do saldo disponível |
+| `platform.payout.get` | `GET /v1/founder/payouts/{payoutId}` | `platform.payout.read` | session | none |  | read | none |  | Um repasse a afiliado ou parceiro |
+| `platform.payout.list` | `GET /v1/founder/payouts` | `platform.payout.read` | session | none |  | read | none |  | Repasses a afiliados e parceiros |
+| `platform.payout.reject` | `POST /v1/founder/payouts/{payoutId}/reject` | `platform.payout.approve` | session | none | yes | never | mutation |  | Recusar um repasse (o valor volta ao saldo) |
 | `platform.plan.archive` | `POST /v1/founder/plans/{planId}/archive` | `platform.plan.manage` | session | none |  | propose | mutation |  | Arquivar um plano |
 | `platform.plan.create` | `POST /v1/founder/plans` | `platform.plan.manage` | session | none |  | propose | mutation |  | Criar um plano |
 | `platform.plan.delete` | `POST /v1/founder/plans/{planId}/delete` | `platform.plan.manage` | session | none |  | propose | mutation |  | Excluir um plano (vai para a lixeira, sempre recuperável) |
@@ -107,6 +196,11 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `platform.promo_link.list` | `GET /v1/founder/promo-links` | `platform.promo.read` | session | none |  | read | none |  | Listar links promocionais |
 | `platform.promo_link.update` | `PATCH /v1/founder/promo-links/{promoLinkId}` | `platform.promo.manage` | session | none |  | propose | mutation |  | Editar um link promocional |
 | `platform.redemption.list` | `GET /v1/founder/redemptions` | `platform.promo.read` | session | none |  | read | none |  | Histórico de resgates |
+| `platform.site.analytics` | `GET /v1/founder/site/analytics` | `platform.site.read` | session | none |  | read | none |  | Métricas da página de pré-lançamento e da lista de espera |
+| `platform.site.content_get` | `GET /v1/founder/site/{countryCode}/{locale}` | `platform.site.read` | session | none |  | read | none |  | Conteúdo da página de pré-lançamento (rascunho, publicado e histórico) |
+| `platform.site.content_publish` | `POST /v1/founder/site/{countryCode}/{locale}/publish` | `platform.site.manage` | session | none |  | propose | mutation |  | Publicar o rascunho da página de pré-lançamento |
+| `platform.site.content_save` | `PUT /v1/founder/site/{countryCode}/{locale}/draft` | `platform.site.manage` | session | none |  | propose | mutation |  | Salvar o rascunho da página de pré-lançamento |
+| `platform.site.settings_update` | `PUT /v1/founder/site/settings` | `platform.site.manage` | session | none |  | propose | mutation |  | Regras da lista de espera (bônus por indicação, lembretes, limpeza, versão do consentimento) |
 | `platform.spend_limit.delete` | `POST /v1/founder/spend/limits/{limitId}/delete` | `platform.spend_limit.manage` | session | none | yes | propose | mutation |  | Remover um limite de gastos (recuperável) |
 | `platform.spend_limit.restore` | `POST /v1/founder/spend/limits/{limitId}/restore` | `platform.spend_limit.manage` | session | none | yes | propose | mutation |  | Restaurar um limite de gastos |
 | `platform.spend_limit.set` | `POST /v1/founder/spend/limits` | `platform.spend_limit.manage` | session | none | yes | propose | mutation |  | Definir um limite de gastos |
@@ -114,15 +208,87 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `platform.spend.summary` | `GET /v1/founder/spend/summary` | `platform.spend.read` | session | none |  | read | none |  | Resumo de gastos e limites |
 | `platform.subscription.change_plan` | `POST /v1/founder/subscriptions/{subscriptionId}/change-plan` | `platform.subscription.manage` | session | none | yes | propose | mutation |  | Trocar o plano de uma clínica |
 | `platform.subscription.create` | `POST /v1/founder/subscriptions` | `platform.subscription.manage` | session | none | yes | propose | mutation |  | Assinar um plano para uma clínica |
+| `platform.subscription.end_now` | `POST /v1/founder/subscriptions/{subscriptionId}/end-now` | `platform.subscription.manage` | session | none | yes | never | mutation |  | Encerrar agora uma assinatura (também no provedor) |
 | `platform.subscription.get_overrides` | `GET /v1/founder/subscriptions/{subscriptionId}/overrides` | `platform.subscription.read` | session | none |  | read | none |  | Ajustes de recursos de uma assinatura |
 | `platform.subscription.list` | `GET /v1/founder/subscriptions` | `platform.subscription.read` | session | none |  | read | none |  | Listar assinaturas das clínicas |
 | `platform.subscription.set_overrides` | `PUT /v1/founder/subscriptions/{subscriptionId}/overrides` | `platform.subscription.manage` | session | none | yes | propose | mutation |  | Ajustar recursos de uma assinatura |
 | `platform.subscription.set_status` | `POST /v1/founder/subscriptions/{subscriptionId}/status` | `platform.subscription.manage` | session | none | yes | propose | mutation |  | Pausar, retomar ou cancelar uma assinatura |
+| `platform.support_agent.remove` | `POST /v1/founder/support/team/{userId}/remove` | `platform.ticket.manage` | session | none |  | propose | mutation |  | Tirar uma pessoa da equipe de atendimento (os chamados dela são redistribuídos) |
+| `platform.support_agent.set` | `PUT /v1/founder/support/team/{userId}` | `platform.ticket.manage` | session | none |  | propose | mutation |  | Incluir ou ajustar uma pessoa na equipe de atendimento |
+| `platform.support_category.save` | `POST /v1/founder/support/categories` | `platform.macro.manage` | session | none |  | propose | mutation |  | Criar ou editar uma categoria de suporte |
+| `platform.support.overview` | `GET /v1/founder/support` | `platform.ticket.read` | session | none |  | read | none |  | Atendimento: métricas, equipe e central de ajuda |
+| `platform.support.settings` | `GET /v1/founder/support/settings` | `platform.ticket.read` | session | none |  | read | none |  | Configuração do atendimento: categorias, SLAs e regras |
+| `platform.support.settings_save` | `PUT /v1/founder/support/settings` | `platform.ticket.manage` | session | none |  | propose | mutation |  | Definir SLAs e regras do atendimento |
+| `platform.ticket.assign` | `POST /v1/founder/support/tickets/{ticketId}/assign` | `platform.ticket.manage` | session | none |  | propose | mutation |  | Atribuir um chamado (ou distribuir automaticamente) |
+| `platform.ticket.create` | `POST /v1/founder/support/tickets` | `platform.ticket.reply` | session | none |  | propose | mutation |  | Abrir um chamado em nome de uma clínica (telefone, WhatsApp, e-mail) |
+| `platform.ticket.escalate` | `POST /v1/founder/support/tickets/{ticketId}/escalate` | `platform.ticket.reply` | session | none |  | propose | mutation |  | Escalar para o líder |
+| `platform.ticket.get` | `GET /v1/founder/support/tickets/{ticketId}` | `platform.ticket.read` | session | none |  | read | read |  | Um chamado: conversa, notas internas, contexto e sugestões |
+| `platform.ticket.list` | `GET /v1/founder/support/tickets` | `platform.ticket.read` | session | none |  | read | none |  | Fila de atendimento |
+| `platform.ticket.reply` | `POST /v1/founder/support/tickets/{ticketId}/messages` | `platform.ticket.reply` | session | none |  | propose | mutation |  | Responder à clínica ou deixar uma nota interna |
+| `platform.ticket.suggest` | `POST /v1/founder/support/tickets/{ticketId}/suggestions` | `platform.ticket.reply` | session | none |  | never | mutation | ai.tokens.output | Pedir à IA uma sugestão de resposta (uma pessoa aprova) |
+| `platform.ticket.suggestion_decide` | `POST /v1/founder/support/tickets/{ticketId}/suggestions/{suggestionId}/decide` | `platform.ticket.reply` | session | none |  | never | mutation |  | Enviar, editar ou descartar a resposta sugerida |
+| `platform.ticket.update` | `PATCH /v1/founder/support/tickets/{ticketId}` | `platform.ticket.manage` | session | none |  | propose | mutation |  | Mudar prioridade, categoria ou estado de um chamado |
 | `platform.usage_price.list` | `GET /v1/founder/usage-prices` | `platform.usage_price.read` | session | none |  | read | none |  | Preços de uso (WhatsApp, IA, 3D) |
 | `platform.usage_price.set` | `POST /v1/founder/usage-prices` | `platform.usage_price.manage` | session | none | yes | propose | mutation |  | Definir o preço de um medidor de uso |
 | `platform.user.list` | `GET /v1/founder/users` | `platform.user.read` | session | none |  | read | read |  | Listar contas |
 | `platform.user.manage` | `POST /v1/founder/users/{userId}/manage` | `platform.user.manage` | session | none | yes | never | mutation |  | Bloquear, desbloquear, desativar ou reativar uma conta |
 | `platform.user.reset_mfa` | `POST /v1/founder/users/{userId}/reset-mfa` | `platform.user.manage` | session | none | yes | never | mutation |  | Redefinir o segundo fator de uma conta (nova configuração obrigatória) |
+| `platform.waitlist.erase` | `POST /v1/founder/waitlist/{entryId}/erase` | `platform.waitlist.manage` | session | none | yes | never | mutation |  | Apagar os dados pessoais de uma inscrição (pedido do titular) |
+| `platform.waitlist.export` | `POST /v1/founder/waitlist/export` | `platform.waitlist.manage` | session | none | yes | never | mutation |  | Exportar a lista de espera (CSV) |
+| `platform.waitlist.invite` | `POST /v1/founder/waitlist/{entryId}/invite` | `platform.waitlist.manage` | session | none | yes | propose | mutation |  | Convidar uma inscrição para assinar (cria ou atualiza o lead) |
+| `platform.waitlist.list` | `GET /v1/founder/waitlist` | `platform.site.read` | session | none |  | read | read |  | Lista de espera |
+| `sales.agent.create_demo` | `POST /v1/founder/agents/{agentId}/demo` | `platform.agent.manage` | session | none | yes | propose | mutation |  | Criar a conta demo do agente |
+| `sales.agent.hierarchy` | `GET /v1/founder/agents/hierarchy` | `platform.agent.read` | session | none |  | read | none |  | Equipe da plataforma: hierarquia, funções, permissões e 2FA |
+| `sales.agent.list` | `GET /v1/founder/agents` | `platform.agent.read` | session | none |  | read | none |  | Agentes de vendas e trabalhadores, com demo, MRR trazido e comissão |
+| `sales.agent.me` | `GET /v1/founder/agents/me` | `sales.lead.work` | session | none |  | read | none |  | Meu perfil de agente, metas e comissões |
+| `sales.agent.payout_create` | `POST /v1/founder/agents/{agentId}/payouts` | `platform.agent.manage` | session | none | yes | propose | mutation |  | Gerar o repasse das comissões disponíveis de um agente (para aprovação) |
+| `sales.agent.upsert` | `PUT /v1/founder/agents/{userId}` | `platform.agent.manage` | session | none | yes | propose | mutation |  | Cadastrar ou editar um agente (região, comissão, gestor) |
+| `sales.commission.adjust` | `POST /v1/founder/agents/{agentId}/commissions/adjust` | `platform.agent.manage` | session | none | yes | propose | mutation |  | Ajustar a comissão de um agente (crédito ou débito, com motivo) |
+| `sales.lead.add_activity` | `POST /v1/founder/leads/{leadId}/activities` | `sales.lead.work` | session | none |  | propose | mutation |  | Registrar uma atividade no lead (ligação, nota, reunião) |
+| `sales.lead.assign` | `POST /v1/founder/leads/{leadId}/assign` | `platform.lead.manage` | session | none |  | propose | mutation |  | Atribuir o lead a um agente |
+| `sales.lead.create` | `POST /v1/founder/leads` | `sales.lead.work` | session | none |  | propose | mutation |  | Cadastrar um lead |
+| `sales.lead.delete` | `POST /v1/founder/leads/{leadId}/delete` | `platform.lead.manage` | session | none |  | propose | mutation |  | Arquivar um lead (recuperável) |
+| `sales.lead.get` | `GET /v1/founder/leads/{leadId}` | `sales.lead.work` | session | none |  | read | read |  | Um lead com atividades e itens de fila |
+| `sales.lead.import` | `POST /v1/founder/leads/import` | `platform.lead.manage` | session | none |  | never | mutation |  | Importar leads (duplicados pelo e-mail são ignorados) |
+| `sales.lead.list` | `GET /v1/founder/leads` | `sales.lead.work` | session | none |  | read | none |  | Leads (agentes veem só os seus) |
+| `sales.lead.restore` | `POST /v1/founder/leads/{leadId}/restore` | `platform.lead.manage` | session | none |  | propose | mutation |  | Restaurar um lead arquivado |
+| `sales.lead.set_stage` | `POST /v1/founder/leads/{leadId}/stage` | `sales.lead.work` | session | none |  | propose | mutation |  | Mover o lead no funil |
+| `sales.lead.start_trial` | `POST /v1/founder/leads/{leadId}/trial` | `sales.lead.work` | session | none |  | propose | mutation |  | Abrir um teste grátis para o lead (cria a clínica e a assinatura em teste) |
+| `sales.lead.update` | `PATCH /v1/founder/leads/{leadId}` | `sales.lead.work` | session | none |  | propose | mutation |  | Editar um lead (contato, próxima ação) |
+| `sales.performance.get` | `GET /v1/founder/agents/performance` | `platform.agent.read` | session | none |  | read | none |  | Desempenho por agente e por país no período |
+| `sales.queue.complete` | `POST /v1/founder/queues/{itemId}/done` | `sales.lead.work` | session | none |  | propose | mutation |  | Concluir um item da fila |
+| `sales.queue.create` | `POST /v1/founder/queues` | `platform.queue.manage` | session | none |  | propose | mutation |  | Criar um item de trabalho com prazo |
+| `sales.queue.list` | `GET /v1/founder/queues` | `sales.lead.work` | session | none |  | read | none |  | Filas de trabalho com SLA (agentes veem as suas) |
+| `sales.queue.settings` | `PUT /v1/founder/queues/settings` | `platform.queue.manage` | session | none |  | propose | mutation |  | Prazos (SLA) e escalonamento das filas |
+| `sales.target.set` | `PUT /v1/founder/agents/{agentId}/targets` | `platform.agent.manage` | session | none | yes | propose | mutation |  | Definir a meta de um agente no período |
+| `sales.temporary_access.create` | `POST /v1/founder/temporary-access` | `team.member.invite` | session | none |  | never | mutation |  | Acesso temporário por link (nome, telefone, expira em horas, só o que você liberar) |
+| `sales.temporary_access.list` | `GET /v1/founder/temporary-access` | `team.member.read` | session | none |  | read | none |  | Acessos temporários |
+| `sales.temporary_access.revoke` | `POST /v1/founder/temporary-access/{accessId}/revoke` | `team.grant.manage` | session | none | yes | never | mutation |  | Encerrar um acesso temporário agora |
+
+## help
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `help.article.get` | `GET /v1/help/articles/{slug}` | `help.article.read` | session | none |  | read | none |  | Um artigo da central de ajuda |
+| `help.article.list` | `GET /v1/help/articles` | `help.article.read` | session | none |  | read | none |  | Central de ajuda: artigos e busca |
+| `help.tour.get` | `GET /v1/help/tour` | `help.article.read` | session | none |  | never | none |  | Estado do tour guiado da ajuda |
+| `help.tour.update` | `POST /v1/help/tour` | `help.article.read` | session | none |  | never | mutation |  | Avançar, pular, retomar ou concluir o tour guiado |
+
+## notifications
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `notifications.devices.list` | `GET /v1/notifications/devices` | `account.notification.manage` | session | none |  | never | none |  | Aparelhos com notificações |
+| `notifications.devices.remove` | `POST /v1/notifications/devices/{subscriptionId}/remove` | `account.notification.manage` | session | none |  | never | mutation |  | Remover este aparelho |
+| `notifications.devices.subscribe` | `POST /v1/notifications/devices` | `account.notification.manage` | session | none |  | never | mutation |  | Ativar notificações neste aparelho |
+| `notifications.devices.test` | `POST /v1/notifications/devices/{subscriptionId}/test` | `account.notification.manage` | session | none |  | never | mutation |  | Enviar notificação de teste |
+| `notifications.list` | `GET /v1/notifications` | `account.notification.manage` | session | none |  | read | none |  | Minhas notificações |
+| `notifications.preferences.get` | `GET /v1/notifications/preferences` | `account.notification.manage` | session | none |  | never | none |  | Preferências de notificação |
+| `notifications.preferences.update` | `PUT /v1/notifications/preferences` | `account.notification.manage` | session | none |  | never | mutation |  | Alterar preferências de notificação |
+| `notifications.push.config` | `GET /v1/notifications/push/config` | `account.notification.manage` | session | none |  | never | none |  | Configuração de notificações push |
+| `notifications.read` | `POST /v1/notifications/{notificationId}/read` | `account.notification.manage` | session | none |  | never | mutation |  | Marcar notificação como lida |
+| `notifications.read_all` | `POST /v1/notifications/read-all` | `account.notification.manage` | session | none |  | never | mutation |  | Marcar todas como lidas |
+| `notifications.unread_count` | `GET /v1/notifications/unread-count` | `account.notification.manage` | session | none |  | never | none |  | Notificações não lidas |
 
 ## organization
 
@@ -137,17 +303,74 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `org.organization.get` | `GET /v1/org` | `org.organization.read` | session | organization |  | read | none |  | Dados da organização |
 | `org.organization.update` | `PATCH /v1/org` | `org.organization.update` | session | organization |  | propose | mutation |  | Editar dados da organização |
 
+## partner-portal
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `partner.portal.connect_payout_account` | `POST /v1/partner/payout-account` | `partner.portal.use` | session | none | yes | never | mutation |  | Conectar minha conta Stripe para receber repasses no exterior |
+| `partner.portal.get` | `GET /v1/partner/me` | `partner.portal.use` | session | none |  | read | none |  | Meu portal de parceiro: links, indicações, ganhos e repasses |
+| `partner.portal.ledger` | `GET /v1/partner/ledger` | `partner.portal.use` | session | none |  | read | none |  | Meu extrato de comissões |
+| `partner.portal.link_create` | `POST /v1/partner/links` | `partner.portal.use` | session | none |  | never | mutation |  | Criar mais um link de indicação |
+| `partner.portal.request_payout` | `POST /v1/partner/payouts` | `partner.portal.use` | session | none |  | never | mutation |  | Pedir o repasse do meu saldo disponível |
+| `partner.portal.update_tax` | `PUT /v1/partner/tax` | `partner.portal.use` | session | none | yes | never | mutation |  | Meus dados fiscais e chave Pix |
+
+## payments
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `payments.account.connect` | `POST /v1/org/payments/accounts` | `payments.account.manage` | session | organization | yes | never | mutation |  | Conectar uma conta de recebimento (cadastro e verificação no provedor) |
+| `payments.account.disconnect` | `POST /v1/org/payments/accounts/{accountId}/disconnect` | `payments.account.manage` | session | organization | yes | never | mutation |  | Desconectar a conta de recebimento (o histórico fica) |
+| `payments.account.list` | `GET /v1/org/payments/accounts` | `payments.account.read` | session | organization |  | read | none |  | Contas de recebimento da clínica e provedores disponíveis |
+| `payments.account.oauth_complete` | `POST /v1/org/payments/accounts/oauth` | `payments.account.manage` | session | organization | yes | never | mutation |  | Concluir a conexão da conta pelo provedor (OAuth) |
+| `payments.account.onboarding_link` | `POST /v1/org/payments/accounts/{accountId}/onboarding-link` | `payments.account.manage` | session | organization | yes | never | mutation |  | Link para continuar a verificação da conta no provedor |
+| `payments.account.refresh` | `POST /v1/org/payments/accounts/{accountId}/refresh` | `payments.account.read` | session | organization |  | propose | mutation |  | Atualizar o estado da conta de recebimento |
+| `payments.account.set_default` | `POST /v1/org/payments/accounts/{accountId}/default` | `payments.account.manage` | session | organization | yes | propose | mutation |  | Usar esta conta para novas cobranças |
+| `payments.charge.cancel` | `POST /v1/org/payments/charges/{chargeId}/cancel` | `payments.charge.cancel` | session | organization |  | propose | mutation |  | Cancelar uma cobrança ainda não paga |
+| `payments.charge.create` | `POST /v1/org/payments/charges` | `payments.charge.create` | session | organization |  | propose | mutation |  | Criar uma cobrança e link de pagamento para um paciente |
+| `payments.charge.get` | `GET /v1/org/payments/charges/{chargeId}` | `payments.charge.read` | session | organization |  | read | none |  | Uma cobrança, com estornos e disputas |
+| `payments.charge.list` | `GET /v1/org/payments/charges` | `payments.charge.read` | session | organization |  | read | none |  | Cobranças da clínica |
+| `payments.charge.refresh` | `POST /v1/org/payments/charges/{chargeId}/refresh` | `payments.charge.read` | session | organization |  | propose | mutation |  | Consultar o provedor e atualizar a cobrança |
+| `payments.charge.refund` | `POST /v1/org/payments/charges/{chargeId}/refunds` | `payments.charge.refund` | session | organization | yes | propose | mutation |  | Estornar um pagamento (total ou parcial) |
+| `payments.dispute.list` | `GET /v1/org/payments/disputes` | `payments.dispute.read` | session | organization |  | read | none |  | Disputas e chargebacks da clínica |
+| `payments.dispute.respond` | `POST /v1/org/payments/disputes/{disputeId}/respond` | `payments.dispute.manage` | session | organization |  | propose | mutation |  | Responder a uma disputa (evidências enviadas ao provedor) |
+| `payments.payout.list` | `GET /v1/org/payments/payouts` | `payments.payout.read` | session | organization |  | read | none |  | Repasses recebidos pela clínica |
+
 ## public
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
 |---|---|---|---|---|---|---|---|---|---|
 | `promo.link.open` | `POST /v1/public/promo-links/{slug}/open` | — | public | none |  | never | none |  | Abrir um link promocional |
+| `public.analytics.collect` | `POST /v1/public/analytics` | — | public | none |  | never | none |  | Eventos anônimos da página de pré-lançamento (sem cookies) |
+| `public.country.list` | `GET /v1/public/countries` | — | public | none |  | never | none |  | Países e onde a plataforma já está disponível |
+| `public.help.article_get` | `GET /v1/public/help/articles/{slug}` | — | public | none |  | never | none |  | Um artigo público da central de ajuda |
+| `public.help.article_list` | `GET /v1/public/help/articles` | — | public | none |  | never | none |  | Artigos públicos da central de ajuda |
+| `public.payment_link.get` | `GET /v1/public/pay/{token}` | — | public | none |  | never | none |  | Página pública de pagamento de uma cobrança |
+| `public.payment_link.refresh` | `POST /v1/public/pay/{token}/refresh` | — | public | none |  | never | none |  | Atualizar o estado do pagamento (o pagador acabou de pagar) |
+| `public.referral.click` | `POST /v1/public/r/{code}/click` | — | public | none |  | never | none |  | Registrar um clique num link de indicação (sem rastreadores de terceiros) |
+| `public.referral.resolve` | `GET /v1/public/r/{code}` | — | public | none |  | never | none |  | Resolver um link ou código de indicação |
+| `public.site.get` | `GET /v1/public/site` | — | public | none |  | never | none |  | Conteúdo da página de pré-lançamento de um país e idioma |
+| `public.waitlist.confirm` | `POST /v1/public/waitlist/confirm` | — | public | none |  | never | none |  | Confirmar a vaga na lista de espera |
+| `public.waitlist.join` | `POST /v1/public/waitlist` | — | public | none |  | never | none |  | Entrar na lista de espera (confirmação por e-mail) |
+| `public.waitlist.status` | `GET /v1/public/waitlist/status` | — | public | none |  | never | none |  | Posição na lista de espera por código de indicação |
+| `public.waitlist.unsubscribe` | `POST /v1/public/waitlist/unsubscribe` | — | public | none |  | never | none |  | Sair da lista de espera (consentimento retirado, dados apagados) |
 
 ## spend
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
 |---|---|---|---|---|---|---|---|---|---|
 | `spend.usage.get` | `GET /v1/org/spend` | `spend.usage.read` | session | organization |  | read | none |  | Consumo e gastos da organização |
+
+## support
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `support.category.list` | `GET /v1/org/support/categories` | `support.ticket.read` | session | organization |  | read | none |  | Categorias de suporte |
+| `support.ticket.create` | `POST /v1/org/support/tickets` | `support.ticket.create` | session | organization |  | propose | mutation |  | Abrir um chamado de suporte |
+| `support.ticket.get` | `GET /v1/org/support/tickets/{ticketId}` | `support.ticket.read` | session | organization |  | read | read |  | Um chamado de suporte e a conversa |
+| `support.ticket.list` | `GET /v1/org/support/tickets` | `support.ticket.read` | session | organization |  | read | none |  | Chamados de suporte da clínica |
+| `support.ticket.rate` | `POST /v1/org/support/tickets/{ticketId}/rating` | `support.ticket.create` | session | organization |  | never | mutation |  | Avaliar o atendimento |
+| `support.ticket.reply` | `POST /v1/org/support/tickets/{ticketId}/messages` | `support.ticket.create` | session | organization |  | propose | mutation |  | Responder ao suporte (reabre um chamado resolvido) |
+| `support.ticket.resolve` | `POST /v1/org/support/tickets/{ticketId}/resolve` | `support.ticket.create` | session | organization |  | propose | mutation |  | Marcar o chamado como resolvido |
 
 ## team
 
@@ -173,4 +396,13 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `team.role.list` | `GET /v1/team/roles` | `team.role.read` | session | optional |  | read | none |  | Listar funções (modelos) |
 | `team.role.restore` | `POST /v1/team/roles/{roleId}/restore` | `team.role.manage` | session | optional |  | propose | mutation |  | Restaurar uma função |
 | `team.role.update` | `PATCH /v1/team/roles/{roleId}` | `team.role.manage` | session | optional |  | propose | mutation |  | Editar uma função (modelo) |
+
+## uploads
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `uploads.complete` | `POST /v1/uploads/{uploadId}/complete` | `files.upload.start` | session | organization |  | never | mutation |  | Concluir o envio de um arquivo |
+| `uploads.create` | `POST /v1/uploads` | `files.upload.start` | session | organization |  | never | mutation |  | Iniciar o envio de um arquivo |
+| `uploads.get` | `GET /v1/uploads/{uploadId}` | `files.upload.start` | session | organization |  | never | none |  | Situação de um envio |
+| `uploads.parts.put` | `PUT /v1/uploads/{uploadId}/parts/{partNumber}` | `files.upload.start` | session | organization |  | never | mutation |  | Enviar uma parte de um arquivo |
 

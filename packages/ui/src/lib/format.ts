@@ -1,3 +1,5 @@
+import { CURRENCY_DATA } from './currencies.generated';
+
 /**
  * Locale-aware formatting helpers shared by the components (money in integer cents, numbers, ISO dates).
  * All money is an integer number of cents plus an ISO 4217 currency (docs/brief/contracts.md §2).
@@ -15,8 +17,14 @@ function numberFormat(locale: string, options: Intl.NumberFormatOptions): Intl.N
   return formatter;
 }
 
-/** Number of minor units (cents) for a currency, e.g. 2 for BRL, 0 for JPY. */
+/**
+ * Number of minor units (the exponent of `amountCents`) for a currency, from ISO 4217 (contracts.md §2):
+ * 2 for BRL, 0 for JPY, 3 for KWD. Browsers' CLDR data differs for a few currencies (IQD, LBP…);
+ * ISO 4217 is what the API uses, so it wins. Unknown codes fall back to the browser.
+ */
 export function currencyDigits(currency: string, locale = 'pt-BR'): number {
+  const iso = (CURRENCY_DATA as Record<string, { minorUnits: number } | undefined>)[currency];
+  if (iso) return iso.minorUnits;
   return numberFormat(locale, { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
 }
 

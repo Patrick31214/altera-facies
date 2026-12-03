@@ -6,6 +6,8 @@ import rateLimit from '@fastify/rate-limit';
 import {
   AppError,
   actorFromToken,
+  processPaymentEvent,
+  receiveWebhook,
   buildOpenApi,
   csrfTokenFor,
   executeAction,
@@ -28,6 +30,9 @@ import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest }
 import type { Redis } from 'ioredis';
 import type { Logger } from 'pino';
 import { Metrics } from './metrics';
+// Build 2
+import type { ValkeyRealtimeSubscriber } from '@af/platform';
+import { registerPlatformRoutes } from './platform';
 
 export interface AppOptions {
   readonly services: Services;
@@ -43,6 +48,12 @@ export interface AppOptions {
   readonly routeRateLimitMultiplier?: number;
   readonly version: string;
   readonly metricsToken?: string | undefined;
+  /** Build 2: realtime fan-out (the WebSocket is not registered without it). */
+  readonly realtimeSubscriber?: ValkeyRealtimeSubscriber;
+  /** Build 4: hands a stored payment notification to the worker (processed inline when absent). */
+  readonly onPaymentEvent?: (eventId: string) => Promise<void>;
+  /** Build 4: the public site's origins, accepted only on the cookie-less public routes (/v1/public/…). */
+  readonly publicSiteOrigins?: readonly string[];
 }
 
 declare module 'fastify' {
@@ -118,7 +129,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
 
   app.addHook('onSend', async (req, reply, payload) => {
     reply.header('x-request-id', req.id);
-    reply.header('cache-control', 'no-store');
+    if (!reply.hasHeader('cache-control')) reply.header('cache-control', 'no-store');
     return payload;
   });
   app.addHook('onResponse', async (req, reply) => {
@@ -156,7 +167,10 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     if (!SAFE_METHODS.has(req.method)) {
       // Browser requests must come from the web app (login CSRF and cross-site posts).
       const origin = req.headers.origin;
-      if (typeof origin === 'string' && !opts.allowedOrigins.includes(origin)) throw new AppError('csrf_invalid', { details: { reason: 'origin' } });
+      // Build 4: the public site (another origin) may post the waitlist, referral and analytics
+      // forms; those routes are anonymous, so no session can ride along.
+      const sitePublic = typeof origin === 'string' && !req.actor && (opts.publicSiteOrigins ?? []).includes(origin) && req.url.startsWith('/v1/public/');
+      if (typeof origin === 'string' && !sitePublic && !opts.allowedOrigins.includes(origin)) throw new AppError('csrf_invalid', { details: { reason: 'origin' } });
       if (req.authMethod === 'cookie' && req.actor) {
         const header = req.headers['x-csrf-token'];
         if (!verifyCsrfToken(services.config.secretKey, req.actor.sessionId, typeof header === 'string' ? header : null)) {
@@ -212,12 +226,37 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   const openapi = buildOpenApi(registry, { version: opts.version, serverUrl: '/v1' });
   app.get('/v1/openapi.json', { config: { rateLimit: false } }, () => openapi);
 
+  // ── Build 2: binary bodies (upload parts), signed file content, realtime ─────────────
+  app.addContentTypeParser('application/octet-stream', { parseAs: 'buffer', bodyLimit: 6 * 1024 * 1024 }, (_req, body, done) => done(null, body));
+  if (opts.realtimeSubscriber) {
+    await registerPlatformRoutes(app as unknown as FastifyInstance, { services, subscriber: opts.realtimeSubscriber, allowedOrigins: opts.allowedOrigins, sessionCookieName: names.session });
+  }
+  // ── Build 4: payment-provider webhooks (raw body: signatures are computed over the exact bytes) ──
+  await app.register((scope, _opts, done) => {
+    scope.removeAllContentTypeParsers();
+    scope.addContentTypeParser('*', { parseAs: 'buffer', bodyLimit: 1024 * 1024 }, (_req, body, done) => done(null, body));
+    scope.post('/v1/webhooks/payments/:provider', { config: { rateLimit: { max: 1200, timeWindow: 60_000 } } }, async (req, reply) => {
+      const { provider } = req.params as { provider: string };
+      const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+      const headers: Record<string, string | undefined> = {};
+      for (const [k, v] of Object.entries(req.headers)) headers[k] = Array.isArray(v) ? v.join(',') : v;
+      const { eventId, duplicate } = await receiveWebhook(services, provider, raw, headers);
+      if (!duplicate) {
+        if (opts.onPaymentEvent) await opts.onPaymentEvent(eventId);
+        else await processPaymentEvent(services, eventId);
+      }
+      return reply.status(200).send({ received: true, duplicate });
+    });
+    done();
+  });
+
   // ── Every action becomes a route under /v1 ────────────────────────────────────────
   for (const action of registry.all()) {
     const url = `/v1${action.path.replace(/\{(\w+)\}/g, ':$1')}`;
     app.route({
       method: action.method,
       url,
+      ...(action.rawBody ? { bodyLimit: action.rawBody.maxBytes + 1024 } : {}),
       config: action.rateLimit
         ? {
             rateLimit: {
@@ -233,9 +272,16 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   }
 
   async function handle(action: AnyAction, req: FastifyRequest, reply: FastifyReply) {
+    // Build 2: binary bodies travel as ctx.rawBody; their other inputs come from headers.
+    const rawBody = action.rawBody ? (Buffer.isBuffer(req.body) ? req.body : null) : null;
+    if (action.rawBody && !rawBody) throw new AppError('bad_request', { details: { reason: 'octet_stream_required' } });
+    const fromHeaders = action.rawBody
+      ? Object.fromEntries(Object.entries(action.rawBody.headers ?? {}).map(([field, h]) => [field, req.headers[h.toLowerCase()]]))
+      : {};
     const raw = {
       ...(req.query as Record<string, unknown>),
-      ...(action.method === 'GET' || action.method === 'DELETE' ? {} : ((req.body as Record<string, unknown> | null) ?? {})),
+      ...(action.method === 'GET' || action.method === 'DELETE' || action.rawBody ? {} : ((req.body as Record<string, unknown> | null) ?? {})),
+      ...fromHeaders,
       ...(req.params as Record<string, unknown>),
     };
     const header = (name: string) => {
@@ -253,6 +299,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
         tenant,
         request: { requestId: req.id, ip: req.ip, userAgent: header('user-agent'), deviceUuid: req.deviceUuid },
         locale: req.locale,
+        rawBody,
       });
     const idemKey = header('idempotency-key');
     const status = action.successStatus ?? (action.method === 'POST' ? 201 : 200);

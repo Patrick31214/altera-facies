@@ -1,3 +1,5 @@
+import type { PaymentGateway } from '../payments/types';
+
 /**
  * Payment-provider adapter. Billing (charging cards/Pix, invoices, dunning) connects through
  * this interface in a later build; until a provider is configured, the platform runs with
@@ -15,13 +17,16 @@ export interface ChargeRequest {
   readonly organizationId: string;
   readonly subscriptionId: string;
   readonly amountCents: number;
-  readonly currency: 'BRL';
+  /** ISO 4217 (Build 4: every currency). */
+  readonly currency: string;
   readonly description: string;
   readonly idempotencyKey: string;
 }
 
 export interface PaymentProvider {
   readonly id: string;
+  /** Build 4: the provider adapters of the payments layer (see packages/core/src/payments). */
+  gateway?(id: string): PaymentGateway | null;
   status(): Promise<PaymentProviderStatus>;
   /** Starts a charge; returns the provider reference. */
   charge(request: ChargeRequest): Promise<{ providerRef: string }>;

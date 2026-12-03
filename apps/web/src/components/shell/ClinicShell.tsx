@@ -9,6 +9,8 @@ import { NamedIcon } from './icons';
 import { CLINIC_MODULES } from './modules';
 import { ProfileMenu } from './ProfileMenu';
 import { TenantSwitcher } from './TenantSwitcher';
+// Build 2
+import { NotificationBell } from '@/features/platform/NotificationBell';
 
 /** The clinic app shell (screen 1): left navigation, then each page renders its TopBar. */
 export function ClinicShell({ children }: { children: ReactNode }) {
@@ -31,7 +33,7 @@ export function ClinicShell({ children }: { children: ReactNode }) {
               {session?.platformAccess && (
                 <SideNavItem icon={<NamedIcon name="Key" />} label={t('shell.nav.founderConsole')} href="/founder" />
               )}
-              <SideNavItem icon={<NamedIcon name="Question" />} label={t('shell.nav.help')} href="/ajuda" active={active('/ajuda')} aside={soon} />
+              <SideNavItem icon={<NamedIcon name="Question" />} label={t('shell.nav.help')} href="/ajuda" active={active('/ajuda')} />
               <SideNavItem icon={<NamedIcon name="GearSix" />} label={t('shell.nav.settings')} href="/conta" active={active('/conta')} />
             </SideNavSection>
           }
@@ -49,6 +51,13 @@ export function ClinicShell({ children }: { children: ReactNode }) {
             ))}
             {can('team.member.read') && (
               <SideNavItem icon={<NamedIcon name="UsersThree" />} label={t('shell.nav.team')} href="/equipe" active={active('/equipe')} />
+            )}
+            {/* Build 4: receiving accounts and patient charges; the organization's subscription */}
+            {can('payments.account.read') && (
+              <SideNavItem icon={<NamedIcon name="Receipt" />} label={t('payments.nav')} href="/financeiro/recebimentos" active={active('/financeiro/recebimentos')} />
+            )}
+            {can('billing.subscription.read') && (
+              <SideNavItem icon={<NamedIcon name="CreditCard" />} label={t('billing.nav')} href="/assinatura" active={active('/assinatura')} />
             )}
           </SideNavSection>
         </SideNav>
@@ -79,6 +88,7 @@ export function ClinicTopActions() {
         />
       )}
       <TenantSwitcher />
+      <NotificationBell />
       <ProfileMenu />
     </div>
   );

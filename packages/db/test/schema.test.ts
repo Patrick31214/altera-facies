@@ -21,6 +21,22 @@ const NO_SOFT_DELETE: Record<string, string> = {
   spend_counters: 'derived running totals',
   audit_events: 'append-only audit log',
   idempotency_keys: 'ephemeral request cache (24 h TTL)',
+  // Build 2
+  patient_counters: 'per-organization sequence for patient numbers',
+  patient_search_terms: 'derived blind-index search terms, rewritten when a name changes',
+  stock_movements: 'append-only stock ledger; corrections are reversing movements',
+  // Build 4
+  invoice_number_sequences: 'one counter row per year; never deleted (guarded by a trigger)',
+  // Build 4 — partners and affiliates
+  partner_link_clicks: 'append-only event stream',
+  commission_entries: 'append-only ledger; corrections are reversing entries',
+  // Build 4 — growth
+  consent_records: 'append-only consent history (withdrawals are new records)',
+  analytics_salts: 'daily analytics salts, destroyed after two days (security secret)',
+  site_events: 'append-only, anonymous analytics events',
+  site_metrics_daily: 'derived daily analytics rollups',
+  sales_commissions: 'append-only agent commission ledger; corrections are reversal entries',
+  sales_payout_items: 'append-only link between commissions and payouts',
 };
 
 // Tables where hard deletes are allowed: security secrets and ephemeral caches only.
@@ -33,6 +49,10 @@ const HARD_DELETE_ALLOWED = new Set([
   'encryption_keys',
   'idempotency_keys',
   'spend_counters',
+  // Build 2: a derived index (rewritten from the encrypted name)
+  'patient_search_terms',
+  // Build 4 — growth: the daily analytics salt is a security secret.
+  'analytics_salts',
 ]);
 
 describe('schema', () => {

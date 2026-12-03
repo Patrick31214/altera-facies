@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import closeWithGrace from 'close-with-grace';
 import { registry } from '@af/core';
+import { paymentsEventProcess } from '@af/jobs';
 import { startTelemetry } from './otel';
 import { buildApp } from './app';
 import { loadApiEnv } from './env';
@@ -25,6 +26,11 @@ const app = await buildApp({
   routeRateLimitMultiplier: env.RATE_LIMIT_ROUTE_MULTIPLIER,
   version,
   metricsToken: env.METRICS_TOKEN,
+  realtimeSubscriber: runtime.subscriber,
+  // Build 4: payment notifications are applied by the worker (retries, dead-letter).
+  onPaymentEvent: async (eventId) => void (await runtime.queues.enqueue(paymentsEventProcess, { eventId })),
+  // Build 4: the pre-marketing site posts its public forms from its own origin.
+  publicSiteOrigins: process.env.PUBLIC_SITE_URL ? [new URL(process.env.PUBLIC_SITE_URL).origin] : [],
 });
 
 closeWithGrace({ delay: 15_000 }, async ({ err }) => {

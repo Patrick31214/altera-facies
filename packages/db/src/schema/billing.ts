@@ -83,7 +83,7 @@ export const promoLinkClicks = pgTable('promo_link_clicks', {
   referrer: text('referrer'),
 });
 
-export type SubscriptionStatus = 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled';
+export type SubscriptionStatus = 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled' | /* Build 4 */ 'incomplete' | 'suspended';
 export type BillingCycle = 'monthly' | 'annual';
 
 export const subscriptions = pgTable('subscriptions', {
@@ -108,6 +108,17 @@ export const subscriptions = pgTable('subscriptions', {
   endedAt: tstz('ended_at'),
   provider: text('provider'),
   providerRef: text('provider_ref'),
+  // Build 4 (migration 0120): subscription charging.
+  countryCode: char('country_code', { length: 2 }),
+  providerCustomerRef: text('provider_customer_ref'),
+  providerCheckoutRef: text('provider_checkout_ref'),
+  checkoutUrl: text('checkout_url'),
+  cancelAtPeriodEnd: boolean('cancel_at_period_end').notNull().default(false),
+  graceUntil: tstz('grace_until'),
+  suspendedAt: tstz('suspended_at'),
+  pastDueSince: tstz('past_due_since'),
+  referralCode: text('referral_code'),
+  paidInvoices: integer('paid_invoices').notNull().default(0),
 });
 
 export const subscriptionEntitlementOverrides = pgTable('subscription_entitlement_overrides', {

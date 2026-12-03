@@ -1,0 +1,134 @@
+/* Build 4 — the Founder's Países section. Colours come from --af-* variables only. */
+.countries-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.countries-filters__search {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.countries-name {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+  min-height: 44px;
+}
+.countries-name:hover strong,
+.countries-name:focus-visible strong {
+  text-decoration: underline;
+}
+.countries-flag {
+  font-size: 1.3em;
+  line-height: 1;
+}
+.countries-sale {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.countries-panel {
+  padding-top: 16px;
+}
+.countries-problems {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.countries-problems li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.countries-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.countries-toggle {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+}
+.countries-fieldset {
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius-card);
+  padding: 12px 16px;
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.countries-methods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.countries-usage {
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius-card);
+  padding: 12px 16px;
+  display: grid;
+  gap: 10px;
+}
+.countries-usage__head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.countries-usage__form {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  align-items: end;
+}
+.countries-usage__buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.countries-formats {
+  display: grid;
+  grid-template-columns: minmax(120px, 200px) minmax(0, 1fr);
+  gap: 10px 16px;
+  margin: 0;
+}
+.countries-formats dt {
+  color: var(--af-muted);
+}
+.countries-formats dd {
+  margin: 0;
+}
+.countries-formats ul,
+.countries-layout {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+.countries-layout li {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.countries-layout__field {
+  border: 1px dashed var(--af-line);
+  border-radius: var(--af-radius-control);
+  padding: 2px 8px;
+  font-size: 0.875rem;
+}
+@media (max-width: 599px) {
+  .countries-formats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -17,6 +17,30 @@ x-app-env: &app-env
   S3_BUCKET: ${S3_BUCKET:-altera-private}
   S3_ACCESS_KEY: ${MINIO_ROOT_USER}
   S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+  # Build 2: encryption at rest (MinIO SSE-S3 with its KMS key), malware scanning, Web Push, AI.
+  S3_SSE: AES256
+  CLAMAV_URL: tcp://clamav:3310
+  WEB_PUSH_PUBLIC_KEY: ${WEB_PUSH_PUBLIC_KEY}
+  WEB_PUSH_PRIVATE_KEY: ${WEB_PUSH_PRIVATE_KEY}
+  WEB_PUSH_SUBJECT: ${WEB_PUSH_SUBJECT:-mailto:ops@example.com}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  AI_MODEL: ${AI_MODEL:-claude-opus-5-5}
+  PORTAL_URL: https://${PORTAL_DOMAIN:-paciente.example.com}
+  # Build 4: payment providers (empty = provider off)
+  STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+  STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+  STRIPE_CONNECT_WEBHOOK_SECRET: ${STRIPE_CONNECT_WEBHOOK_SECRET:-}
+  ASAAS_API_KEY: ${ASAAS_API_KEY:-}
+  ASAAS_WEBHOOK_TOKEN: ${ASAAS_WEBHOOK_TOKEN:-}
+  ASAAS_ENVIRONMENT: ${ASAAS_ENVIRONMENT:-sandbox}
+  PAGARME_SECRET_KEY: ${PAGARME_SECRET_KEY:-}
+  PAGARME_WEBHOOK_SECRET: ${PAGARME_WEBHOOK_SECRET:-}
+  PAGARME_PLATFORM_RECIPIENT_ID: ${PAGARME_PLATFORM_RECIPIENT_ID:-}
+  MERCADOPAGO_CLIENT_ID: ${MERCADOPAGO_CLIENT_ID:-}
+  MERCADOPAGO_CLIENT_SECRET: ${MERCADOPAGO_CLIENT_SECRET:-}
+  MERCADOPAGO_WEBHOOK_SECRET: ${MERCADOPAGO_WEBHOOK_SECRET:-}
+  # Build 4 — growth: the pre-marketing site's public URL (waitlist e-mail links)
+  PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-https://${SITE_DOMAIN:-site.localhost}}
 
 services:
   postgres:
@@ -65,6 +89,8 @@ services:
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      # Build 2: SSE-S3 needs a KMS key ("name:base64-32-bytes").
+      MINIO_KMS_SECRET_KEY: ${MINIO_KMS_SECRET_KEY}
     volumes:
       - miniodata:/data
     networks: [internal]
@@ -83,6 +109,20 @@ services:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
       S3_BUCKET: ${S3_BUCKET:-altera-private}
+    networks: [internal]
+
+  # Build 2: ClamAV (clamd) scans every uploaded file before it becomes available.
+  clamav:
+    image: clamav/clamav:1.4
+    restart: unless-stopped
+    volumes:
+      - clamavdb:/var/lib/clamav
+    healthcheck:
+      test: ['CMD', 'clamdcheck.sh']
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 120s
     networks: [internal]
 
   migrate:
@@ -142,6 +182,19 @@ services:
       api: { condition: service_healthy }
     networks: [internal]
 
+  # Build 4: the public pre-marketing site (served on SITE_DOMAIN by Caddy).
+  site:
+    build: { context: .., dockerfile: infra/docker/site.Dockerfile }
+    image: altera/site:${APP_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:4000
+      PUBLIC_SITE_URL: https://${SITE_DOMAIN:-site.localhost}
+      PUBLIC_APP_URL: https://${DOMAIN}
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [internal]
+
   caddy:
     image: caddy:2.10-alpine
     restart: unless-stopped
@@ -152,6 +205,7 @@ services:
     environment:
       DOMAIN: ${DOMAIN}
       ACME_EMAIL: ${ACME_EMAIL}
+      SITE_DOMAIN: ${SITE_DOMAIN:-site.localhost}
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddydata:/data
@@ -164,6 +218,7 @@ volumes:
   pgdata:
   valkeydata:
   miniodata:
+  clamavdb:
   caddydata:
   caddyconfig:
 

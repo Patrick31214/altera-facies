@@ -23,6 +23,10 @@ import {
   syncPermissionCatalog,
   type Actor,
   type Services,
+  MemoryJobEnqueuer,
+  MemoryObjectStorage,
+  MemoryRealtime,
+  NotConfiguredAiClient,
 } from '@af/core';
 import { createDatabase, migrate, newId, withContext } from '@af/db';
 import pg from 'pg';
@@ -72,6 +76,11 @@ const services: Services = {
   challenges: new MemoryChallengeStore(),
   payments: new NotConnectedPaymentProvider(),
   now: () => new Date(),
+  // Build 2: scripts never upload, deliver or call the AI.
+  storage: new MemoryObjectStorage(),
+  jobs: new MemoryJobEnqueuer(),
+  realtime: new MemoryRealtime(),
+  ai: new NotConfiguredAiClient(),
 };
 const { userId: founderId } = await bootstrapFounder(services, { email: 'founder@scale.local', displayName: 'Founder', password: 'correct horse battery staple 42' });
 

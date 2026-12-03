@@ -20,10 +20,17 @@ import {
   totpUri,
   type Actor,
   type Services,
+  MemoryJobEnqueuer,
+  MemoryObjectStorage,
+  MemoryRealtime,
+  NotConfiguredAiClient,
 } from '@af/core';
 import { mfaTotpFactors, newId, users, withContext } from '@af/db';
 import { eq } from 'drizzle-orm';
 import { cliRuntime } from './runtime-lite';
+// Build 4
+import { seedSupport } from './seed-support';
+import { seedGrowth } from './seed-growth';
 
 if (process.env.NODE_ENV === 'production' || process.env.APP_ENV === 'production') {
   console.error('Refusing to seed: this is a production environment. Seeds are for development only.');
@@ -50,6 +57,11 @@ const services: Services = {
   challenges: new MemoryChallengeStore(),
   payments: new NotConnectedPaymentProvider(),
   now: () => new Date(),
+  // Build 2: scripts never upload, deliver or call the AI.
+  storage: new MemoryObjectStorage(),
+  jobs: new MemoryJobEnqueuer(),
+  realtime: new MemoryRealtime(),
+  ai: new NotConfiguredAiClient(),
 };
 
 async function existingFounder(): Promise<string | null> {
@@ -168,7 +180,7 @@ if (already.rows.length) {
   // ── Clínica Aurora with two units, owner invited and accepted ───────────────────
   const aurora = await run<{ organizationId: string; clinicIds: string[]; ownerInvitationLink: string }>('platform.organization.create', {
     name: 'Clínica Aurora', legalName: 'Clínica Aurora Estética Ltda', cnpj: '11.222.333/0001-81',
-    clinics: [{ name: 'Aurora Centro', city: 'São Paulo', state: 'SP' }, { name: 'Aurora Jardins', city: 'São Paulo', state: 'SP' }],
+    clinics: [{ name: 'Aurora Centro', city: 'São Paulo', region: 'SP' }, { name: 'Aurora Jardins', city: 'São Paulo', region: 'SP' }],
     owner: { email: 'marina@aurora.local', displayName: 'Dra. Marina Alves' },
   });
   const orgId = aurora.organizationId;
@@ -200,13 +212,20 @@ if (already.rows.length) {
     if (id) await enrollDevTotp(id);
   }
 
+  // Build 4: support center (categories, SLAs, macros, help articles, the support roster).
+  await seedSupport(run, await withContext(rt.db, { scope: 'system' }, (tx) => findUserIdByEmail(tx, rt.crypto, 'suporte@altera.local')));
+
   // ── Subscription with the founder promo ─────────────────────────────────────────
   await run('platform.subscription.create', { organizationId: orgId, planId: pro.id, billingCycle: 'monthly', promoCode: 'FUNDADOR30', startTrial: false });
   // A second, smaller clinic on Solo (trial).
   const sorriso = await run<{ organizationId: string }>('platform.organization.create', {
-    name: 'Sorriso Vivo', clinics: [{ name: 'Sorriso Vivo Moema', city: 'São Paulo', state: 'SP' }], owner: { email: 'dono@sorriso.local', displayName: 'Dr. Paulo Souza' },
+    name: 'Sorriso Vivo', clinics: [{ name: 'Sorriso Vivo Moema', city: 'São Paulo', region: 'SP' }], owner: { email: 'dono@sorriso.local', displayName: 'Dr. Paulo Souza' },
   });
   await run('platform.subscription.create', { organizationId: sorriso.organizationId, planId: solo.id, billingCycle: 'annual' });
+  // Build 4 — partners and affiliates (screen 16)
+  await (await import('./seed-partners')).seedPartners(run, { accept, enroll: async (email) => { const id = await withContext(rt.db, { scope: 'system' }, (tx) => findUserIdByEmail(tx, rt.crypto, email)); if (id) await enrollDevTotp(id); } });
+  // Build 4 — growth (screens 14 and 17)
+  await seedGrowth({ run, accept, mailer, enroll: async (email) => { const id = await withContext(rt.db, { scope: 'system' }, (tx) => findUserIdByEmail(tx, rt.crypto, email)); if (id) await enrollDevTotp(id); return id; } });
   console.log('Development data created.');
 }
 

@@ -11,6 +11,8 @@ export const usagePrices = pgTable('usage_prices', {
   effectiveFrom: tstz('effective_from').notNull().defaultNow(),
   effectiveUntil: tstz('effective_until'),
   note: text('note'),
+  /** Build 4: the country this price applies to; null = the default price (migration 0100). */
+  countryCode: char('country_code', { length: 2 }),
 });
 
 export const spendLedger = pgTable(

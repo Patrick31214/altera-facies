@@ -5,11 +5,14 @@ import type { FastifyInstance, LightMyRequestResponse } from 'fastify';
 import { buildApp } from '../src/app';
 import { loadApiEnv } from '../src/env';
 import { createRuntime, type Runtime } from '../src/services';
+import { testClamavUrl, testS3 } from '@af/testing';
 
 configurePasswordHashing({ memoryCost: 4096, timeCost: 2 });
 
 const key = (n: number) => Buffer.alloc(32, n).toString('base64');
 export const ORIGIN = 'http://localhost:3000';
+/** Build 4: the public site's origin (accepted only on the public routes). */
+export const SITE_ORIGIN = 'http://localhost:3100';
 
 export interface TestApi {
   app: FastifyInstance;
@@ -32,6 +35,13 @@ export async function createTestApi(prefix: string, overrides: Record<string, st
     BLIND_INDEX_KEY: key(9),
     SECRET_KEY: key(3),
     RATE_LIMIT_PER_MINUTE: '100000',
+    // Build 2: MinIO and ClamAV (see @af/testing)
+    S3_ENDPOINT: testS3().endpoint,
+    S3_BUCKET: testS3().bucket,
+    S3_ACCESS_KEY: testS3().accessKeyId,
+    S3_SECRET_KEY: testS3().secretAccessKey,
+    S3_SSE: 'none',
+    CLAMAV_URL: testClamavUrl(),
     ...overrides,
   });
   const runtime = await createRuntime(env, () => undefined);
@@ -47,7 +57,10 @@ export async function createTestApi(prefix: string, overrides: Record<string, st
     rateLimitPerMinute: env.RATE_LIMIT_PER_MINUTE,
     version: 'test',
     metricsToken: 'metrics-secret',
+    realtimeSubscriber: runtime.subscriber,
+    publicSiteOrigins: [SITE_ORIGIN],
   });
+  await runtime.platform.storage.ensureBucket();
   await app.ready();
   return {
     app,
@@ -81,10 +94,10 @@ export class Browser {
         origin: ORIGIN,
         ...(cookie ? { cookie } : {}),
         ...(method !== 'GET' && this.csrf() ? { 'x-csrf-token': this.csrf()! } : {}),
-        ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
+        ...(body !== undefined ? { 'content-type': Buffer.isBuffer(body) ? 'application/octet-stream' : 'application/json' } : {}),
         ...headers,
       },
-      ...(body !== undefined ? { payload: JSON.stringify(body) } : {}),
+      ...(body !== undefined ? { payload: Buffer.isBuffer(body) ? body : JSON.stringify(body) } : {}),
     });
     for (const c of res.cookies) {
       if (c.value === '' || (c.expires && new Date(c.expires).getTime() < Date.now())) this.cookies.delete(c.name);

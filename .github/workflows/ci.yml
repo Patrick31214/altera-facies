@@ -40,6 +40,8 @@ jobs:
         with: { node-version: '${{ env.NODE_VERSION }}', cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @af/web exec next typegen
+      # Build 4: the public site's route types (lint is type-aware)
+      - run: pnpm --filter @af/site exec next typegen
       - run: pnpm lint
       - run: pnpm typecheck
       - name: Generated docs and SDK are up to date
@@ -68,9 +70,27 @@ jobs:
         ports: ['6379:6379']
         options: >-
           --health-cmd "valkey-cli ping" --health-interval 5s --health-timeout 3s --health-retries 20
+      # Build 2: object storage and malware scanning for the platform layer.
+      minio:
+        image: bitnamilegacy/minio:2025.7.23
+        env:
+          MINIO_ROOT_USER: minioadmin
+          MINIO_ROOT_PASSWORD: minioadmin
+          MINIO_DEFAULT_BUCKETS: af-test
+        ports: ['9000:9000']
+        options: >-
+          --health-cmd "curl -fs http://127.0.0.1:9000/minio/health/live" --health-interval 5s --health-timeout 3s --health-retries 30
+      clamav:
+        image: clamav/clamav:1.4
+        ports: ['3310:3310']
+        options: >-
+          --health-cmd "clamdcheck.sh" --health-interval 10s --health-timeout 10s --health-retries 40
     env:
       TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
       TEST_REDIS_URL: redis://127.0.0.1:6379
+      # Build 2
+      TEST_S3_URL: http://minioadmin:minioadmin@127.0.0.1:9000/af-test
+      TEST_CLAMAV_URL: tcp://127.0.0.1:3310
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -122,8 +142,30 @@ jobs:
         ports: ['6379:6379']
         options: >-
           --health-cmd "valkey-cli ping" --health-interval 5s --health-timeout 3s --health-retries 20
+      # Build 2: object storage and malware scanning
+      minio:
+        image: bitnamilegacy/minio:2025.7.23
+        env:
+          MINIO_ROOT_USER: minioadmin
+          MINIO_ROOT_PASSWORD: minioadmin
+          MINIO_DEFAULT_BUCKETS: altera-e2e
+        ports: ['9000:9000']
+        options: >-
+          --health-cmd "curl -fs http://127.0.0.1:9000/minio/health/live" --health-interval 5s --health-timeout 3s --health-retries 30
+      clamav:
+        image: clamav/clamav:1.4
+        ports: ['3310:3310']
+        options: >-
+          --health-cmd "clamdcheck.sh" --health-interval 10s --health-timeout 10s --health-retries 40
     env:
       NODE_ENV: test
+      # Build 2: platform layer
+      S3_ENDPOINT: http://127.0.0.1:9000
+      S3_BUCKET: altera-e2e
+      S3_ACCESS_KEY: minioadmin
+      S3_SECRET_KEY: minioadmin
+      S3_SSE: none
+      CLAMAV_URL: tcp://127.0.0.1:3310
       DATABASE_ADMIN_URL: postgres://postgres:postgres@127.0.0.1:5432/altera
       DATABASE_APP_USER: af_api
       DATABASE_APP_PASSWORD: af_api_ci
@@ -141,6 +183,8 @@ jobs:
       SEED_FOUNDER_EMAIL: founder@altera.local
       RATE_LIMIT_PER_MINUTE: '100000'
       RATE_LIMIT_ROUTE_MULTIPLIER: '50'
+      # Build 4: the public site's origin (waitlist e-mail links; the API accepts its public posts)
+      PUBLIC_SITE_URL: http://localhost:3001
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -182,6 +226,31 @@ jobs:
           exit 1
       - run: pnpm --filter @af/web exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+      # ── Build 4: the public pre-marketing site (apps/site) against the same stack ──
+      - name: Build and start the public site
+        env:
+          PUBLIC_SITE_URL: http://localhost:3001
+        run: |
+          pnpm --filter @af/site build
+          cp -r apps/site/.next/static apps/site/.next/standalone/apps/site/.next/static
+          cp -r apps/site/public apps/site/.next/standalone/apps/site/public
+          (cd apps/site/.next/standalone && PORT=3001 HOSTNAME=0.0.0.0 PUBLIC_SITE_URL=http://localhost:3001 nohup node apps/site/server.js > "$GITHUB_WORKSPACE/.tmp/site.log" 2>&1 &)
+          for i in $(seq 1 30); do
+            if curl -fs -o /dev/null http://127.0.0.1:3001/robots.txt; then echo "Site ready after $((i * 2)) s"; exit 0; fi
+            sleep 2
+          done
+          echo "::error::The public site did not become ready within 1 minute"
+          tail -n 100 .tmp/site.log
+          exit 1
+      - name: End-to-end tests of the public site
+        run: pnpm --filter @af/site test:e2e
+        env:
+          PLAYWRIGHT_SITE_URL: http://localhost:3001
+      - name: Public site logs (on failure)
+        if: failure()
+        run: |
+          tail -n 200 .tmp/site.log || true
+          for f in apps/site/test-results/*/error-context.md; do echo "--- $f"; head -n 60 "$f"; done 2>/dev/null || true
       - name: Server logs (on failure)
         if: failure()
         run: |
@@ -195,3 +264,5 @@ jobs:
             apps/web/playwright-report
             apps/web/test-results
             .tmp/*.log
+            apps/site/playwright-report
+            apps/site/test-results

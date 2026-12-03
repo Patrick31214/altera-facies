@@ -27,3 +27,47 @@ export { bootstrapFounder, FounderBootstrapError } from './domain/founder-bootst
 export { syncPermissionCatalog } from './permissions/sync';
 export { createPendingSession, upsertDevice, deviceNameFromUserAgent } from './auth/sessions';
 export { resolveTenant } from './auth/tenant';
+// Build 2 (platform layer)
+export * from './platform/index';
+// Build 4 — countries, payments, growth and network
+export * from './countries/index';
+export * from './payments/catalog';
+export * from './payments/types';
+export * from './payments/router';
+export { toDecimal, fromDecimal, ProviderHttpError, type FetchLike } from './payments/http';
+export {
+  receiveWebhook,
+  processPaymentEvent,
+  retryPaymentEvents,
+  reconcileCharges,
+  syncPaymentAccounts,
+  sendPayout,
+  onChargeStatus,
+  onSubscriptionEvent,
+  applyChargeSnapshot,
+  refreshCharge,
+  paymentsRouter,
+  gatewayOf,
+  accountContext,
+  type ChargeChange,
+} from './payments/service';
+export { chargeOut, zCharge } from './domain/payments';
+export * from './billing/hooks';
+export { runDunning, dunningPolicyFor, markInvoicePaid, applySubscriptionEvent, chargedAmount } from './billing/charging';
+export * from './network/notify';
+// Binds Build 4's notifications to the platform's notifications (Build 2).
+import './network/notify-platform';
+// Binds support's suggested replies to the platform AI engine (Build 2).
+import './support/suggester-platform';
+export { platformReplySuggester } from './support/suggester-platform';
+export { bindWaitlistStats, zNetworkOverview, type NetworkOverview, type WaitlistStats } from './domain/founder-network-overview';
+// Support attachments are files of the platform's object storage (Build 2).
+export { SUPPORT_ATTACHMENT_KIND, SUPPORT_ATTACHMENT_MAX_BYTES, SUPPORT_ATTACHMENT_TYPES } from './support/files';
+export { partnersMaintenance, sendPartnerPayout, registerPartnerHooks } from './partners/program';
+export * from './support/index';
+export { autoSuggestNewTickets } from './domain/support-platform';
+export { scanQueues, remindDemos, openQueueItem } from './growth/queues';
+export { rollupAnalytics } from './growth/analytics';
+export { purgeUnconfirmed, confirmationMail, aadWaitlist } from './growth/waitlist';
+export { loadGrowthSettings, defaultSiteContent } from './growth/content';
+export { sendConfirmationReminders, purgeWaitlist, analyticsRollup } from './growth/jobs';

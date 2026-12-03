@@ -12,7 +12,19 @@ import type { z } from 'zod';
  *   limits before running and records usage through the spend ledger (law 15).
  * - Payloads never contain secrets or clear health data: only ids and non-sensitive values.
  */
-export const QUEUES = ['email', 'maintenance', 'spend'] as const;
+export const QUEUES = [
+  'email',
+  'maintenance',
+  'spend',
+  // Build 2
+  'notifications',
+  'media',
+  'clinical',
+  'messaging',
+  // Build 4
+  'payments',
+  'network',
+] as const;
 export type QueueName = (typeof QUEUES)[number];
 export const DEAD_LETTER_QUEUE = 'dead-letter';
 

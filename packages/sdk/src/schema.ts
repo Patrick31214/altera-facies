@@ -792,6 +792,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/org/billing/checkout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Assinar um plano e pagar pelo provedor do país
+     * @description Subscribe to a plan and pay through the country’s provider
+     */
+    post: operations['billingCheckoutCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/billing/checkout/preview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Simular a assinatura: preço, desconto, teste grátis e primeira cobrança
+     * @description Preview the subscription: price, discount, free trial and first charge
+     */
+    post: operations['billingCheckoutPreview'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/org/entitlements': {
     parameters: {
       query?: never;
@@ -812,6 +852,126 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/org/billing/invoices/{invoiceId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Uma fatura com o recibo
+     * @description An invoice with its receipt
+     */
+    get: operations['billingInvoiceGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/billing/invoices': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Faturas e recibos da assinatura
+     * @description Subscription invoices and receipts
+     */
+    get: operations['billingInvoiceList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/billing/invoices/{invoiceId}/pay': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Pagar agora uma fatura em aberto
+     * @description Pay an open invoice now
+     */
+    post: operations['billingInvoicePay'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/billing/plans': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Planos disponíveis no país da clínica, com preços na moeda do país
+     * @description Plans available in the clinic’s country, priced in its currency
+     */
+    get: operations['billingPlanCatalog'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/billing/subscription/cancel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Cancelar a assinatura no fim do período pago
+     * @description Cancel the subscription at the end of the paid period
+     */
+    post: operations['billingSubscriptionCancel'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/billing/subscription/change-plan': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Trocar de plano (vale a partir do próximo ciclo)
+     * @description Change plan (from the next cycle)
+     */
+    post: operations['billingSubscriptionChangePlan'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/org/subscription': {
     parameters: {
       query?: never;
@@ -824,6 +984,398 @@ export interface paths {
      * @description The organization’s subscription
      */
     get: operations['billingSubscriptionGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/billing/subscription/payment-method': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Abrir a página segura do provedor para trocar o cartão
+     * @description Open the provider’s secure page to change the card
+     */
+    post: operations['billingSubscriptionPaymentMethod'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/billing/subscription/resume': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Desfazer o cancelamento agendado
+     * @description Undo the scheduled cancellation
+     */
+    post: operations['billingSubscriptionResume'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/billing/subscription': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Assinatura, próxima cobrança e faturas em aberto
+     * @description Subscription, next charge and open invoices
+     */
+    get: operations['billingSubscriptionStatus'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/copilot/conversations/{conversationId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Uma conversa com o Copilot
+     * @description A Copilot conversation
+     */
+    get: operations['copilotConversationsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/copilot/conversations': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Minhas conversas com o Copilot
+     * @description My Copilot conversations
+     */
+    get: operations['copilotConversationsList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/copilot/messages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Perguntar ao Copilot
+     * @description Ask the Copilot
+     */
+    post: operations['copilotMessagesCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/files/{objectId}/link': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Gerar um link temporário para um arquivo
+     * @description Create a temporary link to a file
+     */
+    post: operations['filesLinkCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/help/articles/{slug}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Um artigo da central de ajuda
+     * @description A help-center article
+     */
+    get: operations['helpArticleGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/help/articles': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Central de ajuda: artigos e busca
+     * @description Help center: articles and search
+     */
+    get: operations['helpArticleList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/help/tour': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Estado do tour guiado da ajuda
+     * @description Help guided-tour state
+     */
+    get: operations['helpTourGet'];
+    put?: never;
+    /**
+     * Avançar, pular, retomar ou concluir o tour guiado
+     * @description Advance, skip, resume or finish the guided tour
+     */
+    post: operations['helpTourUpdate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications/devices': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Aparelhos com notificações
+     * @description Devices with notifications
+     */
+    get: operations['notificationsDevicesList'];
+    put?: never;
+    /**
+     * Ativar notificações neste aparelho
+     * @description Turn on notifications on this device
+     */
+    post: operations['notificationsDevicesSubscribe'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications/devices/{subscriptionId}/remove': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Remover este aparelho
+     * @description Remove this device
+     */
+    post: operations['notificationsDevicesRemove'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications/devices/{subscriptionId}/test': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Enviar notificação de teste
+     * @description Send a test notification
+     */
+    post: operations['notificationsDevicesTest'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Minhas notificações
+     * @description My notifications
+     */
+    get: operations['notificationsList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications/preferences': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Preferências de notificação
+     * @description Notification preferences
+     */
+    get: operations['notificationsPreferencesGet'];
+    /**
+     * Alterar preferências de notificação
+     * @description Change notification preferences
+     */
+    put: operations['notificationsPreferencesUpdate'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications/push/config': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Configuração de notificações push
+     * @description Push notification settings
+     */
+    get: operations['notificationsPushConfig'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications/{notificationId}/read': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Marcar notificação como lida
+     * @description Mark a notification as read
+     */
+    post: operations['notificationsRead'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications/read-all': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Marcar todas como lidas
+     * @description Mark all as read
+     */
+    post: operations['notificationsReadAll'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications/unread-count': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Notificações não lidas
+     * @description Unread notifications
+     */
+    get: operations['notificationsUnreadCount'];
     put?: never;
     post?: never;
     delete?: never;
@@ -960,6 +1512,414 @@ export interface paths {
     patch: operations['orgOrganizationUpdate'];
     trace?: never;
   };
+  '/partner/payout-account': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Conectar minha conta Stripe para receber repasses no exterior
+     * @description Connect my Stripe account to receive payouts abroad
+     */
+    post: operations['partnerPortalConnectPayoutAccount'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/partner/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Meu portal de parceiro: links, indicações, ganhos e repasses
+     * @description My partner portal: links, referrals, earnings and payouts
+     */
+    get: operations['partnerPortalGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/partner/ledger': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Meu extrato de comissões
+     * @description My commission statement
+     */
+    get: operations['partnerPortalLedger'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/partner/links': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Criar mais um link de indicação
+     * @description Create another referral link
+     */
+    post: operations['partnerPortalLinkCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/partner/payouts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Pedir o repasse do meu saldo disponível
+     * @description Request a payout of my available balance
+     */
+    post: operations['partnerPortalRequestPayout'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/partner/tax': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Meus dados fiscais e chave Pix
+     * @description My tax data and Pix key
+     */
+    put: operations['partnerPortalUpdateTax'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/payments/accounts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Contas de recebimento da clínica e provedores disponíveis
+     * @description The clinic’s receiving accounts and available providers
+     */
+    get: operations['paymentsAccountList'];
+    put?: never;
+    /**
+     * Conectar uma conta de recebimento (cadastro e verificação no provedor)
+     * @description Connect a receiving account (sign-up and verification at the provider)
+     */
+    post: operations['paymentsAccountConnect'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/payments/accounts/{accountId}/disconnect': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Desconectar a conta de recebimento (o histórico fica)
+     * @description Disconnect the receiving account (history is kept)
+     */
+    post: operations['paymentsAccountDisconnect'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/payments/accounts/oauth': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Concluir a conexão da conta pelo provedor (OAuth)
+     * @description Complete the account connection through the provider (OAuth)
+     */
+    post: operations['paymentsAccountOauthComplete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/payments/accounts/{accountId}/onboarding-link': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Link para continuar a verificação da conta no provedor
+     * @description Link to continue the account’s verification at the provider
+     */
+    post: operations['paymentsAccountOnboardingLink'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/payments/accounts/{accountId}/refresh': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Atualizar o estado da conta de recebimento
+     * @description Refresh the receiving account’s status
+     */
+    post: operations['paymentsAccountRefresh'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/payments/accounts/{accountId}/default': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Usar esta conta para novas cobranças
+     * @description Use this account for new charges
+     */
+    post: operations['paymentsAccountSetDefault'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/payments/charges/{chargeId}/cancel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Cancelar uma cobrança ainda não paga
+     * @description Cancel a charge not yet paid
+     */
+    post: operations['paymentsChargeCancel'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/payments/charges': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Cobranças da clínica
+     * @description The clinic’s charges
+     */
+    get: operations['paymentsChargeList'];
+    put?: never;
+    /**
+     * Criar uma cobrança e link de pagamento para um paciente
+     * @description Create a charge and payment link for a patient
+     */
+    post: operations['paymentsChargeCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/payments/charges/{chargeId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Uma cobrança, com estornos e disputas
+     * @description A charge, with refunds and disputes
+     */
+    get: operations['paymentsChargeGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/payments/charges/{chargeId}/refresh': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Consultar o provedor e atualizar a cobrança
+     * @description Ask the provider and update the charge
+     */
+    post: operations['paymentsChargeRefresh'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/payments/charges/{chargeId}/refunds': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Estornar um pagamento (total ou parcial)
+     * @description Refund a payment (in full or in part)
+     */
+    post: operations['paymentsChargeRefund'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/payments/disputes': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Disputas e chargebacks da clínica
+     * @description The clinic’s disputes and chargebacks
+     */
+    get: operations['paymentsDisputeList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/payments/disputes/{disputeId}/respond': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Responder a uma disputa (evidências enviadas ao provedor)
+     * @description Respond to a dispute (evidence sent to the provider)
+     */
+    post: operations['paymentsDisputeRespond'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/payments/payouts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Repasses recebidos pela clínica
+     * @description Payouts received by the clinic
+     */
+    get: operations['paymentsPayoutList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/founder/audit': {
     parameters: {
       query?: never;
@@ -994,6 +1954,302 @@ export interface paths {
     get: operations['platformBillingProviderStatus'];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/partners/{partnerId}/adjustments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Lançar um ajuste de comissão (crédito ou débito, com motivo)
+     * @description Post a commission adjustment (credit or debit, with a reason)
+     */
+    post: operations['platformCommissionAdjust'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/partners/{partnerId}/ledger': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Livro de comissões de um afiliado ou parceiro
+     * @description An affiliate’s or partner’s commission ledger
+     */
+    get: operations['platformCommissionLedger'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/partners/program': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Regras do programa (atribuição, carência, repasse mínimo)
+     * @description Program rules (attribution, hold period, minimum payout)
+     */
+    get: operations['platformCommissionProgramGet'];
+    /**
+     * Definir as regras do programa de parceiros
+     * @description Set the partner program’s rules
+     */
+    put: operations['platformCommissionProgramUpdate'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/commission-rules/{ruleId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar ou reativar uma regra de comissão
+     * @description Archive or reactivate a commission rule
+     */
+    post: operations['platformCommissionRuleArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/commission-rules': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Regras de comissão
+     * @description Commission rules
+     */
+    get: operations['platformCommissionRuleList'];
+    put?: never;
+    /**
+     * Criar uma regra de comissão
+     * @description Create a commission rule
+     */
+    post: operations['platformCommissionRuleCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/commission-rules/{ruleId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Editar uma regra de comissão (vale para comissões futuras)
+     * @description Edit a commission rule (applies to future commissions)
+     */
+    patch: operations['platformCommissionRuleUpdate'];
+    trace?: never;
+  };
+  '/founder/countries/{countryCode}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Configuração de venda de um país
+     * @description A country’s sale settings
+     */
+    get: operations['platformCountryGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Configurar um país (idiomas, moeda, fuso, provedores, meios de pagamento)
+     * @description Configure a country (languages, currency, time zone, providers, payment methods)
+     */
+    patch: operations['platformCountryUpdate'];
+    trace?: never;
+  };
+  '/founder/countries': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Países: vendas ligadas, moedas, provedores e clínicas
+     * @description Countries: sales on, currencies, providers and clinics
+     */
+    get: operations['platformCountryList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/countries/{countryCode}/price-history': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Histórico de preços de um país
+     * @description A country’s price history
+     */
+    get: operations['platformCountryPriceHistory'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/countries/{countryCode}/plan-prices': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Definir os preços dos planos em um país
+     * @description Set plan prices in a country
+     */
+    put: operations['platformCountrySetPlanPrices'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/countries/{countryCode}/sale': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Ligar ou desligar as vendas em um país
+     * @description Switch sales in a country on or off
+     */
+    post: operations['platformCountrySetSale'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/countries/{countryCode}/usage-prices': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Definir o preço de WhatsApp, IA ou 3D em um país
+     * @description Set the WhatsApp, AI or 3D price in a country
+     */
+    post: operations['platformCountrySetUsagePrice'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/billing/dunning': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Regras de cobrança, carência, suspensão e reativação
+     * @description Dunning, grace, suspension and reactivation rules
+     */
+    get: operations['platformDunningList'];
+    /**
+     * Definir as regras de cobrança (padrão ou de um país)
+     * @description Set the dunning rules (default or for a country)
+     */
+    put: operations['platformDunningSet'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/billing/dunning/{countryCode}/remove': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Voltar um país às regras padrão de cobrança
+     * @description Return a country to the default dunning rules
+     */
+    post: operations['platformDunningRemove'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1060,6 +2316,234 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/founder/invoices/{invoiceId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Uma fatura de uma clínica
+     * @description A clinic’s invoice
+     */
+    get: operations['platformInvoiceGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/invoices': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Faturas de todas as clínicas
+     * @description Every clinic’s invoices
+     */
+    get: operations['platformInvoiceList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/invoices/{invoiceId}/mark-paid': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Dar baixa manual em uma fatura paga fora do provedor
+     * @description Settle an invoice paid outside the provider
+     */
+    post: operations['platformInvoiceMarkPaid'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/invoices/{invoiceId}/void': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Anular uma fatura em aberto
+     * @description Void an open invoice
+     */
+    post: operations['platformInvoiceVoid'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/help/articles': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Artigos da central de ajuda (rascunhos e publicados)
+     * @description Help-center articles (drafts and published)
+     */
+    get: operations['platformKbList'];
+    put?: never;
+    /**
+     * Escrever um artigo (rascunho)
+     * @description Write an article (draft)
+     */
+    post: operations['platformKbCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/help/articles/{articleId}/delete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Mover um artigo para a lixeira (recuperável)
+     * @description Move an article to the trash (restorable)
+     */
+    post: operations['platformKbDelete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/help/articles/{articleId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Um artigo da central de ajuda, por idioma
+     * @description A help-center article, by language
+     */
+    get: operations['platformKbGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Mudar categoria, público ou ordem de um artigo
+     * @description Change an article’s category, audience or order
+     */
+    patch: operations['platformKbUpdate'];
+    trace?: never;
+  };
+  '/founder/help/articles/{articleId}/locales/{locale}/publish': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Publicar o rascunho de um idioma (a versão anterior fica no histórico)
+     * @description Publish a language’s draft (the previous version stays in the history)
+     */
+    post: operations['platformKbPublish'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/help/articles/{articleId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar um artigo da lixeira
+     * @description Restore an article from the trash
+     */
+    post: operations['platformKbRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/help/articles/{articleId}/locales/{locale}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Salvar o rascunho de um idioma
+     * @description Save a language’s draft
+     */
+    put: operations['platformKbSaveDraft'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/help/articles/{articleId}/locales/{locale}/unpublish': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Despublicar um idioma (volta a rascunho se não houver outro)
+     * @description Unpublish a language (becomes the draft when there is none)
+     */
+    post: operations['platformKbUnpublish'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/founder/spend/kill-switch/activate': {
     parameters: {
       query?: never;
@@ -1094,6 +2578,50 @@ export interface paths {
      * @description Resume spending
      */
     post: operations['platformKillSwitchRelease'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/support/macros/{macroId}/delete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Mover uma macro para a lixeira (recuperável)
+     * @description Move a macro to the trash (restorable)
+     */
+    post: operations['platformMacroDelete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/support/macros': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Macros de atendimento
+     * @description Support macros
+     */
+    get: operations['platformMacroList'];
+    put?: never;
+    /**
+     * Criar ou editar uma macro
+     * @description Create or edit a macro
+     */
+    post: operations['platformMacroSave'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1178,6 +2706,414 @@ export interface paths {
     get: operations['platformOverviewGet'];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/overview/network': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Visão geral: receita por país e moeda, testes, conversão, cancelamento, parceiros, repasses, suporte e lista de espera
+     * @description Overview: revenue by country and currency, trials, conversion, churn, partners, payouts, support and waitlist
+     */
+    get: operations['platformOverviewNetwork'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/partners': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Listar afiliados e parceiros
+     * @description List affiliates and partners
+     */
+    get: operations['platformPartnerList'];
+    put?: never;
+    /**
+     * Cadastrar um afiliado ou parceiro, com link e convite
+     * @description Register an affiliate or partner, with a link and an invitation
+     */
+    post: operations['platformPartnerCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/partners/{partnerId}/delete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Excluir um afiliado ou parceiro (recuperável)
+     * @description Delete an affiliate or partner (restorable)
+     */
+    post: operations['platformPartnerDelete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/partners/{partnerId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Um afiliado ou parceiro: links, indicações, comissões e repasses
+     * @description An affiliate or partner: links, referrals, commissions and payouts
+     */
+    get: operations['platformPartnerGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Editar um afiliado ou parceiro
+     * @description Edit an affiliate or partner
+     */
+    patch: operations['platformPartnerUpdate'];
+    trace?: never;
+  };
+  '/founder/partners/{partnerId}/invite': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Enviar de novo o convite do portal do parceiro
+     * @description Send the partner-portal invitation again
+     */
+    post: operations['platformPartnerInvite'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/partners/{partnerId}/links': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Criar um link ou código de indicação
+     * @description Create a referral link or code
+     */
+    post: operations['platformPartnerLinkCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/partner-links/{linkId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Pausar, reativar ou renomear um link de indicação
+     * @description Pause, resume or rename a referral link
+     */
+    patch: operations['platformPartnerLinkUpdate'];
+    trace?: never;
+  };
+  '/founder/partners/overview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Afiliados e parceiros: números, regra de comissão e repasses
+     * @description Affiliates and partners: figures, commission rule and payouts
+     */
+    get: operations['platformPartnerOverview'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/partners/{partnerId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar um afiliado ou parceiro
+     * @description Restore an affiliate or partner
+     */
+    post: operations['platformPartnerRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/partners/{partnerId}/status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Ativar ou suspender um afiliado ou parceiro
+     * @description Activate or suspend an affiliate or partner
+     */
+    post: operations['platformPartnerSetStatus'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/payments/charges': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Cobranças de todas as clínicas
+     * @description Every clinic’s charges
+     */
+    get: operations['platformPaymentCharges'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/payments/events/{eventId}/replay': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Reprocessar uma notificação de pagamento
+     * @description Replay a payment notification
+     */
+    post: operations['platformPaymentEventReplay'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/payments/events': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Notificações recebidas dos provedores de pagamento
+     * @description Notifications received from payment providers
+     */
+    get: operations['platformPaymentEvents'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/payments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Pagamentos da plataforma: provedores, volume, disputas e notificações
+     * @description Platform payments: providers, volume, disputes and notifications
+     */
+    get: operations['platformPaymentOverview'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/payments/reconcile': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Conciliar agora as cobranças abertas com os provedores
+     * @description Reconcile open charges with the providers now
+     */
+    post: operations['platformPaymentReconcile'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/payouts/{payoutId}/approve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Aprovar e enviar um repasse
+     * @description Approve and send a payout
+     */
+    post: operations['platformPayoutApprove'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/partners/{partnerId}/payouts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Preparar um repasse do saldo disponível
+     * @description Prepare a payout of the available balance
+     */
+    post: operations['platformPayoutCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/payouts/{payoutId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Um repasse a afiliado ou parceiro
+     * @description A payout to an affiliate or partner
+     */
+    get: operations['platformPayoutGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/payouts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Repasses a afiliados e parceiros
+     * @description Payouts to affiliates and partners
+     */
+    get: operations['platformPayoutList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/payouts/{payoutId}/reject': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Recusar um repasse (o valor volta ao saldo)
+     * @description Reject a payout (the amount returns to the balance)
+     */
+    post: operations['platformPayoutReject'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1484,6 +3420,106 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/founder/site/analytics': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Métricas da página de pré-lançamento e da lista de espera
+     * @description Pre-launch page and waitlist metrics
+     */
+    get: operations['platformSiteAnalytics'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/site/{countryCode}/{locale}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Conteúdo da página de pré-lançamento (rascunho, publicado e histórico)
+     * @description Pre-launch page content (draft, published and history)
+     */
+    get: operations['platformSiteContentGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/site/{countryCode}/{locale}/publish': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Publicar o rascunho da página de pré-lançamento
+     * @description Publish the pre-launch page draft
+     */
+    post: operations['platformSiteContentPublish'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/site/{countryCode}/{locale}/draft': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Salvar o rascunho da página de pré-lançamento
+     * @description Save the pre-launch page draft
+     */
+    put: operations['platformSiteContentSave'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/site/settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Regras da lista de espera (bônus por indicação, lembretes, limpeza, versão do consentimento)
+     * @description Waitlist rules (referral bonus, reminders, purge, consent version)
+     */
+    put: operations['platformSiteSettingsUpdate'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/founder/spend/limits/{limitId}/delete': {
     parameters: {
       query?: never;
@@ -1628,6 +3664,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/founder/subscriptions/{subscriptionId}/end-now': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Encerrar agora uma assinatura (também no provedor)
+     * @description End a subscription now (at the provider too)
+     */
+    post: operations['platformSubscriptionEndNow'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/founder/subscriptions/{subscriptionId}/overrides': {
     parameters: {
       query?: never;
@@ -1666,6 +3722,258 @@ export interface paths {
      * @description Pause, resume or cancel a subscription
      */
     post: operations['platformSubscriptionSetStatus'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/support/team/{userId}/remove': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Tirar uma pessoa da equipe de atendimento (os chamados dela são redistribuídos)
+     * @description Remove a person from the support team (their tickets are redistributed)
+     */
+    post: operations['platformSupportAgentRemove'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/support/team/{userId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Incluir ou ajustar uma pessoa na equipe de atendimento
+     * @description Add or adjust a person in the support team
+     */
+    put: operations['platformSupportAgentSet'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/support/categories': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Criar ou editar uma categoria de suporte
+     * @description Create or edit a support category
+     */
+    post: operations['platformSupportCategorySave'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/support': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Atendimento: métricas, equipe e central de ajuda
+     * @description Support: metrics, team and help center
+     */
+    get: operations['platformSupportOverview'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/support/settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Configuração do atendimento: categorias, SLAs e regras
+     * @description Support settings: categories, SLAs and rules
+     */
+    get: operations['platformSupportSettings'];
+    /**
+     * Definir SLAs e regras do atendimento
+     * @description Set support SLAs and rules
+     */
+    put: operations['platformSupportSettingsSave'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/support/tickets/{ticketId}/assign': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Atribuir um chamado (ou distribuir automaticamente)
+     * @description Assign a ticket (or distribute automatically)
+     */
+    post: operations['platformTicketAssign'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/support/tickets': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Fila de atendimento
+     * @description Support queue
+     */
+    get: operations['platformTicketList'];
+    put?: never;
+    /**
+     * Abrir um chamado em nome de uma clínica (telefone, WhatsApp, e-mail)
+     * @description Open a ticket on a clinic’s behalf (phone, WhatsApp, e-mail)
+     */
+    post: operations['platformTicketCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/support/tickets/{ticketId}/escalate': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Escalar para o líder
+     * @description Escalate to the lead
+     */
+    post: operations['platformTicketEscalate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/support/tickets/{ticketId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Um chamado: conversa, notas internas, contexto e sugestões
+     * @description A ticket: conversation, internal notes, context and suggestions
+     */
+    get: operations['platformTicketGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Mudar prioridade, categoria ou estado de um chamado
+     * @description Change a ticket’s priority, category or status
+     */
+    patch: operations['platformTicketUpdate'];
+    trace?: never;
+  };
+  '/founder/support/tickets/{ticketId}/messages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Responder à clínica ou deixar uma nota interna
+     * @description Reply to the clinic or leave an internal note
+     */
+    post: operations['platformTicketReply'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/support/tickets/{ticketId}/suggestions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Pedir à IA uma sugestão de resposta (uma pessoa aprova)
+     * @description Ask the AI for a suggested reply (a person approves)
+     */
+    post: operations['platformTicketSuggest'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/support/tickets/{ticketId}/suggestions/{suggestionId}/decide': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Enviar, editar ou descartar a resposta sugerida
+     * @description Send, edit or discard the suggested reply
+     */
+    post: operations['platformTicketSuggestionDecide'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1756,6 +4064,86 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/founder/waitlist/{entryId}/erase': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Apagar os dados pessoais de uma inscrição (pedido do titular)
+     * @description Erase an entry’s personal data (data subject request)
+     */
+    post: operations['platformWaitlistErase'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/waitlist/export': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Exportar a lista de espera (CSV)
+     * @description Export the waitlist (CSV)
+     */
+    post: operations['platformWaitlistExport'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/waitlist/{entryId}/invite': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Convidar uma inscrição para assinar (cria ou atualiza o lead)
+     * @description Invite an entry to subscribe (creates or updates the lead)
+     */
+    post: operations['platformWaitlistInvite'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/waitlist': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Lista de espera
+     * @description The waitlist
+     */
+    get: operations['platformWaitlistList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/public/promo-links/{slug}/open': {
     parameters: {
       query?: never;
@@ -1776,6 +4164,802 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/public/analytics': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Eventos anônimos da página de pré-lançamento (sem cookies)
+     * @description Anonymous pre-launch page events (no cookies)
+     */
+    post: operations['publicAnalyticsCollect'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/countries': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Países e onde a plataforma já está disponível
+     * @description Countries and where the platform is already available
+     */
+    get: operations['publicCountryList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/help/articles/{slug}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Um artigo público da central de ajuda
+     * @description A public help-center article
+     */
+    get: operations['publicHelpArticleGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/help/articles': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Artigos públicos da central de ajuda
+     * @description Public help-center articles
+     */
+    get: operations['publicHelpArticleList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/pay/{token}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Página pública de pagamento de uma cobrança
+     * @description A charge’s public payment page
+     */
+    get: operations['publicPaymentLinkGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/pay/{token}/refresh': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Atualizar o estado do pagamento (o pagador acabou de pagar)
+     * @description Refresh the payment status (the payer has just paid)
+     */
+    post: operations['publicPaymentLinkRefresh'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/r/{code}/click': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Registrar um clique num link de indicação (sem rastreadores de terceiros)
+     * @description Record a click on a referral link (no third-party trackers)
+     */
+    post: operations['publicReferralClick'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/r/{code}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Resolver um link ou código de indicação
+     * @description Resolve a referral link or code
+     */
+    get: operations['publicReferralResolve'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/site': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Conteúdo da página de pré-lançamento de um país e idioma
+     * @description Pre-launch page content of a country and language
+     */
+    get: operations['publicSiteGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/waitlist/confirm': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Confirmar a vaga na lista de espera
+     * @description Confirm the place on the waitlist
+     */
+    post: operations['publicWaitlistConfirm'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/waitlist': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Entrar na lista de espera (confirmação por e-mail)
+     * @description Join the waitlist (confirmed by e-mail)
+     */
+    post: operations['publicWaitlistJoin'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/waitlist/status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Posição na lista de espera por código de indicação
+     * @description Waitlist position by referral code
+     */
+    get: operations['publicWaitlistStatus'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/waitlist/unsubscribe': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Sair da lista de espera (consentimento retirado, dados apagados)
+     * @description Leave the waitlist (consent withdrawn, data erased)
+     */
+    post: operations['publicWaitlistUnsubscribe'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/countries/{countryCode}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Formatos de um país (endereço, telefone, documento fiscal, moeda)
+     * @description A country’s formats (address, phone, tax ID, currency)
+     */
+    get: operations['referenceCountryGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/countries': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Países (ISO 3166-1) com moeda e códigos de telefone
+     * @description Countries (ISO 3166-1) with currency and calling codes
+     */
+    get: operations['referenceCountryList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/countries/{countryCode}/validate': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Validar e formatar documento fiscal, telefone e endereço de um país
+     * @description Validate and format a country’s tax ID, phone and address
+     */
+    post: operations['referenceCountryValidate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/agents/{agentId}/demo': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Criar a conta demo do agente
+     * @description Create the agent’s demo account
+     */
+    post: operations['salesAgentCreateDemo'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/agents/hierarchy': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Equipe da plataforma: hierarquia, funções, permissões e 2FA
+     * @description Platform team: hierarchy, roles, permissions and 2FA
+     */
+    get: operations['salesAgentHierarchy'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/agents': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Agentes de vendas e trabalhadores, com demo, MRR trazido e comissão
+     * @description Sales agents and workers, with demo, MRR brought and commission
+     */
+    get: operations['salesAgentList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/agents/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Meu perfil de agente, metas e comissões
+     * @description My agent profile, targets and commissions
+     */
+    get: operations['salesAgentMe'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/agents/{agentId}/payouts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Gerar o repasse das comissões disponíveis de um agente (para aprovação)
+     * @description Create a payout of an agent’s available commissions (for approval)
+     */
+    post: operations['salesAgentPayoutCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/agents/{userId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Cadastrar ou editar um agente (região, comissão, gestor)
+     * @description Register or edit an agent (region, commission, manager)
+     */
+    put: operations['salesAgentUpsert'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/agents/{agentId}/commissions/adjust': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Ajustar a comissão de um agente (crédito ou débito, com motivo)
+     * @description Adjust an agent’s commission (credit or debit, with a reason)
+     */
+    post: operations['salesCommissionAdjust'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/leads/{leadId}/activities': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Registrar uma atividade no lead (ligação, nota, reunião)
+     * @description Log an activity on the lead (call, note, meeting)
+     */
+    post: operations['salesLeadAddActivity'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/leads/{leadId}/assign': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Atribuir o lead a um agente
+     * @description Assign the lead to an agent
+     */
+    post: operations['salesLeadAssign'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/leads': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Leads (agentes veem só os seus)
+     * @description Leads (agents see only their own)
+     */
+    get: operations['salesLeadList'];
+    put?: never;
+    /**
+     * Cadastrar um lead
+     * @description Add a lead
+     */
+    post: operations['salesLeadCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/leads/{leadId}/delete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar um lead (recuperável)
+     * @description Archive a lead (restorable)
+     */
+    post: operations['salesLeadDelete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/leads/{leadId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Um lead com atividades e itens de fila
+     * @description A lead with activities and queue items
+     */
+    get: operations['salesLeadGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Editar um lead (contato, próxima ação)
+     * @description Edit a lead (contact, next action)
+     */
+    patch: operations['salesLeadUpdate'];
+    trace?: never;
+  };
+  '/founder/leads/import': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Importar leads (duplicados pelo e-mail são ignorados)
+     * @description Import leads (duplicates by e-mail are skipped)
+     */
+    post: operations['salesLeadImport'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/leads/{leadId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar um lead arquivado
+     * @description Restore an archived lead
+     */
+    post: operations['salesLeadRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/leads/{leadId}/stage': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Mover o lead no funil
+     * @description Move the lead in the pipeline
+     */
+    post: operations['salesLeadSetStage'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/leads/{leadId}/trial': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Abrir um teste grátis para o lead (cria a clínica e a assinatura em teste)
+     * @description Start a free trial for the lead (creates the clinic and the trial subscription)
+     */
+    post: operations['salesLeadStartTrial'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/agents/performance': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Desempenho por agente e por país no período
+     * @description Performance per agent and per country in the period
+     */
+    get: operations['salesPerformanceGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/queues/{itemId}/done': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Concluir um item da fila
+     * @description Complete a queue item
+     */
+    post: operations['salesQueueComplete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/queues': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Filas de trabalho com SLA (agentes veem as suas)
+     * @description Work queues with SLAs (agents see their own)
+     */
+    get: operations['salesQueueList'];
+    put?: never;
+    /**
+     * Criar um item de trabalho com prazo
+     * @description Create a work item with a deadline
+     */
+    post: operations['salesQueueCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/queues/settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Prazos (SLA) e escalonamento das filas
+     * @description Queue deadlines (SLA) and escalation
+     */
+    put: operations['salesQueueSettings'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/agents/{agentId}/targets': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Definir a meta de um agente no período
+     * @description Set an agent’s target for a period
+     */
+    put: operations['salesTargetSet'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/temporary-access': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Acessos temporários
+     * @description Temporary access links
+     */
+    get: operations['salesTemporaryAccessList'];
+    put?: never;
+    /**
+     * Acesso temporário por link (nome, telefone, expira em horas, só o que você liberar)
+     * @description Temporary access by link (name, phone, expires in hours, only what you release)
+     */
+    post: operations['salesTemporaryAccessCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/temporary-access/{accessId}/revoke': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Encerrar um acesso temporário agora
+     * @description End a temporary access now
+     */
+    post: operations['salesTemporaryAccessRevoke'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/org/spend': {
     parameters: {
       query?: never;
@@ -1790,6 +4974,130 @@ export interface paths {
     get: operations['spendUsageGet'];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/support/categories': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Categorias de suporte
+     * @description Support categories
+     */
+    get: operations['supportCategoryList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/support/tickets': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Chamados de suporte da clínica
+     * @description The clinic’s support tickets
+     */
+    get: operations['supportTicketList'];
+    put?: never;
+    /**
+     * Abrir um chamado de suporte
+     * @description Open a support ticket
+     */
+    post: operations['supportTicketCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/support/tickets/{ticketId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Um chamado de suporte e a conversa
+     * @description A support ticket and its conversation
+     */
+    get: operations['supportTicketGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/support/tickets/{ticketId}/rating': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Avaliar o atendimento
+     * @description Rate the support
+     */
+    post: operations['supportTicketRate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/support/tickets/{ticketId}/messages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Responder ao suporte (reabre um chamado resolvido)
+     * @description Reply to support (reopens a resolved ticket)
+     */
+    post: operations['supportTicketReply'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/support/tickets/{ticketId}/resolve': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Marcar o chamado como resolvido
+     * @description Mark the ticket as resolved
+     */
+    post: operations['supportTicketResolve'];
     delete?: never;
     options?: never;
     head?: never;
@@ -2148,6 +5456,86 @@ export interface paths {
     patch: operations['teamRoleUpdate'];
     trace?: never;
   };
+  '/uploads/{uploadId}/complete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Concluir o envio de um arquivo
+     * @description Complete a file upload
+     */
+    post: operations['uploadsComplete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/uploads': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Iniciar o envio de um arquivo
+     * @description Start uploading a file
+     */
+    post: operations['uploadsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/uploads/{uploadId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Situação de um envio
+     * @description Upload status
+     */
+    get: operations['uploadsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/uploads/{uploadId}/parts/{partNumber}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Enviar uma parte de um arquivo
+     * @description Upload one part of a file
+     */
+    put: operations['uploadsPartsPut'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2194,7 +5582,39 @@ export interface components {
           | 'device_mismatch'
           | 'unsupported'
           | 'internal_error'
-          | 'service_unavailable';
+          | 'service_unavailable'
+          | 'upload_expired'
+          | 'checksum_mismatch'
+          | 'file_too_large'
+          | 'content_type_not_allowed'
+          | 'file_not_ready'
+          | 'file_rejected'
+          | 'consent_required'
+          | 'ai_unavailable'
+          | 'ai_refused'
+          | 'record_signed'
+          | 'insufficient_stock'
+          | 'lot_expired'
+          | 'schedule_conflict'
+          | 'invalid_state'
+          | 'otp_invalid'
+          | 'link_expired'
+          | 'link_revoked'
+          | 'acknowledgement_required'
+          | 'channel_not_connected'
+          | 'messaging_window_closed'
+          | 'signature_failed'
+          | 'provider_error'
+          | 'webhook_invalid'
+          | 'country_not_ready'
+          | 'country_not_for_sale'
+          | 'currency_mismatch'
+          | 'provider_unavailable'
+          | 'payment_failed'
+          | 'payment_provider_error'
+          | 'receiving_account_required'
+          | 'refund_not_allowed'
+          | 'self_referral';
         message: string;
         details: {
           [key: string]: unknown;
@@ -3890,6 +7310,117 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  billingCheckoutCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          planId: string;
+          /** @enum {string} */
+          billingCycle: 'monthly' | 'annual';
+          promoCode?: string;
+          promoLinkSlug?: string;
+          referralCode?: string;
+          /** @enum {string} */
+          provider?: 'stripe' | 'asaas' | 'pagarme' | 'mercadopago';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            subscription: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              planId: string;
+              planName: string;
+              /** @enum {string} */
+              status: 'incomplete' | 'trialing' | 'active' | 'past_due' | 'suspended' | 'paused' | 'canceled';
+              /** @enum {string} */
+              billingCycle: 'monthly' | 'annual';
+              currency: string;
+              unitPriceCents: number;
+              nextChargeCents: number;
+              discountCyclesRemaining: number | null;
+              promoCode: string | null;
+              trialEndsAt: string | null;
+              /** Format: date-time */
+              currentPeriodStart: string;
+              /** Format: date-time */
+              currentPeriodEnd: string;
+              cancelAtPeriodEnd: boolean;
+              graceUntil: string | null;
+              suspendedAt: string | null;
+              provider: string | null;
+              checkoutUrl: string | null;
+              canManagePaymentMethod: boolean;
+            };
+            checkoutUrl: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  billingCheckoutPreview: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          planId: string;
+          /** @enum {string} */
+          billingCycle: 'monthly' | 'annual';
+          promoCode?: string;
+          promoLinkSlug?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            currency: string;
+            unitPriceCents: number;
+            discountCents: number;
+            firstChargeCents: number;
+            discountCycles: number | null;
+            trialDays: number;
+            /** Format: date-time */
+            firstChargeAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   billingEntitlementGet: {
     parameters: {
       query?: never;
@@ -3931,6 +7462,328 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  billingInvoiceGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        invoiceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** @enum {string} */
+            status: 'open' | 'paid' | 'void' | 'uncollectible' | 'refunded' | 'partially_refunded';
+            currency: string;
+            subtotalCents: number;
+            discountCents: number;
+            totalCents: number;
+            amountPaidCents: number;
+            amountRefundedCents: number;
+            /** Format: date-time */
+            periodStart: string;
+            /** Format: date-time */
+            periodEnd: string;
+            /** Format: date-time */
+            dueAt: string;
+            paidAt: string | null;
+            provider: string;
+            hostedUrl: string | null;
+            attemptCount: number;
+            nextAttemptAt: string | null;
+            lastFailureReason: string | null;
+            receiptNumber: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            lines: {
+              description: string;
+              quantity: number;
+              unitAmountCents: number;
+              amountCents: number;
+            }[];
+            customer: {
+              name: string;
+              taxId: string | null;
+              taxIdType: string | null;
+              addressLines: string[];
+              country: string;
+            };
+            planName: string;
+            dunning: {
+              kind: string;
+              result: string;
+              /** Format: date-time */
+              occurredAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  billingInvoiceList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              number: string;
+              /** @enum {string} */
+              status: 'open' | 'paid' | 'void' | 'uncollectible' | 'refunded' | 'partially_refunded';
+              currency: string;
+              subtotalCents: number;
+              discountCents: number;
+              totalCents: number;
+              amountPaidCents: number;
+              amountRefundedCents: number;
+              /** Format: date-time */
+              periodStart: string;
+              /** Format: date-time */
+              periodEnd: string;
+              /** Format: date-time */
+              dueAt: string;
+              paidAt: string | null;
+              provider: string;
+              hostedUrl: string | null;
+              attemptCount: number;
+              nextAttemptAt: string | null;
+              lastFailureReason: string | null;
+              receiptNumber: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  billingInvoicePay: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        invoiceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            status: 'paid' | 'open';
+            url: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  billingPlanCatalog: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            countryCode: string;
+            currency: string;
+            saleEnabled: boolean;
+            providers: string[];
+            items: {
+              /** Format: uuid */
+              planId: string;
+              code: string;
+              name: string;
+              description: string | null;
+              currency: string;
+              priceMonthlyCents: number;
+              priceAnnualCents: number;
+              trialDays: number;
+              promoLabel: string | null;
+              entitlements: {
+                key: string;
+                enabled: boolean;
+                limitValue: number | null;
+              }[];
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  billingSubscriptionCancel: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            planId: string;
+            planName: string;
+            /** @enum {string} */
+            status: 'incomplete' | 'trialing' | 'active' | 'past_due' | 'suspended' | 'paused' | 'canceled';
+            /** @enum {string} */
+            billingCycle: 'monthly' | 'annual';
+            currency: string;
+            unitPriceCents: number;
+            nextChargeCents: number;
+            discountCyclesRemaining: number | null;
+            promoCode: string | null;
+            trialEndsAt: string | null;
+            /** Format: date-time */
+            currentPeriodStart: string;
+            /** Format: date-time */
+            currentPeriodEnd: string;
+            cancelAtPeriodEnd: boolean;
+            graceUntil: string | null;
+            suspendedAt: string | null;
+            provider: string | null;
+            checkoutUrl: string | null;
+            canManagePaymentMethod: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  billingSubscriptionChangePlan: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          planId: string;
+          /** @enum {string} */
+          billingCycle?: 'monthly' | 'annual';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            planId: string;
+            planName: string;
+            /** @enum {string} */
+            status: 'incomplete' | 'trialing' | 'active' | 'past_due' | 'suspended' | 'paused' | 'canceled';
+            /** @enum {string} */
+            billingCycle: 'monthly' | 'annual';
+            currency: string;
+            unitPriceCents: number;
+            nextChargeCents: number;
+            discountCyclesRemaining: number | null;
+            promoCode: string | null;
+            trialEndsAt: string | null;
+            /** Format: date-time */
+            currentPeriodStart: string;
+            /** Format: date-time */
+            currentPeriodEnd: string;
+            cancelAtPeriodEnd: boolean;
+            graceUntil: string | null;
+            suspendedAt: string | null;
+            provider: string | null;
+            checkoutUrl: string | null;
+            canManagePaymentMethod: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   billingSubscriptionGet: {
     parameters: {
       query?: never;
@@ -3959,7 +7812,7 @@ export interface operations {
               planId: string;
               planName: string;
               /** @enum {string} */
-              status: 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled';
+              status: 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled' | 'incomplete' | 'suspended';
               /** @enum {string} */
               billingCycle: 'monthly' | 'annual';
               currency: string;
@@ -3978,6 +7831,1026 @@ export interface operations {
             provider: {
               connected: boolean;
             };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  billingSubscriptionPaymentMethod: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            url: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  billingSubscriptionResume: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            planId: string;
+            planName: string;
+            /** @enum {string} */
+            status: 'incomplete' | 'trialing' | 'active' | 'past_due' | 'suspended' | 'paused' | 'canceled';
+            /** @enum {string} */
+            billingCycle: 'monthly' | 'annual';
+            currency: string;
+            unitPriceCents: number;
+            nextChargeCents: number;
+            discountCyclesRemaining: number | null;
+            promoCode: string | null;
+            trialEndsAt: string | null;
+            /** Format: date-time */
+            currentPeriodStart: string;
+            /** Format: date-time */
+            currentPeriodEnd: string;
+            cancelAtPeriodEnd: boolean;
+            graceUntil: string | null;
+            suspendedAt: string | null;
+            provider: string | null;
+            checkoutUrl: string | null;
+            canManagePaymentMethod: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  billingSubscriptionStatus: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            subscription: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              planId: string;
+              planName: string;
+              /** @enum {string} */
+              status: 'incomplete' | 'trialing' | 'active' | 'past_due' | 'suspended' | 'paused' | 'canceled';
+              /** @enum {string} */
+              billingCycle: 'monthly' | 'annual';
+              currency: string;
+              unitPriceCents: number;
+              nextChargeCents: number;
+              discountCyclesRemaining: number | null;
+              promoCode: string | null;
+              trialEndsAt: string | null;
+              /** Format: date-time */
+              currentPeriodStart: string;
+              /** Format: date-time */
+              currentPeriodEnd: string;
+              cancelAtPeriodEnd: boolean;
+              graceUntil: string | null;
+              suspendedAt: string | null;
+              provider: string | null;
+              checkoutUrl: string | null;
+              canManagePaymentMethod: boolean;
+            } | null;
+            openInvoices: {
+              /** Format: uuid */
+              id: string;
+              number: string;
+              /** @enum {string} */
+              status: 'open' | 'paid' | 'void' | 'uncollectible' | 'refunded' | 'partially_refunded';
+              currency: string;
+              subtotalCents: number;
+              discountCents: number;
+              totalCents: number;
+              amountPaidCents: number;
+              amountRefundedCents: number;
+              /** Format: date-time */
+              periodStart: string;
+              /** Format: date-time */
+              periodEnd: string;
+              /** Format: date-time */
+              dueAt: string;
+              paidAt: string | null;
+              provider: string;
+              hostedUrl: string | null;
+              attemptCount: number;
+              nextAttemptAt: string | null;
+              lastFailureReason: string | null;
+              receiptNumber: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            countryCode: string;
+            saleEnabled: boolean;
+            dunning: {
+              graceDays: number;
+              cancelAfterDays: number;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  copilotConversationsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        conversationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            title: string | null;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              role: 'user' | 'assistant';
+              text: string | null;
+              blocks: (
+                | {
+                    /** @constant */
+                    type: 'stock_check';
+                    title: string;
+                    lines: {
+                      label: string;
+                      needed: string;
+                      available: number;
+                      sufficient: boolean;
+                    }[];
+                  }
+                | {
+                    /** @constant */
+                    type: 'metrics';
+                    title: string;
+                    primary: {
+                      label: string;
+                      value: {
+                        amountCents: number;
+                        currency: string;
+                      };
+                      caption: string | null;
+                    };
+                    secondary?: {
+                      label: string;
+                      value: {
+                        amountCents: number;
+                        currency: string;
+                      };
+                      caption: string | null;
+                    } | null;
+                  }
+                | {
+                    /** @constant */
+                    type: 'list';
+                    title: string;
+                    items: {
+                      title: string;
+                      subtitle: string | null;
+                      link: string | null;
+                    }[];
+                  }
+              )[];
+              suggestions: string[];
+              proposals: {
+                /** Format: uuid */
+                id: string;
+                actionId: string;
+                input: unknown;
+                rationale: string;
+                summary: string;
+                effects: string[];
+                cost: {
+                  amountCents: number;
+                  currency: string;
+                } | null;
+                /** @enum {string} */
+                status: 'pending' | 'confirmed' | 'rejected' | 'executed' | 'failed' | 'expired';
+                /** Format: date-time */
+                createdAt: string;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  copilotConversationsList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              purpose: string;
+              title: string | null;
+              messageCount: number;
+              lastMessageAt: string | null;
+              cost: {
+                amountCents: number;
+                currency: string;
+              };
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  copilotMessagesCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          conversationId?: string | null;
+          message: string;
+          /**
+           * @default text
+           * @enum {string}
+           */
+          inputMode?: 'text' | 'voice';
+          /** @enum {string} */
+          locale?: 'pt-BR' | 'en' | 'es';
+          streamId?: string;
+          page?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            conversationId: string;
+            /** Format: uuid */
+            messageId: string;
+            text: string | null;
+            blocks: (
+              | {
+                  /** @constant */
+                  type: 'stock_check';
+                  title: string;
+                  lines: {
+                    label: string;
+                    needed: string;
+                    available: number;
+                    sufficient: boolean;
+                  }[];
+                }
+              | {
+                  /** @constant */
+                  type: 'metrics';
+                  title: string;
+                  primary: {
+                    label: string;
+                    value: {
+                      amountCents: number;
+                      currency: string;
+                    };
+                    caption: string | null;
+                  };
+                  secondary?: {
+                    label: string;
+                    value: {
+                      amountCents: number;
+                      currency: string;
+                    };
+                    caption: string | null;
+                  } | null;
+                }
+              | {
+                  /** @constant */
+                  type: 'list';
+                  title: string;
+                  items: {
+                    title: string;
+                    subtitle: string | null;
+                    link: string | null;
+                  }[];
+                }
+            )[];
+            proposals: {
+              /** Format: uuid */
+              id: string;
+              actionId: string;
+              input: unknown;
+              rationale: string;
+              summary: string;
+              effects: string[];
+              cost: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              /** @enum {string} */
+              status: 'pending' | 'confirmed' | 'rejected' | 'executed' | 'failed' | 'expired';
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            suggestions: string[];
+            cost: {
+              amountCents: number;
+              currency: string;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  filesLinkCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        objectId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @default original */
+          variant?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** @enum {string} */
+            status: 'processing' | 'available' | 'quarantined' | 'rejected';
+            contentType: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  helpArticleGet: {
+    parameters: {
+      query?: {
+        locale?: 'pt-BR' | 'en' | 'es';
+      };
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            ref: string;
+            categoryId: string | null;
+            categoryKey: string | null;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            title: string;
+            summary: string;
+            publishedAt: string | null;
+            body: string;
+            locales: ('pt-BR' | 'en' | 'es')[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  helpArticleList: {
+    parameters: {
+      query?: {
+        q?: string;
+        locale?: 'pt-BR' | 'en' | 'es';
+        categoryId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              slug: string;
+              ref: string;
+              categoryId: string | null;
+              categoryKey: string | null;
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              title: string;
+              summary: string;
+              publishedAt: string | null;
+            }[];
+            total: number;
+            categories: {
+              /** Format: uuid */
+              id: string;
+              key: string;
+              name: string;
+              description: string | null;
+              /** @enum {string} */
+              defaultPriority: 'low' | 'normal' | 'high' | 'urgent';
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  helpTourGet: {
+    parameters: {
+      query?: {
+        tourKey?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            tourKey: string;
+            step: number;
+            steps: number;
+            /** @enum {string} */
+            state: 'not_started' | 'in_progress' | 'skipped' | 'completed';
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  helpTourUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @default help_first_access */
+          tourKey?: string;
+          /** @enum {string} */
+          action: 'advance' | 'back' | 'skip' | 'resume' | 'complete' | 'restart';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            tourKey: string;
+            step: number;
+            steps: number;
+            /** @enum {string} */
+            state: 'not_started' | 'in_progress' | 'skipped' | 'completed';
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  notificationsDevicesList: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              label: string;
+              platform: string | null;
+              /** @enum {string} */
+              app: 'web' | 'portal';
+              /** @enum {string} */
+              status: 'active' | 'expired' | 'removed';
+              current: boolean;
+              /** Format: date-time */
+              createdAt: string;
+              lastSuccessAt: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  notificationsDevicesSubscribe: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uri */
+          endpoint: string;
+          keys: {
+            p256dh: string;
+            auth: string;
+          };
+          /**
+           * @default web
+           * @enum {string}
+           */
+          app?: 'web' | 'portal';
+          label?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            platform: string | null;
+            /** @enum {string} */
+            app: 'web' | 'portal';
+            /** @enum {string} */
+            status: 'active' | 'expired' | 'removed';
+            current: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            lastSuccessAt: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  notificationsDevicesRemove: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        subscriptionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  notificationsDevicesTest: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        subscriptionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  notificationsList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        unread?: boolean;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              category: string;
+              /** @enum {string} */
+              priority: 'low' | 'normal' | 'high' | 'urgent';
+              title: string;
+              body: string | null;
+              link: string;
+              organizationId: string | null;
+              clinicId: string | null;
+              readAt: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            nextCursor: string | null;
+            unreadCount: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  notificationsPreferencesGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            categories: {
+              category: string;
+              label: string;
+              description: string;
+              required: boolean;
+              urgent: boolean;
+              inApp: boolean;
+              push: boolean;
+              email: boolean;
+            }[];
+            quietHours: {
+              enabled: boolean;
+              start: string;
+              end: string;
+              timeZone: string;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  notificationsPreferencesUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @default [] */
+          categories?: {
+            category: string;
+            inApp: boolean;
+            push: boolean;
+            email: boolean;
+          }[];
+          quietHours?: {
+            enabled: boolean;
+            start: string;
+            end: string;
+            timeZone: string;
+          };
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            categories: {
+              category: string;
+              label: string;
+              description: string;
+              required: boolean;
+              urgent: boolean;
+              inApp: boolean;
+              push: boolean;
+              email: boolean;
+            }[];
+            quietHours: {
+              enabled: boolean;
+              start: string;
+              end: string;
+              timeZone: string;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  notificationsPushConfig: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            available: boolean;
+            vapidPublicKey: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  notificationsRead: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        notificationId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            unreadCount: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  notificationsReadAll: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            unreadCount: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  notificationsUnreadCount: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            unreadCount: number;
           };
         };
       };
@@ -4066,16 +8939,30 @@ export interface operations {
               name: string;
               slug: string;
               phone: string | null;
+              phoneFormatted: string | null;
               timeZone: string;
-              addressLine: string | null;
-              city: string | null;
-              state: string | null;
-              cep: string | null;
               /** @enum {string} */
               status: 'active' | 'suspended';
               deleted: boolean;
               /** Format: date-time */
               createdAt: string;
+              countryCode: string;
+              taxId: {
+                type: string;
+                abbreviation: string;
+                value: string;
+                formatted: string;
+              } | null;
+              address: {
+                line1: string | null;
+                line2: string | null;
+                district: string | null;
+                city: string | null;
+                region: string | null;
+                postalCode: string | null;
+                sortingCode: string | null;
+              };
+              addressLines: string[];
             }[];
             limit: number | null;
           };
@@ -4100,40 +8987,20 @@ export interface operations {
           name: string;
           phone?: string | null;
           timeZone?: string;
-          addressLine?: string | null;
-          city?: string | null;
-          state?:
-            | (
-                | 'AC'
-                | 'AL'
-                | 'AP'
-                | 'AM'
-                | 'BA'
-                | 'CE'
-                | 'DF'
-                | 'ES'
-                | 'GO'
-                | 'MA'
-                | 'MT'
-                | 'MS'
-                | 'MG'
-                | 'PA'
-                | 'PB'
-                | 'PR'
-                | 'PE'
-                | 'PI'
-                | 'RJ'
-                | 'RN'
-                | 'RS'
-                | 'RO'
-                | 'RR'
-                | 'SC'
-                | 'SP'
-                | 'SE'
-                | 'TO'
-              )
-            | null;
-          cep?: string | null;
+          countryCode?: string;
+          taxId?: {
+            type: string;
+            value: string;
+          } | null;
+          address?: {
+            line1?: string | null;
+            line2?: string | null;
+            district?: string | null;
+            city?: string | null;
+            region?: string | null;
+            postalCode?: string | null;
+            sortingCode?: string | null;
+          };
         };
       };
     };
@@ -4150,16 +9017,30 @@ export interface operations {
             name: string;
             slug: string;
             phone: string | null;
+            phoneFormatted: string | null;
             timeZone: string;
-            addressLine: string | null;
-            city: string | null;
-            state: string | null;
-            cep: string | null;
             /** @enum {string} */
             status: 'active' | 'suspended';
             deleted: boolean;
             /** Format: date-time */
             createdAt: string;
+            countryCode: string;
+            taxId: {
+              type: string;
+              abbreviation: string;
+              value: string;
+              formatted: string;
+            } | null;
+            address: {
+              line1: string | null;
+              line2: string | null;
+              district: string | null;
+              city: string | null;
+              region: string | null;
+              postalCode: string | null;
+              sortingCode: string | null;
+            };
+            addressLines: string[];
           };
         };
       };
@@ -4252,40 +9133,20 @@ export interface operations {
           name?: string;
           phone?: string | null;
           timeZone?: string;
-          addressLine?: string | null;
-          city?: string | null;
-          state?:
-            | (
-                | 'AC'
-                | 'AL'
-                | 'AP'
-                | 'AM'
-                | 'BA'
-                | 'CE'
-                | 'DF'
-                | 'ES'
-                | 'GO'
-                | 'MA'
-                | 'MT'
-                | 'MS'
-                | 'MG'
-                | 'PA'
-                | 'PB'
-                | 'PR'
-                | 'PE'
-                | 'PI'
-                | 'RJ'
-                | 'RN'
-                | 'RS'
-                | 'RO'
-                | 'RR'
-                | 'SC'
-                | 'SP'
-                | 'SE'
-                | 'TO'
-              )
-            | null;
-          cep?: string | null;
+          countryCode?: string;
+          taxId?: {
+            type: string;
+            value: string;
+          } | null;
+          address?: {
+            line1?: string | null;
+            line2?: string | null;
+            district?: string | null;
+            city?: string | null;
+            region?: string | null;
+            postalCode?: string | null;
+            sortingCode?: string | null;
+          };
         };
       };
     };
@@ -4302,16 +9163,30 @@ export interface operations {
             name: string;
             slug: string;
             phone: string | null;
+            phoneFormatted: string | null;
             timeZone: string;
-            addressLine: string | null;
-            city: string | null;
-            state: string | null;
-            cep: string | null;
             /** @enum {string} */
             status: 'active' | 'suspended';
             deleted: boolean;
             /** Format: date-time */
             createdAt: string;
+            countryCode: string;
+            taxId: {
+              type: string;
+              abbreviation: string;
+              value: string;
+              formatted: string;
+            } | null;
+            address: {
+              line1: string | null;
+              line2: string | null;
+              district: string | null;
+              city: string | null;
+              region: string | null;
+              postalCode: string | null;
+              sortingCode: string | null;
+            };
+            addressLines: string[];
           };
         };
       };
@@ -4340,7 +9215,6 @@ export interface operations {
             id: string;
             name: string;
             legalName: string | null;
-            cnpj: string | null;
             slug: string;
             /** @enum {string} */
             status: 'active' | 'suspended';
@@ -4349,6 +9223,24 @@ export interface operations {
             locale: 'pt-BR' | 'en' | 'es';
             /** Format: date-time */
             createdAt: string;
+            countryCode: string;
+            currency: string;
+            taxId: {
+              type: string;
+              abbreviation: string;
+              value: string;
+              formatted: string;
+            } | null;
+            address: {
+              line1: string | null;
+              line2: string | null;
+              district: string | null;
+              city: string | null;
+              region: string | null;
+              postalCode: string | null;
+              sortingCode: string | null;
+            };
+            addressLines: string[];
           };
         };
       };
@@ -4370,8 +9262,21 @@ export interface operations {
         'application/json': {
           name?: string;
           legalName?: string | null;
-          cnpj?: string | null;
           timeZone?: string;
+          countryCode?: string;
+          taxId?: {
+            type: string;
+            value: string;
+          } | null;
+          address?: {
+            line1?: string | null;
+            line2?: string | null;
+            district?: string | null;
+            city?: string | null;
+            region?: string | null;
+            postalCode?: string | null;
+            sortingCode?: string | null;
+          };
         };
       };
     };
@@ -4387,7 +9292,6 @@ export interface operations {
             id: string;
             name: string;
             legalName: string | null;
-            cnpj: string | null;
             slug: string;
             /** @enum {string} */
             status: 'active' | 'suspended';
@@ -4396,6 +9300,1559 @@ export interface operations {
             locale: 'pt-BR' | 'en' | 'es';
             /** Format: date-time */
             createdAt: string;
+            countryCode: string;
+            currency: string;
+            taxId: {
+              type: string;
+              abbreviation: string;
+              value: string;
+              formatted: string;
+            } | null;
+            address: {
+              line1: string | null;
+              line2: string | null;
+              district: string | null;
+              city: string | null;
+              region: string | null;
+              postalCode: string | null;
+              sortingCode: string | null;
+            };
+            addressLines: string[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  partnerPortalConnectPayoutAccount: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            url: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  partnerPortalGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'affiliate' | 'partner';
+            displayName: string;
+            /** @enum {string} */
+            status: 'pending' | 'active' | 'suspended';
+            countryCode: string;
+            currency: string;
+            dealLabel: string | null;
+            rule: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              /** @enum {string} */
+              kind: 'percent' | 'fixed';
+              percentBp: number | null;
+              amountCents: number | null;
+              currency: string | null;
+              /** @enum {string} */
+              duration: 'one_off' | 'recurring';
+              recurringMonths: number | null;
+              tiers: {
+                minSales: number;
+                percentBp?: number;
+                amountCents?: number;
+              }[];
+              /** @enum {string} */
+              appliesTo: 'affiliate' | 'partner' | 'any';
+              isDefault: boolean;
+              /** @enum {string} */
+              status: 'active' | 'archived';
+              description: string | null;
+              partners: number;
+            } | null;
+            links: {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              slug: string;
+              label: string | null;
+              landingPath: string;
+              url: string;
+              /** @enum {string} */
+              status: 'active' | 'paused';
+              clicks: number;
+              signups: number;
+              conversions: number;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            referrals: {
+              /** Format: uuid */
+              id: string;
+              organizationName: string;
+              code: string;
+              /** @enum {string} */
+              status: 'active' | 'rejected' | 'replaced';
+              /** Format: date-time */
+              attributedAt: string;
+              firstPaidAt: string | null;
+              paidInvoices: number;
+            }[];
+            balances: {
+              currency: string;
+              pendingCents: number;
+              availableCents: number;
+              earnedCents: number;
+              paidOutCents: number;
+            }[];
+            minPayoutCents: number;
+            payouts: {
+              /** Format: uuid */
+              id: string;
+              partnerId: string | null;
+              partnerName: string | null;
+              provider: string;
+              method: string;
+              amountCents: number;
+              currency: string;
+              /** @enum {string} */
+              status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+              destinationHint: string | null;
+              failureReason: string | null;
+              /** Format: date-time */
+              requestedAt: string;
+              approvedAt: string | null;
+              paidAt: string | null;
+            }[];
+            tax: {
+              legalName: string | null;
+              taxIdType: string | null;
+              taxId: string | null;
+              pixKeyType: string | null;
+              pixKeyHint: string | null;
+            };
+            /** @enum {string} */
+            payoutMethod: 'pix' | 'stripe' | 'none';
+            payoutAccount: {
+              status: string;
+              payoutsEnabled: boolean;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  partnerPortalLedger: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'accrual' | 'reversal' | 'adjustment' | 'payout' | 'payout_return';
+              amountCents: number;
+              currency: string;
+              baseCents: number | null;
+              rateBp: number | null;
+              organizationName: string | null;
+              invoiceSequence: number | null;
+              /** Format: date-time */
+              availableAt: string;
+              available: boolean;
+              reason: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  partnerPortalLinkCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          label?: string;
+          /** @default / */
+          landingPath?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            slug: string;
+            label: string | null;
+            landingPath: string;
+            url: string;
+            /** @enum {string} */
+            status: 'active' | 'paused';
+            clicks: number;
+            signups: number;
+            conversions: number;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  partnerPortalRequestPayout: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          currency: string;
+          amountCents?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            payoutId: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  partnerPortalUpdateTax: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          legalName: string;
+          taxId: {
+            type: string;
+            value: string;
+          };
+          pixKey?: {
+            /** @enum {string} */
+            type: 'cpf' | 'cnpj' | 'email' | 'phone' | 'random';
+            key: string;
+          } | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'affiliate' | 'partner';
+            displayName: string;
+            /** @enum {string} */
+            status: 'pending' | 'active' | 'suspended';
+            countryCode: string;
+            currency: string;
+            dealLabel: string | null;
+            rule: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              /** @enum {string} */
+              kind: 'percent' | 'fixed';
+              percentBp: number | null;
+              amountCents: number | null;
+              currency: string | null;
+              /** @enum {string} */
+              duration: 'one_off' | 'recurring';
+              recurringMonths: number | null;
+              tiers: {
+                minSales: number;
+                percentBp?: number;
+                amountCents?: number;
+              }[];
+              /** @enum {string} */
+              appliesTo: 'affiliate' | 'partner' | 'any';
+              isDefault: boolean;
+              /** @enum {string} */
+              status: 'active' | 'archived';
+              description: string | null;
+              partners: number;
+            } | null;
+            links: {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              slug: string;
+              label: string | null;
+              landingPath: string;
+              url: string;
+              /** @enum {string} */
+              status: 'active' | 'paused';
+              clicks: number;
+              signups: number;
+              conversions: number;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            referrals: {
+              /** Format: uuid */
+              id: string;
+              organizationName: string;
+              code: string;
+              /** @enum {string} */
+              status: 'active' | 'rejected' | 'replaced';
+              /** Format: date-time */
+              attributedAt: string;
+              firstPaidAt: string | null;
+              paidInvoices: number;
+            }[];
+            balances: {
+              currency: string;
+              pendingCents: number;
+              availableCents: number;
+              earnedCents: number;
+              paidOutCents: number;
+            }[];
+            minPayoutCents: number;
+            payouts: {
+              /** Format: uuid */
+              id: string;
+              partnerId: string | null;
+              partnerName: string | null;
+              provider: string;
+              method: string;
+              amountCents: number;
+              currency: string;
+              /** @enum {string} */
+              status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+              destinationHint: string | null;
+              failureReason: string | null;
+              /** Format: date-time */
+              requestedAt: string;
+              approvedAt: string | null;
+              paidAt: string | null;
+            }[];
+            tax: {
+              legalName: string | null;
+              taxIdType: string | null;
+              taxId: string | null;
+              pixKeyType: string | null;
+              pixKeyHint: string | null;
+            };
+            /** @enum {string} */
+            payoutMethod: 'pix' | 'stripe' | 'none';
+            payoutAccount: {
+              status: string;
+              payoutsEnabled: boolean;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  paymentsAccountList: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            countryCode: string;
+            currency: string;
+            accounts: {
+              /** Format: uuid */
+              id: string;
+              provider: string;
+              providerName: string;
+              countryCode: string;
+              currency: string;
+              /** @enum {string} */
+              status: 'pending' | 'onboarding' | 'active' | 'restricted' | 'rejected' | 'disconnected';
+              chargesEnabled: boolean;
+              payoutsEnabled: boolean;
+              requirements: string[];
+              isDefault: boolean;
+              /** @enum {string} */
+              onboarding: 'hosted_kyc' | 'oauth' | 'api_kyc';
+              lastSyncedAt: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            available: {
+              provider: string;
+              name: string;
+              onboarding: string;
+              methods: string[];
+              maxInstallments: number;
+              configured: boolean;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  paymentsAccountConnect: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          provider: 'stripe' | 'asaas' | 'pagarme' | 'mercadopago';
+          email?: string;
+          pagarme?: {
+            bankAccount: {
+              holderName: string;
+              holderDocument: string;
+              bank: string;
+              branchNumber: string;
+              branchCheckDigit?: string | null;
+              accountNumber: string;
+              accountCheckDigit: string;
+              /** @enum {string} */
+              type: 'checking' | 'savings';
+            };
+            representative: {
+              name: string;
+              document: string;
+              email: string;
+              birthdate: string;
+              monthlyIncome: number;
+              occupation: string;
+              phone: string;
+            };
+            annualRevenue: number;
+          };
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            account: {
+              /** Format: uuid */
+              id: string;
+              provider: string;
+              providerName: string;
+              countryCode: string;
+              currency: string;
+              /** @enum {string} */
+              status: 'pending' | 'onboarding' | 'active' | 'restricted' | 'rejected' | 'disconnected';
+              chargesEnabled: boolean;
+              payoutsEnabled: boolean;
+              requirements: string[];
+              isDefault: boolean;
+              /** @enum {string} */
+              onboarding: 'hosted_kyc' | 'oauth' | 'api_kyc';
+              lastSyncedAt: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            };
+            nextUrl: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  paymentsAccountDisconnect: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        accountId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            provider: string;
+            providerName: string;
+            countryCode: string;
+            currency: string;
+            /** @enum {string} */
+            status: 'pending' | 'onboarding' | 'active' | 'restricted' | 'rejected' | 'disconnected';
+            chargesEnabled: boolean;
+            payoutsEnabled: boolean;
+            requirements: string[];
+            isDefault: boolean;
+            /** @enum {string} */
+            onboarding: 'hosted_kyc' | 'oauth' | 'api_kyc';
+            lastSyncedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  paymentsAccountOauthComplete: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          code: string;
+          state: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            provider: string;
+            providerName: string;
+            countryCode: string;
+            currency: string;
+            /** @enum {string} */
+            status: 'pending' | 'onboarding' | 'active' | 'restricted' | 'rejected' | 'disconnected';
+            chargesEnabled: boolean;
+            payoutsEnabled: boolean;
+            requirements: string[];
+            isDefault: boolean;
+            /** @enum {string} */
+            onboarding: 'hosted_kyc' | 'oauth' | 'api_kyc';
+            lastSyncedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  paymentsAccountOnboardingLink: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        accountId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            url: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  paymentsAccountRefresh: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        accountId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            provider: string;
+            providerName: string;
+            countryCode: string;
+            currency: string;
+            /** @enum {string} */
+            status: 'pending' | 'onboarding' | 'active' | 'restricted' | 'rejected' | 'disconnected';
+            chargesEnabled: boolean;
+            payoutsEnabled: boolean;
+            requirements: string[];
+            isDefault: boolean;
+            /** @enum {string} */
+            onboarding: 'hosted_kyc' | 'oauth' | 'api_kyc';
+            lastSyncedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  paymentsAccountSetDefault: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        accountId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            provider: string;
+            providerName: string;
+            countryCode: string;
+            currency: string;
+            /** @enum {string} */
+            status: 'pending' | 'onboarding' | 'active' | 'restricted' | 'rejected' | 'disconnected';
+            chargesEnabled: boolean;
+            payoutsEnabled: boolean;
+            requirements: string[];
+            isDefault: boolean;
+            /** @enum {string} */
+            onboarding: 'hosted_kyc' | 'oauth' | 'api_kyc';
+            lastSyncedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  paymentsChargeCancel: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        chargeId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            organizationId: string;
+            clinicId: string | null;
+            /** @enum {string} */
+            purpose: 'patient' | 'subscription';
+            provider: string;
+            /** @enum {string} */
+            status:
+              | 'pending'
+              | 'processing'
+              | 'requires_action'
+              | 'paid'
+              | 'failed'
+              | 'canceled'
+              | 'expired'
+              | 'refunded'
+              | 'partially_refunded'
+              | 'disputed';
+            amountCents: number;
+            currency: string;
+            refundedCents: number;
+            applicationFeeCents: number;
+            methods: string[];
+            method: string | null;
+            maxInstallments: number;
+            installments: number | null;
+            description: string;
+            payerName: string | null;
+            payerPartyType: string | null;
+            payerPartyId: string | null;
+            sourceType: string | null;
+            sourceId: string | null;
+            paymentUrl: string;
+            checkoutUrl: string | null;
+            pix: {
+              copyPaste: string;
+              expiresAt: string | null;
+            } | null;
+            boleto: {
+              url: string;
+              barcode: string | null;
+            } | null;
+            /** Format: date-time */
+            expiresAt: string;
+            paidAt: string | null;
+            canceledAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            refunds: {
+              /** Format: uuid */
+              id: string;
+              amountCents: number;
+              status: string;
+              reason: string;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            disputes: {
+              /** Format: uuid */
+              id: string;
+              status: string;
+              amountCents: number | null;
+              reason: string | null;
+              evidenceDueBy: string | null;
+              respondedAt: string | null;
+              /** Format: date-time */
+              openedAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  paymentsChargeList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        status?:
+          | 'pending'
+          | 'processing'
+          | 'requires_action'
+          | 'paid'
+          | 'failed'
+          | 'canceled'
+          | 'expired'
+          | 'refunded'
+          | 'partially_refunded'
+          | 'disputed';
+        sourceType?: string;
+        sourceId?: string;
+        payerPartyId?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              organizationId: string;
+              clinicId: string | null;
+              /** @enum {string} */
+              purpose: 'patient' | 'subscription';
+              provider: string;
+              /** @enum {string} */
+              status:
+                | 'pending'
+                | 'processing'
+                | 'requires_action'
+                | 'paid'
+                | 'failed'
+                | 'canceled'
+                | 'expired'
+                | 'refunded'
+                | 'partially_refunded'
+                | 'disputed';
+              amountCents: number;
+              currency: string;
+              refundedCents: number;
+              applicationFeeCents: number;
+              methods: string[];
+              method: string | null;
+              maxInstallments: number;
+              installments: number | null;
+              description: string;
+              payerName: string | null;
+              payerPartyType: string | null;
+              payerPartyId: string | null;
+              sourceType: string | null;
+              sourceId: string | null;
+              paymentUrl: string;
+              checkoutUrl: string | null;
+              pix: {
+                copyPaste: string;
+                expiresAt: string | null;
+              } | null;
+              boleto: {
+                url: string;
+                barcode: string | null;
+              } | null;
+              /** Format: date-time */
+              expiresAt: string;
+              paidAt: string | null;
+              canceledAt: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              refunds: {
+                /** Format: uuid */
+                id: string;
+                amountCents: number;
+                status: string;
+                reason: string;
+                /** Format: date-time */
+                createdAt: string;
+              }[];
+              disputes: {
+                /** Format: uuid */
+                id: string;
+                status: string;
+                amountCents: number | null;
+                reason: string | null;
+                evidenceDueBy: string | null;
+                respondedAt: string | null;
+                /** Format: date-time */
+                openedAt: string;
+              }[];
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  paymentsChargeCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          amountCents: number;
+          description: string;
+          payer: {
+            /**
+             * @default payer
+             * @enum {string}
+             */
+            partyType?: 'patient' | 'payer' | 'organization' | 'partner';
+            /** Format: uuid */
+            partyId?: string;
+            name: string;
+            email?: string;
+            taxId?: {
+              type: string;
+              value: string;
+            };
+            phone?: string;
+          };
+          methods?: ('card' | 'pix' | 'boleto' | 'debit' | 'bank_transfer')[];
+          maxInstallments?: number;
+          /** @default 7 */
+          expiresInDays?: number;
+          sourceType?: string;
+          /** Format: uuid */
+          sourceId?: string;
+          /** Format: uuid */
+          accountId?: string;
+          idempotencyKey?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            organizationId: string;
+            clinicId: string | null;
+            /** @enum {string} */
+            purpose: 'patient' | 'subscription';
+            provider: string;
+            /** @enum {string} */
+            status:
+              | 'pending'
+              | 'processing'
+              | 'requires_action'
+              | 'paid'
+              | 'failed'
+              | 'canceled'
+              | 'expired'
+              | 'refunded'
+              | 'partially_refunded'
+              | 'disputed';
+            amountCents: number;
+            currency: string;
+            refundedCents: number;
+            applicationFeeCents: number;
+            methods: string[];
+            method: string | null;
+            maxInstallments: number;
+            installments: number | null;
+            description: string;
+            payerName: string | null;
+            payerPartyType: string | null;
+            payerPartyId: string | null;
+            sourceType: string | null;
+            sourceId: string | null;
+            paymentUrl: string;
+            checkoutUrl: string | null;
+            pix: {
+              copyPaste: string;
+              expiresAt: string | null;
+            } | null;
+            boleto: {
+              url: string;
+              barcode: string | null;
+            } | null;
+            /** Format: date-time */
+            expiresAt: string;
+            paidAt: string | null;
+            canceledAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            refunds: {
+              /** Format: uuid */
+              id: string;
+              amountCents: number;
+              status: string;
+              reason: string;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            disputes: {
+              /** Format: uuid */
+              id: string;
+              status: string;
+              amountCents: number | null;
+              reason: string | null;
+              evidenceDueBy: string | null;
+              respondedAt: string | null;
+              /** Format: date-time */
+              openedAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  paymentsChargeGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        chargeId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            organizationId: string;
+            clinicId: string | null;
+            /** @enum {string} */
+            purpose: 'patient' | 'subscription';
+            provider: string;
+            /** @enum {string} */
+            status:
+              | 'pending'
+              | 'processing'
+              | 'requires_action'
+              | 'paid'
+              | 'failed'
+              | 'canceled'
+              | 'expired'
+              | 'refunded'
+              | 'partially_refunded'
+              | 'disputed';
+            amountCents: number;
+            currency: string;
+            refundedCents: number;
+            applicationFeeCents: number;
+            methods: string[];
+            method: string | null;
+            maxInstallments: number;
+            installments: number | null;
+            description: string;
+            payerName: string | null;
+            payerPartyType: string | null;
+            payerPartyId: string | null;
+            sourceType: string | null;
+            sourceId: string | null;
+            paymentUrl: string;
+            checkoutUrl: string | null;
+            pix: {
+              copyPaste: string;
+              expiresAt: string | null;
+            } | null;
+            boleto: {
+              url: string;
+              barcode: string | null;
+            } | null;
+            /** Format: date-time */
+            expiresAt: string;
+            paidAt: string | null;
+            canceledAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            refunds: {
+              /** Format: uuid */
+              id: string;
+              amountCents: number;
+              status: string;
+              reason: string;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            disputes: {
+              /** Format: uuid */
+              id: string;
+              status: string;
+              amountCents: number | null;
+              reason: string | null;
+              evidenceDueBy: string | null;
+              respondedAt: string | null;
+              /** Format: date-time */
+              openedAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  paymentsChargeRefresh: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        chargeId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            organizationId: string;
+            clinicId: string | null;
+            /** @enum {string} */
+            purpose: 'patient' | 'subscription';
+            provider: string;
+            /** @enum {string} */
+            status:
+              | 'pending'
+              | 'processing'
+              | 'requires_action'
+              | 'paid'
+              | 'failed'
+              | 'canceled'
+              | 'expired'
+              | 'refunded'
+              | 'partially_refunded'
+              | 'disputed';
+            amountCents: number;
+            currency: string;
+            refundedCents: number;
+            applicationFeeCents: number;
+            methods: string[];
+            method: string | null;
+            maxInstallments: number;
+            installments: number | null;
+            description: string;
+            payerName: string | null;
+            payerPartyType: string | null;
+            payerPartyId: string | null;
+            sourceType: string | null;
+            sourceId: string | null;
+            paymentUrl: string;
+            checkoutUrl: string | null;
+            pix: {
+              copyPaste: string;
+              expiresAt: string | null;
+            } | null;
+            boleto: {
+              url: string;
+              barcode: string | null;
+            } | null;
+            /** Format: date-time */
+            expiresAt: string;
+            paidAt: string | null;
+            canceledAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            refunds: {
+              /** Format: uuid */
+              id: string;
+              amountCents: number;
+              status: string;
+              reason: string;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            disputes: {
+              /** Format: uuid */
+              id: string;
+              status: string;
+              amountCents: number | null;
+              reason: string | null;
+              evidenceDueBy: string | null;
+              respondedAt: string | null;
+              /** Format: date-time */
+              openedAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  paymentsChargeRefund: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        chargeId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          amountCents?: number;
+          reason: string;
+          idempotencyKey?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            organizationId: string;
+            clinicId: string | null;
+            /** @enum {string} */
+            purpose: 'patient' | 'subscription';
+            provider: string;
+            /** @enum {string} */
+            status:
+              | 'pending'
+              | 'processing'
+              | 'requires_action'
+              | 'paid'
+              | 'failed'
+              | 'canceled'
+              | 'expired'
+              | 'refunded'
+              | 'partially_refunded'
+              | 'disputed';
+            amountCents: number;
+            currency: string;
+            refundedCents: number;
+            applicationFeeCents: number;
+            methods: string[];
+            method: string | null;
+            maxInstallments: number;
+            installments: number | null;
+            description: string;
+            payerName: string | null;
+            payerPartyType: string | null;
+            payerPartyId: string | null;
+            sourceType: string | null;
+            sourceId: string | null;
+            paymentUrl: string;
+            checkoutUrl: string | null;
+            pix: {
+              copyPaste: string;
+              expiresAt: string | null;
+            } | null;
+            boleto: {
+              url: string;
+              barcode: string | null;
+            } | null;
+            /** Format: date-time */
+            expiresAt: string;
+            paidAt: string | null;
+            canceledAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            refunds: {
+              /** Format: uuid */
+              id: string;
+              amountCents: number;
+              status: string;
+              reason: string;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            disputes: {
+              /** Format: uuid */
+              id: string;
+              status: string;
+              amountCents: number | null;
+              reason: string | null;
+              evidenceDueBy: string | null;
+              respondedAt: string | null;
+              /** Format: date-time */
+              openedAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  paymentsDisputeList: {
+    parameters: {
+      query?: {
+        open?: boolean;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              status: string;
+              amountCents: number | null;
+              reason: string | null;
+              evidenceDueBy: string | null;
+              respondedAt: string | null;
+              /** Format: date-time */
+              openedAt: string;
+              /** Format: uuid */
+              chargeId: string;
+              description: string;
+              currency: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  paymentsDisputeRespond: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        disputeId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          evidence: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  paymentsPayoutList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              provider: string;
+              amountCents: number;
+              currency: string;
+              status: string;
+              paidAt: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            nextCursor: string | null;
           };
         };
       };
@@ -4478,6 +10935,1264 @@ export interface operations {
             capabilities: string[];
             /** Format: date-time */
             checkedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCommissionAdjust: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          amountCents: number;
+          currency: string;
+          reason: string;
+          idempotencyKey?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            balances: {
+              currency: string;
+              pendingCents: number;
+              availableCents: number;
+              earnedCents: number;
+              paidOutCents: number;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCommissionLedger: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+      };
+      header?: never;
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'accrual' | 'reversal' | 'adjustment' | 'payout' | 'payout_return';
+              amountCents: number;
+              currency: string;
+              baseCents: number | null;
+              rateBp: number | null;
+              organizationName: string | null;
+              invoiceSequence: number | null;
+              /** Format: date-time */
+              availableAt: string;
+              available: boolean;
+              reason: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCommissionProgramGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            attributionModel: 'first_touch' | 'last_touch';
+            attributionWindowDays: number;
+            holdDays: number;
+            minPayoutCents: {
+              [key: string]: number;
+            };
+            defaultMinPayoutCents: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCommissionProgramUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          attributionModel?: 'first_touch' | 'last_touch';
+          attributionWindowDays?: number;
+          holdDays?: number;
+          minPayoutCents?: {
+            [key: string]: number;
+          };
+          defaultMinPayoutCents?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            attributionModel: 'first_touch' | 'last_touch';
+            attributionWindowDays: number;
+            holdDays: number;
+            minPayoutCents: {
+              [key: string]: number;
+            };
+            defaultMinPayoutCents: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCommissionRuleArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ruleId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          archived: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            kind: 'percent' | 'fixed';
+            percentBp: number | null;
+            amountCents: number | null;
+            currency: string | null;
+            /** @enum {string} */
+            duration: 'one_off' | 'recurring';
+            recurringMonths: number | null;
+            tiers: {
+              minSales: number;
+              percentBp?: number;
+              amountCents?: number;
+            }[];
+            /** @enum {string} */
+            appliesTo: 'affiliate' | 'partner' | 'any';
+            isDefault: boolean;
+            /** @enum {string} */
+            status: 'active' | 'archived';
+            description: string | null;
+            partners: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCommissionRuleList: {
+    parameters: {
+      query?: {
+        view?: 'active' | 'archived';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              /** @enum {string} */
+              kind: 'percent' | 'fixed';
+              percentBp: number | null;
+              amountCents: number | null;
+              currency: string | null;
+              /** @enum {string} */
+              duration: 'one_off' | 'recurring';
+              recurringMonths: number | null;
+              tiers: {
+                minSales: number;
+                percentBp?: number;
+                amountCents?: number;
+              }[];
+              /** @enum {string} */
+              appliesTo: 'affiliate' | 'partner' | 'any';
+              isDefault: boolean;
+              /** @enum {string} */
+              status: 'active' | 'archived';
+              description: string | null;
+              partners: number;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCommissionRuleCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name: string;
+          /** @enum {string} */
+          kind: 'percent' | 'fixed';
+          percentBp?: number | null;
+          amountCents?: number | null;
+          currency?: string | null;
+          /** @enum {string} */
+          duration: 'one_off' | 'recurring';
+          recurringMonths?: number | null;
+          /** @default [] */
+          tiers?: {
+            minSales: number;
+            percentBp?: number;
+            amountCents?: number;
+          }[];
+          /**
+           * @default any
+           * @enum {string}
+           */
+          appliesTo?: 'affiliate' | 'partner' | 'any';
+          /** @default false */
+          isDefault?: boolean;
+          description?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            kind: 'percent' | 'fixed';
+            percentBp: number | null;
+            amountCents: number | null;
+            currency: string | null;
+            /** @enum {string} */
+            duration: 'one_off' | 'recurring';
+            recurringMonths: number | null;
+            tiers: {
+              minSales: number;
+              percentBp?: number;
+              amountCents?: number;
+            }[];
+            /** @enum {string} */
+            appliesTo: 'affiliate' | 'partner' | 'any';
+            isDefault: boolean;
+            /** @enum {string} */
+            status: 'active' | 'archived';
+            description: string | null;
+            partners: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCommissionRuleUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ruleId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name: string;
+          /** @enum {string} */
+          kind: 'percent' | 'fixed';
+          percentBp?: number | null;
+          amountCents?: number | null;
+          currency?: string | null;
+          /** @enum {string} */
+          duration: 'one_off' | 'recurring';
+          recurringMonths?: number | null;
+          /** @default [] */
+          tiers?: {
+            minSales: number;
+            percentBp?: number;
+            amountCents?: number;
+          }[];
+          /**
+           * @default any
+           * @enum {string}
+           */
+          appliesTo?: 'affiliate' | 'partner' | 'any';
+          /** @default false */
+          isDefault?: boolean;
+          description?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            kind: 'percent' | 'fixed';
+            percentBp: number | null;
+            amountCents: number | null;
+            currency: string | null;
+            /** @enum {string} */
+            duration: 'one_off' | 'recurring';
+            recurringMonths: number | null;
+            tiers: {
+              minSales: number;
+              percentBp?: number;
+              amountCents?: number;
+            }[];
+            /** @enum {string} */
+            appliesTo: 'affiliate' | 'partner' | 'any';
+            isDefault: boolean;
+            /** @enum {string} */
+            status: 'active' | 'archived';
+            description: string | null;
+            partners: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCountryGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        countryCode: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            country: {
+              code: string;
+              name: string;
+              continent: string;
+              currency: string;
+              callingCodes: number[];
+              currencyName: string;
+              currencyMinorUnits: number;
+              languages: {
+                tag: string;
+                name: string;
+              }[];
+              timeZones: string[];
+              defaultTimeZone: string;
+              phoneExample: string | null;
+              taxIdTypes: {
+                id: string;
+                abbreviation: string;
+                name: string;
+                /** @enum {string} */
+                entity: 'company' | 'individual' | 'any';
+                checksum: boolean;
+              }[];
+              address: {
+                layout: {
+                  field: string;
+                  required: boolean;
+                  labelKind: string;
+                }[][];
+                postalCodePattern: string | null;
+                postalCodeExamples: string[];
+                regions: {
+                  key: string;
+                  name: string;
+                  latinName: string | null;
+                }[];
+              };
+            };
+            settings: {
+              countryCode: string;
+              configured: boolean;
+              saleEnabled: boolean;
+              launchedAt: string | null;
+              currency: string;
+              languages: string[];
+              /** @enum {string} */
+              defaultLocale: 'pt-BR' | 'en' | 'es';
+              defaultTimeZone: string;
+              subscriptionProviders: string[];
+              clinicProviders: string[];
+              payoutProviders: string[];
+              paymentMethods: string[];
+              maxInstallments: number;
+              pricesIncludeTax: boolean;
+              note: string | null;
+              updatedAt: string | null;
+            };
+            readiness: string[];
+            providers: {
+              id: string;
+              name: string;
+              purposes: string[];
+              methods: string[];
+              maxInstallments: number;
+              clinicOnboarding: string;
+            }[];
+            planPrices: {
+              planId: string;
+              planName: string;
+              planStatus: string;
+              basePriceMonthlyCents: number;
+              baseCurrency: string;
+              priceMonthlyCents: number | null;
+              priceAnnualCents: number | null;
+              currency: string | null;
+              source: ('country' | 'plan') | null;
+            }[];
+            usagePrices: {
+              meterKey: string;
+              label: string;
+              unit: string;
+              currency: string | null;
+              unitPriceCents: number | null;
+              unitCostCents: number | null;
+              perQuantity: number | null;
+              source: ('country' | 'default') | null;
+              effectiveFrom: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCountryUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        countryCode: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          currency?: string;
+          languages?: string[];
+          /** @enum {string} */
+          defaultLocale?: 'pt-BR' | 'en' | 'es';
+          defaultTimeZone?: string;
+          subscriptionProviders?: string[];
+          clinicProviders?: string[];
+          payoutProviders?: string[];
+          paymentMethods?: ('card' | 'pix' | 'boleto' | 'debit' | 'bank_transfer')[];
+          maxInstallments?: number;
+          pricesIncludeTax?: boolean;
+          note?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            country: {
+              code: string;
+              name: string;
+              continent: string;
+              currency: string;
+              callingCodes: number[];
+              currencyName: string;
+              currencyMinorUnits: number;
+              languages: {
+                tag: string;
+                name: string;
+              }[];
+              timeZones: string[];
+              defaultTimeZone: string;
+              phoneExample: string | null;
+              taxIdTypes: {
+                id: string;
+                abbreviation: string;
+                name: string;
+                /** @enum {string} */
+                entity: 'company' | 'individual' | 'any';
+                checksum: boolean;
+              }[];
+              address: {
+                layout: {
+                  field: string;
+                  required: boolean;
+                  labelKind: string;
+                }[][];
+                postalCodePattern: string | null;
+                postalCodeExamples: string[];
+                regions: {
+                  key: string;
+                  name: string;
+                  latinName: string | null;
+                }[];
+              };
+            };
+            settings: {
+              countryCode: string;
+              configured: boolean;
+              saleEnabled: boolean;
+              launchedAt: string | null;
+              currency: string;
+              languages: string[];
+              /** @enum {string} */
+              defaultLocale: 'pt-BR' | 'en' | 'es';
+              defaultTimeZone: string;
+              subscriptionProviders: string[];
+              clinicProviders: string[];
+              payoutProviders: string[];
+              paymentMethods: string[];
+              maxInstallments: number;
+              pricesIncludeTax: boolean;
+              note: string | null;
+              updatedAt: string | null;
+            };
+            readiness: string[];
+            providers: {
+              id: string;
+              name: string;
+              purposes: string[];
+              methods: string[];
+              maxInstallments: number;
+              clinicOnboarding: string;
+            }[];
+            planPrices: {
+              planId: string;
+              planName: string;
+              planStatus: string;
+              basePriceMonthlyCents: number;
+              baseCurrency: string;
+              priceMonthlyCents: number | null;
+              priceAnnualCents: number | null;
+              currency: string | null;
+              source: ('country' | 'plan') | null;
+            }[];
+            usagePrices: {
+              meterKey: string;
+              label: string;
+              unit: string;
+              currency: string | null;
+              unitPriceCents: number | null;
+              unitCostCents: number | null;
+              perQuantity: number | null;
+              source: ('country' | 'default') | null;
+              effectiveFrom: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCountryList: {
+    parameters: {
+      query?: {
+        q?: string;
+        continent?: 'AF' | 'AN' | 'AS' | 'EU' | 'NA' | 'OC' | 'SA';
+        sale?: 'on' | 'off';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              code: string;
+              name: string;
+              continent: string;
+              currency: string;
+              saleEnabled: boolean;
+              configured: boolean;
+              launchedAt: string | null;
+              organizations: number;
+              activeSubscriptions: number;
+              pricedPlans: number;
+              subscriptionProviders: string[];
+              waitlist: number;
+            }[];
+            totals: {
+              countries: number;
+              onSale: number;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCountryPriceHistory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        countryCode: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            plans: {
+              planId: string;
+              planName: string;
+              currency: string;
+              priceMonthlyCents: number;
+              priceAnnualCents: number;
+              /** Format: date-time */
+              from: string;
+              until: string | null;
+            }[];
+            usage: {
+              meterKey: string;
+              currency: string;
+              unitPriceCents: number;
+              unitCostCents: number;
+              perQuantity: number;
+              /** Format: date-time */
+              from: string;
+              until: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCountrySetPlanPrices: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        countryCode: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          prices: {
+            /** Format: uuid */
+            planId: string;
+            priceMonthlyCents: number | null;
+            priceAnnualCents: number | null;
+          }[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            country: {
+              code: string;
+              name: string;
+              continent: string;
+              currency: string;
+              callingCodes: number[];
+              currencyName: string;
+              currencyMinorUnits: number;
+              languages: {
+                tag: string;
+                name: string;
+              }[];
+              timeZones: string[];
+              defaultTimeZone: string;
+              phoneExample: string | null;
+              taxIdTypes: {
+                id: string;
+                abbreviation: string;
+                name: string;
+                /** @enum {string} */
+                entity: 'company' | 'individual' | 'any';
+                checksum: boolean;
+              }[];
+              address: {
+                layout: {
+                  field: string;
+                  required: boolean;
+                  labelKind: string;
+                }[][];
+                postalCodePattern: string | null;
+                postalCodeExamples: string[];
+                regions: {
+                  key: string;
+                  name: string;
+                  latinName: string | null;
+                }[];
+              };
+            };
+            settings: {
+              countryCode: string;
+              configured: boolean;
+              saleEnabled: boolean;
+              launchedAt: string | null;
+              currency: string;
+              languages: string[];
+              /** @enum {string} */
+              defaultLocale: 'pt-BR' | 'en' | 'es';
+              defaultTimeZone: string;
+              subscriptionProviders: string[];
+              clinicProviders: string[];
+              payoutProviders: string[];
+              paymentMethods: string[];
+              maxInstallments: number;
+              pricesIncludeTax: boolean;
+              note: string | null;
+              updatedAt: string | null;
+            };
+            readiness: string[];
+            providers: {
+              id: string;
+              name: string;
+              purposes: string[];
+              methods: string[];
+              maxInstallments: number;
+              clinicOnboarding: string;
+            }[];
+            planPrices: {
+              planId: string;
+              planName: string;
+              planStatus: string;
+              basePriceMonthlyCents: number;
+              baseCurrency: string;
+              priceMonthlyCents: number | null;
+              priceAnnualCents: number | null;
+              currency: string | null;
+              source: ('country' | 'plan') | null;
+            }[];
+            usagePrices: {
+              meterKey: string;
+              label: string;
+              unit: string;
+              currency: string | null;
+              unitPriceCents: number | null;
+              unitCostCents: number | null;
+              perQuantity: number | null;
+              source: ('country' | 'default') | null;
+              effectiveFrom: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCountrySetSale: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        countryCode: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          enabled: boolean;
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            country: {
+              code: string;
+              name: string;
+              continent: string;
+              currency: string;
+              callingCodes: number[];
+              currencyName: string;
+              currencyMinorUnits: number;
+              languages: {
+                tag: string;
+                name: string;
+              }[];
+              timeZones: string[];
+              defaultTimeZone: string;
+              phoneExample: string | null;
+              taxIdTypes: {
+                id: string;
+                abbreviation: string;
+                name: string;
+                /** @enum {string} */
+                entity: 'company' | 'individual' | 'any';
+                checksum: boolean;
+              }[];
+              address: {
+                layout: {
+                  field: string;
+                  required: boolean;
+                  labelKind: string;
+                }[][];
+                postalCodePattern: string | null;
+                postalCodeExamples: string[];
+                regions: {
+                  key: string;
+                  name: string;
+                  latinName: string | null;
+                }[];
+              };
+            };
+            settings: {
+              countryCode: string;
+              configured: boolean;
+              saleEnabled: boolean;
+              launchedAt: string | null;
+              currency: string;
+              languages: string[];
+              /** @enum {string} */
+              defaultLocale: 'pt-BR' | 'en' | 'es';
+              defaultTimeZone: string;
+              subscriptionProviders: string[];
+              clinicProviders: string[];
+              payoutProviders: string[];
+              paymentMethods: string[];
+              maxInstallments: number;
+              pricesIncludeTax: boolean;
+              note: string | null;
+              updatedAt: string | null;
+            };
+            readiness: string[];
+            providers: {
+              id: string;
+              name: string;
+              purposes: string[];
+              methods: string[];
+              maxInstallments: number;
+              clinicOnboarding: string;
+            }[];
+            planPrices: {
+              planId: string;
+              planName: string;
+              planStatus: string;
+              basePriceMonthlyCents: number;
+              baseCurrency: string;
+              priceMonthlyCents: number | null;
+              priceAnnualCents: number | null;
+              currency: string | null;
+              source: ('country' | 'plan') | null;
+            }[];
+            usagePrices: {
+              meterKey: string;
+              label: string;
+              unit: string;
+              currency: string | null;
+              unitPriceCents: number | null;
+              unitCostCents: number | null;
+              perQuantity: number | null;
+              source: ('country' | 'default') | null;
+              effectiveFrom: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformCountrySetUsagePrice: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        countryCode: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          meterKey: string;
+          unitPriceCents: number | null;
+          /** @default 0 */
+          unitCostCents?: number;
+          /** @default 1 */
+          perQuantity?: number;
+          note?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            country: {
+              code: string;
+              name: string;
+              continent: string;
+              currency: string;
+              callingCodes: number[];
+              currencyName: string;
+              currencyMinorUnits: number;
+              languages: {
+                tag: string;
+                name: string;
+              }[];
+              timeZones: string[];
+              defaultTimeZone: string;
+              phoneExample: string | null;
+              taxIdTypes: {
+                id: string;
+                abbreviation: string;
+                name: string;
+                /** @enum {string} */
+                entity: 'company' | 'individual' | 'any';
+                checksum: boolean;
+              }[];
+              address: {
+                layout: {
+                  field: string;
+                  required: boolean;
+                  labelKind: string;
+                }[][];
+                postalCodePattern: string | null;
+                postalCodeExamples: string[];
+                regions: {
+                  key: string;
+                  name: string;
+                  latinName: string | null;
+                }[];
+              };
+            };
+            settings: {
+              countryCode: string;
+              configured: boolean;
+              saleEnabled: boolean;
+              launchedAt: string | null;
+              currency: string;
+              languages: string[];
+              /** @enum {string} */
+              defaultLocale: 'pt-BR' | 'en' | 'es';
+              defaultTimeZone: string;
+              subscriptionProviders: string[];
+              clinicProviders: string[];
+              payoutProviders: string[];
+              paymentMethods: string[];
+              maxInstallments: number;
+              pricesIncludeTax: boolean;
+              note: string | null;
+              updatedAt: string | null;
+            };
+            readiness: string[];
+            providers: {
+              id: string;
+              name: string;
+              purposes: string[];
+              methods: string[];
+              maxInstallments: number;
+              clinicOnboarding: string;
+            }[];
+            planPrices: {
+              planId: string;
+              planName: string;
+              planStatus: string;
+              basePriceMonthlyCents: number;
+              baseCurrency: string;
+              priceMonthlyCents: number | null;
+              priceAnnualCents: number | null;
+              currency: string | null;
+              source: ('country' | 'plan') | null;
+            }[];
+            usagePrices: {
+              meterKey: string;
+              label: string;
+              unit: string;
+              currency: string | null;
+              unitPriceCents: number | null;
+              unitCostCents: number | null;
+              perQuantity: number | null;
+              source: ('country' | 'default') | null;
+              effectiveFrom: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformDunningList: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            default: {
+              countryCode: string | null;
+              retryDays: number[];
+              reminderDaysBefore: number[];
+              graceDays: number;
+              cancelAfterDays: number;
+              reactivateOnPayment: boolean;
+              incompleteExpiryHours: number;
+              updatedAt: string | null;
+            };
+            countries: {
+              countryCode: string | null;
+              retryDays: number[];
+              reminderDaysBefore: number[];
+              graceDays: number;
+              cancelAfterDays: number;
+              reactivateOnPayment: boolean;
+              incompleteExpiryHours: number;
+              updatedAt: string | null;
+            }[];
+            builtIn: {
+              countryCode: string | null;
+              retryDays: number[];
+              reminderDaysBefore: number[];
+              graceDays: number;
+              cancelAfterDays: number;
+              reactivateOnPayment: boolean;
+              incompleteExpiryHours: number;
+              updatedAt: string | null;
+            };
+            pastDue: number;
+            suspended: number;
+            openOverdue: {
+              currency: string;
+              totalCents: number;
+              invoices: number;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformDunningSet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          countryCode: string | null;
+          retryDays: number[];
+          reminderDaysBefore: number[];
+          graceDays: number;
+          cancelAfterDays: number;
+          reactivateOnPayment: boolean;
+          /** @default 24 */
+          incompleteExpiryHours?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            countryCode: string | null;
+            retryDays: number[];
+            reminderDaysBefore: number[];
+            graceDays: number;
+            cancelAfterDays: number;
+            reactivateOnPayment: boolean;
+            incompleteExpiryHours: number;
+            updatedAt: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformDunningRemove: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        countryCode: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
           };
         };
       };
@@ -4591,6 +12306,891 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  platformInvoiceGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        invoiceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** @enum {string} */
+            status: 'open' | 'paid' | 'void' | 'uncollectible' | 'refunded' | 'partially_refunded';
+            currency: string;
+            subtotalCents: number;
+            discountCents: number;
+            totalCents: number;
+            amountPaidCents: number;
+            amountRefundedCents: number;
+            /** Format: date-time */
+            periodStart: string;
+            /** Format: date-time */
+            periodEnd: string;
+            /** Format: date-time */
+            dueAt: string;
+            paidAt: string | null;
+            provider: string;
+            hostedUrl: string | null;
+            attemptCount: number;
+            nextAttemptAt: string | null;
+            lastFailureReason: string | null;
+            receiptNumber: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            lines: {
+              description: string;
+              quantity: number;
+              unitAmountCents: number;
+              amountCents: number;
+            }[];
+            customer: {
+              name: string;
+              taxId: string | null;
+              taxIdType: string | null;
+              addressLines: string[];
+              country: string;
+            };
+            planName: string;
+            dunning: {
+              kind: string;
+              result: string;
+              /** Format: date-time */
+              occurredAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformInvoiceList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        status?: 'open' | 'paid' | 'void' | 'uncollectible' | 'refunded' | 'partially_refunded';
+        organizationId?: string;
+        overdue?: boolean;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              number: string;
+              /** @enum {string} */
+              status: 'open' | 'paid' | 'void' | 'uncollectible' | 'refunded' | 'partially_refunded';
+              currency: string;
+              subtotalCents: number;
+              discountCents: number;
+              totalCents: number;
+              amountPaidCents: number;
+              amountRefundedCents: number;
+              /** Format: date-time */
+              periodStart: string;
+              /** Format: date-time */
+              periodEnd: string;
+              /** Format: date-time */
+              dueAt: string;
+              paidAt: string | null;
+              provider: string;
+              hostedUrl: string | null;
+              attemptCount: number;
+              nextAttemptAt: string | null;
+              lastFailureReason: string | null;
+              receiptNumber: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: uuid */
+              organizationId: string;
+              organizationName: string;
+              countryCode: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformInvoiceMarkPaid: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        invoiceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** @enum {string} */
+            status: 'open' | 'paid' | 'void' | 'uncollectible' | 'refunded' | 'partially_refunded';
+            currency: string;
+            subtotalCents: number;
+            discountCents: number;
+            totalCents: number;
+            amountPaidCents: number;
+            amountRefundedCents: number;
+            /** Format: date-time */
+            periodStart: string;
+            /** Format: date-time */
+            periodEnd: string;
+            /** Format: date-time */
+            dueAt: string;
+            paidAt: string | null;
+            provider: string;
+            hostedUrl: string | null;
+            attemptCount: number;
+            nextAttemptAt: string | null;
+            lastFailureReason: string | null;
+            receiptNumber: string | null;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformInvoiceVoid: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        invoiceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** @enum {string} */
+            status: 'open' | 'paid' | 'void' | 'uncollectible' | 'refunded' | 'partially_refunded';
+            currency: string;
+            subtotalCents: number;
+            discountCents: number;
+            totalCents: number;
+            amountPaidCents: number;
+            amountRefundedCents: number;
+            /** Format: date-time */
+            periodStart: string;
+            /** Format: date-time */
+            periodEnd: string;
+            /** Format: date-time */
+            dueAt: string;
+            paidAt: string | null;
+            provider: string;
+            hostedUrl: string | null;
+            attemptCount: number;
+            nextAttemptAt: string | null;
+            lastFailureReason: string | null;
+            receiptNumber: string | null;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformKbList: {
+    parameters: {
+      query?: {
+        view?: 'current' | 'deleted';
+        categoryId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              slug: string;
+              ref: string;
+              categoryId: string | null;
+              /** @enum {string} */
+              audience: 'public' | 'in_app' | 'both';
+              position: number;
+              viewCount: number;
+              deleted: boolean;
+              locales: {
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                published: {
+                  /** Format: uuid */
+                  id: string;
+                  /** @enum {string} */
+                  locale: 'pt-BR' | 'en' | 'es';
+                  version: number;
+                  /** @enum {string} */
+                  status: 'draft' | 'published' | 'superseded';
+                  title: string;
+                  summary: string;
+                  body: string;
+                  publishedAt: string | null;
+                  /** Format: date-time */
+                  updatedAt: string;
+                } | null;
+                draft: {
+                  /** Format: uuid */
+                  id: string;
+                  /** @enum {string} */
+                  locale: 'pt-BR' | 'en' | 'es';
+                  version: number;
+                  /** @enum {string} */
+                  status: 'draft' | 'published' | 'superseded';
+                  title: string;
+                  summary: string;
+                  body: string;
+                  publishedAt: string | null;
+                  /** Format: date-time */
+                  updatedAt: string;
+                } | null;
+              }[];
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformKbCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          slug: string;
+          /** @default null */
+          categoryId?: string | null;
+          /**
+           * @default both
+           * @enum {string}
+           */
+          audience?: 'public' | 'in_app' | 'both';
+          /** @default 1 */
+          position?: number;
+          /**
+           * @default pt-BR
+           * @enum {string}
+           */
+          locale?: 'pt-BR' | 'en' | 'es';
+          title: string;
+          /** @default  */
+          summary?: string;
+          body: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            ref: string;
+            categoryId: string | null;
+            /** @enum {string} */
+            audience: 'public' | 'in_app' | 'both';
+            position: number;
+            viewCount: number;
+            deleted: boolean;
+            locales: {
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              published: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                version: number;
+                /** @enum {string} */
+                status: 'draft' | 'published' | 'superseded';
+                title: string;
+                summary: string;
+                body: string;
+                publishedAt: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+              draft: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                version: number;
+                /** @enum {string} */
+                status: 'draft' | 'published' | 'superseded';
+                title: string;
+                summary: string;
+                body: string;
+                publishedAt: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+            }[];
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformKbDelete: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        articleId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformKbGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        articleId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            ref: string;
+            categoryId: string | null;
+            /** @enum {string} */
+            audience: 'public' | 'in_app' | 'both';
+            position: number;
+            viewCount: number;
+            deleted: boolean;
+            locales: {
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              published: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                version: number;
+                /** @enum {string} */
+                status: 'draft' | 'published' | 'superseded';
+                title: string;
+                summary: string;
+                body: string;
+                publishedAt: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+              draft: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                version: number;
+                /** @enum {string} */
+                status: 'draft' | 'published' | 'superseded';
+                title: string;
+                summary: string;
+                body: string;
+                publishedAt: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+            }[];
+            /** Format: date-time */
+            updatedAt: string;
+            history: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              version: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'superseded';
+              title: string;
+              summary: string;
+              body: string;
+              publishedAt: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformKbUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        articleId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          slug?: string;
+          categoryId?: string | null;
+          /** @enum {string} */
+          audience?: 'public' | 'in_app' | 'both';
+          position?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            ref: string;
+            categoryId: string | null;
+            /** @enum {string} */
+            audience: 'public' | 'in_app' | 'both';
+            position: number;
+            viewCount: number;
+            deleted: boolean;
+            locales: {
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              published: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                version: number;
+                /** @enum {string} */
+                status: 'draft' | 'published' | 'superseded';
+                title: string;
+                summary: string;
+                body: string;
+                publishedAt: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+              draft: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                version: number;
+                /** @enum {string} */
+                status: 'draft' | 'published' | 'superseded';
+                title: string;
+                summary: string;
+                body: string;
+                publishedAt: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+            }[];
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformKbPublish: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        articleId: string;
+        locale: 'pt-BR' | 'en' | 'es';
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            ref: string;
+            categoryId: string | null;
+            /** @enum {string} */
+            audience: 'public' | 'in_app' | 'both';
+            position: number;
+            viewCount: number;
+            deleted: boolean;
+            locales: {
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              published: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                version: number;
+                /** @enum {string} */
+                status: 'draft' | 'published' | 'superseded';
+                title: string;
+                summary: string;
+                body: string;
+                publishedAt: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+              draft: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                version: number;
+                /** @enum {string} */
+                status: 'draft' | 'published' | 'superseded';
+                title: string;
+                summary: string;
+                body: string;
+                publishedAt: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+            }[];
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformKbRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        articleId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformKbSaveDraft: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        articleId: string;
+        locale: 'pt-BR' | 'en' | 'es';
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          title: string;
+          /** @default  */
+          summary?: string;
+          body: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            ref: string;
+            categoryId: string | null;
+            /** @enum {string} */
+            audience: 'public' | 'in_app' | 'both';
+            position: number;
+            viewCount: number;
+            deleted: boolean;
+            locales: {
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              published: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                version: number;
+                /** @enum {string} */
+                status: 'draft' | 'published' | 'superseded';
+                title: string;
+                summary: string;
+                body: string;
+                publishedAt: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+              draft: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                version: number;
+                /** @enum {string} */
+                status: 'draft' | 'published' | 'superseded';
+                title: string;
+                summary: string;
+                body: string;
+                publishedAt: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+            }[];
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformKbUnpublish: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        articleId: string;
+        locale: 'pt-BR' | 'en' | 'es';
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            ref: string;
+            categoryId: string | null;
+            /** @enum {string} */
+            audience: 'public' | 'in_app' | 'both';
+            position: number;
+            viewCount: number;
+            deleted: boolean;
+            locales: {
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              published: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                version: number;
+                /** @enum {string} */
+                status: 'draft' | 'published' | 'superseded';
+                title: string;
+                summary: string;
+                body: string;
+                publishedAt: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+              draft: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                locale: 'pt-BR' | 'en' | 'es';
+                version: number;
+                /** @enum {string} */
+                status: 'draft' | 'published' | 'superseded';
+                title: string;
+                summary: string;
+                body: string;
+                publishedAt: string | null;
+                /** Format: date-time */
+                updatedAt: string;
+              } | null;
+            }[];
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   platformKillSwitchActivate: {
     parameters: {
       query?: never;
@@ -4665,6 +13265,135 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  platformMacroDelete: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        macroId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @default false */
+          restore?: boolean;
+          reason?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            locale: string;
+            body: string;
+            categoryId: string | null;
+            setStatus: ('pending_customer' | 'resolved') | null;
+            usageCount: number;
+            deleted: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformMacroList: {
+    parameters: {
+      query?: {
+        view?: 'current' | 'deleted';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              locale: string;
+              body: string;
+              categoryId: string | null;
+              setStatus: ('pending_customer' | 'resolved') | null;
+              usageCount: number;
+              deleted: boolean;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformMacroSave: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          macroId?: string;
+          name: string;
+          /**
+           * @default pt-BR
+           * @enum {string}
+           */
+          locale?: 'pt-BR' | 'en' | 'es';
+          body: string;
+          /** @default null */
+          categoryId?: string | null;
+          /** @default null */
+          setStatus?: ('pending_customer' | 'resolved') | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            locale: string;
+            body: string;
+            categoryId: string | null;
+            setStatus: ('pending_customer' | 'resolved') | null;
+            usageCount: number;
+            deleted: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   platformOrganizationList: {
     parameters: {
       query?: {
@@ -4722,41 +13451,17 @@ export interface operations {
         'application/json': {
           name: string;
           legalName?: string;
+          countryCode?: string;
+          taxId?: {
+            type: string;
+            value: string;
+          };
           cnpj?: string;
-          /** @default America/Sao_Paulo */
           timeZone?: string;
           clinics: {
             name: string;
             city?: string;
-            /** @enum {string} */
-            state?:
-              | 'AC'
-              | 'AL'
-              | 'AP'
-              | 'AM'
-              | 'BA'
-              | 'CE'
-              | 'DF'
-              | 'ES'
-              | 'GO'
-              | 'MA'
-              | 'MT'
-              | 'MS'
-              | 'MG'
-              | 'PA'
-              | 'PB'
-              | 'PR'
-              | 'PE'
-              | 'PI'
-              | 'RJ'
-              | 'RN'
-              | 'RS'
-              | 'RO'
-              | 'RR'
-              | 'SC'
-              | 'SP'
-              | 'SE'
-              | 'TO';
+            region?: string;
           }[];
           owner: {
             email: string;
@@ -4817,10 +13522,12 @@ export interface operations {
               id: string;
               name: string;
               city: string | null;
-              state: string | null;
+              region: string | null;
+              countryCode: string;
               status: string;
             }[];
             subscriptionId: string | null;
+            countryCode: string;
           };
         };
       };
@@ -4927,6 +13634,1706 @@ export interface operations {
               targetId: string | null;
               outcome: string;
             }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformOverviewNetwork: {
+    parameters: {
+      query?: {
+        country?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            country: string | null;
+            countries: {
+              code: string;
+              subscriptions: number;
+              organizations: number;
+            }[];
+            mrr: {
+              currency: string;
+              mrrCents: number;
+              subscriptions: number;
+              previousMrrCents: number;
+              averageTicketCents: number;
+            }[];
+            mrrByCountry: {
+              countryCode: string;
+              currency: string;
+              mrrCents: number;
+              subscriptions: number;
+            }[];
+            mrrHistory: {
+              currency: string;
+              points: {
+                month: string;
+                mrrCents: number;
+              }[];
+            }[];
+            trials: {
+              active: number;
+              endingIn7Days: number;
+              started90d: number;
+              converted90d: number;
+              decided90d: number;
+              conversionBp: number | null;
+            };
+            churn: {
+              canceled30d: number;
+              base30d: number;
+              churnBp: number | null;
+              pastDue: number;
+              suspended: number;
+            };
+            partners: {
+              affiliates: number;
+              partners: number;
+              referred90d: number;
+              paidReferrals90d: number;
+              commissionAccrued30d: {
+                currency: string;
+                amountCents: number;
+              }[];
+              balanceAvailable: {
+                currency: string;
+                amountCents: number;
+              }[];
+              balanceHeld: {
+                currency: string;
+                amountCents: number;
+              }[];
+              top: {
+                /** Format: uuid */
+                partnerId: string;
+                name: string;
+                /** @enum {string} */
+                kind: 'affiliate' | 'partner';
+                sales: number;
+                commission: {
+                  currency: string;
+                  amountCents: number;
+                }[];
+              }[];
+            };
+            payouts: {
+              pendingApproval: number;
+              approvedUnsent: number;
+              failed30d: number;
+              due: {
+                currency: string;
+                amountCents: number;
+                count: number;
+              }[];
+            };
+            support: {
+              open: number;
+              unassigned: number;
+              breachedOpen: number;
+              firstResponseOnTimeBp30d: number | null;
+              medianFirstResponseMinutes30d: number | null;
+              satisfaction30d: number | null;
+              ratings30d: number;
+            };
+            waitlist: {
+              available: boolean;
+              confirmed: number;
+              pending: number;
+              joined7d: number;
+              referred: number;
+              converted: number;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPartnerList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        kind?: 'affiliate' | 'partner';
+        status?: 'pending' | 'active' | 'suspended' | 'deleted';
+        q?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'affiliate' | 'partner';
+              displayName: string;
+              origin: string | null;
+              countryCode: string;
+              currency: string;
+              /** @enum {string} */
+              status: 'pending' | 'active' | 'suspended';
+              dealLabel: string | null;
+              hasAccount: boolean;
+              clicks: number;
+              signups: number;
+              sales: number;
+              commissionCents: number;
+              deleted: boolean;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPartnerCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          kind: 'affiliate' | 'partner';
+          displayName: string;
+          email: string;
+          origin?: string;
+          countryCode?: string;
+          commissionRuleId?: string | null;
+          dealLabel?: string;
+          dealTerms?: string;
+          notes?: string;
+          link?: {
+            code?: string;
+            label?: string;
+            /** @default / */
+            landingPath?: string;
+            utmSource?: string;
+            utmMedium?: string;
+            utmCampaign?: string;
+          };
+          /** @default true */
+          invite?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'affiliate' | 'partner';
+            displayName: string;
+            email: string;
+            origin: string | null;
+            countryCode: string;
+            currency: string;
+            /** @enum {string} */
+            status: 'pending' | 'active' | 'suspended';
+            suspendedReason: string | null;
+            dealLabel: string | null;
+            dealTerms: string | null;
+            notes: string | null;
+            hasAccount: boolean;
+            invitationPending: boolean;
+            rule: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              /** @enum {string} */
+              kind: 'percent' | 'fixed';
+              percentBp: number | null;
+              amountCents: number | null;
+              currency: string | null;
+              /** @enum {string} */
+              duration: 'one_off' | 'recurring';
+              recurringMonths: number | null;
+              tiers: {
+                minSales: number;
+                percentBp?: number;
+                amountCents?: number;
+              }[];
+              /** @enum {string} */
+              appliesTo: 'affiliate' | 'partner' | 'any';
+              isDefault: boolean;
+              /** @enum {string} */
+              status: 'active' | 'archived';
+              description: string | null;
+              partners: number;
+            } | null;
+            ruleIsOwn: boolean;
+            taxIdType: string | null;
+            taxIdHint: string | null;
+            pixKeyHint: string | null;
+            /** @enum {string} */
+            payoutMethod: 'pix' | 'stripe' | 'none';
+            links: {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              slug: string;
+              label: string | null;
+              landingPath: string;
+              url: string;
+              /** @enum {string} */
+              status: 'active' | 'paused';
+              clicks: number;
+              signups: number;
+              conversions: number;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            attributions: {
+              /** Format: uuid */
+              id: string;
+              organizationName: string;
+              code: string;
+              /** @enum {string} */
+              status: 'active' | 'rejected' | 'replaced';
+              rejectionReason: string | null;
+              /** Format: date-time */
+              attributedAt: string;
+              firstPaidAt: string | null;
+              paidInvoices: number;
+            }[];
+            balances: {
+              currency: string;
+              pendingCents: number;
+              availableCents: number;
+              earnedCents: number;
+              paidOutCents: number;
+            }[];
+            recentEntries: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'accrual' | 'reversal' | 'adjustment' | 'payout' | 'payout_return';
+              amountCents: number;
+              currency: string;
+              baseCents: number | null;
+              rateBp: number | null;
+              organizationName: string | null;
+              invoiceSequence: number | null;
+              /** Format: date-time */
+              availableAt: string;
+              available: boolean;
+              reason: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            payouts: {
+              /** Format: uuid */
+              id: string;
+              partnerId: string | null;
+              partnerName: string | null;
+              provider: string;
+              method: string;
+              amountCents: number;
+              currency: string;
+              /** @enum {string} */
+              status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+              destinationHint: string | null;
+              failureReason: string | null;
+              /** Format: date-time */
+              requestedAt: string;
+              approvedAt: string | null;
+              paidAt: string | null;
+            }[];
+            deleted: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            invitationLink: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPartnerDelete: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPartnerGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'affiliate' | 'partner';
+            displayName: string;
+            email: string;
+            origin: string | null;
+            countryCode: string;
+            currency: string;
+            /** @enum {string} */
+            status: 'pending' | 'active' | 'suspended';
+            suspendedReason: string | null;
+            dealLabel: string | null;
+            dealTerms: string | null;
+            notes: string | null;
+            hasAccount: boolean;
+            invitationPending: boolean;
+            rule: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              /** @enum {string} */
+              kind: 'percent' | 'fixed';
+              percentBp: number | null;
+              amountCents: number | null;
+              currency: string | null;
+              /** @enum {string} */
+              duration: 'one_off' | 'recurring';
+              recurringMonths: number | null;
+              tiers: {
+                minSales: number;
+                percentBp?: number;
+                amountCents?: number;
+              }[];
+              /** @enum {string} */
+              appliesTo: 'affiliate' | 'partner' | 'any';
+              isDefault: boolean;
+              /** @enum {string} */
+              status: 'active' | 'archived';
+              description: string | null;
+              partners: number;
+            } | null;
+            ruleIsOwn: boolean;
+            taxIdType: string | null;
+            taxIdHint: string | null;
+            pixKeyHint: string | null;
+            /** @enum {string} */
+            payoutMethod: 'pix' | 'stripe' | 'none';
+            links: {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              slug: string;
+              label: string | null;
+              landingPath: string;
+              url: string;
+              /** @enum {string} */
+              status: 'active' | 'paused';
+              clicks: number;
+              signups: number;
+              conversions: number;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            attributions: {
+              /** Format: uuid */
+              id: string;
+              organizationName: string;
+              code: string;
+              /** @enum {string} */
+              status: 'active' | 'rejected' | 'replaced';
+              rejectionReason: string | null;
+              /** Format: date-time */
+              attributedAt: string;
+              firstPaidAt: string | null;
+              paidInvoices: number;
+            }[];
+            balances: {
+              currency: string;
+              pendingCents: number;
+              availableCents: number;
+              earnedCents: number;
+              paidOutCents: number;
+            }[];
+            recentEntries: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'accrual' | 'reversal' | 'adjustment' | 'payout' | 'payout_return';
+              amountCents: number;
+              currency: string;
+              baseCents: number | null;
+              rateBp: number | null;
+              organizationName: string | null;
+              invoiceSequence: number | null;
+              /** Format: date-time */
+              availableAt: string;
+              available: boolean;
+              reason: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            payouts: {
+              /** Format: uuid */
+              id: string;
+              partnerId: string | null;
+              partnerName: string | null;
+              provider: string;
+              method: string;
+              amountCents: number;
+              currency: string;
+              /** @enum {string} */
+              status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+              destinationHint: string | null;
+              failureReason: string | null;
+              /** Format: date-time */
+              requestedAt: string;
+              approvedAt: string | null;
+              paidAt: string | null;
+            }[];
+            deleted: boolean;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPartnerUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          displayName?: string;
+          origin?: string | null;
+          commissionRuleId?: string | null;
+          dealLabel?: string | null;
+          dealTerms?: string | null;
+          notes?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'affiliate' | 'partner';
+            displayName: string;
+            email: string;
+            origin: string | null;
+            countryCode: string;
+            currency: string;
+            /** @enum {string} */
+            status: 'pending' | 'active' | 'suspended';
+            suspendedReason: string | null;
+            dealLabel: string | null;
+            dealTerms: string | null;
+            notes: string | null;
+            hasAccount: boolean;
+            invitationPending: boolean;
+            rule: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              /** @enum {string} */
+              kind: 'percent' | 'fixed';
+              percentBp: number | null;
+              amountCents: number | null;
+              currency: string | null;
+              /** @enum {string} */
+              duration: 'one_off' | 'recurring';
+              recurringMonths: number | null;
+              tiers: {
+                minSales: number;
+                percentBp?: number;
+                amountCents?: number;
+              }[];
+              /** @enum {string} */
+              appliesTo: 'affiliate' | 'partner' | 'any';
+              isDefault: boolean;
+              /** @enum {string} */
+              status: 'active' | 'archived';
+              description: string | null;
+              partners: number;
+            } | null;
+            ruleIsOwn: boolean;
+            taxIdType: string | null;
+            taxIdHint: string | null;
+            pixKeyHint: string | null;
+            /** @enum {string} */
+            payoutMethod: 'pix' | 'stripe' | 'none';
+            links: {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              slug: string;
+              label: string | null;
+              landingPath: string;
+              url: string;
+              /** @enum {string} */
+              status: 'active' | 'paused';
+              clicks: number;
+              signups: number;
+              conversions: number;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            attributions: {
+              /** Format: uuid */
+              id: string;
+              organizationName: string;
+              code: string;
+              /** @enum {string} */
+              status: 'active' | 'rejected' | 'replaced';
+              rejectionReason: string | null;
+              /** Format: date-time */
+              attributedAt: string;
+              firstPaidAt: string | null;
+              paidInvoices: number;
+            }[];
+            balances: {
+              currency: string;
+              pendingCents: number;
+              availableCents: number;
+              earnedCents: number;
+              paidOutCents: number;
+            }[];
+            recentEntries: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'accrual' | 'reversal' | 'adjustment' | 'payout' | 'payout_return';
+              amountCents: number;
+              currency: string;
+              baseCents: number | null;
+              rateBp: number | null;
+              organizationName: string | null;
+              invoiceSequence: number | null;
+              /** Format: date-time */
+              availableAt: string;
+              available: boolean;
+              reason: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            payouts: {
+              /** Format: uuid */
+              id: string;
+              partnerId: string | null;
+              partnerName: string | null;
+              provider: string;
+              method: string;
+              amountCents: number;
+              currency: string;
+              /** @enum {string} */
+              status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+              destinationHint: string | null;
+              failureReason: string | null;
+              /** Format: date-time */
+              requestedAt: string;
+              approvedAt: string | null;
+              paidAt: string | null;
+            }[];
+            deleted: boolean;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPartnerInvite: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            invitationLink: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPartnerLinkCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          code?: string;
+          label?: string;
+          /** @default / */
+          landingPath?: string;
+          utmSource?: string;
+          utmMedium?: string;
+          utmCampaign?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            slug: string;
+            label: string | null;
+            landingPath: string;
+            url: string;
+            /** @enum {string} */
+            status: 'active' | 'paused';
+            clicks: number;
+            signups: number;
+            conversions: number;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPartnerLinkUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        linkId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          status?: 'active' | 'paused';
+          label?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            slug: string;
+            label: string | null;
+            landingPath: string;
+            url: string;
+            /** @enum {string} */
+            status: 'active' | 'paused';
+            clicks: number;
+            signups: number;
+            conversions: number;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPartnerOverview: {
+    parameters: {
+      query?: {
+        kind?: 'affiliate' | 'partner';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            partners: number;
+            signups: number;
+            subscriptions: number;
+            commissions: {
+              currency: string;
+              earnedCents: number;
+            }[];
+            payoutsDue: {
+              currency: string;
+              amountCents: number;
+              count: number;
+            }[];
+            defaultRule: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              /** @enum {string} */
+              kind: 'percent' | 'fixed';
+              percentBp: number | null;
+              amountCents: number | null;
+              currency: string | null;
+              /** @enum {string} */
+              duration: 'one_off' | 'recurring';
+              recurringMonths: number | null;
+              tiers: {
+                minSales: number;
+                percentBp?: number;
+                amountCents?: number;
+              }[];
+              /** @enum {string} */
+              appliesTo: 'affiliate' | 'partner' | 'any';
+              isDefault: boolean;
+              /** @enum {string} */
+              status: 'active' | 'archived';
+              description: string | null;
+              partners: number;
+            } | null;
+            program: {
+              /** @enum {string} */
+              attributionModel: 'first_touch' | 'last_touch';
+              attributionWindowDays: number;
+              holdDays: number;
+              minPayoutCents: {
+                [key: string]: number;
+              };
+              defaultMinPayoutCents: number;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPartnerRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'affiliate' | 'partner';
+            displayName: string;
+            email: string;
+            origin: string | null;
+            countryCode: string;
+            currency: string;
+            /** @enum {string} */
+            status: 'pending' | 'active' | 'suspended';
+            suspendedReason: string | null;
+            dealLabel: string | null;
+            dealTerms: string | null;
+            notes: string | null;
+            hasAccount: boolean;
+            invitationPending: boolean;
+            rule: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              /** @enum {string} */
+              kind: 'percent' | 'fixed';
+              percentBp: number | null;
+              amountCents: number | null;
+              currency: string | null;
+              /** @enum {string} */
+              duration: 'one_off' | 'recurring';
+              recurringMonths: number | null;
+              tiers: {
+                minSales: number;
+                percentBp?: number;
+                amountCents?: number;
+              }[];
+              /** @enum {string} */
+              appliesTo: 'affiliate' | 'partner' | 'any';
+              isDefault: boolean;
+              /** @enum {string} */
+              status: 'active' | 'archived';
+              description: string | null;
+              partners: number;
+            } | null;
+            ruleIsOwn: boolean;
+            taxIdType: string | null;
+            taxIdHint: string | null;
+            pixKeyHint: string | null;
+            /** @enum {string} */
+            payoutMethod: 'pix' | 'stripe' | 'none';
+            links: {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              slug: string;
+              label: string | null;
+              landingPath: string;
+              url: string;
+              /** @enum {string} */
+              status: 'active' | 'paused';
+              clicks: number;
+              signups: number;
+              conversions: number;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            attributions: {
+              /** Format: uuid */
+              id: string;
+              organizationName: string;
+              code: string;
+              /** @enum {string} */
+              status: 'active' | 'rejected' | 'replaced';
+              rejectionReason: string | null;
+              /** Format: date-time */
+              attributedAt: string;
+              firstPaidAt: string | null;
+              paidInvoices: number;
+            }[];
+            balances: {
+              currency: string;
+              pendingCents: number;
+              availableCents: number;
+              earnedCents: number;
+              paidOutCents: number;
+            }[];
+            recentEntries: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'accrual' | 'reversal' | 'adjustment' | 'payout' | 'payout_return';
+              amountCents: number;
+              currency: string;
+              baseCents: number | null;
+              rateBp: number | null;
+              organizationName: string | null;
+              invoiceSequence: number | null;
+              /** Format: date-time */
+              availableAt: string;
+              available: boolean;
+              reason: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            payouts: {
+              /** Format: uuid */
+              id: string;
+              partnerId: string | null;
+              partnerName: string | null;
+              provider: string;
+              method: string;
+              amountCents: number;
+              currency: string;
+              /** @enum {string} */
+              status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+              destinationHint: string | null;
+              failureReason: string | null;
+              /** Format: date-time */
+              requestedAt: string;
+              approvedAt: string | null;
+              paidAt: string | null;
+            }[];
+            deleted: boolean;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPartnerSetStatus: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          status: 'active' | 'suspended';
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'affiliate' | 'partner';
+            displayName: string;
+            email: string;
+            origin: string | null;
+            countryCode: string;
+            currency: string;
+            /** @enum {string} */
+            status: 'pending' | 'active' | 'suspended';
+            suspendedReason: string | null;
+            dealLabel: string | null;
+            dealTerms: string | null;
+            notes: string | null;
+            hasAccount: boolean;
+            invitationPending: boolean;
+            rule: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              /** @enum {string} */
+              kind: 'percent' | 'fixed';
+              percentBp: number | null;
+              amountCents: number | null;
+              currency: string | null;
+              /** @enum {string} */
+              duration: 'one_off' | 'recurring';
+              recurringMonths: number | null;
+              tiers: {
+                minSales: number;
+                percentBp?: number;
+                amountCents?: number;
+              }[];
+              /** @enum {string} */
+              appliesTo: 'affiliate' | 'partner' | 'any';
+              isDefault: boolean;
+              /** @enum {string} */
+              status: 'active' | 'archived';
+              description: string | null;
+              partners: number;
+            } | null;
+            ruleIsOwn: boolean;
+            taxIdType: string | null;
+            taxIdHint: string | null;
+            pixKeyHint: string | null;
+            /** @enum {string} */
+            payoutMethod: 'pix' | 'stripe' | 'none';
+            links: {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              slug: string;
+              label: string | null;
+              landingPath: string;
+              url: string;
+              /** @enum {string} */
+              status: 'active' | 'paused';
+              clicks: number;
+              signups: number;
+              conversions: number;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            attributions: {
+              /** Format: uuid */
+              id: string;
+              organizationName: string;
+              code: string;
+              /** @enum {string} */
+              status: 'active' | 'rejected' | 'replaced';
+              rejectionReason: string | null;
+              /** Format: date-time */
+              attributedAt: string;
+              firstPaidAt: string | null;
+              paidInvoices: number;
+            }[];
+            balances: {
+              currency: string;
+              pendingCents: number;
+              availableCents: number;
+              earnedCents: number;
+              paidOutCents: number;
+            }[];
+            recentEntries: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'accrual' | 'reversal' | 'adjustment' | 'payout' | 'payout_return';
+              amountCents: number;
+              currency: string;
+              baseCents: number | null;
+              rateBp: number | null;
+              organizationName: string | null;
+              invoiceSequence: number | null;
+              /** Format: date-time */
+              availableAt: string;
+              available: boolean;
+              reason: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            payouts: {
+              /** Format: uuid */
+              id: string;
+              partnerId: string | null;
+              partnerName: string | null;
+              provider: string;
+              method: string;
+              amountCents: number;
+              currency: string;
+              /** @enum {string} */
+              status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+              destinationHint: string | null;
+              failureReason: string | null;
+              /** Format: date-time */
+              requestedAt: string;
+              approvedAt: string | null;
+              paidAt: string | null;
+            }[];
+            deleted: boolean;
+            /** Format: date-time */
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPaymentCharges: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        organizationId?: string;
+        status?:
+          | 'pending'
+          | 'processing'
+          | 'requires_action'
+          | 'paid'
+          | 'failed'
+          | 'canceled'
+          | 'expired'
+          | 'refunded'
+          | 'partially_refunded'
+          | 'disputed';
+        purpose?: 'patient' | 'subscription';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              organizationId: string;
+              clinicId: string | null;
+              /** @enum {string} */
+              purpose: 'patient' | 'subscription';
+              provider: string;
+              /** @enum {string} */
+              status:
+                | 'pending'
+                | 'processing'
+                | 'requires_action'
+                | 'paid'
+                | 'failed'
+                | 'canceled'
+                | 'expired'
+                | 'refunded'
+                | 'partially_refunded'
+                | 'disputed';
+              amountCents: number;
+              currency: string;
+              refundedCents: number;
+              applicationFeeCents: number;
+              methods: string[];
+              method: string | null;
+              maxInstallments: number;
+              installments: number | null;
+              description: string;
+              payerName: string | null;
+              payerPartyType: string | null;
+              payerPartyId: string | null;
+              sourceType: string | null;
+              sourceId: string | null;
+              paymentUrl: string;
+              checkoutUrl: string | null;
+              pix: {
+                copyPaste: string;
+                expiresAt: string | null;
+              } | null;
+              boleto: {
+                url: string;
+                barcode: string | null;
+              } | null;
+              /** Format: date-time */
+              expiresAt: string;
+              paidAt: string | null;
+              canceledAt: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              refunds: {
+                /** Format: uuid */
+                id: string;
+                amountCents: number;
+                status: string;
+                reason: string;
+                /** Format: date-time */
+                createdAt: string;
+              }[];
+              disputes: {
+                /** Format: uuid */
+                id: string;
+                status: string;
+                amountCents: number | null;
+                reason: string | null;
+                evidenceDueBy: string | null;
+                respondedAt: string | null;
+                /** Format: date-time */
+                openedAt: string;
+              }[];
+              organizationName: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPaymentEventReplay: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        eventId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            status: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPaymentEvents: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        status?: 'received' | 'processed' | 'ignored' | 'failed';
+        provider?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              provider: string;
+              eventType: string;
+              status: string;
+              attempts: number;
+              lastError: string | null;
+              /** Format: date-time */
+              receivedAt: string;
+              processedAt: string | null;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPaymentOverview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            providers: {
+              id: string;
+              name: string;
+              configured: boolean;
+              countries: string[];
+            }[];
+            volume30d: {
+              currency: string;
+              paidCents: number;
+              refundedCents: number;
+              charges: number;
+            }[];
+            accounts: {
+              active: number;
+              onboarding: number;
+              restricted: number;
+            };
+            openDisputes: number;
+            failedEvents: number;
+            lastReconciliation: {
+              /** Format: date-time */
+              startedAt: string;
+              checked: number;
+              corrected: number;
+              failed: number;
+              status: string;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPaymentReconcile: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            status: 'started';
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPayoutApprove: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        payoutId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            partnerId: string | null;
+            partnerName: string | null;
+            provider: string;
+            method: string;
+            amountCents: number;
+            currency: string;
+            /** @enum {string} */
+            status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+            destinationHint: string | null;
+            failureReason: string | null;
+            /** Format: date-time */
+            requestedAt: string;
+            approvedAt: string | null;
+            paidAt: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPayoutCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        partnerId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          currency: string;
+          amountCents?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            payoutId: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPayoutGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        payoutId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            partnerId: string | null;
+            partnerName: string | null;
+            provider: string;
+            method: string;
+            amountCents: number;
+            currency: string;
+            /** @enum {string} */
+            status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+            destinationHint: string | null;
+            failureReason: string | null;
+            /** Format: date-time */
+            requestedAt: string;
+            approvedAt: string | null;
+            paidAt: string | null;
+            balances: {
+              currency: string;
+              pendingCents: number;
+              availableCents: number;
+              earnedCents: number;
+              paidOutCents: number;
+            }[];
+            recentEntries: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'accrual' | 'reversal' | 'adjustment' | 'payout' | 'payout_return';
+              amountCents: number;
+              currency: string;
+              baseCents: number | null;
+              rateBp: number | null;
+              organizationName: string | null;
+              invoiceSequence: number | null;
+              /** Format: date-time */
+              availableAt: string;
+              available: boolean;
+              reason: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPayoutList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        status?: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              partnerId: string | null;
+              partnerName: string | null;
+              provider: string;
+              method: string;
+              amountCents: number;
+              currency: string;
+              /** @enum {string} */
+              status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+              destinationHint: string | null;
+              failureReason: string | null;
+              /** Format: date-time */
+              requestedAt: string;
+              approvedAt: string | null;
+              paidAt: string | null;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformPayoutReject: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        payoutId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            partnerId: string | null;
+            partnerName: string | null;
+            provider: string;
+            method: string;
+            amountCents: number;
+            currency: string;
+            /** @enum {string} */
+            status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+            destinationHint: string | null;
+            failureReason: string | null;
+            /** Format: date-time */
+            requestedAt: string;
+            approvedAt: string | null;
+            paidAt: string | null;
           };
         };
       };
@@ -6059,6 +16466,489 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  platformSiteAnalytics: {
+    parameters: {
+      query?: {
+        days?: number;
+        countryCode?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            totals: {
+              pageviews: number;
+              visitors: number;
+              ctaClicks: number;
+              formStarts: number;
+              formSubmits: number;
+              signups: number;
+              confirmed: number;
+              conversionBp: number | null;
+            };
+            daily: {
+              day: string;
+              pageviews: number;
+              visitors: number;
+              formSubmits: number;
+              confirmed: number;
+            }[];
+            byCountry: {
+              countryCode: string;
+              pageviews: number;
+              formSubmits: number;
+              confirmed: number;
+            }[];
+            bySource: {
+              source: string;
+              campaign: string;
+              pageviews: number;
+              formSubmits: number;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformSiteContentGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        countryCode: string;
+        locale: 'pt-BR' | 'en' | 'es';
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            countryCode: string;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            draft: {
+              /** Format: uuid */
+              id: string;
+              version: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'archived';
+              content: {
+                hero: {
+                  title: string;
+                  /** @default  */
+                  emphasis: string;
+                  subtitle: string;
+                  ctaLabel: string;
+                  /** @default null */
+                  filmUrl: string | null;
+                  /** @default null */
+                  filmDuration: string | null;
+                };
+                features: {
+                  icon: string;
+                  title: string;
+                  body: string;
+                }[];
+                audiences: string[];
+                videos: {
+                  title: string;
+                  /** @default null */
+                  posterUrl: string | null;
+                  /** @default null */
+                  url: string | null;
+                }[];
+                referral: {
+                  title: string;
+                  body: string;
+                };
+                /** @default null */
+                founderOffer: string | null;
+                legal: {
+                  privacyUrl: string;
+                  termsUrl: string;
+                };
+              };
+              launchAt: string | null;
+              note: string | null;
+              publishedAt: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+            } | null;
+            published: {
+              /** Format: uuid */
+              id: string;
+              version: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'archived';
+              content: {
+                hero: {
+                  title: string;
+                  /** @default  */
+                  emphasis: string;
+                  subtitle: string;
+                  ctaLabel: string;
+                  /** @default null */
+                  filmUrl: string | null;
+                  /** @default null */
+                  filmDuration: string | null;
+                };
+                features: {
+                  icon: string;
+                  title: string;
+                  body: string;
+                }[];
+                audiences: string[];
+                videos: {
+                  title: string;
+                  /** @default null */
+                  posterUrl: string | null;
+                  /** @default null */
+                  url: string | null;
+                }[];
+                referral: {
+                  title: string;
+                  body: string;
+                };
+                /** @default null */
+                founderOffer: string | null;
+                legal: {
+                  privacyUrl: string;
+                  termsUrl: string;
+                };
+              };
+              launchAt: string | null;
+              note: string | null;
+              publishedAt: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+            } | null;
+            history: {
+              /** Format: uuid */
+              id: string;
+              version: number;
+              /** @enum {string} */
+              status: 'draft' | 'published' | 'archived';
+              publishedAt: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+              note: string | null;
+            }[];
+            defaults: {
+              hero: {
+                title: string;
+                /** @default  */
+                emphasis: string;
+                subtitle: string;
+                ctaLabel: string;
+                /** @default null */
+                filmUrl: string | null;
+                /** @default null */
+                filmDuration: string | null;
+              };
+              features: {
+                icon: string;
+                title: string;
+                body: string;
+              }[];
+              audiences: string[];
+              videos: {
+                title: string;
+                /** @default null */
+                posterUrl: string | null;
+                /** @default null */
+                url: string | null;
+              }[];
+              referral: {
+                title: string;
+                body: string;
+              };
+              /** @default null */
+              founderOffer: string | null;
+              legal: {
+                privacyUrl: string;
+                termsUrl: string;
+              };
+            };
+            settings: {
+              /** @default 3 */
+              referralBonusPositions: number;
+              /** @default 48 */
+              confirmReminderHours: number;
+              /** @default 1 */
+              maxReminders: number;
+              /** @default 30 */
+              purgeUnconfirmedDays: number;
+              /** @default 2026-11 */
+              consentVersion: string;
+            };
+            siteUrl: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformSiteContentPublish: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        countryCode: string;
+        locale: 'pt-BR' | 'en' | 'es';
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          versionId?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            /** @enum {string} */
+            status: 'draft' | 'published' | 'archived';
+            content: {
+              hero: {
+                title: string;
+                /** @default  */
+                emphasis: string;
+                subtitle: string;
+                ctaLabel: string;
+                /** @default null */
+                filmUrl: string | null;
+                /** @default null */
+                filmDuration: string | null;
+              };
+              features: {
+                icon: string;
+                title: string;
+                body: string;
+              }[];
+              audiences: string[];
+              videos: {
+                title: string;
+                /** @default null */
+                posterUrl: string | null;
+                /** @default null */
+                url: string | null;
+              }[];
+              referral: {
+                title: string;
+                body: string;
+              };
+              /** @default null */
+              founderOffer: string | null;
+              legal: {
+                privacyUrl: string;
+                termsUrl: string;
+              };
+            };
+            launchAt: string | null;
+            note: string | null;
+            publishedAt: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformSiteContentSave: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        countryCode: string;
+        locale: 'pt-BR' | 'en' | 'es';
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          content: {
+            hero: {
+              title: string;
+              /** @default  */
+              emphasis?: string;
+              subtitle: string;
+              ctaLabel: string;
+              /** @default null */
+              filmUrl?: string | null;
+              /** @default null */
+              filmDuration?: string | null;
+            };
+            features: {
+              icon: string;
+              title: string;
+              body: string;
+            }[];
+            audiences: string[];
+            videos: {
+              title: string;
+              /** @default null */
+              posterUrl?: string | null;
+              /** @default null */
+              url?: string | null;
+            }[];
+            referral: {
+              title: string;
+              body: string;
+            };
+            /** @default null */
+            founderOffer?: string | null;
+            legal: {
+              privacyUrl: string;
+              termsUrl: string;
+            };
+          };
+          launchAt?: string | null;
+          note?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            /** @enum {string} */
+            status: 'draft' | 'published' | 'archived';
+            content: {
+              hero: {
+                title: string;
+                /** @default  */
+                emphasis: string;
+                subtitle: string;
+                ctaLabel: string;
+                /** @default null */
+                filmUrl: string | null;
+                /** @default null */
+                filmDuration: string | null;
+              };
+              features: {
+                icon: string;
+                title: string;
+                body: string;
+              }[];
+              audiences: string[];
+              videos: {
+                title: string;
+                /** @default null */
+                posterUrl: string | null;
+                /** @default null */
+                url: string | null;
+              }[];
+              referral: {
+                title: string;
+                body: string;
+              };
+              /** @default null */
+              founderOffer: string | null;
+              legal: {
+                privacyUrl: string;
+                termsUrl: string;
+              };
+            };
+            launchAt: string | null;
+            note: string | null;
+            publishedAt: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformSiteSettingsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @default 3 */
+          referralBonusPositions?: number;
+          /** @default 48 */
+          confirmReminderHours?: number;
+          /** @default 1 */
+          maxReminders?: number;
+          /** @default 30 */
+          purgeUnconfirmedDays?: number;
+          /** @default 2026-11 */
+          consentVersion?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @default 3 */
+            referralBonusPositions: number;
+            /** @default 48 */
+            confirmReminderHours: number;
+            /** @default 1 */
+            maxReminders: number;
+            /** @default 30 */
+            purgeUnconfirmedDays: number;
+            /** @default 2026-11 */
+            consentVersion: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   platformSpendLimitDelete: {
     parameters: {
       query?: never;
@@ -6331,7 +17221,7 @@ export interface operations {
             planId: string;
             planName: string;
             /** @enum {string} */
-            status: 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled';
+            status: 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled' | 'incomplete' | 'suspended';
             /** @enum {string} */
             billingCycle: 'monthly' | 'annual';
             currency: string;
@@ -6357,7 +17247,7 @@ export interface operations {
       query?: {
         limit?: number;
         cursor?: string;
-        status?: 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled';
+        status?: 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled' | 'incomplete' | 'suspended';
         planId?: string;
         organizationId?: string;
       };
@@ -6384,7 +17274,7 @@ export interface operations {
               planId: string;
               planName: string;
               /** @enum {string} */
-              status: 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled';
+              status: 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled' | 'incomplete' | 'suspended';
               /** @enum {string} */
               billingCycle: 'monthly' | 'annual';
               currency: string;
@@ -6449,7 +17339,7 @@ export interface operations {
             planId: string;
             planName: string;
             /** @enum {string} */
-            status: 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled';
+            status: 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled' | 'incomplete' | 'suspended';
             /** @enum {string} */
             billingCycle: 'monthly' | 'annual';
             currency: string;
@@ -6464,6 +17354,40 @@ export interface operations {
             currentPeriodEnd: string;
             canceledAt: string | null;
             provider: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformSubscriptionEndNow: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        subscriptionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
           };
         };
       };
@@ -6577,7 +17501,7 @@ export interface operations {
             planId: string;
             planName: string;
             /** @enum {string} */
-            status: 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled';
+            status: 'trialing' | 'active' | 'past_due' | 'paused' | 'canceled' | 'incomplete' | 'suspended';
             /** @enum {string} */
             billingCycle: 'monthly' | 'annual';
             currency: string;
@@ -6592,6 +17516,1524 @@ export interface operations {
             currentPeriodEnd: string;
             canceledAt: string | null;
             provider: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformSupportAgentRemove: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        userId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            reassigned: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformSupportAgentSet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        userId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /**
+           * @default available
+           * @enum {string}
+           */
+          status?: 'available' | 'paused' | 'offline';
+          /**
+           * @default agent
+           * @enum {string}
+           */
+          level?: 'agent' | 'lead' | 'manager';
+          /** @default null */
+          leadUserId?: string | null;
+          /** @default 20 */
+          maxOpen?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformSupportCategorySave: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          categoryId?: string;
+          key: string;
+          name: {
+            'pt-BR': string;
+            en: string;
+            es: string;
+          };
+          /**
+           * @default normal
+           * @enum {string}
+           */
+          defaultPriority?: 'low' | 'normal' | 'high' | 'urgent';
+          /** @default 0 */
+          displayOrder?: number;
+          /** @default true */
+          active?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformSupportOverview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            open: number;
+            unassigned: number;
+            breachedOpen: number;
+            metrics30d: {
+              firstResponseAvgSeconds: number | null;
+              satisfactionAvg: number | null;
+              ratings: number;
+              resolvedBp: number | null;
+              slaOnTimeBp: number | null;
+              tickets: number;
+            };
+            team: {
+              /** Format: uuid */
+              userId: string;
+              name: string;
+              /** @enum {string} */
+              level: 'agent' | 'lead' | 'manager';
+              /** @enum {string} */
+              status: 'available' | 'paused' | 'offline';
+              open: number;
+              leadUserId: string | null;
+              maxOpen: number;
+            }[];
+            helpCenter: {
+              articles: number;
+              locale: string;
+            };
+            everyoneAnswered: boolean;
+            suggestionsAvailable: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformSupportSettings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            categories: {
+              /** Format: uuid */
+              id: string;
+              key: string;
+              name: {
+                'pt-BR': string;
+                en: string;
+                es: string;
+              };
+              /** @enum {string} */
+              defaultPriority: 'low' | 'normal' | 'high' | 'urgent';
+              displayOrder: number;
+              active: boolean;
+            }[];
+            sla: {
+              /** @enum {string} */
+              priority: 'low' | 'normal' | 'high' | 'urgent';
+              firstResponseMinutes: number;
+              resolutionMinutes: number;
+              businessHours: boolean;
+              configured: boolean;
+            }[];
+            config: {
+              /** @enum {string} */
+              assignment: 'round_robin' | 'manual';
+              autoEscalate: boolean;
+              autoSuggestOnNewTicket: boolean;
+              reopenWindowDays: number;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformSupportSettingsSave: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          sla?: {
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            firstResponseMinutes: number;
+            resolutionMinutes: number;
+            businessHours: boolean;
+          }[];
+          config?: {
+            /** @enum {string} */
+            assignment: 'round_robin' | 'manual';
+            autoEscalate: boolean;
+            autoSuggestOnNewTicket: boolean;
+            reopenWindowDays: number;
+          };
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformTicketAssign: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ticketId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          userId: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            /** @enum {string} */
+            channel: 'app' | 'whatsapp' | 'chat' | 'email' | 'phone';
+            organizationId: string | null;
+            organizationName: string | null;
+            clinicName: string | null;
+            planName: string | null;
+            assigneeUserId: string | null;
+            assigneeName: string | null;
+            escalationLevel: number;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            /** @enum {string} */
+            firstResponseSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** @enum {string} */
+            resolutionSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** Format: date-time */
+            firstResponseDueAt: string;
+            /** Format: date-time */
+            resolutionDueAt: string;
+            /** Format: date-time */
+            lastActivityAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            locale: string;
+            clinicId: string | null;
+            requester: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            context: {
+              [key: string]: unknown;
+            };
+            diagnostics: string[];
+            attachments: {
+              objectId: string | null;
+              name: string;
+              size: number;
+              type: string;
+              /** @enum {string} */
+              status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+              url: string | null;
+            }[];
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfaction: {
+              score: number;
+              comment: string | null;
+              ratedAt: string | null;
+            } | null;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              authorType: 'customer' | 'agent' | 'system';
+              authorName: string | null;
+              /** @enum {string} */
+              visibility: 'public' | 'internal';
+              body: string;
+              attachments: {
+                objectId: string | null;
+                name: string;
+                size: number;
+                type: string;
+                /** @enum {string} */
+                status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+                url: string | null;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+              suggestionId: string | null;
+            }[];
+            suggestions: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'requested' | 'suggested' | 'approved' | 'edited' | 'discarded' | 'failed';
+              /** @enum {string} */
+              trigger: 'human' | 'rule';
+              body: string | null;
+              article: {
+                /** Format: uuid */
+                id: string;
+                slug: string;
+                title: string;
+                ref: string;
+              } | null;
+              failureCode: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            suggestionsAvailable: boolean;
+            relatedArticles: {
+              /** Format: uuid */
+              id: string;
+              slug: string;
+              title: string;
+              ref: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformTicketList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        view?: 'open' | 'mine' | 'unassigned' | 'breached' | 'resolved' | 'all';
+        channel?: 'app' | 'whatsapp' | 'chat' | 'email' | 'phone';
+        priority?: 'low' | 'normal' | 'high' | 'urgent';
+        organizationId?: string;
+        q?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              subject: string;
+              /** @enum {string} */
+              status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+              /** @enum {string} */
+              priority: 'low' | 'normal' | 'high' | 'urgent';
+              /** @enum {string} */
+              channel: 'app' | 'whatsapp' | 'chat' | 'email' | 'phone';
+              organizationId: string | null;
+              organizationName: string | null;
+              clinicName: string | null;
+              planName: string | null;
+              assigneeUserId: string | null;
+              assigneeName: string | null;
+              escalationLevel: number;
+              /** @enum {string} */
+              awaiting: 'agent' | 'customer' | 'none';
+              /** @enum {string} */
+              firstResponseSla: 'ok' | 'at_risk' | 'breached' | 'met';
+              /** @enum {string} */
+              resolutionSla: 'ok' | 'at_risk' | 'breached' | 'met';
+              /** Format: date-time */
+              firstResponseDueAt: string;
+              /** Format: date-time */
+              resolutionDueAt: string;
+              /** Format: date-time */
+              lastActivityAt: string;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            nextCursor: string | null;
+            counts: {
+              open: number;
+              byChannel: {
+                [key: string]: number;
+              };
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformTicketCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          organizationId: string | null;
+          /** Format: uuid */
+          clinicId?: string;
+          /** Format: uuid */
+          requesterUserId?: string;
+          /**
+           * @default phone
+           * @enum {string}
+           */
+          channel?: 'app' | 'whatsapp' | 'chat' | 'email' | 'phone';
+          /** Format: uuid */
+          categoryId?: string;
+          /** @enum {string} */
+          priority?: 'low' | 'normal' | 'high' | 'urgent';
+          subject: string;
+          body: string;
+          /** @enum {string} */
+          locale?: 'pt-BR' | 'en' | 'es';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            /** @enum {string} */
+            channel: 'app' | 'whatsapp' | 'chat' | 'email' | 'phone';
+            organizationId: string | null;
+            organizationName: string | null;
+            clinicName: string | null;
+            planName: string | null;
+            assigneeUserId: string | null;
+            assigneeName: string | null;
+            escalationLevel: number;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            /** @enum {string} */
+            firstResponseSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** @enum {string} */
+            resolutionSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** Format: date-time */
+            firstResponseDueAt: string;
+            /** Format: date-time */
+            resolutionDueAt: string;
+            /** Format: date-time */
+            lastActivityAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            locale: string;
+            clinicId: string | null;
+            requester: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            context: {
+              [key: string]: unknown;
+            };
+            diagnostics: string[];
+            attachments: {
+              objectId: string | null;
+              name: string;
+              size: number;
+              type: string;
+              /** @enum {string} */
+              status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+              url: string | null;
+            }[];
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfaction: {
+              score: number;
+              comment: string | null;
+              ratedAt: string | null;
+            } | null;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              authorType: 'customer' | 'agent' | 'system';
+              authorName: string | null;
+              /** @enum {string} */
+              visibility: 'public' | 'internal';
+              body: string;
+              attachments: {
+                objectId: string | null;
+                name: string;
+                size: number;
+                type: string;
+                /** @enum {string} */
+                status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+                url: string | null;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+              suggestionId: string | null;
+            }[];
+            suggestions: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'requested' | 'suggested' | 'approved' | 'edited' | 'discarded' | 'failed';
+              /** @enum {string} */
+              trigger: 'human' | 'rule';
+              body: string | null;
+              article: {
+                /** Format: uuid */
+                id: string;
+                slug: string;
+                title: string;
+                ref: string;
+              } | null;
+              failureCode: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            suggestionsAvailable: boolean;
+            relatedArticles: {
+              /** Format: uuid */
+              id: string;
+              slug: string;
+              title: string;
+              ref: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformTicketEscalate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ticketId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            /** @enum {string} */
+            channel: 'app' | 'whatsapp' | 'chat' | 'email' | 'phone';
+            organizationId: string | null;
+            organizationName: string | null;
+            clinicName: string | null;
+            planName: string | null;
+            assigneeUserId: string | null;
+            assigneeName: string | null;
+            escalationLevel: number;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            /** @enum {string} */
+            firstResponseSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** @enum {string} */
+            resolutionSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** Format: date-time */
+            firstResponseDueAt: string;
+            /** Format: date-time */
+            resolutionDueAt: string;
+            /** Format: date-time */
+            lastActivityAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            locale: string;
+            clinicId: string | null;
+            requester: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            context: {
+              [key: string]: unknown;
+            };
+            diagnostics: string[];
+            attachments: {
+              objectId: string | null;
+              name: string;
+              size: number;
+              type: string;
+              /** @enum {string} */
+              status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+              url: string | null;
+            }[];
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfaction: {
+              score: number;
+              comment: string | null;
+              ratedAt: string | null;
+            } | null;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              authorType: 'customer' | 'agent' | 'system';
+              authorName: string | null;
+              /** @enum {string} */
+              visibility: 'public' | 'internal';
+              body: string;
+              attachments: {
+                objectId: string | null;
+                name: string;
+                size: number;
+                type: string;
+                /** @enum {string} */
+                status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+                url: string | null;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+              suggestionId: string | null;
+            }[];
+            suggestions: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'requested' | 'suggested' | 'approved' | 'edited' | 'discarded' | 'failed';
+              /** @enum {string} */
+              trigger: 'human' | 'rule';
+              body: string | null;
+              article: {
+                /** Format: uuid */
+                id: string;
+                slug: string;
+                title: string;
+                ref: string;
+              } | null;
+              failureCode: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            suggestionsAvailable: boolean;
+            relatedArticles: {
+              /** Format: uuid */
+              id: string;
+              slug: string;
+              title: string;
+              ref: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformTicketGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        ticketId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            /** @enum {string} */
+            channel: 'app' | 'whatsapp' | 'chat' | 'email' | 'phone';
+            organizationId: string | null;
+            organizationName: string | null;
+            clinicName: string | null;
+            planName: string | null;
+            assigneeUserId: string | null;
+            assigneeName: string | null;
+            escalationLevel: number;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            /** @enum {string} */
+            firstResponseSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** @enum {string} */
+            resolutionSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** Format: date-time */
+            firstResponseDueAt: string;
+            /** Format: date-time */
+            resolutionDueAt: string;
+            /** Format: date-time */
+            lastActivityAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            locale: string;
+            clinicId: string | null;
+            requester: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            context: {
+              [key: string]: unknown;
+            };
+            diagnostics: string[];
+            attachments: {
+              objectId: string | null;
+              name: string;
+              size: number;
+              type: string;
+              /** @enum {string} */
+              status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+              url: string | null;
+            }[];
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfaction: {
+              score: number;
+              comment: string | null;
+              ratedAt: string | null;
+            } | null;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              authorType: 'customer' | 'agent' | 'system';
+              authorName: string | null;
+              /** @enum {string} */
+              visibility: 'public' | 'internal';
+              body: string;
+              attachments: {
+                objectId: string | null;
+                name: string;
+                size: number;
+                type: string;
+                /** @enum {string} */
+                status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+                url: string | null;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+              suggestionId: string | null;
+            }[];
+            suggestions: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'requested' | 'suggested' | 'approved' | 'edited' | 'discarded' | 'failed';
+              /** @enum {string} */
+              trigger: 'human' | 'rule';
+              body: string | null;
+              article: {
+                /** Format: uuid */
+                id: string;
+                slug: string;
+                title: string;
+                ref: string;
+              } | null;
+              failureCode: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            suggestionsAvailable: boolean;
+            relatedArticles: {
+              /** Format: uuid */
+              id: string;
+              slug: string;
+              title: string;
+              ref: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformTicketUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ticketId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          priority?: 'low' | 'normal' | 'high' | 'urgent';
+          categoryId?: string | null;
+          /** @enum {string} */
+          status?: 'open' | 'pending_internal' | 'resolved' | 'closed';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            /** @enum {string} */
+            channel: 'app' | 'whatsapp' | 'chat' | 'email' | 'phone';
+            organizationId: string | null;
+            organizationName: string | null;
+            clinicName: string | null;
+            planName: string | null;
+            assigneeUserId: string | null;
+            assigneeName: string | null;
+            escalationLevel: number;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            /** @enum {string} */
+            firstResponseSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** @enum {string} */
+            resolutionSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** Format: date-time */
+            firstResponseDueAt: string;
+            /** Format: date-time */
+            resolutionDueAt: string;
+            /** Format: date-time */
+            lastActivityAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            locale: string;
+            clinicId: string | null;
+            requester: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            context: {
+              [key: string]: unknown;
+            };
+            diagnostics: string[];
+            attachments: {
+              objectId: string | null;
+              name: string;
+              size: number;
+              type: string;
+              /** @enum {string} */
+              status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+              url: string | null;
+            }[];
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfaction: {
+              score: number;
+              comment: string | null;
+              ratedAt: string | null;
+            } | null;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              authorType: 'customer' | 'agent' | 'system';
+              authorName: string | null;
+              /** @enum {string} */
+              visibility: 'public' | 'internal';
+              body: string;
+              attachments: {
+                objectId: string | null;
+                name: string;
+                size: number;
+                type: string;
+                /** @enum {string} */
+                status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+                url: string | null;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+              suggestionId: string | null;
+            }[];
+            suggestions: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'requested' | 'suggested' | 'approved' | 'edited' | 'discarded' | 'failed';
+              /** @enum {string} */
+              trigger: 'human' | 'rule';
+              body: string | null;
+              article: {
+                /** Format: uuid */
+                id: string;
+                slug: string;
+                title: string;
+                ref: string;
+              } | null;
+              failureCode: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            suggestionsAvailable: boolean;
+            relatedArticles: {
+              /** Format: uuid */
+              id: string;
+              slug: string;
+              title: string;
+              ref: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformTicketReply: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ticketId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          body?: string;
+          /** Format: uuid */
+          macroId?: string;
+          /**
+           * @default public
+           * @enum {string}
+           */
+          visibility?: 'public' | 'internal';
+          /** @enum {string} */
+          status?: 'pending_customer' | 'pending_internal' | 'resolved';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            /** @enum {string} */
+            channel: 'app' | 'whatsapp' | 'chat' | 'email' | 'phone';
+            organizationId: string | null;
+            organizationName: string | null;
+            clinicName: string | null;
+            planName: string | null;
+            assigneeUserId: string | null;
+            assigneeName: string | null;
+            escalationLevel: number;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            /** @enum {string} */
+            firstResponseSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** @enum {string} */
+            resolutionSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** Format: date-time */
+            firstResponseDueAt: string;
+            /** Format: date-time */
+            resolutionDueAt: string;
+            /** Format: date-time */
+            lastActivityAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            locale: string;
+            clinicId: string | null;
+            requester: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            context: {
+              [key: string]: unknown;
+            };
+            diagnostics: string[];
+            attachments: {
+              objectId: string | null;
+              name: string;
+              size: number;
+              type: string;
+              /** @enum {string} */
+              status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+              url: string | null;
+            }[];
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfaction: {
+              score: number;
+              comment: string | null;
+              ratedAt: string | null;
+            } | null;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              authorType: 'customer' | 'agent' | 'system';
+              authorName: string | null;
+              /** @enum {string} */
+              visibility: 'public' | 'internal';
+              body: string;
+              attachments: {
+                objectId: string | null;
+                name: string;
+                size: number;
+                type: string;
+                /** @enum {string} */
+                status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+                url: string | null;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+              suggestionId: string | null;
+            }[];
+            suggestions: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'requested' | 'suggested' | 'approved' | 'edited' | 'discarded' | 'failed';
+              /** @enum {string} */
+              trigger: 'human' | 'rule';
+              body: string | null;
+              article: {
+                /** Format: uuid */
+                id: string;
+                slug: string;
+                title: string;
+                ref: string;
+              } | null;
+              failureCode: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            suggestionsAvailable: boolean;
+            relatedArticles: {
+              /** Format: uuid */
+              id: string;
+              slug: string;
+              title: string;
+              ref: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformTicketSuggest: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ticketId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            /** @enum {string} */
+            channel: 'app' | 'whatsapp' | 'chat' | 'email' | 'phone';
+            organizationId: string | null;
+            organizationName: string | null;
+            clinicName: string | null;
+            planName: string | null;
+            assigneeUserId: string | null;
+            assigneeName: string | null;
+            escalationLevel: number;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            /** @enum {string} */
+            firstResponseSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** @enum {string} */
+            resolutionSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** Format: date-time */
+            firstResponseDueAt: string;
+            /** Format: date-time */
+            resolutionDueAt: string;
+            /** Format: date-time */
+            lastActivityAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            locale: string;
+            clinicId: string | null;
+            requester: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            context: {
+              [key: string]: unknown;
+            };
+            diagnostics: string[];
+            attachments: {
+              objectId: string | null;
+              name: string;
+              size: number;
+              type: string;
+              /** @enum {string} */
+              status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+              url: string | null;
+            }[];
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfaction: {
+              score: number;
+              comment: string | null;
+              ratedAt: string | null;
+            } | null;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              authorType: 'customer' | 'agent' | 'system';
+              authorName: string | null;
+              /** @enum {string} */
+              visibility: 'public' | 'internal';
+              body: string;
+              attachments: {
+                objectId: string | null;
+                name: string;
+                size: number;
+                type: string;
+                /** @enum {string} */
+                status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+                url: string | null;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+              suggestionId: string | null;
+            }[];
+            suggestions: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'requested' | 'suggested' | 'approved' | 'edited' | 'discarded' | 'failed';
+              /** @enum {string} */
+              trigger: 'human' | 'rule';
+              body: string | null;
+              article: {
+                /** Format: uuid */
+                id: string;
+                slug: string;
+                title: string;
+                ref: string;
+              } | null;
+              failureCode: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            suggestionsAvailable: boolean;
+            relatedArticles: {
+              /** Format: uuid */
+              id: string;
+              slug: string;
+              title: string;
+              ref: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformTicketSuggestionDecide: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ticketId: string;
+        suggestionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          decision: 'send' | 'edit' | 'discard';
+          body?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            /** @enum {string} */
+            channel: 'app' | 'whatsapp' | 'chat' | 'email' | 'phone';
+            organizationId: string | null;
+            organizationName: string | null;
+            clinicName: string | null;
+            planName: string | null;
+            assigneeUserId: string | null;
+            assigneeName: string | null;
+            escalationLevel: number;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            /** @enum {string} */
+            firstResponseSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** @enum {string} */
+            resolutionSla: 'ok' | 'at_risk' | 'breached' | 'met';
+            /** Format: date-time */
+            firstResponseDueAt: string;
+            /** Format: date-time */
+            resolutionDueAt: string;
+            /** Format: date-time */
+            lastActivityAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            locale: string;
+            clinicId: string | null;
+            requester: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            context: {
+              [key: string]: unknown;
+            };
+            diagnostics: string[];
+            attachments: {
+              objectId: string | null;
+              name: string;
+              size: number;
+              type: string;
+              /** @enum {string} */
+              status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+              url: string | null;
+            }[];
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfaction: {
+              score: number;
+              comment: string | null;
+              ratedAt: string | null;
+            } | null;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              authorType: 'customer' | 'agent' | 'system';
+              authorName: string | null;
+              /** @enum {string} */
+              visibility: 'public' | 'internal';
+              body: string;
+              attachments: {
+                objectId: string | null;
+                name: string;
+                size: number;
+                type: string;
+                /** @enum {string} */
+                status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+                url: string | null;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+              suggestionId: string | null;
+            }[];
+            suggestions: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'requested' | 'suggested' | 'approved' | 'edited' | 'discarded' | 'failed';
+              /** @enum {string} */
+              trigger: 'human' | 'rule';
+              body: string | null;
+              article: {
+                /** Format: uuid */
+                id: string;
+                slug: string;
+                title: string;
+                ref: string;
+              } | null;
+              failureCode: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            suggestionsAvailable: boolean;
+            relatedArticles: {
+              /** Format: uuid */
+              id: string;
+              slug: string;
+              title: string;
+              ref: string;
+            }[];
           };
         };
       };
@@ -6812,6 +19254,162 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  platformWaitlistErase: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        entryId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformWaitlistExport: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          countryCode?: string;
+          /** @enum {string} */
+          status?: 'pending' | 'confirmed' | 'invited' | 'converted' | 'unsubscribed' | 'erased';
+          email?: string;
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            filename: string;
+            csv: string;
+            rows: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformWaitlistInvite: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        entryId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            leadId: string;
+            status: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  platformWaitlistList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        countryCode?: string;
+        status?: 'pending' | 'confirmed' | 'invited' | 'converted' | 'unsubscribed' | 'erased';
+        email?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              countryCode: string;
+              locale: string;
+              name: string | null;
+              email: string | null;
+              phone: string | null;
+              profession: string | null;
+              clinicName: string | null;
+              status: string;
+              referralCode: string;
+              referrals: number;
+              marketingConsent: boolean;
+              utmSource: string | null;
+              leadId: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              confirmedAt: string | null;
+            }[];
+            nextCursor: string | null;
+            totals: {
+              [key: string]: number;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   promoLinkOpen: {
     parameters: {
       query?: never;
@@ -6841,6 +19439,2083 @@ export interface operations {
             code: string;
             planId: string | null;
             valid: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicAnalyticsCollect: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          events: {
+            /** @enum {string} */
+            type: 'pageview' | 'cta_click' | 'video_play' | 'form_start' | 'form_submit';
+            path: string;
+            country?: string | null;
+            locale?: string | null;
+            referrer?: string | null;
+            utm?: {
+              source?: string;
+              medium?: string;
+              campaign?: string;
+            };
+            sessionId: string;
+          }[];
+        };
+      };
+    };
+    responses: {
+      /** @description No content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicCountryList: {
+    parameters: {
+      query?: {
+        locale?: 'pt-BR' | 'en' | 'es';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              code: string;
+              name: string;
+              available: boolean;
+              /** @enum {string} */
+              defaultLocale: 'pt-BR' | 'en' | 'es';
+              currency: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicHelpArticleGet: {
+    parameters: {
+      query?: {
+        locale?: 'pt-BR' | 'en' | 'es';
+      };
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            ref: string;
+            categoryId: string | null;
+            categoryKey: string | null;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            title: string;
+            summary: string;
+            publishedAt: string | null;
+            body: string;
+            locales: ('pt-BR' | 'en' | 'es')[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicHelpArticleList: {
+    parameters: {
+      query?: {
+        locale?: 'pt-BR' | 'en' | 'es';
+        q?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              slug: string;
+              ref: string;
+              categoryId: string | null;
+              categoryKey: string | null;
+              /** @enum {string} */
+              locale: 'pt-BR' | 'en' | 'es';
+              title: string;
+              summary: string;
+              publishedAt: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicPaymentLinkGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            clinicName: string;
+            description: string;
+            amountCents: number;
+            currency: string;
+            status: string;
+            methods: string[];
+            maxInstallments: number;
+            checkoutUrl: string | null;
+            pix: {
+              copyPaste: string;
+              expiresAt: string | null;
+            } | null;
+            boleto: {
+              url: string;
+              barcode: string | null;
+            } | null;
+            /** Format: date-time */
+            expiresAt: string;
+            paidAt: string | null;
+            countryCode: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicPaymentLinkRefresh: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            clinicName: string;
+            description: string;
+            amountCents: number;
+            currency: string;
+            status: string;
+            methods: string[];
+            maxInstallments: number;
+            checkoutUrl: string | null;
+            pix: {
+              copyPaste: string;
+              expiresAt: string | null;
+            } | null;
+            boleto: {
+              url: string;
+              barcode: string | null;
+            } | null;
+            /** Format: date-time */
+            expiresAt: string;
+            paidAt: string | null;
+            countryCode: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicReferralClick: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        code: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          visitorId?: string;
+          referrer?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            partnerName: string;
+            landingPath: string;
+            utm: {
+              source: string | null;
+              medium: string | null;
+              campaign: string | null;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicReferralResolve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        code: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            partnerName: string;
+            landingPath: string;
+            utm: {
+              source: string | null;
+              medium: string | null;
+              campaign: string | null;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicSiteGet: {
+    parameters: {
+      query: {
+        country: string;
+        locale: 'pt-BR' | 'en' | 'es';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            country: string;
+            /** @enum {string} */
+            locale: 'pt-BR' | 'en' | 'es';
+            available: boolean;
+            content: {
+              hero: {
+                title: string;
+                emphasis: string;
+                subtitle: string;
+                ctaLabel: string;
+                filmUrl: string | null;
+                filmDuration: string | null;
+              };
+              countdown: {
+                launchAt: string | null;
+                waitlistCount: number;
+              };
+              features: {
+                icon: string;
+                title: string;
+                body: string;
+              }[];
+              audiences: string[];
+              videos: {
+                title: string;
+                posterUrl: string | null;
+                url: string | null;
+              }[];
+              referral: {
+                title: string;
+                body: string;
+                bonusPositions: number;
+              };
+              founderOffer: string | null;
+              legal: {
+                privacyUrl: string;
+                termsUrl: string;
+              };
+            };
+            plans: {
+              code: string;
+              name: string;
+              priceMonthlyCents: number;
+              currency: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicWaitlistConfirm: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          token: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            position: number;
+            referralCode: string;
+            referralUrl: string;
+            total: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicWaitlistJoin: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          email: string;
+          name: string;
+          countryCode: string;
+          /** @enum {string} */
+          locale: 'pt-BR' | 'en' | 'es';
+          profession?: string;
+          clinicName?: string;
+          phone?: string;
+          referralCode?: string;
+          consent: {
+            /** @constant */
+            privacy: true;
+            marketing: boolean;
+            version: string;
+          };
+          utm?: {
+            source?: string;
+            medium?: string;
+            campaign?: string;
+            content?: string;
+            term?: string;
+          };
+          website?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            status: 'pending_confirmation';
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicWaitlistStatus: {
+    parameters: {
+      query: {
+        code: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            position: number;
+            referrals: number;
+            total: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicWaitlistUnsubscribe: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          token: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  referenceCountryGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        countryCode: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            code: string;
+            name: string;
+            continent: string;
+            currency: string;
+            callingCodes: number[];
+            currencyName: string;
+            currencyMinorUnits: number;
+            languages: {
+              tag: string;
+              name: string;
+            }[];
+            timeZones: string[];
+            defaultTimeZone: string;
+            phoneExample: string | null;
+            taxIdTypes: {
+              id: string;
+              abbreviation: string;
+              name: string;
+              /** @enum {string} */
+              entity: 'company' | 'individual' | 'any';
+              checksum: boolean;
+            }[];
+            address: {
+              layout: {
+                field: string;
+                required: boolean;
+                labelKind: string;
+              }[][];
+              postalCodePattern: string | null;
+              postalCodeExamples: string[];
+              regions: {
+                key: string;
+                name: string;
+                latinName: string | null;
+              }[];
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  referenceCountryList: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              code: string;
+              name: string;
+              continent: string;
+              currency: string;
+              callingCodes: number[];
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  referenceCountryValidate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        countryCode: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          taxId?: {
+            type: string;
+            value: string;
+          };
+          phone?: string;
+          address?: {
+            line1?: string | null;
+            line2?: string | null;
+            district?: string | null;
+            city?: string | null;
+            region?: string | null;
+            postalCode?: string | null;
+            sortingCode?: string | null;
+          };
+          /** @default false */
+          partialAddress?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            valid: boolean;
+            errors: {
+              [key: string]: string;
+            };
+            taxId: {
+              type: string;
+              value: string;
+            } | null;
+            phone: {
+              e164: string;
+              formatted: string;
+            } | null;
+            address: {
+              lines: string[];
+              normalized: {
+                [key: string]: string | null;
+              };
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesAgentCreateDemo: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        agentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            userId: string;
+            name: string;
+            /** @enum {string} */
+            kind: 'autonomous' | 'employee';
+            /** @enum {string} */
+            level: 'manager' | 'lead' | 'agent';
+            managerUserId: string | null;
+            managerName: string | null;
+            countries: string[];
+            region: string | null;
+            commissionBp: number;
+            commissionMonths: number;
+            /** @enum {string} */
+            status: 'active' | 'paused';
+            mfaEnabled: boolean;
+            demo: {
+              /** Format: uuid */
+              organizationId: string;
+              name: string;
+              active: boolean;
+            } | null;
+            stats: {
+              openLeads: number;
+              clinics: number;
+              mrr: {
+                currency: string;
+                cents: number;
+              }[];
+              commission: {
+                currency: string;
+                accruedCents: number;
+                availableCents: number;
+              }[];
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesAgentHierarchy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              userId: string;
+              name: string;
+              /** @enum {string} */
+              level: 'founder' | 'manager' | 'lead' | 'agent' | 'staff';
+              managerUserId: string | null;
+              title: string | null;
+              permissions: number;
+              mfaEnabled: boolean;
+              temporaryUntil: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesAgentList: {
+    parameters: {
+      query?: {
+        countryCode?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              userId: string;
+              name: string;
+              /** @enum {string} */
+              kind: 'autonomous' | 'employee';
+              /** @enum {string} */
+              level: 'manager' | 'lead' | 'agent';
+              managerUserId: string | null;
+              managerName: string | null;
+              countries: string[];
+              region: string | null;
+              commissionBp: number;
+              commissionMonths: number;
+              /** @enum {string} */
+              status: 'active' | 'paused';
+              mfaEnabled: boolean;
+              demo: {
+                /** Format: uuid */
+                organizationId: string;
+                name: string;
+                active: boolean;
+              } | null;
+              stats: {
+                openLeads: number;
+                clinics: number;
+                mrr: {
+                  currency: string;
+                  cents: number;
+                }[];
+                commission: {
+                  currency: string;
+                  accruedCents: number;
+                  availableCents: number;
+                }[];
+              };
+            }[];
+            countries: {
+              code: string;
+              clinics: number;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesAgentMe: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            agent: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              userId: string;
+              name: string;
+              /** @enum {string} */
+              kind: 'autonomous' | 'employee';
+              /** @enum {string} */
+              level: 'manager' | 'lead' | 'agent';
+              managerUserId: string | null;
+              managerName: string | null;
+              countries: string[];
+              region: string | null;
+              commissionBp: number;
+              commissionMonths: number;
+              /** @enum {string} */
+              status: 'active' | 'paused';
+              mfaEnabled: boolean;
+              demo: {
+                /** Format: uuid */
+                organizationId: string;
+                name: string;
+                active: boolean;
+              } | null;
+              stats: {
+                openLeads: number;
+                clinics: number;
+                mrr: {
+                  currency: string;
+                  cents: number;
+                }[];
+                commission: {
+                  currency: string;
+                  accruedCents: number;
+                  availableCents: number;
+                }[];
+              };
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesAgentPayoutCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        agentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          currency: string;
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            payoutId: string;
+            amountCents: number;
+            currency: string;
+            commissions: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesAgentUpsert: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        userId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          kind: 'autonomous' | 'employee';
+          /**
+           * @default agent
+           * @enum {string}
+           */
+          level?: 'manager' | 'lead' | 'agent';
+          /** @default null */
+          managerUserId?: string | null;
+          countries?: string[];
+          /** @default null */
+          region?: string | null;
+          commissionBp: number;
+          commissionMonths: number;
+          /**
+           * @default active
+           * @enum {string}
+           */
+          status?: 'active' | 'paused';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            userId: string;
+            name: string;
+            /** @enum {string} */
+            kind: 'autonomous' | 'employee';
+            /** @enum {string} */
+            level: 'manager' | 'lead' | 'agent';
+            managerUserId: string | null;
+            managerName: string | null;
+            countries: string[];
+            region: string | null;
+            commissionBp: number;
+            commissionMonths: number;
+            /** @enum {string} */
+            status: 'active' | 'paused';
+            mfaEnabled: boolean;
+            demo: {
+              /** Format: uuid */
+              organizationId: string;
+              name: string;
+              active: boolean;
+            } | null;
+            stats: {
+              openLeads: number;
+              clinics: number;
+              mrr: {
+                currency: string;
+                cents: number;
+              }[];
+              commission: {
+                currency: string;
+                accruedCents: number;
+                availableCents: number;
+              }[];
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesCommissionAdjust: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        agentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          amountCents: number;
+          currency: string;
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesLeadAddActivity: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        leadId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          kind: 'note' | 'call' | 'email' | 'whatsapp' | 'meeting';
+          body: string;
+          /** Format: date-time */
+          occurredAt?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesLeadAssign: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        leadId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          ownerUserId: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            source: string;
+            countryCode: string;
+            locale: string;
+            name: string;
+            email: string | null;
+            phone: string | null;
+            clinicName: string | null;
+            profession: string | null;
+            /** @enum {string} */
+            stage: 'new' | 'contacted' | 'demo_scheduled' | 'demo_done' | 'trial' | 'won' | 'lost';
+            lostReason: string | null;
+            lostNote: string | null;
+            ownerUserId: string | null;
+            ownerName: string | null;
+            organizationId: string | null;
+            subscriptionId: string | null;
+            nextAction: string | null;
+            nextActionDueAt: string | null;
+            demoAt: string | null;
+            wonAt: string | null;
+            lostAt: string | null;
+            mrrCents: number | null;
+            currency: string | null;
+            waitlistEntryId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesLeadList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        stage?: 'new' | 'contacted' | 'demo_scheduled' | 'demo_done' | 'trial' | 'won' | 'lost';
+        ownerUserId?: string | 'me' | 'none';
+        countryCode?: string;
+        email?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              source: string;
+              countryCode: string;
+              locale: string;
+              name: string;
+              email: string | null;
+              phone: string | null;
+              clinicName: string | null;
+              profession: string | null;
+              /** @enum {string} */
+              stage: 'new' | 'contacted' | 'demo_scheduled' | 'demo_done' | 'trial' | 'won' | 'lost';
+              lostReason: string | null;
+              lostNote: string | null;
+              ownerUserId: string | null;
+              ownerName: string | null;
+              organizationId: string | null;
+              subscriptionId: string | null;
+              nextAction: string | null;
+              nextActionDueAt: string | null;
+              demoAt: string | null;
+              wonAt: string | null;
+              lostAt: string | null;
+              mrrCents: number | null;
+              currency: string | null;
+              waitlistEntryId: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+            nextCursor: string | null;
+            stages: {
+              [key: string]: number;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesLeadCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name: string;
+          email?: string | null;
+          phone?: string | null;
+          clinicName?: string | null;
+          profession?: string | null;
+          countryCode: string;
+          ownerUserId?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            source: string;
+            countryCode: string;
+            locale: string;
+            name: string;
+            email: string | null;
+            phone: string | null;
+            clinicName: string | null;
+            profession: string | null;
+            /** @enum {string} */
+            stage: 'new' | 'contacted' | 'demo_scheduled' | 'demo_done' | 'trial' | 'won' | 'lost';
+            lostReason: string | null;
+            lostNote: string | null;
+            ownerUserId: string | null;
+            ownerName: string | null;
+            organizationId: string | null;
+            subscriptionId: string | null;
+            nextAction: string | null;
+            nextActionDueAt: string | null;
+            demoAt: string | null;
+            wonAt: string | null;
+            lostAt: string | null;
+            mrrCents: number | null;
+            currency: string | null;
+            waitlistEntryId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesLeadDelete: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        leadId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesLeadGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        leadId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            lead: {
+              /** Format: uuid */
+              id: string;
+              source: string;
+              countryCode: string;
+              locale: string;
+              name: string;
+              email: string | null;
+              phone: string | null;
+              clinicName: string | null;
+              profession: string | null;
+              /** @enum {string} */
+              stage: 'new' | 'contacted' | 'demo_scheduled' | 'demo_done' | 'trial' | 'won' | 'lost';
+              lostReason: string | null;
+              lostNote: string | null;
+              ownerUserId: string | null;
+              ownerName: string | null;
+              organizationId: string | null;
+              subscriptionId: string | null;
+              nextAction: string | null;
+              nextActionDueAt: string | null;
+              demoAt: string | null;
+              wonAt: string | null;
+              lostAt: string | null;
+              mrrCents: number | null;
+              currency: string | null;
+              waitlistEntryId: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+            };
+            activities: {
+              /** Format: uuid */
+              id: string;
+              kind: string;
+              body: string | null;
+              /** Format: date-time */
+              occurredAt: string;
+              actorName: string | null;
+              metadata: unknown;
+            }[];
+            queue: {
+              /** Format: uuid */
+              id: string;
+              queue: string;
+              title: string;
+              /** Format: date-time */
+              dueAt: string;
+              status: string;
+              breached: boolean;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesLeadUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        leadId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name?: string;
+          email?: string | null;
+          phone?: string | null;
+          clinicName?: string | null;
+          profession?: string | null;
+          nextAction?: string | null;
+          nextActionDueAt?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            source: string;
+            countryCode: string;
+            locale: string;
+            name: string;
+            email: string | null;
+            phone: string | null;
+            clinicName: string | null;
+            profession: string | null;
+            /** @enum {string} */
+            stage: 'new' | 'contacted' | 'demo_scheduled' | 'demo_done' | 'trial' | 'won' | 'lost';
+            lostReason: string | null;
+            lostNote: string | null;
+            ownerUserId: string | null;
+            ownerName: string | null;
+            organizationId: string | null;
+            subscriptionId: string | null;
+            nextAction: string | null;
+            nextActionDueAt: string | null;
+            demoAt: string | null;
+            wonAt: string | null;
+            lostAt: string | null;
+            mrrCents: number | null;
+            currency: string | null;
+            waitlistEntryId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesLeadImport: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          leads: {
+            name: string;
+            email?: string | null;
+            phone?: string | null;
+            clinicName?: string | null;
+            profession?: string | null;
+            countryCode: string;
+          }[];
+          ownerUserId?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            created: number;
+            skipped: number;
+            errors: {
+              index: number;
+              code: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesLeadRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        leadId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesLeadSetStage: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        leadId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          stage: 'new' | 'contacted' | 'demo_scheduled' | 'demo_done' | 'lost';
+          /** Format: date-time */
+          demoAt?: string;
+          /** @enum {string} */
+          lostReason?: 'price' | 'timing' | 'competitor' | 'no_fit' | 'no_response' | 'other';
+          lostNote?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            source: string;
+            countryCode: string;
+            locale: string;
+            name: string;
+            email: string | null;
+            phone: string | null;
+            clinicName: string | null;
+            profession: string | null;
+            /** @enum {string} */
+            stage: 'new' | 'contacted' | 'demo_scheduled' | 'demo_done' | 'trial' | 'won' | 'lost';
+            lostReason: string | null;
+            lostNote: string | null;
+            ownerUserId: string | null;
+            ownerName: string | null;
+            organizationId: string | null;
+            subscriptionId: string | null;
+            nextAction: string | null;
+            nextActionDueAt: string | null;
+            demoAt: string | null;
+            wonAt: string | null;
+            lostAt: string | null;
+            mrrCents: number | null;
+            currency: string | null;
+            waitlistEntryId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesLeadStartTrial: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        leadId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          organizationName: string;
+          /** Format: uuid */
+          planId: string;
+          /**
+           * @default monthly
+           * @enum {string}
+           */
+          billingCycle?: 'monthly' | 'annual';
+          ownerEmail?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            lead: {
+              /** Format: uuid */
+              id: string;
+              source: string;
+              countryCode: string;
+              locale: string;
+              name: string;
+              email: string | null;
+              phone: string | null;
+              clinicName: string | null;
+              profession: string | null;
+              /** @enum {string} */
+              stage: 'new' | 'contacted' | 'demo_scheduled' | 'demo_done' | 'trial' | 'won' | 'lost';
+              lostReason: string | null;
+              lostNote: string | null;
+              ownerUserId: string | null;
+              ownerName: string | null;
+              organizationId: string | null;
+              subscriptionId: string | null;
+              nextAction: string | null;
+              nextActionDueAt: string | null;
+              demoAt: string | null;
+              wonAt: string | null;
+              lostAt: string | null;
+              mrrCents: number | null;
+              currency: string | null;
+              waitlistEntryId: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+            };
+            /** Format: uuid */
+            organizationId: string;
+            /** Format: uuid */
+            subscriptionId: string;
+            ownerInvitationLink: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesPerformanceGet: {
+    parameters: {
+      query: {
+        from: string;
+        to: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            agents: {
+              /** Format: uuid */
+              agentId: string;
+              name: string;
+              leads: number;
+              demos: number;
+              conversions: number;
+              mrr: {
+                currency: string;
+                cents: number;
+              }[];
+              commission: {
+                currency: string;
+                cents: number;
+              }[];
+              slaBreaches: number;
+              targets: {
+                metric: string;
+                target: number;
+                actual: number;
+                currency: string | null;
+              }[];
+            }[];
+            countries: {
+              countryCode: string;
+              leads: number;
+              demos: number;
+              conversions: number;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesQueueComplete: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        itemId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesQueueList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        queue?: 'lead_contact' | 'demo_follow_up' | 'trial_follow_up' | 'waitlist_invite' | 'custom';
+        status?: 'open' | 'done' | 'canceled';
+        mine?: boolean;
+        breached?: boolean;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              queue: string;
+              subjectType: string;
+              subjectId: string | null;
+              title: string;
+              assigneeUserId: string | null;
+              assigneeName: string | null;
+              /** Format: date-time */
+              dueAt: string;
+              status: string;
+              warned: boolean;
+              breached: boolean;
+              escalatedToName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            nextCursor: string | null;
+            summary: {
+              open: number;
+              breached: number;
+              dueToday: number;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesQueueCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          title: string;
+          /** Format: uuid */
+          assigneeUserId: string;
+          /** Format: date-time */
+          dueAt: string;
+          /** Format: uuid */
+          leadId?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesQueueSettings: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          queues: {
+            /** @enum {string} */
+            queue: 'lead_contact' | 'demo_follow_up' | 'trial_follow_up' | 'waitlist_invite' | 'custom';
+            slaMinutes: number;
+            warnMinutes: number;
+            escalate: boolean;
+          }[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            queues: {
+              queue: string;
+              slaMinutes: number;
+              warnMinutes: number;
+              escalate: boolean;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesTargetSet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        agentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: date */
+          periodStart: string;
+          /** Format: date */
+          periodEnd: string;
+          /** @enum {string} */
+          metric: 'conversions' | 'demos' | 'mrr_cents';
+          target: number;
+          currency?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesTemporaryAccessList: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              permissions: string[];
+              /** Format: date-time */
+              accessExpiresAt: string;
+              /** @enum {string} */
+              status: 'pending' | 'active' | 'expired' | 'revoked';
+              acceptedName: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesTemporaryAccessCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name: string;
+          email: string;
+          phone?: string;
+          /** @default 8 */
+          hours?: number;
+          permissions: string[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            link: string;
+            /** Format: date-time */
+            accessExpiresAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesTemporaryAccessRevoke: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        accessId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
           };
         };
       };
@@ -6912,6 +21587,465 @@ export interface operations {
               }[];
               nextCursor: string | null;
             };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  supportCategoryList: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              key: string;
+              name: string;
+              description: string | null;
+              /** @enum {string} */
+              defaultPriority: 'low' | 'normal' | 'high' | 'urgent';
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  supportTicketList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        view?: 'open' | 'all';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              subject: string;
+              /** @enum {string} */
+              status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+              /** @enum {string} */
+              priority: 'low' | 'normal' | 'high' | 'urgent';
+              channel: string;
+              category: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              clinicId: string | null;
+              requesterName: string | null;
+              assigneeName: string | null;
+              /** @enum {string} */
+              awaiting: 'agent' | 'customer' | 'none';
+              firstRespondedAt: string | null;
+              resolvedAt: string | null;
+              satisfactionScore: number | null;
+              canRate: boolean;
+              canReply: boolean;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  supportTicketCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          categoryId?: string;
+          /** @enum {string} */
+          priority?: 'low' | 'normal' | 'high' | 'urgent';
+          subject: string;
+          body: string;
+          /** @default [] */
+          attachments?: {
+            /** Format: uuid */
+            objectId: string;
+          }[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            channel: string;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            clinicId: string | null;
+            requesterName: string | null;
+            assigneeName: string | null;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfactionScore: number | null;
+            canRate: boolean;
+            canReply: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              authorType: 'customer' | 'agent' | 'system';
+              authorName: string | null;
+              body: string;
+              attachments: {
+                objectId: string | null;
+                name: string;
+                size: number;
+                type: string;
+                /** @enum {string} */
+                status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+                url: string | null;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  supportTicketGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        ticketId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            channel: string;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            clinicId: string | null;
+            requesterName: string | null;
+            assigneeName: string | null;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfactionScore: number | null;
+            canRate: boolean;
+            canReply: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              authorType: 'customer' | 'agent' | 'system';
+              authorName: string | null;
+              body: string;
+              attachments: {
+                objectId: string | null;
+                name: string;
+                size: number;
+                type: string;
+                /** @enum {string} */
+                status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+                url: string | null;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  supportTicketRate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ticketId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          score: number;
+          comment?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            channel: string;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            clinicId: string | null;
+            requesterName: string | null;
+            assigneeName: string | null;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfactionScore: number | null;
+            canRate: boolean;
+            canReply: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  supportTicketReply: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ticketId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          body: string;
+          /** @default [] */
+          attachments?: {
+            /** Format: uuid */
+            objectId: string;
+          }[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            channel: string;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            clinicId: string | null;
+            requesterName: string | null;
+            assigneeName: string | null;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfactionScore: number | null;
+            canRate: boolean;
+            canReply: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              authorType: 'customer' | 'agent' | 'system';
+              authorName: string | null;
+              body: string;
+              attachments: {
+                objectId: string | null;
+                name: string;
+                size: number;
+                type: string;
+                /** @enum {string} */
+                status: 'processing' | 'available' | 'quarantined' | 'rejected' | 'missing';
+                url: string | null;
+              }[];
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  supportTicketResolve: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ticketId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            subject: string;
+            /** @enum {string} */
+            status: 'open' | 'pending_customer' | 'pending_internal' | 'resolved' | 'closed';
+            /** @enum {string} */
+            priority: 'low' | 'normal' | 'high' | 'urgent';
+            channel: string;
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            clinicId: string | null;
+            requesterName: string | null;
+            assigneeName: string | null;
+            /** @enum {string} */
+            awaiting: 'agent' | 'customer' | 'none';
+            firstRespondedAt: string | null;
+            resolvedAt: string | null;
+            satisfactionScore: number | null;
+            canRate: boolean;
+            canReply: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
           };
         };
       };
@@ -7718,6 +22852,164 @@ export interface operations {
           'application/json': {
             /** @constant */
             ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  uploadsComplete: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        uploadId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          parts: {
+            partNumber: number;
+            etag: string;
+            sha256: string;
+          }[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            objectId: string;
+            kind: string;
+            byteSize: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  uploadsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          kind: string;
+          patientId?: string | null;
+          sessionId?: string | null;
+          contentType: string;
+          byteSize: number;
+          sha256: string;
+          /** @default {} */
+          metadata?: {
+            [key: string]: string;
+          };
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            uploadId: string;
+            partSize: number;
+            partCount: number;
+            /** Format: date-time */
+            expiresAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  uploadsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        uploadId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            uploadId: string;
+            /** @enum {string} */
+            state: 'open' | 'completed' | 'expired';
+            receivedParts: {
+              partNumber: number;
+              etag: string;
+              sha256: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  uploadsPartsPut: {
+    parameters: {
+      query?: never;
+      header: {
+        'X-Content-SHA256': string;
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        uploadId: string;
+        partNumber: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/octet-stream': string;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            partNumber: number;
+            etag: string;
+            sha256: string;
           };
         };
       };

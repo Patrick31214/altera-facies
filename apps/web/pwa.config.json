@@ -1,0 +1,16 @@
+{
+  "app": "web",
+  "offlineApi": [
+    "^/v1/auth/session$",
+    "^/v1/notifications(\\?|$)",
+    "^/v1/clinics/[^/]+/sessions\\?",
+    "^/v1/agenda/",
+    "^/v1/patients/[0-9a-f-]{36}(\\?|$|/record|/alerts|/photos|/consents|/sessions)",
+    "^/v1/sessions/[0-9a-f-]{36}",
+    "^/v1/clinics/[^/]+/emergency-protocols",
+    "^/v1/clinics/[^/]+/referral-contacts",
+    "^/v1/clinics/[^/]+/stock/lots\\?",
+    "^/v1/emergency/"
+  ],
+  "precache": ["/pwa/icon-192.png", "/pwa/icon-512.png", "/pwa/badge-96.png", "/logo.svg"]
+}

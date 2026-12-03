@@ -5,3 +5,5 @@ coverage
 packages/sdk/src/schema.ts
 docs/permissions.md
 docs/actions.md
+# Build 2: generated service workers
+apps/*/public/sw.js

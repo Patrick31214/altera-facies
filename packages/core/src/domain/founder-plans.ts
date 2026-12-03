@@ -72,7 +72,7 @@ async function loadPlans(tx: Tx, where: ReturnType<typeof and>): Promise<PlanOut
     where plan_id in ${ids} and deleted_at is null and status <> 'canceled' group by plan_id`);
   const costs = await tx.execute<{ meter_key: string; unit_cost_cents: number; per_quantity: number }>(sql`
     select meter_key, unit_cost_cents, per_quantity from usage_prices
-    where effective_until is null and deleted_at is null
+    where effective_until is null and deleted_at is null and country_code is null
       and meter_key in ('whatsapp.message.utility', 'ai.credit', 'face3d.reconstruction')`);
   const costOf = (meter: string, qty: number) => {
     const c = costs.rows.find((r) => r.meter_key === meter);
