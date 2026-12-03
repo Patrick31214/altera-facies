@@ -8180,6 +8180,406 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/purchasing/orders/{orderId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar pedido de compra
+     * @description Archive a purchase order
+     */
+    post: operations['purchasingOrdersArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/purchasing/orders/{orderId}/cancel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Cancelar pedido de compra
+     * @description Cancel a purchase order
+     */
+    post: operations['purchasingOrdersCancel'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/purchasing/orders/{orderId}/close': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Encerrar pedido (recebido ou recebido em parte)
+     * @description Close an order (received or partly received)
+     */
+    post: operations['purchasingOrdersClose'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/purchasing/orders': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Pedidos de compra da unidade
+     * @description Purchase orders of the unit
+     */
+    get: operations['purchasingOrdersList'];
+    put?: never;
+    /**
+     * Criar pedido de compra (rascunho)
+     * @description Create a purchase order (draft)
+     */
+    post: operations['purchasingOrdersCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/purchasing/orders/{orderId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Pedido de compra, itens e recebimentos
+     * @description Purchase order, lines and receipts
+     */
+    get: operations['purchasingOrdersGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Editar pedido de compra (rascunho)
+     * @description Edit a purchase order (draft)
+     */
+    patch: operations['purchasingOrdersUpdate'];
+    trace?: never;
+  };
+  '/purchasing/orders/{orderId}/receive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Receber pedido (lotes, validade e nota fiscal)
+     * @description Receive an order (lots, expiry and invoice)
+     */
+    post: operations['purchasingOrdersReceive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/purchasing/orders/{orderId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar pedido de compra
+     * @description Restore a purchase order
+     */
+    post: operations['purchasingOrdersRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/purchasing/orders/{orderId}/send': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Marcar pedido como enviado ao fornecedor
+     * @description Mark an order as sent to the supplier
+     */
+    post: operations['purchasingOrdersSend'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/purchasing/suggestions/{suggestionId}/confirm': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Confirmar a sugestão: criar pedidos (rascunho) por fornecedor
+     * @description Confirm the suggestion: create draft orders per supplier
+     */
+    post: operations['purchasingSuggestionsConfirm'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/purchasing/suggestions/{suggestionId}/dismiss': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Descartar sugestão de compra
+     * @description Dismiss a purchase suggestion
+     */
+    post: operations['purchasingSuggestionsDismiss'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/purchasing/suggestions/{suggestionId}/explain': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Pedir à IA a explicação e ajustes da sugestão (custo medido)
+     * @description Ask the AI to explain and refine the suggestion (metered cost)
+     */
+    post: operations['purchasingSuggestionsExplain'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/purchasing/suggestions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Sugestões de compra da unidade
+     * @description Purchase suggestions of the unit
+     */
+    get: operations['purchasingSuggestionsList'];
+    put?: never;
+    /**
+     * Calcular sugestão de compra
+     * @description Compute a purchase suggestion
+     */
+    post: operations['purchasingSuggestionsGenerate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/purchasing/suggestions/{suggestionId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Sugestão de compra, itens e explicação
+     * @description Purchase suggestion, lines and explanation
+     */
+    get: operations['purchasingSuggestionsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/purchasing/suppliers/{supplierId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar fornecedor
+     * @description Archive a supplier
+     */
+    post: operations['purchasingSuppliersArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/purchasing/suppliers': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Fornecedores
+     * @description Suppliers
+     */
+    get: operations['purchasingSuppliersList'];
+    put?: never;
+    /**
+     * Cadastrar fornecedor
+     * @description Register a supplier
+     */
+    post: operations['purchasingSuppliersCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/purchasing/suppliers/{supplierId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Fornecedor e produtos que fornece
+     * @description Supplier and the products it supplies
+     */
+    get: operations['purchasingSuppliersGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Editar fornecedor
+     * @description Edit a supplier
+     */
+    patch: operations['purchasingSuppliersUpdate'];
+    trace?: never;
+  };
+  '/purchasing/suppliers/{supplierId}/products/{productId}/remove': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Deixar de comprar um produto deste fornecedor
+     * @description Stop buying a product from this supplier
+     */
+    post: operations['purchasingSuppliersProductsRemove'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/purchasing/suppliers/{supplierId}/products/{productId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Produto fornecido: código, prazo e último preço
+     * @description Supplied product: code, lead time and last price
+     */
+    put: operations['purchasingSuppliersProductsSet'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/purchasing/suppliers/{supplierId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar fornecedor
+     * @description Restore a supplier
+     */
+    post: operations['purchasingSuppliersRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/records/{recordId}/amendments': {
     parameters: {
       query?: never;
@@ -8980,6 +9380,66 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/stock/alerts/{alertId}/acknowledge': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Confirmar que viu um alerta de estoque
+     * @description Acknowledge a stock alert
+     */
+    post: operations['stockAlertsAcknowledge'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/stock/alerts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Alertas de estoque da unidade
+     * @description Stock alerts of the unit
+     */
+    get: operations['stockAlertsList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/stock/hyaluronidase': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Hialuronidase da unidade: estoque, mínimo e alerta
+     * @description The unit’s hyaluronidase: stock, minimum and alert
+     */
+    get: operations['stockHyaluronidaseStatus'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/stock/locations/{locationId}/archive': {
     parameters: {
       query?: never;
@@ -9038,6 +9498,26 @@ export interface paths {
      * @description Adjust or discard stock of a lot
      */
     post: operations['stockLotsAdjust'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/stock/products/{productId}/fefo': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Lote a usar primeiro (o que vence antes)
+     * @description Lot to use first (the one expiring first)
+     */
+    get: operations['stockLotsFefo'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -9148,6 +9628,66 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/stock/overview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Estoque da unidade: produtos, locais, validade e hialuronidase
+     * @description Unit stock: products, locations, expiry and hyaluronidase
+     */
+    get: operations['stockOverview'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/products/{productId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar produto
+     * @description Archive a product
+     */
+    post: operations['stockProductsArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/products/archived': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Produtos arquivados
+     * @description Archived products
+     */
+    get: operations['stockProductsArchived'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/products': {
     parameters: {
       query?: never;
@@ -9172,6 +9712,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/stock/products/{productId}/forecast': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Consumo e previsão de estoque de um produto
+     * @description Consumption and stock forecast of a product
+     */
+    get: operations['stockProductsForecast'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/products/{productId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar produto
+     * @description Restore a product
+     */
+    post: operations['stockProductsRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/products/{productId}': {
     parameters: {
       query?: never;
@@ -9190,6 +9770,94 @@ export interface paths {
      * @description Edit a product
      */
     patch: operations['stockProductsUpdate'];
+    trace?: never;
+  };
+  '/stock/rules': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Estoque mínimo e ponto de reposição
+     * @description Minimum stock and reorder points
+     */
+    get: operations['stockRulesList'];
+    /**
+     * Definir mínimo e ponto de reposição de um produto
+     * @description Set a product’s minimum and reorder point
+     */
+    put: operations['stockRulesSet'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/stock/rules/{ruleId}/remove': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Remover regra de reposição (volta ao padrão do produto)
+     * @description Remove a reorder rule (back to the product default)
+     */
+    post: operations['stockRulesRemove'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/stock/rules/{ruleId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar regra de reposição
+     * @description Restore a reorder rule
+     */
+    post: operations['stockRulesRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/stock/settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Configurações de estoque da unidade
+     * @description Stock settings of the unit
+     */
+    get: operations['stockSettingsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Configurar o estoque da unidade
+     * @description Configure the unit’s stock
+     */
+    patch: operations['stockSettingsUpdate'];
     trace?: never;
   };
   '/org/support/categories': {
@@ -38990,6 +39658,2409 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  purchasingOrdersArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        orderId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            /** Format: uuid */
+            clinicId: string;
+            /** @enum {string} */
+            status: 'draft' | 'sent' | 'partially_received' | 'received' | 'closed' | 'cancelled';
+            supplier: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            };
+            currency: string;
+            total: {
+              amountCents: number;
+              currency: string;
+            };
+            hasUnpricedLines: boolean;
+            lineCount: number;
+            packagesOrdered: number;
+            packagesReceived: number;
+            expectedOn: string | null;
+            overdue: boolean;
+            /** @enum {string} */
+            source: 'manual' | 'suggestion';
+            suggestionId: string | null;
+            sentAt: string | null;
+            receivedAt: string | null;
+            closedAt: string | null;
+            cancelledAt: string | null;
+            cancelReason: string | null;
+            closeReason: string | null;
+            notes: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            href: string;
+            lines: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              productId: string;
+              productName: string;
+              productKind: string;
+              stockUnit: string;
+              quantityPerPackage: number;
+              packagesOrdered: number;
+              packagesReceived: number;
+              packagesPending: number;
+              unitPrice: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              lineTotal: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              notes: string | null;
+            }[];
+            receipts: {
+              /** Format: uuid */
+              id: string;
+              /** Format: date-time */
+              receivedAt: string;
+              receivedBy: string | null;
+              invoiceNumber: string | null;
+              invoiceDate: string | null;
+              invoiceTotal: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              notes: string | null;
+              lines: {
+                /** Format: uuid */
+                orderLineId: string;
+                /** Format: uuid */
+                productId: string;
+                /** Format: uuid */
+                lotId: string;
+                lotCode: string;
+                expiresOn: string;
+                packages: number;
+                quantity: number;
+                unitPrice: {
+                  amountCents: number;
+                  currency: string;
+                } | null;
+              }[];
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  purchasingOrdersCancel: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        orderId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            /** Format: uuid */
+            clinicId: string;
+            /** @enum {string} */
+            status: 'draft' | 'sent' | 'partially_received' | 'received' | 'closed' | 'cancelled';
+            supplier: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            };
+            currency: string;
+            total: {
+              amountCents: number;
+              currency: string;
+            };
+            hasUnpricedLines: boolean;
+            lineCount: number;
+            packagesOrdered: number;
+            packagesReceived: number;
+            expectedOn: string | null;
+            overdue: boolean;
+            /** @enum {string} */
+            source: 'manual' | 'suggestion';
+            suggestionId: string | null;
+            sentAt: string | null;
+            receivedAt: string | null;
+            closedAt: string | null;
+            cancelledAt: string | null;
+            cancelReason: string | null;
+            closeReason: string | null;
+            notes: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            href: string;
+            lines: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              productId: string;
+              productName: string;
+              productKind: string;
+              stockUnit: string;
+              quantityPerPackage: number;
+              packagesOrdered: number;
+              packagesReceived: number;
+              packagesPending: number;
+              unitPrice: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              lineTotal: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              notes: string | null;
+            }[];
+            receipts: {
+              /** Format: uuid */
+              id: string;
+              /** Format: date-time */
+              receivedAt: string;
+              receivedBy: string | null;
+              invoiceNumber: string | null;
+              invoiceDate: string | null;
+              invoiceTotal: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              notes: string | null;
+              lines: {
+                /** Format: uuid */
+                orderLineId: string;
+                /** Format: uuid */
+                productId: string;
+                /** Format: uuid */
+                lotId: string;
+                lotCode: string;
+                expiresOn: string;
+                packages: number;
+                quantity: number;
+                unitPrice: {
+                  amountCents: number;
+                  currency: string;
+                } | null;
+              }[];
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  purchasingOrdersClose: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        orderId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            /** Format: uuid */
+            clinicId: string;
+            /** @enum {string} */
+            status: 'draft' | 'sent' | 'partially_received' | 'received' | 'closed' | 'cancelled';
+            supplier: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            };
+            currency: string;
+            total: {
+              amountCents: number;
+              currency: string;
+            };
+            hasUnpricedLines: boolean;
+            lineCount: number;
+            packagesOrdered: number;
+            packagesReceived: number;
+            expectedOn: string | null;
+            overdue: boolean;
+            /** @enum {string} */
+            source: 'manual' | 'suggestion';
+            suggestionId: string | null;
+            sentAt: string | null;
+            receivedAt: string | null;
+            closedAt: string | null;
+            cancelledAt: string | null;
+            cancelReason: string | null;
+            closeReason: string | null;
+            notes: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            href: string;
+            lines: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              productId: string;
+              productName: string;
+              productKind: string;
+              stockUnit: string;
+              quantityPerPackage: number;
+              packagesOrdered: number;
+              packagesReceived: number;
+              packagesPending: number;
+              unitPrice: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              lineTotal: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              notes: string | null;
+            }[];
+            receipts: {
+              /** Format: uuid */
+              id: string;
+              /** Format: date-time */
+              receivedAt: string;
+              receivedBy: string | null;
+              invoiceNumber: string | null;
+              invoiceDate: string | null;
+              invoiceTotal: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              notes: string | null;
+              lines: {
+                /** Format: uuid */
+                orderLineId: string;
+                /** Format: uuid */
+                productId: string;
+                /** Format: uuid */
+                lotId: string;
+                lotCode: string;
+                expiresOn: string;
+                packages: number;
+                quantity: number;
+                unitPrice: {
+                  amountCents: number;
+                  currency: string;
+                } | null;
+              }[];
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  purchasingOrdersList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        status?:
+          'draft' | 'sent' | 'partially_received' | 'received' | 'closed' | 'cancelled' | 'open' | 'overdue';
+        supplierId?: string;
+        productId?: string;
+        archived?: boolean;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** Format: uuid */
+              clinicId: string;
+              /** @enum {string} */
+              status: 'draft' | 'sent' | 'partially_received' | 'received' | 'closed' | 'cancelled';
+              supplier: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              };
+              currency: string;
+              total: {
+                amountCents: number;
+                currency: string;
+              };
+              hasUnpricedLines: boolean;
+              lineCount: number;
+              packagesOrdered: number;
+              packagesReceived: number;
+              expectedOn: string | null;
+              overdue: boolean;
+              /** @enum {string} */
+              source: 'manual' | 'suggestion';
+              suggestionId: string | null;
+              sentAt: string | null;
+              receivedAt: string | null;
+              closedAt: string | null;
+              cancelledAt: string | null;
+              cancelReason: string | null;
+              closeReason: string | null;
+              notes: string | null;
+              archived: boolean;
+              /** Format: date-time */
+              createdAt: string;
+              href: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  purchasingOrdersCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          supplierId: string;
+          expectedOn?: string | null;
+          notes?: string | null;
+          /** @default [] */
+          lines?: {
+            /** Format: uuid */
+            productId: string;
+            packages: number;
+            unitPrice?: {
+              amountCents: number;
+              currency: string;
+            } | null;
+            notes?: string | null;
+          }[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            /** Format: uuid */
+            clinicId: string;
+            /** @enum {string} */
+            status: 'draft' | 'sent' | 'partially_received' | 'received' | 'closed' | 'cancelled';
+            supplier: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            };
+            currency: string;
+            total: {
+              amountCents: number;
+              currency: string;
+            };
+            hasUnpricedLines: boolean;
+            lineCount: number;
+            packagesOrdered: number;
+            packagesReceived: number;
+            expectedOn: string | null;
+            overdue: boolean;
+            /** @enum {string} */
+            source: 'manual' | 'suggestion';
+            suggestionId: string | null;
+            sentAt: string | null;
+            receivedAt: string | null;
+            closedAt: string | null;
+            cancelledAt: string | null;
+            cancelReason: string | null;
+            closeReason: string | null;
+            notes: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            href: string;
+            lines: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              productId: string;
+              productName: string;
+              productKind: string;
+              stockUnit: string;
+              quantityPerPackage: number;
+              packagesOrdered: number;
+              packagesReceived: number;
+              packagesPending: number;
+              unitPrice: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              lineTotal: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              notes: string | null;
+            }[];
+            receipts: {
+              /** Format: uuid */
+              id: string;
+              /** Format: date-time */
+              receivedAt: string;
+              receivedBy: string | null;
+              invoiceNumber: string | null;
+              invoiceDate: string | null;
+              invoiceTotal: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              notes: string | null;
+              lines: {
+                /** Format: uuid */
+                orderLineId: string;
+                /** Format: uuid */
+                productId: string;
+                /** Format: uuid */
+                lotId: string;
+                lotCode: string;
+                expiresOn: string;
+                packages: number;
+                quantity: number;
+                unitPrice: {
+                  amountCents: number;
+                  currency: string;
+                } | null;
+              }[];
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  purchasingOrdersGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        orderId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            /** Format: uuid */
+            clinicId: string;
+            /** @enum {string} */
+            status: 'draft' | 'sent' | 'partially_received' | 'received' | 'closed' | 'cancelled';
+            supplier: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            };
+            currency: string;
+            total: {
+              amountCents: number;
+              currency: string;
+            };
+            hasUnpricedLines: boolean;
+            lineCount: number;
+            packagesOrdered: number;
+            packagesReceived: number;
+            expectedOn: string | null;
+            overdue: boolean;
+            /** @enum {string} */
+            source: 'manual' | 'suggestion';
+            suggestionId: string | null;
+            sentAt: string | null;
+            receivedAt: string | null;
+            closedAt: string | null;
+            cancelledAt: string | null;
+            cancelReason: string | null;
+            closeReason: string | null;
+            notes: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            href: string;
+            lines: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              productId: string;
+              productName: string;
+              productKind: string;
+              stockUnit: string;
+              quantityPerPackage: number;
+              packagesOrdered: number;
+              packagesReceived: number;
+              packagesPending: number;
+              unitPrice: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              lineTotal: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              notes: string | null;
+            }[];
+            receipts: {
+              /** Format: uuid */
+              id: string;
+              /** Format: date-time */
+              receivedAt: string;
+              receivedBy: string | null;
+              invoiceNumber: string | null;
+              invoiceDate: string | null;
+              invoiceTotal: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              notes: string | null;
+              lines: {
+                /** Format: uuid */
+                orderLineId: string;
+                /** Format: uuid */
+                productId: string;
+                /** Format: uuid */
+                lotId: string;
+                lotCode: string;
+                expiresOn: string;
+                packages: number;
+                quantity: number;
+                unitPrice: {
+                  amountCents: number;
+                  currency: string;
+                } | null;
+              }[];
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  purchasingOrdersUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        orderId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          supplierId?: string;
+          expectedOn?: string | null;
+          notes?: string | null;
+          lines?: {
+            /** Format: uuid */
+            productId: string;
+            packages: number;
+            unitPrice?: {
+              amountCents: number;
+              currency: string;
+            } | null;
+            notes?: string | null;
+          }[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            /** Format: uuid */
+            clinicId: string;
+            /** @enum {string} */
+            status: 'draft' | 'sent' | 'partially_received' | 'received' | 'closed' | 'cancelled';
+            supplier: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            };
+            currency: string;
+            total: {
+              amountCents: number;
+              currency: string;
+            };
+            hasUnpricedLines: boolean;
+            lineCount: number;
+            packagesOrdered: number;
+            packagesReceived: number;
+            expectedOn: string | null;
+            overdue: boolean;
+            /** @enum {string} */
+            source: 'manual' | 'suggestion';
+            suggestionId: string | null;
+            sentAt: string | null;
+            receivedAt: string | null;
+            closedAt: string | null;
+            cancelledAt: string | null;
+            cancelReason: string | null;
+            closeReason: string | null;
+            notes: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            href: string;
+            lines: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              productId: string;
+              productName: string;
+              productKind: string;
+              stockUnit: string;
+              quantityPerPackage: number;
+              packagesOrdered: number;
+              packagesReceived: number;
+              packagesPending: number;
+              unitPrice: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              lineTotal: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              notes: string | null;
+            }[];
+            receipts: {
+              /** Format: uuid */
+              id: string;
+              /** Format: date-time */
+              receivedAt: string;
+              receivedBy: string | null;
+              invoiceNumber: string | null;
+              invoiceDate: string | null;
+              invoiceTotal: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              notes: string | null;
+              lines: {
+                /** Format: uuid */
+                orderLineId: string;
+                /** Format: uuid */
+                productId: string;
+                /** Format: uuid */
+                lotId: string;
+                lotCode: string;
+                expiresOn: string;
+                packages: number;
+                quantity: number;
+                unitPrice: {
+                  amountCents: number;
+                  currency: string;
+                } | null;
+              }[];
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  purchasingOrdersReceive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        orderId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          invoice?: {
+            number?: string | null;
+            date?: string | null;
+            total?: {
+              amountCents: number;
+              currency: string;
+            } | null;
+          } | null;
+          notes?: string | null;
+          lines: {
+            /** Format: uuid */
+            lineId: string;
+            code: string;
+            expiresOn: string;
+            packages: number;
+            quantity?: number;
+            locationId?: string | null;
+            unitPrice?: {
+              amountCents: number;
+              currency: string;
+            } | null;
+          }[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            /** Format: uuid */
+            clinicId: string;
+            /** @enum {string} */
+            status: 'draft' | 'sent' | 'partially_received' | 'received' | 'closed' | 'cancelled';
+            supplier: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            };
+            currency: string;
+            total: {
+              amountCents: number;
+              currency: string;
+            };
+            hasUnpricedLines: boolean;
+            lineCount: number;
+            packagesOrdered: number;
+            packagesReceived: number;
+            expectedOn: string | null;
+            overdue: boolean;
+            /** @enum {string} */
+            source: 'manual' | 'suggestion';
+            suggestionId: string | null;
+            sentAt: string | null;
+            receivedAt: string | null;
+            closedAt: string | null;
+            cancelledAt: string | null;
+            cancelReason: string | null;
+            closeReason: string | null;
+            notes: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            href: string;
+            lines: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              productId: string;
+              productName: string;
+              productKind: string;
+              stockUnit: string;
+              quantityPerPackage: number;
+              packagesOrdered: number;
+              packagesReceived: number;
+              packagesPending: number;
+              unitPrice: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              lineTotal: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              notes: string | null;
+            }[];
+            receipts: {
+              /** Format: uuid */
+              id: string;
+              /** Format: date-time */
+              receivedAt: string;
+              receivedBy: string | null;
+              invoiceNumber: string | null;
+              invoiceDate: string | null;
+              invoiceTotal: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              notes: string | null;
+              lines: {
+                /** Format: uuid */
+                orderLineId: string;
+                /** Format: uuid */
+                productId: string;
+                /** Format: uuid */
+                lotId: string;
+                lotCode: string;
+                expiresOn: string;
+                packages: number;
+                quantity: number;
+                unitPrice: {
+                  amountCents: number;
+                  currency: string;
+                } | null;
+              }[];
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  purchasingOrdersRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        orderId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            /** Format: uuid */
+            clinicId: string;
+            /** @enum {string} */
+            status: 'draft' | 'sent' | 'partially_received' | 'received' | 'closed' | 'cancelled';
+            supplier: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            };
+            currency: string;
+            total: {
+              amountCents: number;
+              currency: string;
+            };
+            hasUnpricedLines: boolean;
+            lineCount: number;
+            packagesOrdered: number;
+            packagesReceived: number;
+            expectedOn: string | null;
+            overdue: boolean;
+            /** @enum {string} */
+            source: 'manual' | 'suggestion';
+            suggestionId: string | null;
+            sentAt: string | null;
+            receivedAt: string | null;
+            closedAt: string | null;
+            cancelledAt: string | null;
+            cancelReason: string | null;
+            closeReason: string | null;
+            notes: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            href: string;
+            lines: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              productId: string;
+              productName: string;
+              productKind: string;
+              stockUnit: string;
+              quantityPerPackage: number;
+              packagesOrdered: number;
+              packagesReceived: number;
+              packagesPending: number;
+              unitPrice: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              lineTotal: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              notes: string | null;
+            }[];
+            receipts: {
+              /** Format: uuid */
+              id: string;
+              /** Format: date-time */
+              receivedAt: string;
+              receivedBy: string | null;
+              invoiceNumber: string | null;
+              invoiceDate: string | null;
+              invoiceTotal: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              notes: string | null;
+              lines: {
+                /** Format: uuid */
+                orderLineId: string;
+                /** Format: uuid */
+                productId: string;
+                /** Format: uuid */
+                lotId: string;
+                lotCode: string;
+                expiresOn: string;
+                packages: number;
+                quantity: number;
+                unitPrice: {
+                  amountCents: number;
+                  currency: string;
+                } | null;
+              }[];
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  purchasingOrdersSend: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        orderId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          expectedOn?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            /** Format: uuid */
+            clinicId: string;
+            /** @enum {string} */
+            status: 'draft' | 'sent' | 'partially_received' | 'received' | 'closed' | 'cancelled';
+            supplier: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            };
+            currency: string;
+            total: {
+              amountCents: number;
+              currency: string;
+            };
+            hasUnpricedLines: boolean;
+            lineCount: number;
+            packagesOrdered: number;
+            packagesReceived: number;
+            expectedOn: string | null;
+            overdue: boolean;
+            /** @enum {string} */
+            source: 'manual' | 'suggestion';
+            suggestionId: string | null;
+            sentAt: string | null;
+            receivedAt: string | null;
+            closedAt: string | null;
+            cancelledAt: string | null;
+            cancelReason: string | null;
+            closeReason: string | null;
+            notes: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            href: string;
+            lines: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              productId: string;
+              productName: string;
+              productKind: string;
+              stockUnit: string;
+              quantityPerPackage: number;
+              packagesOrdered: number;
+              packagesReceived: number;
+              packagesPending: number;
+              unitPrice: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              lineTotal: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              notes: string | null;
+            }[];
+            receipts: {
+              /** Format: uuid */
+              id: string;
+              /** Format: date-time */
+              receivedAt: string;
+              receivedBy: string | null;
+              invoiceNumber: string | null;
+              invoiceDate: string | null;
+              invoiceTotal: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              notes: string | null;
+              lines: {
+                /** Format: uuid */
+                orderLineId: string;
+                /** Format: uuid */
+                productId: string;
+                /** Format: uuid */
+                lotId: string;
+                lotCode: string;
+                expiresOn: string;
+                packages: number;
+                quantity: number;
+                unitPrice: {
+                  amountCents: number;
+                  currency: string;
+                } | null;
+              }[];
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  purchasingSuggestionsConfirm: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        suggestionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          lines: {
+            /** Format: uuid */
+            productId: string;
+            packages: number;
+            supplierId?: string | null;
+          }[];
+          notes?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            suggestion: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'open' | 'ordered' | 'dismissed';
+              /** Format: date-time */
+              generatedAt: string;
+              generatedBy: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              lineCount: number;
+              packages: number;
+              totals: {
+                amountCents: number;
+                currency: string;
+              }[];
+              /** @enum {string} */
+              aiStatus: 'none' | 'done';
+              orderIds: string[];
+              href: string;
+              params: {
+                [key: string]: string | number | boolean | null;
+              };
+              lines: {
+                /** Format: uuid */
+                productId: string;
+                productName: string;
+                productKind: string;
+                stockUnit: string;
+                supplierId: string | null;
+                supplierName: string | null;
+                packages: number;
+                unitPrice: {
+                  amountCents: number;
+                  currency: string;
+                } | null;
+                lineTotal: {
+                  amountCents: number;
+                  currency: string;
+                } | null;
+                reasons: (
+                  | 'below_minimum'
+                  | 'reorder_point'
+                  | 'forecast'
+                  | 'expiring_stock'
+                  | 'hyaluronidase_safety'
+                  | 'out_of_stock'
+                  | 'on_order'
+                )[];
+                usableQuantity: number;
+                usablePackages: number;
+                incomingPackages: number;
+                dailyUse: number;
+                daysLeft: number | null;
+                wasteQuantity: number;
+                leadTimeDays: number;
+                minPackages: number;
+                reorderPointPackages: number;
+                targetPackages: number;
+                useFirstLot: {
+                  /** Format: uuid */
+                  id: string;
+                  code: string;
+                  expiresOn: string;
+                } | null;
+              }[];
+              ai: {
+                available: boolean;
+                estimate: {
+                  amountCents: number;
+                  currency: string;
+                } | null;
+                explanation: string | null;
+                proposals: {
+                  /** Format: uuid */
+                  productId: string;
+                  productName: string;
+                  packages: number;
+                  reason: string;
+                }[];
+                model: string | null;
+                requestedBy: {
+                  /** Format: uuid */
+                  id: string;
+                  name: string;
+                } | null;
+                requestedAt: string | null;
+                cost: {
+                  amountCents: number;
+                  currency: string;
+                } | null;
+              };
+              decidedAt: string | null;
+              decidedBy: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              dismissReason: string | null;
+            };
+            orders: {
+              /** Format: uuid */
+              id: string;
+              number: number;
+              /** Format: uuid */
+              supplierId: string;
+              href: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  purchasingSuggestionsDismiss: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        suggestionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: 'open' | 'ordered' | 'dismissed';
+            /** Format: date-time */
+            generatedAt: string;
+            generatedBy: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            lineCount: number;
+            packages: number;
+            totals: {
+              amountCents: number;
+              currency: string;
+            }[];
+            /** @enum {string} */
+            aiStatus: 'none' | 'done';
+            orderIds: string[];
+            href: string;
+            params: {
+              [key: string]: string | number | boolean | null;
+            };
+            lines: {
+              /** Format: uuid */
+              productId: string;
+              productName: string;
+              productKind: string;
+              stockUnit: string;
+              supplierId: string | null;
+              supplierName: string | null;
+              packages: number;
+              unitPrice: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              lineTotal: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              reasons: (
+                | 'below_minimum'
+                | 'reorder_point'
+                | 'forecast'
+                | 'expiring_stock'
+                | 'hyaluronidase_safety'
+                | 'out_of_stock'
+                | 'on_order'
+              )[];
+              usableQuantity: number;
+              usablePackages: number;
+              incomingPackages: number;
+              dailyUse: number;
+              daysLeft: number | null;
+              wasteQuantity: number;
+              leadTimeDays: number;
+              minPackages: number;
+              reorderPointPackages: number;
+              targetPackages: number;
+              useFirstLot: {
+                /** Format: uuid */
+                id: string;
+                code: string;
+                expiresOn: string;
+              } | null;
+            }[];
+            ai: {
+              available: boolean;
+              estimate: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              explanation: string | null;
+              proposals: {
+                /** Format: uuid */
+                productId: string;
+                productName: string;
+                packages: number;
+                reason: string;
+              }[];
+              model: string | null;
+              requestedBy: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              requestedAt: string | null;
+              cost: {
+                amountCents: number;
+                currency: string;
+              } | null;
+            };
+            decidedAt: string | null;
+            decidedBy: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            dismissReason: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  purchasingSuggestionsExplain: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        suggestionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @constant */
+          acceptCost: true;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: 'open' | 'ordered' | 'dismissed';
+            /** Format: date-time */
+            generatedAt: string;
+            generatedBy: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            lineCount: number;
+            packages: number;
+            totals: {
+              amountCents: number;
+              currency: string;
+            }[];
+            /** @enum {string} */
+            aiStatus: 'none' | 'done';
+            orderIds: string[];
+            href: string;
+            params: {
+              [key: string]: string | number | boolean | null;
+            };
+            lines: {
+              /** Format: uuid */
+              productId: string;
+              productName: string;
+              productKind: string;
+              stockUnit: string;
+              supplierId: string | null;
+              supplierName: string | null;
+              packages: number;
+              unitPrice: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              lineTotal: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              reasons: (
+                | 'below_minimum'
+                | 'reorder_point'
+                | 'forecast'
+                | 'expiring_stock'
+                | 'hyaluronidase_safety'
+                | 'out_of_stock'
+                | 'on_order'
+              )[];
+              usableQuantity: number;
+              usablePackages: number;
+              incomingPackages: number;
+              dailyUse: number;
+              daysLeft: number | null;
+              wasteQuantity: number;
+              leadTimeDays: number;
+              minPackages: number;
+              reorderPointPackages: number;
+              targetPackages: number;
+              useFirstLot: {
+                /** Format: uuid */
+                id: string;
+                code: string;
+                expiresOn: string;
+              } | null;
+            }[];
+            ai: {
+              available: boolean;
+              estimate: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              explanation: string | null;
+              proposals: {
+                /** Format: uuid */
+                productId: string;
+                productName: string;
+                packages: number;
+                reason: string;
+              }[];
+              model: string | null;
+              requestedBy: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              requestedAt: string | null;
+              cost: {
+                amountCents: number;
+                currency: string;
+              } | null;
+            };
+            decidedAt: string | null;
+            decidedBy: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            dismissReason: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  purchasingSuggestionsList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        status?: 'open' | 'ordered' | 'dismissed';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'open' | 'ordered' | 'dismissed';
+              /** Format: date-time */
+              generatedAt: string;
+              generatedBy: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              lineCount: number;
+              packages: number;
+              totals: {
+                amountCents: number;
+                currency: string;
+              }[];
+              /** @enum {string} */
+              aiStatus: 'none' | 'done';
+              orderIds: string[];
+              href: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  purchasingSuggestionsGenerate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          productIds?: string[];
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: 'open' | 'ordered' | 'dismissed';
+            /** Format: date-time */
+            generatedAt: string;
+            generatedBy: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            lineCount: number;
+            packages: number;
+            totals: {
+              amountCents: number;
+              currency: string;
+            }[];
+            /** @enum {string} */
+            aiStatus: 'none' | 'done';
+            orderIds: string[];
+            href: string;
+            params: {
+              [key: string]: string | number | boolean | null;
+            };
+            lines: {
+              /** Format: uuid */
+              productId: string;
+              productName: string;
+              productKind: string;
+              stockUnit: string;
+              supplierId: string | null;
+              supplierName: string | null;
+              packages: number;
+              unitPrice: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              lineTotal: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              reasons: (
+                | 'below_minimum'
+                | 'reorder_point'
+                | 'forecast'
+                | 'expiring_stock'
+                | 'hyaluronidase_safety'
+                | 'out_of_stock'
+                | 'on_order'
+              )[];
+              usableQuantity: number;
+              usablePackages: number;
+              incomingPackages: number;
+              dailyUse: number;
+              daysLeft: number | null;
+              wasteQuantity: number;
+              leadTimeDays: number;
+              minPackages: number;
+              reorderPointPackages: number;
+              targetPackages: number;
+              useFirstLot: {
+                /** Format: uuid */
+                id: string;
+                code: string;
+                expiresOn: string;
+              } | null;
+            }[];
+            ai: {
+              available: boolean;
+              estimate: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              explanation: string | null;
+              proposals: {
+                /** Format: uuid */
+                productId: string;
+                productName: string;
+                packages: number;
+                reason: string;
+              }[];
+              model: string | null;
+              requestedBy: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              requestedAt: string | null;
+              cost: {
+                amountCents: number;
+                currency: string;
+              } | null;
+            };
+            decidedAt: string | null;
+            decidedBy: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            dismissReason: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  purchasingSuggestionsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        suggestionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: 'open' | 'ordered' | 'dismissed';
+            /** Format: date-time */
+            generatedAt: string;
+            generatedBy: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            lineCount: number;
+            packages: number;
+            totals: {
+              amountCents: number;
+              currency: string;
+            }[];
+            /** @enum {string} */
+            aiStatus: 'none' | 'done';
+            orderIds: string[];
+            href: string;
+            params: {
+              [key: string]: string | number | boolean | null;
+            };
+            lines: {
+              /** Format: uuid */
+              productId: string;
+              productName: string;
+              productKind: string;
+              stockUnit: string;
+              supplierId: string | null;
+              supplierName: string | null;
+              packages: number;
+              unitPrice: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              lineTotal: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              reasons: (
+                | 'below_minimum'
+                | 'reorder_point'
+                | 'forecast'
+                | 'expiring_stock'
+                | 'hyaluronidase_safety'
+                | 'out_of_stock'
+                | 'on_order'
+              )[];
+              usableQuantity: number;
+              usablePackages: number;
+              incomingPackages: number;
+              dailyUse: number;
+              daysLeft: number | null;
+              wasteQuantity: number;
+              leadTimeDays: number;
+              minPackages: number;
+              reorderPointPackages: number;
+              targetPackages: number;
+              useFirstLot: {
+                /** Format: uuid */
+                id: string;
+                code: string;
+                expiresOn: string;
+              } | null;
+            }[];
+            ai: {
+              available: boolean;
+              estimate: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              explanation: string | null;
+              proposals: {
+                /** Format: uuid */
+                productId: string;
+                productName: string;
+                packages: number;
+                reason: string;
+              }[];
+              model: string | null;
+              requestedBy: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              requestedAt: string | null;
+              cost: {
+                amountCents: number;
+                currency: string;
+              } | null;
+            };
+            decidedAt: string | null;
+            decidedBy: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            dismissReason: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  purchasingSuppliersArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        supplierId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  purchasingSuppliersList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        q?: string;
+        archived?: boolean;
+        productId?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              legalName: string | null;
+              taxId: string | null;
+              country: string;
+              contactName: string | null;
+              email: string | null;
+              phone: string | null;
+              whatsapp: boolean;
+              website: string | null;
+              leadTimeDays: number;
+              paymentTerms: string | null;
+              minOrder: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              currency: string;
+              notes: string | null;
+              active: boolean;
+              archived: boolean;
+              archivedReason: string | null;
+              productCount: number;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  purchasingSuppliersCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name: string;
+          legalName?: string | null;
+          taxId?: string | null;
+          country?: string;
+          contactName?: string | null;
+          email?: string | null;
+          phone?: string | null;
+          whatsapp?: boolean;
+          website?: string | null;
+          leadTimeDays?: number;
+          paymentTerms?: string | null;
+          minOrder?: {
+            amountCents: number;
+            currency: string;
+          } | null;
+          currency?: string;
+          notes?: string | null;
+          active?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            legalName: string | null;
+            taxId: string | null;
+            country: string;
+            contactName: string | null;
+            email: string | null;
+            phone: string | null;
+            whatsapp: boolean;
+            website: string | null;
+            leadTimeDays: number;
+            paymentTerms: string | null;
+            minOrder: {
+              amountCents: number;
+              currency: string;
+            } | null;
+            currency: string;
+            notes: string | null;
+            active: boolean;
+            archived: boolean;
+            archivedReason: string | null;
+            productCount: number;
+            products: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              productId: string;
+              productName: string;
+              productKind: string;
+              supplierSku: string | null;
+              leadTimeDays: number | null;
+              lastPrice: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              lastPricedAt: string | null;
+              preferred: boolean;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  purchasingSuppliersGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        supplierId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            legalName: string | null;
+            taxId: string | null;
+            country: string;
+            contactName: string | null;
+            email: string | null;
+            phone: string | null;
+            whatsapp: boolean;
+            website: string | null;
+            leadTimeDays: number;
+            paymentTerms: string | null;
+            minOrder: {
+              amountCents: number;
+              currency: string;
+            } | null;
+            currency: string;
+            notes: string | null;
+            active: boolean;
+            archived: boolean;
+            archivedReason: string | null;
+            productCount: number;
+            products: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              productId: string;
+              productName: string;
+              productKind: string;
+              supplierSku: string | null;
+              leadTimeDays: number | null;
+              lastPrice: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              lastPricedAt: string | null;
+              preferred: boolean;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  purchasingSuppliersUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        supplierId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          name?: string;
+          legalName?: string | null;
+          taxId?: string | null;
+          country?: string;
+          contactName?: string | null;
+          email?: string | null;
+          phone?: string | null;
+          whatsapp?: boolean;
+          website?: string | null;
+          leadTimeDays?: number;
+          paymentTerms?: string | null;
+          minOrder?: {
+            amountCents: number;
+            currency: string;
+          } | null;
+          currency?: string;
+          notes?: string | null;
+          active?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            legalName: string | null;
+            taxId: string | null;
+            country: string;
+            contactName: string | null;
+            email: string | null;
+            phone: string | null;
+            whatsapp: boolean;
+            website: string | null;
+            leadTimeDays: number;
+            paymentTerms: string | null;
+            minOrder: {
+              amountCents: number;
+              currency: string;
+            } | null;
+            currency: string;
+            notes: string | null;
+            active: boolean;
+            archived: boolean;
+            archivedReason: string | null;
+            productCount: number;
+            products: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              productId: string;
+              productName: string;
+              productKind: string;
+              supplierSku: string | null;
+              leadTimeDays: number | null;
+              lastPrice: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              lastPricedAt: string | null;
+              preferred: boolean;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  purchasingSuppliersProductsRemove: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        supplierId: string;
+        productId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  purchasingSuppliersProductsSet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        supplierId: string;
+        productId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          supplierSku?: string | null;
+          leadTimeDays?: number | null;
+          lastPrice?: {
+            amountCents: number;
+            currency: string;
+          } | null;
+          preferred?: boolean;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            productId: string;
+            productName: string;
+            productKind: string;
+            supplierSku: string | null;
+            leadTimeDays: number | null;
+            lastPrice: {
+              amountCents: number;
+              currency: string;
+            } | null;
+            lastPricedAt: string | null;
+            preferred: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  purchasingSuppliersRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        supplierId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   recordsAmend: {
     parameters: {
       query?: never;
@@ -41743,6 +44814,202 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  stockAlertsAcknowledge: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        alertId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          note?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'expiring' | 'expired' | 'below_minimum' | 'hyaluronidase_low';
+            /** @enum {string} */
+            severity: 'info' | 'attention' | 'urgent';
+            /** @enum {string} */
+            status: 'open' | 'acknowledged' | 'resolved';
+            productId: string | null;
+            lotId: string | null;
+            thresholdDays: number | null;
+            /** Format: date-time */
+            openedAt: string;
+            acknowledgedAt: string | null;
+            acknowledgedBy: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            acknowledgeNote: string | null;
+            resolvedAt: string | null;
+            resolution:
+              | (
+                  | 'stock_restored'
+                  | 'lot_depleted'
+                  | 'lot_removed'
+                  | 'no_fillers'
+                  | 'rule_removed'
+                  | 'superseded'
+                )
+              | null;
+            escalationLevel: number;
+            nextEscalationAt: string | null;
+            data: {
+              [key: string]: string | number | boolean | null;
+            };
+            href: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockAlertsList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        status?: 'active' | 'open' | 'acknowledged' | 'resolved';
+        kind?: 'expiring' | 'expired' | 'below_minimum' | 'hyaluronidase_low';
+        productId?: string;
+        lotId?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'expiring' | 'expired' | 'below_minimum' | 'hyaluronidase_low';
+              /** @enum {string} */
+              severity: 'info' | 'attention' | 'urgent';
+              /** @enum {string} */
+              status: 'open' | 'acknowledged' | 'resolved';
+              productId: string | null;
+              lotId: string | null;
+              thresholdDays: number | null;
+              /** Format: date-time */
+              openedAt: string;
+              acknowledgedAt: string | null;
+              acknowledgedBy: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              acknowledgeNote: string | null;
+              resolvedAt: string | null;
+              resolution:
+                | (
+                    | 'stock_restored'
+                    | 'lot_depleted'
+                    | 'lot_removed'
+                    | 'no_fillers'
+                    | 'rule_removed'
+                    | 'superseded'
+                  )
+                | null;
+              escalationLevel: number;
+              nextEscalationAt: string | null;
+              data: {
+                [key: string]: string | number | boolean | null;
+              };
+              href: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockHyaluronidaseStatus: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            state: 'ok' | 'low' | 'missing' | 'not_required';
+            required: boolean;
+            products: {
+              /** Format: uuid */
+              productId: string;
+              name: string;
+              usablePackages: number;
+              minPackages: number;
+              ok: boolean;
+              nextExpiry: string | null;
+            }[];
+            guardian: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            alert: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'open' | 'acknowledged' | 'resolved';
+              escalationLevel: number;
+              /** Format: date-time */
+              openedAt: string;
+              acknowledgedByName: string | null;
+            } | null;
+            href: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   stockLocationsArchive: {
     parameters: {
       query?: never;
@@ -41925,6 +45192,51 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  stockLotsFefo: {
+    parameters: {
+      query?: {
+        quantity?: number;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        productId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            suggested: {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              expiresOn: string;
+              remaining: number;
+            } | null;
+            lots: {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              expiresOn: string;
+              remaining: number;
+              locationId: string | null;
+              daysToExpiry: number;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   stockLotsGet: {
     parameters: {
       query?: never;
@@ -42070,6 +45382,9 @@ export interface operations {
         productId?: string;
         status?: 'active' | 'depleted' | 'quarantined' | 'recalled' | 'discarded';
         expiringBefore?: string;
+        usable?: boolean;
+        expired?: boolean;
+        locationId?: string;
       };
       header?: {
         'X-Org-Id'?: components['parameters']['OrgId'];
@@ -42406,6 +45721,234 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  stockOverview: {
+    parameters: {
+      query?: {
+        kind?:
+          'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'skinbooster' | 'anesthetic' | 'other';
+        filter?: 'all' | 'attention' | 'below_minimum' | 'reorder' | 'expiring' | 'expired' | 'out';
+        q?: string;
+        locationId?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            today: string;
+            timeZone: string;
+            hyaluronidase: {
+              /** @enum {string} */
+              state: 'ok' | 'low' | 'missing' | 'not_required';
+              required: boolean;
+              products: {
+                /** Format: uuid */
+                productId: string;
+                name: string;
+                usablePackages: number;
+                minPackages: number;
+                ok: boolean;
+                nextExpiry: string | null;
+              }[];
+              guardian: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              alert: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                status: 'open' | 'acknowledged' | 'resolved';
+                escalationLevel: number;
+                /** Format: date-time */
+                openedAt: string;
+                acknowledgedByName: string | null;
+              } | null;
+              href: string;
+            };
+            counts: {
+              products: number;
+              belowMinimum: number;
+              reorder: number;
+              out: number;
+              expiredLots: number;
+              expiring30: number;
+              expiring60: number;
+              expiring90: number;
+              openAlerts: number;
+              openOrders: number;
+            };
+            locations: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
+            items: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              /** @enum {string} */
+              kind:
+                | 'toxin'
+                | 'filler'
+                | 'biostimulator'
+                | 'hyaluronidase'
+                | 'skinbooster'
+                | 'anesthetic'
+                | 'other';
+              stockUnit: string;
+              quantityPerPackage: number;
+              usable: number;
+              usablePackages: number;
+              expired: number;
+              sealedPackages: number;
+              lotCount: number;
+              byLocation: {
+                locationId: string | null;
+                locationName: string | null;
+                usable: number;
+                expired: number;
+                minPackages: number | null;
+                belowMinimum: boolean;
+              }[];
+              minPackages: number;
+              reorderPointPackages: number;
+              targetPackages: number | null;
+              hasUnitRule: boolean;
+              dailyUse: number;
+              daysLeft: number | null;
+              daysLeftCapped: boolean;
+              waste: number;
+              incomingPackages: number;
+              nextExpiry: string | null;
+              expiring: {
+                d30: number;
+                d60: number;
+                d90: number;
+              };
+              /** @enum {string} */
+              status: 'ok' | 'reorder' | 'below_minimum' | 'out' | 'idle';
+              suggestedPackages: number;
+              supplier: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                leadTimeDays: number;
+                lastPrice: {
+                  amountCents: number;
+                  currency: string;
+                } | null;
+              } | null;
+              useFirst: {
+                /** Format: uuid */
+                id: string;
+                code: string;
+                expiresOn: string;
+              } | null;
+              hyaluronidaseGuard: boolean;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockProductsArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        productId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockProductsArchived: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind:
+                | 'toxin'
+                | 'filler'
+                | 'biostimulator'
+                | 'hyaluronidase'
+                | 'skinbooster'
+                | 'anesthetic'
+                | 'other';
+              name: string;
+              manufacturer: string | null;
+              registration: string | null;
+              /** @enum {string} */
+              stockUnit: 'U' | 'ml' | 'vial';
+              quantityPerPackage: number;
+              openedStabilityHours: number | null;
+              minStockPackages: number;
+              reorderPackages: number;
+              substances: string[];
+              active: boolean;
+              archivedReason: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   stockProductsList: {
     parameters: {
       query?: {
@@ -42520,6 +46063,164 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  stockProductsForecast: {
+    parameters: {
+      query?: {
+        days?: number;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        productId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            product: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              /** @enum {string} */
+              kind:
+                | 'toxin'
+                | 'filler'
+                | 'biostimulator'
+                | 'hyaluronidase'
+                | 'skinbooster'
+                | 'anesthetic'
+                | 'other';
+              stockUnit: string;
+              quantityPerPackage: number;
+              usable: number;
+              usablePackages: number;
+              expired: number;
+              sealedPackages: number;
+              lotCount: number;
+              byLocation: {
+                locationId: string | null;
+                locationName: string | null;
+                usable: number;
+                expired: number;
+                minPackages: number | null;
+                belowMinimum: boolean;
+              }[];
+              minPackages: number;
+              reorderPointPackages: number;
+              targetPackages: number | null;
+              hasUnitRule: boolean;
+              dailyUse: number;
+              daysLeft: number | null;
+              daysLeftCapped: boolean;
+              waste: number;
+              incomingPackages: number;
+              nextExpiry: string | null;
+              expiring: {
+                d30: number;
+                d60: number;
+                d90: number;
+              };
+              /** @enum {string} */
+              status: 'ok' | 'reorder' | 'below_minimum' | 'out' | 'idle';
+              suggestedPackages: number;
+              supplier: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                leadTimeDays: number;
+                lastPrice: {
+                  amountCents: number;
+                  currency: string;
+                } | null;
+              } | null;
+              useFirst: {
+                /** Format: uuid */
+                id: string;
+                code: string;
+                expiresOn: string;
+              } | null;
+              hyaluronidaseGuard: boolean;
+            };
+            windowDays: number;
+            consumed: number;
+            series: {
+              date: string;
+              used: number;
+              discarded: number;
+            }[];
+            projection: {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              expiresOn: string;
+              quantity: number;
+              used: number;
+              wasted: number;
+              expired: boolean;
+            }[];
+            runsOutOn: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockProductsRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        productId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind:
+              'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'skinbooster' | 'anesthetic' | 'other';
+            name: string;
+            manufacturer: string | null;
+            registration: string | null;
+            /** @enum {string} */
+            stockUnit: 'U' | 'ml' | 'vial';
+            quantityPerPackage: number;
+            openedStabilityHours: number | null;
+            minStockPackages: number;
+            reorderPackages: number;
+            substances: string[];
+            active: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   stockProductsUpdate: {
     parameters: {
       query?: never;
@@ -42570,6 +46271,278 @@ export interface operations {
             reorderPackages: number;
             substances: string[];
             active: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockRulesList: {
+    parameters: {
+      query?: {
+        productId?: string;
+        archived?: boolean;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              productId: string;
+              productName: string;
+              productKind: string;
+              locationId: string | null;
+              locationName: string | null;
+              minPackages: number;
+              reorderPointPackages: number;
+              targetPackages: number | null;
+              preferredSupplierId: string | null;
+              archived: boolean;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockRulesSet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          productId: string;
+          locationId?: string | null;
+          minPackages: number;
+          reorderPointPackages: number;
+          targetPackages?: number | null;
+          preferredSupplierId?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            productId: string;
+            productName: string;
+            productKind: string;
+            locationId: string | null;
+            locationName: string | null;
+            minPackages: number;
+            reorderPointPackages: number;
+            targetPackages: number | null;
+            preferredSupplierId: string | null;
+            archived: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockRulesRemove: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ruleId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockRulesRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        ruleId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            productId: string;
+            productName: string;
+            productKind: string;
+            locationId: string | null;
+            locationName: string | null;
+            minPackages: number;
+            reorderPointPackages: number;
+            targetPackages: number | null;
+            preferredSupplierId: string | null;
+            archived: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockSettingsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            hyaluronidaseGuardian: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            escalationMinutes: number;
+            expiryAlertDays: number[];
+            forecastWindowDays: number;
+            safetyDays: number;
+            reviewDays: number;
+            defaultLeadTimeDays: number;
+            candidates: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
+            saved: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  stockSettingsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          hyaluronidaseGuardianId?: string | null;
+          escalationMinutes?: number;
+          expiryAlertDays?: number[];
+          forecastWindowDays?: number;
+          safetyDays?: number;
+          reviewDays?: number;
+          defaultLeadTimeDays?: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            hyaluronidaseGuardian: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            escalationMinutes: number;
+            expiryAlertDays: number[];
+            forecastWindowDays: number;
+            safetyDays: number;
+            reviewDays: number;
+            defaultLeadTimeDays: number;
+            candidates: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
+            saved: boolean;
           };
         };
       };

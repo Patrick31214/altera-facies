@@ -156,7 +156,8 @@ export const alertActions = [listAlerts, acknowledgeAlert];
 /** The Daily Briefing: the hyaluronidase rule first, then expired and expiring lots, minimums and late orders. */
 defineBriefingSource({
   key: 'stock',
-  permission: 'stock.lot.read',
+  // Stock alerts are what the briefing shows: whoever may read them (finance, for example, does not).
+  permission: P.ALERT_READ,
   order: 40,
   async load(ctx, scope) {
     const stock = await loadClinicStock(ctx.tx, scope.orgId, scope.clinicId, ctx.services.now());

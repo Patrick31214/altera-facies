@@ -205,7 +205,12 @@ async function checkMinimums(ctx: WatchCtx, stock: ClinicStock, people: { id: st
   const open = await ctx.tx.select().from(stockAlerts).where(and(eq(stockAlerts.clinicId, stock.clinicId), eq(stockAlerts.kind, 'below_minimum'), ne(stockAlerts.status, 'resolved'), isNull(stockAlerts.deletedAt)));
   let resolved = 0;
   for (const a of open) {
-    if (wanted.has(a.dedupeKey)) continue;
+    const still = wanted.get(a.dedupeKey);
+    if (still) {
+      // Still below: keep the figures shown with the alert current.
+      if (JSON.stringify(still.data) !== JSON.stringify(a.data)) await ctx.tx.update(stockAlerts).set({ data: still.data, severity: still.severity, updatedAt: now }).where(eq(stockAlerts.id, a.id));
+      continue;
+    }
     const s = stock.products.find((p) => p.product.id === a.productId);
     const [, , locationId] = a.dedupeKey.split(':');
     const stillRuled = s ? (locationId ? s.byLocation.some((b) => b.locationId === locationId && (b.minPackages ?? 0) > 0) : s.minPackages > 0) : false;

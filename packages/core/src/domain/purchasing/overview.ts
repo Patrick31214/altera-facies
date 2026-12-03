@@ -129,9 +129,9 @@ export const stockOverview = defineAction({
       if (input.locationId && !p.byLocation.some((b) => b.locationId === input.locationId)) return false;
       switch (input.filter ?? 'all') {
         case 'attention':
-          return p.status === 'below_minimum' || p.status === 'out' || p.status === 'reorder' || p.expired > 0 || p.expiring.d30 > 0;
+          return p.status === 'below_minimum' || p.status === 'out' || p.status === 'reorder' || p.expired > 0 || p.expiring.d30 > 0 || p.byLocation.some((b) => b.belowMinimum);
         case 'below_minimum':
-          return p.status === 'below_minimum' || p.status === 'out';
+          return p.status === 'below_minimum' || p.status === 'out' || p.byLocation.some((b) => b.belowMinimum);
         case 'reorder':
           return p.suggestedPackages > 0;
         case 'expiring':

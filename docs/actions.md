@@ -653,19 +653,58 @@ Every capability is one action, defined once in packages/core with Zod input/out
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
 |---|---|---|---|---|---|---|---|---|---|
+| `purchasing.orders.archive` | `POST /v1/purchasing/orders/{orderId}/archive` | `purchasing.order.cancel` | session | clinic |  | propose | mutation |  | Arquivar pedido de compra |
+| `purchasing.orders.cancel` | `POST /v1/purchasing/orders/{orderId}/cancel` | `purchasing.order.cancel` | session | clinic |  | propose | mutation |  | Cancelar pedido de compra |
+| `purchasing.orders.close` | `POST /v1/purchasing/orders/{orderId}/close` | `purchasing.order.cancel` | session | clinic |  | propose | mutation |  | Encerrar pedido (recebido ou recebido em parte) |
+| `purchasing.orders.create` | `POST /v1/purchasing/orders` | `purchasing.order.write` | session | clinic |  | propose | mutation |  | Criar pedido de compra (rascunho) |
+| `purchasing.orders.get` | `GET /v1/purchasing/orders/{orderId}` | `purchasing.order.read` | session | clinic |  | read | none |  | Pedido de compra, itens e recebimentos |
+| `purchasing.orders.list` | `GET /v1/purchasing/orders` | `purchasing.order.read` | session | clinic |  | read | none |  | Pedidos de compra da unidade |
+| `purchasing.orders.receive` | `POST /v1/purchasing/orders/{orderId}/receive` | `purchasing.order.receive` | session | clinic |  | propose | mutation |  | Receber pedido (lotes, validade e nota fiscal) |
+| `purchasing.orders.restore` | `POST /v1/purchasing/orders/{orderId}/restore` | `purchasing.order.cancel` | session | clinic |  | propose | mutation |  | Restaurar pedido de compra |
+| `purchasing.orders.send` | `POST /v1/purchasing/orders/{orderId}/send` | `purchasing.order.send` | session | clinic |  | propose | mutation |  | Marcar pedido como enviado ao fornecedor |
+| `purchasing.orders.update` | `PATCH /v1/purchasing/orders/{orderId}` | `purchasing.order.write` | session | clinic |  | propose | mutation |  | Editar pedido de compra (rascunho) |
+| `purchasing.suggestions.confirm` | `POST /v1/purchasing/suggestions/{suggestionId}/confirm` | `purchasing.order.write` | session | clinic |  | propose | mutation |  | Confirmar a sugestão: criar pedidos (rascunho) por fornecedor |
+| `purchasing.suggestions.dismiss` | `POST /v1/purchasing/suggestions/{suggestionId}/dismiss` | `purchasing.suggestion.generate` | session | clinic |  | propose | mutation |  | Descartar sugestão de compra |
+| `purchasing.suggestions.explain` | `POST /v1/purchasing/suggestions/{suggestionId}/explain` | `purchasing.suggestion.ai` | session | clinic |  | never | mutation | ai.tokens.input | Pedir à IA a explicação e ajustes da sugestão (custo medido) |
+| `purchasing.suggestions.generate` | `POST /v1/purchasing/suggestions` | `purchasing.suggestion.generate` | session | clinic |  | propose | mutation |  | Calcular sugestão de compra |
+| `purchasing.suggestions.get` | `GET /v1/purchasing/suggestions/{suggestionId}` | `purchasing.suggestion.read` | session | clinic |  | read | none |  | Sugestão de compra, itens e explicação |
+| `purchasing.suggestions.list` | `GET /v1/purchasing/suggestions` | `purchasing.suggestion.read` | session | clinic |  | read | none |  | Sugestões de compra da unidade |
+| `purchasing.suppliers.archive` | `POST /v1/purchasing/suppliers/{supplierId}/archive` | `purchasing.supplier.manage` | session | organization |  | propose | mutation |  | Arquivar fornecedor |
+| `purchasing.suppliers.create` | `POST /v1/purchasing/suppliers` | `purchasing.supplier.manage` | session | organization |  | propose | mutation |  | Cadastrar fornecedor |
+| `purchasing.suppliers.get` | `GET /v1/purchasing/suppliers/{supplierId}` | `purchasing.supplier.read` | session | organization |  | read | none |  | Fornecedor e produtos que fornece |
+| `purchasing.suppliers.list` | `GET /v1/purchasing/suppliers` | `purchasing.supplier.read` | session | organization |  | read | none |  | Fornecedores |
+| `purchasing.suppliers.products.remove` | `POST /v1/purchasing/suppliers/{supplierId}/products/{productId}/remove` | `purchasing.supplier.manage` | session | organization |  | propose | mutation |  | Deixar de comprar um produto deste fornecedor |
+| `purchasing.suppliers.products.set` | `PUT /v1/purchasing/suppliers/{supplierId}/products/{productId}` | `purchasing.supplier.manage` | session | organization |  | propose | mutation |  | Produto fornecido: código, prazo e último preço |
+| `purchasing.suppliers.restore` | `POST /v1/purchasing/suppliers/{supplierId}/restore` | `purchasing.supplier.manage` | session | organization |  | propose | mutation |  | Restaurar fornecedor |
+| `purchasing.suppliers.update` | `PATCH /v1/purchasing/suppliers/{supplierId}` | `purchasing.supplier.manage` | session | organization |  | propose | mutation |  | Editar fornecedor |
+| `stock.alerts.acknowledge` | `POST /v1/stock/alerts/{alertId}/acknowledge` | `stock.alert.manage` | session | clinic |  | propose | mutation |  | Confirmar que viu um alerta de estoque |
+| `stock.alerts.list` | `GET /v1/stock/alerts` | `stock.alert.read` | session | clinic |  | read | none |  | Alertas de estoque da unidade |
+| `stock.hyaluronidase.status` | `GET /v1/stock/hyaluronidase` | `stock.lot.read` | session | clinic |  | read | none |  | Hialuronidase da unidade: estoque, mínimo e alerta |
 | `stock.locations.archive` | `POST /v1/stock/locations/{locationId}/archive` | `stock.location.manage` | session | clinic |  | never | mutation |  | Arquivar local de estoque |
 | `stock.locations.create` | `POST /v1/stock/locations` | `stock.location.manage` | session | clinic |  | propose | mutation |  | Criar local de estoque |
 | `stock.locations.list` | `GET /v1/stock/locations` | `stock.lot.read` | session | clinic |  | read | none |  | Locais de estoque |
 | `stock.lots.adjust` | `POST /v1/stock/lots/{lotId}/adjust` | `stock.lot.adjust` | session | clinic | yes | propose | mutation |  | Ajustar ou descartar estoque de um lote |
+| `stock.lots.fefo` | `GET /v1/stock/products/{productId}/fefo` | `stock.lot.read` | session | clinic |  | read | none |  | Lote a usar primeiro (o que vence antes) |
 | `stock.lots.get` | `GET /v1/stock/lots/{lotId}` | `stock.lot.read` | session | clinic |  | read | none |  | Lote e movimentações |
 | `stock.lots.list` | `GET /v1/clinics/{clinicId}/stock/lots` | `stock.lot.read` | session | clinic |  | read | none |  | Lotes em estoque |
 | `stock.lots.receive` | `POST /v1/stock/lots` | `stock.lot.receive` | session | clinic |  | propose | mutation |  | Receber mercadoria (lote) |
 | `stock.lots.search` | `GET /v1/stock/lots` | `stock.lot.read` | session | clinic |  | read | none |  | Lotes |
 | `stock.lots.status` | `POST /v1/stock/lots/{lotId}/status` | `stock.lot.adjust` | session | clinic | yes | propose | mutation |  | Bloquear ou liberar um lote (quarentena, recall) |
 | `stock.lots.transfer` | `POST /v1/stock/lots/{lotId}/transfer` | `stock.lot.adjust` | session | clinic | yes | propose | mutation |  | Transferir estoque para outra unidade |
+| `stock.overview` | `GET /v1/stock/overview` | `stock.lot.read` | session | clinic |  | read | none |  | Estoque da unidade: produtos, locais, validade e hialuronidase |
+| `stock.products.archive` | `POST /v1/products/{productId}/archive` | `stock.product.archive` | session | organization | yes | propose | mutation |  | Arquivar produto |
+| `stock.products.archived` | `GET /v1/products/archived` | `stock.product.read` | session | organization |  | read | none |  | Produtos arquivados |
 | `stock.products.create` | `POST /v1/products` | `stock.product.manage` | session | organization |  | propose | mutation |  | Cadastrar produto |
+| `stock.products.forecast` | `GET /v1/stock/products/{productId}/forecast` | `stock.lot.read` | session | clinic |  | read | none |  | Consumo e previsão de estoque de um produto |
 | `stock.products.list` | `GET /v1/products` | `stock.product.read` | session | organization |  | read | none |  | Produtos |
+| `stock.products.restore` | `POST /v1/products/{productId}/restore` | `stock.product.archive` | session | organization | yes | propose | mutation |  | Restaurar produto |
 | `stock.products.update` | `PATCH /v1/products/{productId}` | `stock.product.manage` | session | organization |  | propose | mutation |  | Editar produto |
+| `stock.rules.list` | `GET /v1/stock/rules` | `stock.lot.read` | session | clinic |  | read | none |  | Estoque mínimo e ponto de reposição |
+| `stock.rules.remove` | `POST /v1/stock/rules/{ruleId}/remove` | `stock.rule.manage` | session | clinic |  | propose | mutation |  | Remover regra de reposição (volta ao padrão do produto) |
+| `stock.rules.restore` | `POST /v1/stock/rules/{ruleId}/restore` | `stock.rule.manage` | session | clinic |  | propose | mutation |  | Restaurar regra de reposição |
+| `stock.rules.set` | `PUT /v1/stock/rules` | `stock.rule.manage` | session | clinic |  | propose | mutation |  | Definir mínimo e ponto de reposição de um produto |
+| `stock.settings.get` | `GET /v1/stock/settings` | `stock.alert.read` | session | clinic |  | read | none |  | Configurações de estoque da unidade |
+| `stock.settings.update` | `PATCH /v1/stock/settings` | `stock.settings.manage` | session | clinic |  | propose | mutation |  | Configurar o estoque da unidade |
 
 ## support
 

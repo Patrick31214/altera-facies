@@ -192,6 +192,11 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 | `stock.lot.receive` | Receber mercadoria (novos lotes) | platform, organization, unit (clinic) |  |  |
 | `stock.lot.adjust` | Ajustar, descartar e transferir estoque | platform, organization, unit (clinic) | yes |  |
 | `stock.location.manage` | Gerenciar locais de estoque | platform, organization, unit (clinic) |  |  |
+| `stock.rule.manage` | Definir estoque mínimo e ponto de reposição | platform, organization, unit (clinic) |  |  |
+| `stock.alert.read` | Ver alertas de estoque (validade, mínimo, hialuronidase) | platform, organization, unit (clinic) |  |  |
+| `stock.alert.manage` | Receber e assumir alertas de estoque (com escalonamento) | platform, organization, unit (clinic) |  |  |
+| `stock.settings.manage` | Configurar o estoque da unidade (responsável pela hialuronidase, alertas) | platform, organization, unit (clinic) |  |  |
+| `stock.product.archive` | Arquivar e restaurar produtos | platform, organization | yes |  |
 
 ## plans
 
@@ -231,6 +236,21 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 | `anamnesis.response.read` | Ver anamneses dos pacientes | platform, organization, unit (clinic), own records |  |  |
 | `anamnesis.response.write` | Preencher e concluir anamneses | platform, organization, unit (clinic), own records |  |  |
 | `anamnesis.response.correct` | Corrigir anamneses concluídas (fica registrado) | platform, organization, unit (clinic), own records | yes |  |
+
+## purchasing
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `purchasing.supplier.read` | Ver fornecedores e preços | platform, organization, unit (clinic) |  |  |
+| `purchasing.supplier.manage` | Cadastrar, editar e arquivar fornecedores | platform, organization |  |  |
+| `purchasing.order.read` | Ver pedidos de compra | platform, organization, unit (clinic) |  |  |
+| `purchasing.order.write` | Criar e editar pedidos de compra (rascunho) | platform, organization, unit (clinic) |  |  |
+| `purchasing.order.send` | Enviar pedidos de compra ao fornecedor | platform, organization, unit (clinic) |  |  |
+| `purchasing.order.receive` | Receber pedidos de compra (lotes, validade e nota fiscal) | platform, organization, unit (clinic) |  |  |
+| `purchasing.order.cancel` | Cancelar, encerrar, arquivar e restaurar pedidos de compra | platform, organization, unit (clinic) |  |  |
+| `purchasing.suggestion.read` | Ver sugestões de compra | platform, organization, unit (clinic) |  |  |
+| `purchasing.suggestion.generate` | Gerar sugestões de compra e transformá-las em pedidos | platform, organization, unit (clinic) |  |  |
+| `purchasing.suggestion.ai` | Pedir a explicação da IA para uma sugestão de compra (consome créditos de IA) | platform, organization, unit (clinic) |  |  |
 
 ## messaging
 
@@ -443,6 +463,21 @@ Acesso completo à organização e a todas as unidades.
 - `anamnesis.response.read` — organization
 - `anamnesis.response.write` — organization
 - `anamnesis.response.correct` — organization
+- `purchasing.supplier.read` — organization
+- `purchasing.supplier.manage` — organization
+- `purchasing.order.read` — organization
+- `purchasing.order.write` — organization
+- `purchasing.order.send` — organization
+- `purchasing.order.receive` — organization
+- `purchasing.order.cancel` — organization
+- `purchasing.suggestion.read` — organization
+- `purchasing.suggestion.generate` — organization
+- `purchasing.suggestion.ai` — organization
+- `stock.rule.manage` — organization
+- `stock.alert.read` — organization
+- `stock.alert.manage` — organization
+- `stock.settings.manage` — organization
+- `stock.product.archive` — organization
 - `messaging.conversation.read` — organization
 - `messaging.conversation.reply` — organization
 - `messaging.conversation.assign` — organization
@@ -556,6 +591,19 @@ Equipe e permissões da própria unidade.
 - `anamnesis.response.read` — unit (clinic)
 - `anamnesis.response.write` — unit (clinic)
 - `anamnesis.response.correct` — unit (clinic)
+- `purchasing.supplier.read` — unit (clinic)
+- `purchasing.order.read` — unit (clinic)
+- `purchasing.order.write` — unit (clinic)
+- `purchasing.order.send` — unit (clinic)
+- `purchasing.order.receive` — unit (clinic)
+- `purchasing.order.cancel` — unit (clinic)
+- `purchasing.suggestion.read` — unit (clinic)
+- `purchasing.suggestion.generate` — unit (clinic)
+- `purchasing.suggestion.ai` — unit (clinic)
+- `stock.rule.manage` — unit (clinic)
+- `stock.alert.read` — unit (clinic)
+- `stock.alert.manage` — unit (clinic)
+- `stock.settings.manage` — unit (clinic)
 - `messaging.conversation.read` — unit (clinic)
 - `messaging.conversation.reply` — unit (clinic)
 - `messaging.conversation.assign` — unit (clinic)
@@ -651,6 +699,7 @@ Dentistas, médicos, biomédicos e outros profissionais.
 - `anamnesis.response.read` — own records
 - `anamnesis.response.write` — own records
 - `anamnesis.response.correct` — own records
+- `stock.alert.read` — unit (clinic)
 - `messaging.conversation.read` — own records
 - `messaging.conversation.reply` — own records
 - `messaging.note.write` — own records
@@ -704,6 +753,10 @@ Atendimento, agenda e mensagens da unidade.
 - `agenda.waitlist.manage` — unit (clinic)
 - `briefing.daily.read` — unit (clinic)
 - `anamnesis.form.read` — unit (clinic)
+- `purchasing.supplier.read` — unit (clinic)
+- `purchasing.order.read` — unit (clinic)
+- `purchasing.order.receive` — unit (clinic)
+- `stock.alert.read` — unit (clinic)
 - `messaging.conversation.read` — unit (clinic)
 - `messaging.conversation.reply` — unit (clinic)
 - `messaging.conversation.assign` — unit (clinic)
@@ -731,6 +784,10 @@ Assinatura, consumo e gastos da organização.
 - `stock.lot.read` — organization
 - `plans.plan.read` — organization
 - `briefing.daily.read` — organization
+- `purchasing.supplier.read` — organization
+- `purchasing.supplier.manage` — organization
+- `purchasing.order.read` — organization
+- `purchasing.suggestion.read` — organization
 
 ### Gerente da plataforma (`platform_admin`, platform)
 
@@ -835,6 +892,21 @@ Opera clínicas, planos e a equipe da plataforma.
 - `anamnesis.response.read` — platform
 - `anamnesis.response.write` — platform
 - `anamnesis.response.correct` — platform
+- `purchasing.supplier.read` — platform
+- `purchasing.supplier.manage` — platform
+- `purchasing.order.read` — platform
+- `purchasing.order.write` — platform
+- `purchasing.order.send` — platform
+- `purchasing.order.receive` — platform
+- `purchasing.order.cancel` — platform
+- `purchasing.suggestion.read` — platform
+- `purchasing.suggestion.generate` — platform
+- `purchasing.suggestion.ai` — platform
+- `stock.rule.manage` — platform
+- `stock.alert.read` — platform
+- `stock.alert.manage` — platform
+- `stock.settings.manage` — platform
+- `stock.product.archive` — platform
 - `messaging.conversation.read` — platform
 - `messaging.conversation.reply` — platform
 - `messaging.conversation.assign` — platform

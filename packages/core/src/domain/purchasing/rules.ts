@@ -103,7 +103,7 @@ export const setRule = defineAction({
     const clinicId = clinicOf(ctx);
     const orgId = orgOf(ctx);
     if (input.reorderPointPackages < input.minPackages) throw new AppError('validation_failed', { details: { fields: { reorderPointPackages: 'below_minimum' } } });
-    if (input.targetPackages != null && input.targetPackages < input.reorderPointPackages) throw new AppError('validation_failed', { details: { fields: { targetPackages: 'below_reorder_point' } } });
+    if (input.targetPackages !== null && input.targetPackages !== undefined && input.targetPackages < input.reorderPointPackages) throw new AppError('validation_failed', { details: { fields: { targetPackages: 'below_reorder_point' } } });
     const [product] = await ctx.tx.select().from(products).where(and(eq(products.id, input.productId), eq(products.organizationId, orgId), isNull(products.deletedAt)));
     if (!product) throw new AppError('not_found', { details: { resource: 'product' } });
     if (input.locationId) {

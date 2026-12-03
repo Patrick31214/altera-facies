@@ -350,6 +350,8 @@ export const setSupplierProduct = defineAction({
     const s = await loadSupplier(ctx, input.supplierId);
     const [product] = await ctx.tx.select().from(products).where(and(eq(products.id, input.productId), eq(products.organizationId, s.organizationId), isNull(products.deletedAt)));
     if (!product) throw new AppError('not_found', { details: { resource: 'product' } });
+    // Prices are kept in the supplier's currency (the currency its orders are placed in).
+    if (input.lastPrice && input.lastPrice.currency !== s.currency) throw new AppError('currency_mismatch', { details: { fields: { lastPrice: 'currency' }, currency: s.currency } });
     const [existing] = await ctx.tx.select().from(supplierProducts).where(and(eq(supplierProducts.supplierId, s.id), eq(supplierProducts.productId, product.id), isNull(supplierProducts.deletedAt))).for('update');
     const now = ctx.services.now();
     const values = {
