@@ -25,16 +25,18 @@ No machine-learning models or datasets are used by this build.
 
 | Licence | Packages | Note |
 |---|---:|---|
-| Apache-2.0 | 125 | permissive |
-| MIT | 260 | permissive |
-| OFL-1.1 | 2 | permissive |
+| Apache-2.0 | 77 | permissive |
+| MIT | 245 | permissive |
+| OFL-1.1 | 3 | permissive |
 | LGPL-3.0-or-later | 2 | libvips, dynamically linked through sharp (Next.js image optimization); allowed for commercial use under the LGPL. |
-| ISC | 26 | permissive |
 | BSD-3-Clause | 17 | permissive |
 | CC-BY-4.0 | 1 | permissive |
+| ISC | 17 | permissive |
 | Unlicense | 1 | permissive |
-| BlueOak-1.0.0 | 5 | permissive |
+| BlueOak-1.0.0 | 1 | permissive |
+| (BSD-3-Clause OR GPL-2.0) | 1 | review |
 | MIT-0 | 1 | permissive |
+| (MIT AND Zlib) | 1 | review |
 | 0BSD | 1 | permissive |
 | MPL-2.0 | 1 | review |
 
@@ -82,6 +84,7 @@ No machine-learning models or datasets are used by this build.
 | @floating-ui/utils | 0.2.12 | MIT |
 | @fontsource-variable/inter | 5.3.0 | OFL-1.1 |
 | @fontsource/cardo | 5.3.0 | OFL-1.1 |
+| @fontsource/inter | 5.3.0 | OFL-1.1 |
 | @grpc/grpc-js | 1.14.7 | Apache-2.0 |
 | @grpc/proto-loader | 0.8.1 | Apache-2.0 |
 | @hexagon/base64 | 1.1.28 | MIT |
@@ -91,7 +94,6 @@ No machine-learning models or datasets are used by this build.
 | @img/sharp-linux-x64 | 0.35.6 | Apache-2.0 |
 | @img/sharp-linuxmusl-x64 | 0.35.6 | Apache-2.0 |
 | @ioredis/commands | 2.4.0 | MIT |
-| @isaacs/cliui | 8.0.2 | ISC |
 | @js-sdsl/ordered-map | 4.4.2 | MIT |
 | @levischuck/tiny-cbor | 0.2.11 | MIT |
 | @lukeed/ms | 2.0.2 | MIT |
@@ -105,7 +107,6 @@ No machine-learning models or datasets are used by this build.
 | @node-rs/argon2-linux-x64-gnu | 2.2.2 | MIT |
 | @node-rs/argon2-linux-x64-musl | 2.2.2 | MIT |
 | @opentelemetry/api | 1.10.0 | Apache-2.0 |
-| @opentelemetry/auto-instrumentations-node | 0.83.1 | Apache-2.0 |
 | @opentelemetry/configuration | 0.301.2 | Apache-2.0 |
 | @opentelemetry/context-async-hooks | 3.1.1 | Apache-2.0 |
 | @opentelemetry/core | 3.1.1 | Apache-2.0 |
@@ -121,58 +122,14 @@ No machine-learning models or datasets are used by this build.
 | @opentelemetry/exporter-trace-otlp-proto | 0.301.2 | Apache-2.0 |
 | @opentelemetry/exporter-zipkin | 3.1.1 | Apache-2.0 |
 | @opentelemetry/instrumentation | 0.301.2 | Apache-2.0 |
-| @opentelemetry/instrumentation-amqplib | 0.72.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-aws-lambda | 0.77.1 | Apache-2.0 |
-| @opentelemetry/instrumentation-aws-sdk | 0.80.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-bunyan | 0.70.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-cassandra-driver | 0.70.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-connect | 0.68.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-cucumber | 0.41.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-dataloader | 0.42.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-dns | 0.68.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-express | 0.73.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-fs | 0.44.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-generic-pool | 0.68.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-graphql | 0.73.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-grpc | 0.301.2 | Apache-2.0 |
-| @opentelemetry/instrumentation-hapi | 0.71.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-host-metrics | 0.8.0 | Apache-2.0 |
 | @opentelemetry/instrumentation-http | 0.301.2 | Apache-2.0 |
 | @opentelemetry/instrumentation-ioredis | 0.73.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-kafkajs | 0.34.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-knex | 0.69.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-koa | 0.73.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-lru-memoizer | 0.69.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-memcached | 0.68.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-mongodb | 0.78.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-mongoose | 0.71.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-mysql | 0.71.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-mysql2 | 0.71.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-nestjs-core | 0.72.1 | Apache-2.0 |
-| @opentelemetry/instrumentation-net | 0.69.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-openai | 0.23.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-oracledb | 0.50.0 | Apache-2.0 |
 | @opentelemetry/instrumentation-pg | 0.78.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-pino | 0.71.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-redis | 0.73.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-restify | 0.70.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-router | 0.69.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-runtime-node | 0.38.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-socket.io | 0.72.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-tedious | 0.44.0 | Apache-2.0 |
-| @opentelemetry/instrumentation-undici | 0.35.1 | Apache-2.0 |
-| @opentelemetry/instrumentation-winston | 0.70.0 | Apache-2.0 |
 | @opentelemetry/otlp-exporter-base | 0.301.2 | Apache-2.0 |
 | @opentelemetry/otlp-grpc-exporter-base | 0.301.2 | Apache-2.0 |
 | @opentelemetry/otlp-transformer | 0.301.2 | Apache-2.0 |
-| @opentelemetry/propagator-aws-xray | 3.0.0 | Apache-2.0 |
 | @opentelemetry/propagator-b3 | 3.1.1 | Apache-2.0 |
 | @opentelemetry/redis-common | 0.39.0 | Apache-2.0 |
-| @opentelemetry/resource-detector-alibaba-cloud | 0.40.0 | Apache-2.0 |
-| @opentelemetry/resource-detector-aws | 3.1.0 | Apache-2.0 |
-| @opentelemetry/resource-detector-azure | 0.33.0 | Apache-2.0 |
-| @opentelemetry/resource-detector-container | 0.9.1 | Apache-2.0 |
-| @opentelemetry/resource-detector-gcp | 0.60.0 | Apache-2.0 |
 | @opentelemetry/resources | 3.1.1 | Apache-2.0 |
 | @opentelemetry/sdk-logs | 3.1.1 | Apache-2.0 |
 | @opentelemetry/sdk-metrics | 3.1.1 | Apache-2.0 |
@@ -180,6 +137,9 @@ No machine-learning models or datasets are used by this build.
 | @opentelemetry/sdk-trace | 3.1.1 | Apache-2.0 |
 | @opentelemetry/semantic-conventions | 1.45.0 | Apache-2.0 |
 | @opentelemetry/sql-common | 0.43.1 | Apache-2.0 |
+| @pdf-lib/fontkit | 1.1.1 | MIT |
+| @pdf-lib/standard-fonts | 1.0.0 | MIT |
+| @pdf-lib/upng | 1.0.1 | MIT |
 | @peculiar/asn1-android | 2.11.1 | MIT |
 | @peculiar/asn1-asym-key | 2.11.1 | MIT |
 | @peculiar/asn1-cms | 2.11.1 | MIT |
@@ -196,7 +156,6 @@ No machine-learning models or datasets are used by this build.
 | @peculiar/utils | 2.0.3 | MIT |
 | @peculiar/x509 | 2.2.0 | MIT |
 | @pinojs/redact | 0.4.0 | MIT |
-| @pkgjs/parseargs | 0.11.0 | MIT |
 | @playwright/test | 1.63.0 | Apache-2.0 |
 | @protobufjs/aspromise | 1.1.2 | BSD-3-Clause |
 | @protobufjs/base64 | 1.1.2 | BSD-3-Clause |
@@ -241,6 +200,8 @@ No machine-learning models or datasets are used by this build.
 | @radix-ui/react-use-size | 1.1.5 | MIT |
 | @radix-ui/react-visually-hidden | 1.2.13 | MIT |
 | @radix-ui/rect | 1.1.3 | MIT |
+| @signpdf/signpdf | 4.1.0 | MIT |
+| @signpdf/utils | 4.1.0 | MIT |
 | @simplewebauthn/browser | 14.0.0 | MIT |
 | @simplewebauthn/server | 14.1.0 | MIT |
 | @smithy/core | 3.41.1 | Apache-2.0 |
@@ -251,33 +212,27 @@ No machine-learning models or datasets are used by this build.
 | @smithy/types | 4.20.0 | Apache-2.0 |
 | @stablelib/base64 | 1.0.1 | MIT |
 | @swc/helpers | 0.5.23 | Apache-2.0 |
-| @types/aws-lambda | 8.10.164 | MIT |
-| @types/connect | 3.4.38 | MIT |
-| @types/memcached | 2.2.10 | MIT |
 | @types/node | 22.20.7 | MIT |
 | @types/pg | 8.15.6, 8.23.1 | MIT |
 | @types/pg-pool | 2.0.7 | MIT |
 | @types/react | 19.3.3 | MIT |
 | @types/react-dom | 19.3.0 | MIT |
 | abstract-logging | 2.0.1 | MIT |
-| agent-base | 7.1.4, 9.0.0 | MIT |
+| agent-base | 9.0.0 | MIT |
 | ajv | 8.20.0 | MIT |
 | ajv-formats | 3.0.1 | MIT |
-| ansi-regex | 5.0.1, 6.6.0 | MIT |
-| ansi-styles | 4.3.0, 6.2.3 | MIT |
+| ansi-regex | 5.0.1 | MIT |
+| ansi-styles | 4.3.0 | MIT |
 | aria-hidden | 1.2.6 | MIT |
 | asn1.js | 5.4.1 | MIT |
 | asn1js | 3.1.0 | BSD-3-Clause |
 | atomic-sleep | 1.0.0 | MIT |
 | avvio | 9.3.1 | MIT |
-| balanced-match | 1.0.2 | MIT |
 | base64-js | 1.5.1 | MIT |
 | baseline-browser-mapping | 2.11.40 | Apache-2.0 |
-| bignumber.js | 9.3.1 | MIT |
 | bintrees | 1.0.2 | MIT |
 | bn.js | 4.12.5 | MIT |
 | bowser | 2.15.1 | MIT |
-| brace-expansion | 2.1.8 | MIT |
 | buffer | 5.6.0 | MIT |
 | buffer-equal-constant-time | 1.0.1 | BSD-3-Clause |
 | bullmq | 6.7.10 | MIT |
@@ -291,9 +246,7 @@ No machine-learning models or datasets are used by this build.
 | color-name | 1.1.4 | MIT |
 | cookie | 2.0.2 | MIT |
 | cron-parser | 5.10.6 | MIT |
-| cross-spawn | 7.1.2 | MIT |
 | csstype | 3.2.4 | MIT |
-| data-uri-to-buffer | 4.0.1 | MIT |
 | debug | 4.4.3 | MIT |
 | decamelize | 1.2.0 | MIT |
 | denque | 2.1.0 | Apache-2.0 |
@@ -303,14 +256,12 @@ No machine-learning models or datasets are used by this build.
 | dijkstrajs | 1.0.3 | MIT |
 | drizzle-orm | 0.45.4 | Apache-2.0 |
 | duplexify | 4.1.3 | MIT |
-| eastasianwidth | 0.2.0 | MIT |
 | ecdsa-sig-formatter | 1.0.11 | Apache-2.0 |
-| emoji-regex | 8.0.0, 9.2.2 | MIT |
+| emoji-regex | 8.0.0 | MIT |
 | end-of-stream | 1.4.5 | MIT |
 | es-module-lexer | 3.0.5 | MIT |
 | escalade | 3.2.0 | MIT |
 | events | 3.3.0 | MIT |
-| extend | 3.0.2 | MIT |
 | fast-decode-uri-component | 1.0.1 | MIT |
 | fast-deep-equal | 3.1.3 | MIT |
 | fast-json-stringify | 7.3.11 | MIT |
@@ -320,22 +271,15 @@ No machine-learning models or datasets are used by this build.
 | fastify | 5.12.8 | MIT |
 | fastify-plugin | 6.0.1 | MIT |
 | fastq | 1.20.3 | ISC |
-| fetch-blob | 3.2.0 | MIT |
 | fflate | 0.8.3 | MIT |
 | find-my-way | 9.10.2 | MIT |
 | find-up | 4.1.0 | MIT |
-| foreground-child | 3.3.1 | ISC |
-| formdata-polyfill | 4.0.10 | MIT |
 | forwarded-parse | 2.2.0 | MIT |
-| gaxios | 7.1.3 | Apache-2.0 |
-| gcp-metadata | 8.1.4 | Apache-2.0 |
 | get-caller-file | 2.0.5 | ISC |
 | get-nonce | 1.0.1 | MIT |
-| glob | 10.5.0 | ISC |
-| google-logging-utils | 1.1.3 | Apache-2.0 |
 | helmet | 8.3.0 | MIT |
 | http_ece | 1.2.1 | MIT |
-| https-proxy-agent | 7.0.6, 9.1.0 | MIT |
+| https-proxy-agent | 9.1.0 | MIT |
 | ieee754 | 1.2.1 | BSD-3-Clause |
 | import-in-the-middle | 3.7.0 | Apache-2.0 |
 | inherits | 2.0.4 | ISC |
@@ -343,9 +287,6 @@ No machine-learning models or datasets are used by this build.
 | ip-address | 10.7.7 | MIT |
 | ipaddr.js | 2.5.0 | MIT |
 | is-fullwidth-code-point | 3.0.0 | MIT |
-| isexe | 2.0.0 | ISC |
-| jackspeak | 3.4.3 | BlueOak-1.0.0 |
-| json-bigint | 1.0.0 | MIT |
 | json-schema-ref-resolver | 3.0.1 | MIT |
 | json-schema-to-ts | 3.1.1 | MIT |
 | json-schema-traverse | 1.0.0 | MIT |
@@ -356,13 +297,10 @@ No machine-learning models or datasets are used by this build.
 | locate-path | 5.0.0 | MIT |
 | lodash.camelcase | 4.3.0 | MIT |
 | long | 5.3.2 | Apache-2.0 |
-| lru-cache | 10.4.3 | ISC |
 | lru-cache | 11.5.4 | BlueOak-1.0.0 |
 | luxon | 3.7.2 | MIT |
 | meshoptimizer | 1.3.0 | MIT |
 | minimalistic-assert | 1.0.1 | ISC |
-| minimatch | 9.0.9 | ISC |
-| minipass | 7.1.3 | BlueOak-1.0.0 |
 | module-details-from-path | 1.0.4 | MIT |
 | ms | 2.1.3 | MIT |
 | msgpackr | 2.1.4 | MIT |
@@ -370,8 +308,7 @@ No machine-learning models or datasets are used by this build.
 | nanoid | 3.3.20 | MIT |
 | next | 16.4.6 | MIT |
 | node-abort-controller | 3.1.1 | MIT |
-| node-domexception | 1.0.0 | MIT |
-| node-fetch | 3.3.2 | MIT |
+| node-forge | 1.4.4 | (BSD-3-Clause OR GPL-2.0) |
 | node-gyp-build-optional-packages | 5.2.2 | MIT |
 | nodemailer | 10.6.1 | MIT-0 |
 | on-exit-leak-free | 2.1.2 | MIT |
@@ -382,10 +319,9 @@ No machine-learning models or datasets are used by this build.
 | p-limit | 2.3.0 | MIT |
 | p-locate | 4.1.0 | MIT |
 | p-try | 2.2.0 | MIT |
-| package-json-from-dist | 1.0.1 | BlueOak-1.0.0 |
+| pako | 1.0.11 | (MIT AND Zlib) |
 | path-exists | 4.0.0 | MIT |
-| path-key | 3.1.1 | MIT |
-| path-scurry | 1.11.1 | BlueOak-1.0.0 |
+| pdf-lib | 1.17.1 | MIT |
 | pg | 8.23.1 | MIT |
 | pg-cloudflare | 1.4.1 | MIT |
 | pg-connection-string | 2.14.1 | MIT |
@@ -430,7 +366,6 @@ No machine-learning models or datasets are used by this build.
 | ret | 0.5.1 | MIT |
 | reusify | 1.1.0 | MIT |
 | rfdc | 1.4.1 | MIT |
-| rimraf | 5.0.10 | ISC |
 | safe-buffer | 5.2.1 | MIT |
 | safe-regex2 | 5.1.2 | MIT |
 | safe-stable-stringify | 2.5.0 | MIT |
@@ -442,9 +377,6 @@ No machine-learning models or datasets are used by this build.
 | set-blocking | 2.0.0 | ISC |
 | set-cookie-parser | 3.2.3 | MIT |
 | sharp | 0.35.6 | Apache-2.0 |
-| shebang-command | 2.0.0 | MIT |
-| shebang-regex | 3.0.0 | MIT |
-| signal-exit | 4.1.0 | ISC |
 | sonic-boom | 4.2.1 | MIT |
 | source-map-js | 1.2.4 | BSD-3-Clause |
 | split2 | 4.2.0 | ISC |
@@ -454,11 +386,10 @@ No machine-learning models or datasets are used by this build.
 | stream-browserify | 3.0.0 | MIT |
 | stream-shift | 1.0.3 | MIT |
 | string_decoder | 1.4.0 | MIT |
-| string-width | 4.2.3, 5.1.2 | MIT |
-| strip-ansi | 6.0.1, 7.2.0 | MIT |
+| string-width | 4.2.3 | MIT |
+| strip-ansi | 6.0.1 | MIT |
 | styled-jsx | 5.1.6 | MIT |
 | supports-color | 10.2.2 | MIT |
-| systeminformation | 5.33.30 | MIT |
 | tdigest | 0.1.3 | MIT |
 | thread-stream | 4.2.1 | MIT |
 | three | 0.187.0 | MIT |
@@ -472,10 +403,8 @@ No machine-learning models or datasets are used by this build.
 | util-deprecate | 1.0.2 | MIT |
 | uuidv7 | 1.2.1 | Apache-2.0 |
 | web-push | 4.0.0 | MPL-2.0 |
-| web-streams-polyfill | 3.3.3 | MIT |
-| which | 2.0.2 | ISC |
 | which-module | 2.0.1 | ISC |
-| wrap-ansi | 6.2.0, 7.0.0, 8.1.0 | MIT |
+| wrap-ansi | 6.2.0, 7.0.0 | MIT |
 | wrappy | 1.0.2 | ISC |
 | ws | 8.23.1 | MIT |
 | xtend | 4.0.2 | MIT |
