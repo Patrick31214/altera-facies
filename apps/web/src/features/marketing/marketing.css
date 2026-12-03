@@ -1,0 +1,308 @@
+/* Business AI and Marketing AI. Mobile first: one column, wider grids from 720 px. Colours are Nacre --af-* variables. */
+.mkt {
+  display: grid;
+  gap: 16px;
+}
+.mkt-nav {
+  overflow-x: auto;
+}
+.mkt-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 720px) {
+  .mkt-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1180px) {
+  .mkt-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Insight cards */
+.mkt-insight {
+  display: grid;
+  gap: 10px;
+  scroll-margin-top: 80px;
+}
+.mkt-insight[data-severity='attention'] {
+  border-left: 3px solid var(--af-warn-solid);
+}
+.mkt-insight[data-focus] {
+  outline: 2px solid var(--af-focus);
+  outline-offset: 2px;
+}
+.mkt-insight[data-snoozed] {
+  opacity: 0.72;
+}
+.mkt-insight__text {
+  margin: 0;
+  font-size: var(--af-fs-md);
+  line-height: var(--af-lh-snug);
+}
+.mkt-evidence {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.mkt-evidence div {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: var(--af-radius-sm);
+  background: var(--af-surface-2);
+}
+.mkt-evidence dt {
+  font-size: var(--af-fs-xs);
+  color: var(--af-text-muted);
+}
+.mkt-evidence dd {
+  margin: 0;
+  font-family: var(--af-font-display);
+  font-size: var(--af-fs-lg);
+  font-feature-settings: var(--af-features-figures);
+}
+.mkt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.mkt-muted {
+  margin: 0;
+  color: var(--af-text-muted);
+  font-size: var(--af-fs-sm);
+}
+.mkt-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--af-radius-control);
+  background: var(--af-surface-2);
+  font-size: var(--af-fs-sm);
+}
+.mkt-note[data-tone='warn'] {
+  background: var(--af-warn-bg);
+  color: var(--af-warn-text);
+}
+.mkt-note[data-tone='err'] {
+  background: var(--af-danger-bg);
+  color: var(--af-danger-text);
+}
+.mkt-note[data-tone='ok'] {
+  background: var(--af-ok-bg);
+  color: var(--af-ok-text);
+}
+
+/* Lists (campaigns, audiences, top procedures, members, recipients) */
+.mkt-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.mkt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius-card);
+  background: var(--af-card);
+  color: inherit;
+  text-decoration: none;
+  font-size: var(--af-fs-sm);
+}
+a.mkt-row:hover {
+  box-shadow: var(--af-shadow-card);
+}
+a.mkt-row:focus-visible {
+  outline: 2px solid var(--af-focus);
+  outline-offset: 2px;
+}
+.mkt-row__main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.mkt-row__title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.mkt-row__side {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* Metrics */
+.mkt-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (min-width: 720px) {
+  .mkt-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Forms */
+.mkt-form {
+  display: grid;
+  gap: 14px;
+}
+.mkt-two {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 560px) {
+  .mkt-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.mkt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.mkt-fieldset {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius-card);
+}
+.mkt-fieldset legend {
+  padding: 0 4px;
+  font-size: var(--af-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--af-text-muted);
+}
+
+/* Live count of the segment builder: stays visible while the filters scroll on phones. */
+.mkt-count {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: var(--af-radius-card);
+  background: var(--af-surface-2);
+  box-shadow: var(--af-shadow-card);
+}
+.mkt-count__figure {
+  font-family: var(--af-font-display);
+  font-size: var(--af-fs-2xl);
+  font-feature-settings: var(--af-features-figures);
+}
+
+/* Message preview (what a patient reads) */
+.mkt-preview {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border-radius: var(--af-radius-card);
+  background: var(--af-surface-3);
+}
+.mkt-preview__bubble {
+  margin: 0;
+  max-width: 34ch;
+  padding: 10px 12px;
+  border-radius: 14px 14px 14px 4px;
+  background: var(--af-card);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--af-fs-sm);
+}
+.mkt-preview__subject {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Cost and review */
+.mkt-cost {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  border-radius: var(--af-radius-card);
+  border: 1px solid var(--af-line);
+  background: var(--af-card);
+}
+.mkt-cost__amount {
+  font-family: var(--af-font-display);
+  font-size: var(--af-fs-3xl);
+  font-feature-settings: var(--af-features-figures);
+}
+.mkt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--af-fs-sm);
+}
+.mkt-table th,
+.mkt-table td {
+  padding: 6px 4px;
+  text-align: left;
+  border-bottom: 1px solid var(--af-line);
+}
+.mkt-table td:last-child,
+.mkt-table th:last-child {
+  text-align: right;
+  font-feature-settings: var(--af-features-figures);
+}
+
+/* Narrative */
+.mkt-narrative {
+  display: grid;
+  gap: 8px;
+}
+.mkt-narrative__headline {
+  margin: 0;
+  font-family: var(--af-font-title);
+  font-size: var(--af-fs-xl);
+}
+.mkt-narrative ol {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}
+
+/* Public unsubscribe page */
+.mkt-public {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: var(--af-bg);
+}
+.mkt-public__card {
+  width: min(440px, 100%);
+  display: grid;
+  gap: 14px;
+}
+.mkt-public__card h1 {
+  margin: 0;
+  font-family: var(--af-font-title);
+  font-size: var(--af-fs-2xl);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a.mkt-row:hover {
+    box-shadow: none;
+  }
+}
