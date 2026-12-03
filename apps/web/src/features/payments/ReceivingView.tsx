@@ -14,6 +14,7 @@ import { CopyField } from '../founder/CopyField';
 import { ReasonModal } from '../founder/ReasonModal';
 import { Notice } from '../network/Notice';
 import { ACCOUNT_STATUS, CHARGE_STATUS } from '../billing/status';
+import { EMPTY_PAGARME_FORM, PAGARME_ERROR_PATH, pagarmeRequest, type PagarmeForm } from './pagarme';
 import type { Charge, ChargePage, ReceivingAccounts } from '../billing/types';
 import '../billing/billing.css';
 import '../founder/countries/countries.css';
@@ -212,7 +213,7 @@ export function PagarmeConnectOverlay({ mode }: { mode: 'intercepted' | 'page' }
   const { t } = useApp();
   const { call } = useApi();
   const router = useRouter();
-  const [f, setF] = useState({ email: '', holderName: '', holderDocument: '', bank: '', branchNumber: '', branchCheckDigit: '', accountNumber: '', accountCheckDigit: '', type: 'checking', repName: '', repDocument: '', repEmail: '', repBirthdate: '', repIncome: null as number | null, repOccupation: '', repPhone: '', revenue: null as number | null });
+  const [f, setF] = useState<PagarmeForm>(EMPTY_PAGARME_FORM);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((s) => ({ ...s, [k]: e.target.value }));
@@ -220,19 +221,7 @@ export function PagarmeConnectOverlay({ mode }: { mode: 'intercepted' | 'page' }
     setBusy(true);
     setError(null);
     try {
-      const r = await call((api) =>
-        api.POST('/org/payments/accounts', {
-          body: {
-            provider: 'pagarme',
-            email: f.email,
-            pagarme: {
-              bankAccount: { holderName: f.holderName, holderDocument: f.holderDocument.replace(/\D/g, ''), bank: f.bank, branchNumber: f.branchNumber, branchCheckDigit: f.branchCheckDigit || null, accountNumber: f.accountNumber, accountCheckDigit: f.accountCheckDigit, type: f.type as 'checking' | 'savings' },
-              representative: { name: f.repName, document: f.repDocument.replace(/\D/g, ''), email: f.repEmail, birthdate: f.repBirthdate, monthlyIncome: f.repIncome ?? 0, occupation: f.repOccupation, phone: f.repPhone },
-              annualRevenue: f.revenue ?? 0,
-            },
-          },
-        }),
-      );
+      const r = await call((api) => api.POST('/org/payments/accounts', { body: pagarmeRequest(f) }));
       if (r.nextUrl) window.location.assign(r.nextUrl);
       else router.push('/financeiro/recebimentos');
     } catch (e) {
@@ -242,7 +231,7 @@ export function PagarmeConnectOverlay({ mode }: { mode: 'intercepted' | 'page' }
     }
   };
   const field = (k: keyof typeof f, label: MessageKey, props: Record<string, unknown> = {}) => (
-    <Field label={t(label)} required error={fieldError(t, error, `pagarme.${k}`)}>
+    <Field label={t(label)} required error={fieldError(t, error, PAGARME_ERROR_PATH[k])}>
       <TextInput value={String(f[k] ?? '')} onChange={set(k)} {...props} />
     </Field>
   );
@@ -271,7 +260,7 @@ export function PagarmeConnectOverlay({ mode }: { mode: 'intercepted' | 'page' }
           {field('accountNumber', 'payments.f.account', { inputMode: 'numeric' })}
           {field('accountCheckDigit', 'payments.f.accountDigit', { maxLength: 2 })}
           <Field label={t('payments.f.accountType')}>
-            <Select value={f.type} onValueChange={(v) => setF((s) => ({ ...s, type: v }))} options={[{ value: 'checking', label: t('payments.f.checking') }, { value: 'savings', label: t('payments.f.savings') }]} />
+            <Select value={f.type} onValueChange={(v) => setF((s) => ({ ...s, type: v === 'savings' ? 'savings' : 'checking' }))} options={[{ value: 'checking', label: t('payments.f.checking') }, { value: 'savings', label: t('payments.f.savings') }]} />
           </Field>
         </div>
         <h3 className="af-eyebrow">{t('payments.f.representative')}</h3>
@@ -282,10 +271,10 @@ export function PagarmeConnectOverlay({ mode }: { mode: 'intercepted' | 'page' }
           {field('repBirthdate', 'payments.f.birthdate', { placeholder: 'DD/MM/AAAA' })}
           {field('repOccupation', 'payments.f.occupation')}
           {field('repPhone', 'payments.f.phone', { type: 'tel' })}
-          <Field label={t('payments.f.monthlyIncome')} required>
+          <Field label={t('payments.f.monthlyIncome')} required error={fieldError(t, error, PAGARME_ERROR_PATH.repIncome)}>
             <MoneyInput value={f.repIncome} onValueChange={(v) => setF((s) => ({ ...s, repIncome: v }))} />
           </Field>
-          <Field label={t('payments.f.annualRevenue')} required>
+          <Field label={t('payments.f.annualRevenue')} required error={fieldError(t, error, PAGARME_ERROR_PATH.revenue)}>
             <MoneyInput value={f.revenue} onValueChange={(v) => setF((s) => ({ ...s, revenue: v }))} />
           </Field>
         </div>

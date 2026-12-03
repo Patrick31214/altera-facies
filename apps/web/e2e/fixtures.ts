@@ -38,8 +38,8 @@ export function totpNow(secret: string): string {
   return new TOTP({ secret: Secret.fromBase32(secret) }).generate();
 }
 
-/** Signs in through the real screens: e-mail + password, then the TOTP code. */
-export async function signIn(page: Page, email: string, password = DEV.password, secret = DEV.totpSecret): Promise<void> {
+/** Signs in through the real screens: e-mail + password, then the TOTP code; waits for the landing page. */
+export async function signIn(page: Page, email: string, password = DEV.password, secret = DEV.totpSecret, landing: RegExp = /\/inicio/): Promise<void> {
   await page.goto('/entrar');
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha', { exact: true }).fill(password);
@@ -47,7 +47,29 @@ export async function signIn(page: Page, email: string, password = DEV.password,
   await page.waitForURL(/\/entrar\/verificacao/);
   await page.getByLabel('Código').fill(await freshTotp(secret, email));
   await page.getByRole('button', { name: 'Verificar' }).click();
+  await page.waitForURL(landing);
+}
+
+/**
+ * Accepts an invitation link as a brand-new account through the real screens: name and password on
+ * /convite/<token>, then the mandatory authenticator setup on /entrar/configurar-2fa and the
+ * recovery codes. Returns the password and the TOTP secret of the new account.
+ */
+export async function acceptInvitationAsNewAccount(page: Page, link: string, email: string): Promise<{ password: string; secret: string }> {
+  await page.goto(new URL(link).pathname);
+  const password = `uma frase longa ${unique()}`;
+  await page.getByLabel('Crie uma senha').fill(password);
+  await page.getByRole('button', { name: 'Criar conta' }).click();
+  await page.waitForURL(/\/entrar\/configurar-2fa/);
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  const secret = (await page.getByLabel('Chave do aplicativo autenticador').innerText()).replace(/\s+/g, '');
+  await page.getByLabel('Código de 6 dígitos').fill(await freshTotp(secret, email));
+  await page.getByRole('button', { name: 'Confirmar e ativar' }).click();
+  await expect(page.getByRole('list', { name: 'Códigos de recuperação' }).getByRole('listitem')).toHaveCount(10);
+  await page.getByRole('checkbox', { name: /Guardei meus códigos/ }).click();
+  await page.getByRole('button', { name: 'Continuar para o sistema' }).click();
   await page.waitForURL(/\/inicio/);
+  return { password, secret };
 }
 
 /** A unique suffix so tests can run repeatedly against the same database. */
