@@ -35,8 +35,8 @@ export async function seed(ctx: SeedContext): Promise<void> {
   const geladeira = await run<{ id: string }>('stock.locations.create', { name: 'Geladeira 1', refrigerated: true }, centro, actors.owner);
   const lots: Record<string, string> = {};
   for (const [kind, code, expiresIn, packages, cost] of [
-    ['toxin', 'C3456A', 240, 4, 120_000],
-    ['toxin', 'C2210B', 25, 1, 118_000],
+    ['toxin', 'C3456A', 240, 4, 1_200], // unitCost = per stock unit (U): R$ 1.200,00 per 100 U vial
+    ['toxin', 'C2210B', 25, 1, 1_180],
     ['filler', 'JV-88231', 420, 6, 65_000],
     ['biostimulator', 'SC-7781', 300, 2, 180_000],
     ['hyaluronidase', 'HY-2025-17', 160, 3, 45_000],

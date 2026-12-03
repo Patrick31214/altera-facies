@@ -63,6 +63,7 @@ export const zLot = zAppStockLot.extend({
   quantityReceived: z.number(),
   packagesReceived: z.number().int(),
   locationId: zId().nullable(),
+  /** Cost of one stock unit (one U, one ml, one vial), in minor units. */
   unitCost: z.object({ amountCents: z.number().int(), currency: z.string() }).nullable(),
   receivedAt: zIso(),
 });
@@ -94,7 +95,7 @@ function lotOut(r: LotRow, tz: string, now: Date) {
   };
 }
 
-async function listLotRows(ctx: ActionContext, clinicId: string, filters: { inStock?: boolean; productKind?: string; productId?: string; status?: string; expiringBefore?: string }, cursor: CursorValue[] | null, limit: number) {
+async function listLotRows(ctx: ActionContext, clinicId: string, filters: { inStock?: boolean; usableOn?: string; productKind?: string; productId?: string; status?: string; expiringBefore?: string; expired?: string; locationId?: string; codePrefix?: string }, cursor: CursorValue[] | null, limit: number) {
   return ctx.tx
     .select({ lot: stockLots, product: products, location: stockLocations.name })
     .from(stockLots)
@@ -105,6 +106,11 @@ async function listLotRows(ctx: ActionContext, clinicId: string, filters: { inSt
         eq(stockLots.clinicId, clinicId),
         isNull(stockLots.deletedAt),
         filters.inStock ? and(eq(stockLots.status, 'active'), gt(stockLots.quantityRemaining, '0')) : undefined,
+        filters.usableOn ? and(eq(stockLots.status, 'active'), gt(stockLots.quantityRemaining, '0'), sql`${stockLots.expiresOn} >= ${filters.usableOn}::date`) : undefined,
+        filters.expired ? and(eq(stockLots.status, 'active'), gt(stockLots.quantityRemaining, '0'), sql`${stockLots.expiresOn} < ${filters.expired}::date`) : undefined,
+        filters.locationId ? eq(stockLots.locationId, filters.locationId) : undefined,
+        // Normalized codes hold only A–Z and 0–9, so the prefix needs no LIKE escaping.
+        filters.codePrefix ? sql`${stockLots.codeNormalized} like ${`${filters.codePrefix}%`}` : undefined,
         filters.status ? eq(stockLots.status, filters.status as 'active') : undefined,
         filters.productKind ? eq(products.kind, filters.productKind as 'toxin') : undefined,
         filters.productId ? eq(stockLots.productId, filters.productId) : undefined,
@@ -166,13 +172,27 @@ export const listLots = defineAction({
     productId: zId().optional(),
     status: z.enum(['active', 'depleted', 'quarantined', 'recalled', 'discarded']).optional(),
     expiringBefore: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    /** FEFO pickers: only lots that can be used today (active, in stock, not expired), soonest expiry first. */
+    usable: z.coerce.boolean().optional(),
+    /** Expired lots still in stock (blocked: to be discarded). */
+    expired: z.coerce.boolean().optional(),
+    locationId: zId().optional(),
+    /** Lots whose printed code starts with this (spaces, dashes and case ignored). */
+    code: z.string().trim().min(1).max(80).optional(),
   }),
   output: z.object({ items: z.array(zLot), nextCursor: z.string().nullable() }),
   handler: async (ctx, input) => {
     const clinicId = clinicOf(ctx);
     const limit = pageLimit(input.limit);
-    const rows = await listLotRows(ctx, clinicId, input, readCursor(input.cursor, 2), limit);
     const tz = await clinicTimeZone(ctx.tx, clinicId);
+    const today = localDate(ctx.services.now(), tz);
+    const rows = await listLotRows(
+      ctx,
+      clinicId,
+      { ...input, usableOn: input.usable ? today : undefined, expired: input.expired ? today : undefined, codePrefix: input.code ? normalizeLotCode(input.code) || undefined : undefined },
+      readCursor(input.cursor, 2),
+      limit,
+    );
     const now = ctx.services.now();
     const page = rows.slice(0, limit);
     const last = page[page.length - 1];
@@ -217,9 +237,22 @@ export const getLot = defineAction({
   },
 });
 
+/** The purchasing module's per-unit stock check (minimums, hyaluronidase), run after every stock change. */
+export const STOCK_CHECK_JOB = 'purchasing.stock_check';
+
 function publishStock(ctx: ActionContext, clinicId: string, lotId: string, kind: string) {
   const orgId = orgOf(ctx);
   ctx.afterCommit(() => ctx.services.realtime.publish(clinicChannel(orgId, clinicId, 'stock'), { type: 'stock.changed', data: { lotId, kind } }));
+  requestStockCheck(ctx, orgId, clinicId);
+}
+
+/** Asks the purchasing watch to re-check the unit (minimums, hyaluronidase, expiry) once this change commits. */
+export function requestStockCheck(ctx: Pick<ActionContext, 'afterCommit' | 'services'>, orgId: string, clinicId: string): void {
+  // Each committed change gets its own check (checks of a unit run one at a time and are idempotent).
+  const window = `change-${newId()}`;
+  ctx.afterCommit(async () => {
+    await ctx.services.jobs.enqueue(STOCK_CHECK_JOB, { organizationId: orgId, clinicId, window });
+  });
 }
 
 async function recordMovement(ctx: ActionContext, lot: typeof stockLots.$inferSelect, m: { kind: (typeof stockMovements.$inferInsert)['kind']; quantity: number; packages?: number; reason?: string | null; sourceType?: string | null; sourceId?: string | null; reversesId?: string | null }) {
@@ -249,6 +282,105 @@ function sealedPackages(received: number, remaining: number, perPackage: number,
   return Math.max(0, packagesReceived - Math.ceil(Math.round((consumed / perPackage) * 1000) / 1000));
 }
 
+export const zReceiveLotInput = z.object({
+  productId: zId(),
+  code: z.string().trim().min(1).max(80),
+  expiresOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  packages: z.number().int().min(1).max(100_000),
+  quantity: zQty().optional(),
+  locationId: zId().nullish(),
+  /**
+   * Cost of one stock unit (one U of toxin, one ml of filler, one vial), in minor units: the
+   * package price ÷ the product's content per package, rounded to the minor unit. Finance costs a
+   * session as quantity used × this value.
+   */
+  unitCost: z.object({ amountCents: z.number().int().min(0).max(100_000_000), currency: z.string().regex(/^[A-Z]{3}$/) }).nullish(),
+  supplierId: zId().nullish(),
+  purchaseOrderId: zId().nullish(),
+  notes: z.string().trim().max(500).nullish(),
+});
+export type ReceiveLotInput = z.output<typeof zReceiveLotInput>;
+
+/**
+ * Receives goods into a lot of the caller's unit (the receiving logic shared by "receive goods" and
+ * purchase orders): an expired lot is refused, the same printed code adds to the existing lot (its
+ * expiry must match), and the receipt is an append-only movement. Returns the lot and the quantity.
+ */
+export async function receiveIntoLot(ctx: ActionContext, input: ReceiveLotInput): Promise<{ lot: typeof stockLots.$inferSelect; product: typeof products.$inferSelect; quantity: number; timeZone: string }> {
+  const clinicId = clinicOf(ctx);
+  const orgId = orgOf(ctx);
+  const [product] = await ctx.tx.select().from(products).where(and(eq(products.id, input.productId), eq(products.organizationId, orgId), isNull(products.deletedAt)));
+  if (!product) throw new AppError('not_found', { details: { resource: 'product' } });
+  const tz = await clinicTimeZone(ctx.tx, clinicId);
+  if (input.expiresOn < localDate(ctx.services.now(), tz)) throw new AppError('lot_expired', { details: { expiresOn: input.expiresOn } });
+  if (input.locationId) {
+    const [loc] = await ctx.tx.select({ id: stockLocations.id }).from(stockLocations).where(and(eq(stockLocations.id, input.locationId), eq(stockLocations.clinicId, clinicId), isNull(stockLocations.deletedAt)));
+    if (!loc) throw new AppError('not_found', { details: { resource: 'location' } });
+  }
+  if (input.supplierId) {
+    const found = await ctx.tx.execute(sql`select 1 from suppliers where id = ${input.supplierId} and organization_id = ${orgId} and deleted_at is null`);
+    if (found.rows.length === 0) throw new AppError('not_found', { details: { resource: 'supplier' } });
+  }
+  const quantity = input.quantity ?? Math.round(input.packages * Number(product.quantityPerPackage) * 1000) / 1000;
+  const codeNormalized = normalizeLotCode(input.code);
+  const [existing] = await ctx.tx
+    .select()
+    .from(stockLots)
+    .where(and(eq(stockLots.clinicId, clinicId), eq(stockLots.productId, product.id), eq(stockLots.codeNormalized, codeNormalized), isNull(stockLots.deletedAt)))
+    .for('update');
+  let lot: typeof stockLots.$inferSelect;
+  if (existing) {
+    if (existing.expiresOn !== input.expiresOn) throw new AppError('conflict', { details: { reason: 'lot_expiry_mismatch', expiresOn: existing.expiresOn } });
+    const [row] = await ctx.tx
+      .update(stockLots)
+      .set({
+        quantityReceived: sql`${stockLots.quantityReceived} + ${quantity}`,
+        quantityRemaining: sql`${stockLots.quantityRemaining} + ${quantity}`,
+        packagesReceived: sql`${stockLots.packagesReceived} + ${input.packages}`,
+        packagesSealed: sql`${stockLots.packagesSealed} + ${input.packages}`,
+        status: existing.status === 'depleted' ? 'active' : existing.status,
+      })
+      .where(eq(stockLots.id, existing.id))
+      .returning();
+    lot = row!;
+  } else {
+    const [row] = await ctx.tx
+      .insert(stockLots)
+      .values({
+        id: newId(),
+        organizationId: orgId,
+        clinicId,
+        productId: product.id,
+        code: input.code,
+        codeNormalized,
+        expiresOn: input.expiresOn,
+        locationId: input.locationId ?? null,
+        quantityReceived: String(quantity),
+        quantityRemaining: String(quantity),
+        packagesReceived: input.packages,
+        packagesSealed: input.packages,
+        unitCostCents: input.unitCost?.amountCents ?? null,
+        currency: input.unitCost?.currency ?? null,
+        supplierId: input.supplierId ?? null,
+        purchaseOrderId: input.purchaseOrderId ?? null,
+        receivedAt: ctx.services.now(),
+        notes: input.notes ?? null,
+      })
+      .returning();
+    lot = row!;
+  }
+  await recordMovement(ctx, lot, { kind: 'receipt', quantity, packages: input.packages, sourceType: input.purchaseOrderId ? 'purchase_order' : null, sourceId: input.purchaseOrderId ?? null });
+  await ctx.audit({
+    action: 'stock.lots.receive',
+    targetType: 'stock_lot',
+    targetId: lot.id,
+    before: existing ? { quantityRemaining: num(existing.quantityRemaining), packagesReceived: existing.packagesReceived } : null,
+    after: { productId: product.id, code: input.code, quantity, packages: input.packages, expiresOn: input.expiresOn, purchaseOrderId: input.purchaseOrderId ?? null },
+  });
+  publishStock(ctx, clinicId, lot.id, 'receipt');
+  return { lot, product, quantity, timeZone: tz };
+}
+
 export const receiveLot = defineAction({
   auth: 'session',
   tenant: 'clinic',
@@ -260,82 +392,12 @@ export const receiveLot = defineAction({
   permission: 'stock.lot.receive',
   audit: 'mutation',
   ai: 'propose',
-  input: z.object({
-    productId: zId(),
-    code: z.string().trim().min(1).max(80),
-    expiresOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    packages: z.number().int().min(1).max(100_000),
-    quantity: zQty().optional(),
-    locationId: zId().nullish(),
-    unitCost: z.object({ amountCents: z.number().int().min(0).max(100_000_000), currency: z.string().regex(/^[A-Z]{3}$/) }).nullish(),
-    supplierId: zId().nullish(),
-    purchaseOrderId: zId().nullish(),
-    notes: z.string().trim().max(500).nullish(),
-  }),
+  input: zReceiveLotInput,
   output: zLot,
   handler: async (ctx, input) => {
-    const clinicId = clinicOf(ctx);
-    const orgId = orgOf(ctx);
-    const [product] = await ctx.tx.select().from(products).where(and(eq(products.id, input.productId), eq(products.organizationId, orgId), isNull(products.deletedAt)));
-    if (!product) throw new AppError('not_found', { details: { resource: 'product' } });
-    const tz = await clinicTimeZone(ctx.tx, clinicId);
-    if (input.expiresOn < localDate(ctx.services.now(), tz)) throw new AppError('lot_expired', { details: { expiresOn: input.expiresOn } });
-    if (input.locationId) {
-      const [loc] = await ctx.tx.select({ id: stockLocations.id }).from(stockLocations).where(and(eq(stockLocations.id, input.locationId), eq(stockLocations.clinicId, clinicId), isNull(stockLocations.deletedAt)));
-      if (!loc) throw new AppError('not_found', { details: { resource: 'location' } });
-    }
-    const quantity = input.quantity ?? Math.round(input.packages * Number(product.quantityPerPackage) * 1000) / 1000;
-    const codeNormalized = normalizeLotCode(input.code);
-    const [existing] = await ctx.tx
-      .select()
-      .from(stockLots)
-      .where(and(eq(stockLots.clinicId, clinicId), eq(stockLots.productId, product.id), eq(stockLots.codeNormalized, codeNormalized), isNull(stockLots.deletedAt)))
-      .for('update');
-    let lot: typeof stockLots.$inferSelect;
-    if (existing) {
-      if (existing.expiresOn !== input.expiresOn) throw new AppError('conflict', { details: { reason: 'lot_expiry_mismatch', expiresOn: existing.expiresOn } });
-      const [row] = await ctx.tx
-        .update(stockLots)
-        .set({
-          quantityReceived: sql`${stockLots.quantityReceived} + ${quantity}`,
-          quantityRemaining: sql`${stockLots.quantityRemaining} + ${quantity}`,
-          packagesReceived: sql`${stockLots.packagesReceived} + ${input.packages}`,
-          packagesSealed: sql`${stockLots.packagesSealed} + ${input.packages}`,
-          status: existing.status === 'depleted' ? 'active' : existing.status,
-        })
-        .where(eq(stockLots.id, existing.id))
-        .returning();
-      lot = row!;
-    } else {
-      const [row] = await ctx.tx
-        .insert(stockLots)
-        .values({
-          id: newId(),
-          organizationId: orgId,
-          clinicId,
-          productId: product.id,
-          code: input.code,
-          codeNormalized,
-          expiresOn: input.expiresOn,
-          locationId: input.locationId ?? null,
-          quantityReceived: String(quantity),
-          quantityRemaining: String(quantity),
-          packagesReceived: input.packages,
-          packagesSealed: input.packages,
-          unitCostCents: input.unitCost?.amountCents ?? null,
-          currency: input.unitCost?.currency ?? null,
-          supplierId: input.supplierId ?? null,
-          purchaseOrderId: input.purchaseOrderId ?? null,
-          receivedAt: ctx.services.now(),
-          notes: input.notes ?? null,
-        })
-        .returning();
-      lot = row!;
-    }
-    await recordMovement(ctx, lot, { kind: 'receipt', quantity, packages: input.packages, sourceType: input.purchaseOrderId ? 'purchase_order' : null, sourceId: input.purchaseOrderId ?? null });
-    await ctx.audit({ action: 'stock.lots.receive', targetType: 'stock_lot', targetId: lot.id, after: { productId: product.id, code: input.code, quantity, packages: input.packages, expiresOn: input.expiresOn } });
-    publishStock(ctx, clinicId, lot.id, 'receipt');
-    return lotOut({ lot, product, location: null }, tz, ctx.services.now());
+    const r = await receiveIntoLot(ctx, input);
+    const [loc] = r.lot.locationId ? await ctx.tx.select({ name: stockLocations.name }).from(stockLocations).where(eq(stockLocations.id, r.lot.locationId)) : [];
+    return lotOut({ lot: r.lot, product: r.product, location: loc?.name ?? null }, r.timeZone, ctx.services.now());
   },
 });
 
@@ -425,6 +487,9 @@ export const transferLot = defineAction({
     if (!ctx.perms?.can('stock.lot.receive', { kind: 'clinic', orgId, clinicId: input.toClinicId })) throw new AppError('permission_denied', { details: { permission: 'stock.lot.receive' } });
     const [target] = await ctx.tx.select({ id: clinics.id }).from(clinics).where(and(eq(clinics.id, input.toClinicId), eq(clinics.organizationId, orgId), isNull(clinics.deletedAt)));
     if (!target) throw new AppError('not_found', { details: { resource: 'clinic' } });
+    // Expired stock is blocked: it is discarded, never moved to another unit.
+    if (expiryInstant(r.lot.expiresOn, await clinicTimeZone(ctx.tx, r.lot.clinicId)) <= ctx.services.now()) throw new AppError('lot_expired', { details: { lot: r.lot.code, expiresOn: r.lot.expiresOn } });
+    if (r.lot.status !== 'active') throw new AppError('invalid_state', { details: { lot: r.lot.code, status: r.lot.status } });
     if (input.packages > r.lot.packagesSealed) throw new AppError('insufficient_stock', { details: { sealedPackages: r.lot.packagesSealed } });
     const per = Number(r.product.quantityPerPackage);
     const qty = Math.round(input.packages * per * 1000) / 1000;

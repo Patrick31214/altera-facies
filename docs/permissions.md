@@ -193,6 +193,11 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 | `stock.lot.receive` | Receber mercadoria (novos lotes) | platform, organization, unit (clinic) |  |  |
 | `stock.lot.adjust` | Ajustar, descartar e transferir estoque | platform, organization, unit (clinic) | yes |  |
 | `stock.location.manage` | Gerenciar locais de estoque | platform, organization, unit (clinic) |  |  |
+| `stock.rule.manage` | Definir estoque mínimo e ponto de reposição | platform, organization, unit (clinic) |  |  |
+| `stock.alert.read` | Ver alertas de estoque (validade, mínimo, hialuronidase) | platform, organization, unit (clinic) |  |  |
+| `stock.alert.manage` | Receber e assumir alertas de estoque (com escalonamento) | platform, organization, unit (clinic) |  |  |
+| `stock.settings.manage` | Configurar o estoque da unidade (responsável pela hialuronidase, alertas) | platform, organization, unit (clinic) |  |  |
+| `stock.product.archive` | Arquivar e restaurar produtos | platform, organization | yes |  |
 
 ## plans
 
@@ -245,6 +250,21 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 | `documents.signature.request` | Enviar documentos para o paciente assinar e cancelar pedidos | platform, organization, unit (clinic), own records |  |  |
 | `documents.signature.professional` | Assinar documentos como profissional (ICP-Brasil) | platform, organization, unit (clinic), own records | yes |  |
 | `documents.evidence.read` | Ver as evidências das assinaturas (IP, aparelho, horários) | platform, organization, unit (clinic), own records |  |  |
+
+## purchasing
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `purchasing.supplier.read` | Ver fornecedores e preços | platform, organization, unit (clinic) |  |  |
+| `purchasing.supplier.manage` | Cadastrar, editar e arquivar fornecedores | platform, organization |  |  |
+| `purchasing.order.read` | Ver pedidos de compra | platform, organization, unit (clinic) |  |  |
+| `purchasing.order.write` | Criar e editar pedidos de compra (rascunho) | platform, organization, unit (clinic) |  |  |
+| `purchasing.order.send` | Enviar pedidos de compra ao fornecedor | platform, organization, unit (clinic) |  |  |
+| `purchasing.order.receive` | Receber pedidos de compra (lotes, validade e nota fiscal) | platform, organization, unit (clinic) |  |  |
+| `purchasing.order.cancel` | Cancelar, encerrar, arquivar e restaurar pedidos de compra | platform, organization, unit (clinic) |  |  |
+| `purchasing.suggestion.read` | Ver sugestões de compra | platform, organization, unit (clinic) |  |  |
+| `purchasing.suggestion.generate` | Gerar sugestões de compra e transformá-las em pedidos | platform, organization, unit (clinic) |  |  |
+| `purchasing.suggestion.ai` | Pedir a explicação da IA para uma sugestão de compra (consome créditos de IA) | platform, organization, unit (clinic) |  |  |
 
 ## finance
 
@@ -515,6 +535,21 @@ Acesso completo à organização e a todas as unidades.
 - `documents.signature.request` — organization
 - `documents.signature.professional` — organization
 - `documents.evidence.read` — organization
+- `purchasing.supplier.read` — organization
+- `purchasing.supplier.manage` — organization
+- `purchasing.order.read` — organization
+- `purchasing.order.write` — organization
+- `purchasing.order.send` — organization
+- `purchasing.order.receive` — organization
+- `purchasing.order.cancel` — organization
+- `purchasing.suggestion.read` — organization
+- `purchasing.suggestion.generate` — organization
+- `purchasing.suggestion.ai` — organization
+- `stock.rule.manage` — organization
+- `stock.alert.read` — organization
+- `stock.alert.manage` — organization
+- `stock.settings.manage` — organization
+- `stock.product.archive` — organization
 - `finance.revenue.read` — organization
 - `finance.cost.read` — organization
 - `finance.cashflow.read` — organization
@@ -667,6 +702,19 @@ Equipe e permissões da própria unidade.
 - `documents.document.archive` — unit (clinic)
 - `documents.signature.request` — unit (clinic)
 - `documents.evidence.read` — unit (clinic)
+- `purchasing.supplier.read` — unit (clinic)
+- `purchasing.order.read` — unit (clinic)
+- `purchasing.order.write` — unit (clinic)
+- `purchasing.order.send` — unit (clinic)
+- `purchasing.order.receive` — unit (clinic)
+- `purchasing.order.cancel` — unit (clinic)
+- `purchasing.suggestion.read` — unit (clinic)
+- `purchasing.suggestion.generate` — unit (clinic)
+- `purchasing.suggestion.ai` — unit (clinic)
+- `stock.rule.manage` — unit (clinic)
+- `stock.alert.read` — unit (clinic)
+- `stock.alert.manage` — unit (clinic)
+- `stock.settings.manage` — unit (clinic)
 - `finance.revenue.read` — unit (clinic)
 - `finance.cost.read` — unit (clinic)
 - `finance.cashflow.read` — unit (clinic)
@@ -793,6 +841,7 @@ Dentistas, médicos, biomédicos e outros profissionais.
 - `documents.signature.request` — unit (clinic)
 - `documents.signature.professional` — own records
 - `documents.evidence.read` — own records
+- `stock.alert.read` — unit (clinic)
 - `finance.patient.read` — own records
 - `marketing.insight.read` — unit (clinic)
 - `marketing.preference.read` — unit (clinic)
@@ -858,6 +907,10 @@ Atendimento, agenda e mensagens da unidade.
 - `documents.document.read` — unit (clinic)
 - `documents.document.issue` — unit (clinic)
 - `documents.signature.request` — unit (clinic)
+- `purchasing.supplier.read` — unit (clinic)
+- `purchasing.order.read` — unit (clinic)
+- `purchasing.order.receive` — unit (clinic)
+- `stock.alert.read` — unit (clinic)
 - `finance.receivable.read` — unit (clinic)
 - `finance.patient.read` — unit (clinic)
 - `marketing.insight.read` — unit (clinic)
@@ -894,6 +947,10 @@ Assinatura, consumo e gastos da organização.
 - `stock.lot.read` — organization
 - `plans.plan.read` — organization
 - `briefing.daily.read` — organization
+- `purchasing.supplier.read` — organization
+- `purchasing.supplier.manage` — organization
+- `purchasing.order.read` — organization
+- `purchasing.suggestion.read` — organization
 - `finance.revenue.read` — organization
 - `finance.cost.read` — organization
 - `finance.cashflow.read` — organization
@@ -1022,6 +1079,21 @@ Opera clínicas, planos e a equipe da plataforma.
 - `documents.signature.request` — platform
 - `documents.signature.professional` — platform
 - `documents.evidence.read` — platform
+- `purchasing.supplier.read` — platform
+- `purchasing.supplier.manage` — platform
+- `purchasing.order.read` — platform
+- `purchasing.order.write` — platform
+- `purchasing.order.send` — platform
+- `purchasing.order.receive` — platform
+- `purchasing.order.cancel` — platform
+- `purchasing.suggestion.read` — platform
+- `purchasing.suggestion.generate` — platform
+- `purchasing.suggestion.ai` — platform
+- `stock.rule.manage` — platform
+- `stock.alert.read` — platform
+- `stock.alert.manage` — platform
+- `stock.settings.manage` — platform
+- `stock.product.archive` — platform
 - `finance.revenue.read` — platform
 - `finance.cost.read` — platform
 - `finance.cashflow.read` — platform
