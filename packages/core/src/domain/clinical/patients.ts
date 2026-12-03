@@ -264,6 +264,8 @@ export const zConsent = z.object({
   textVersion: z.string(),
   method: z.enum(['attested', 'signed', 'portal']),
   sessionId: zId().nullable(),
+  /** The signed document this consent was given in (documents module). */
+  documentId: zId().nullable(),
 });
 
 const zPatientListItem = z.object({
@@ -437,6 +439,7 @@ export const consentOut = (c: typeof patientConsents.$inferSelect) => ({
   textVersion: c.textVersion,
   method: c.method,
   sessionId: c.sessionId,
+  documentId: c.documentId,
 });
 
 /** The full patient record as shown to staff (contacts in clear only with patients.contact.read). */

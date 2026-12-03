@@ -449,6 +449,17 @@ export const updateRecord = defineAction({
   },
 });
 
+/**
+ * Verifies a digital signature id given to records.sign (registered by the documents module:
+ * an ICP-Brasil signature of exactly this record's content by the signing professional).
+ * Without a verifier, a signature id is refused (default deny).
+ */
+export type RecordSignatureVerifier = (ctx: ActionContext, record: RecordRow, signatureId: string, contentHash: string) => Promise<void>;
+let signatureVerifier: RecordSignatureVerifier | null = null;
+export function registerRecordSignatureVerifier(verifier: RecordSignatureVerifier): void {
+  signatureVerifier = verifier;
+}
+
 /** The canonical content a signature covers (stable JSON of the record and its applications). */
 export async function recordCanonical(services: Pick<Services, 'crypto'>, tx: ActionContext['tx'], r: RecordRow): Promise<string> {
   const view = await recordView({ tx, services: services as Services }, r);
@@ -479,6 +490,10 @@ export const signRecord = defineAction({
     requireOn(ctx, 'clinical.record.sign', r.clinicId, r.professionalId);
     if (r.status === 'signed') throw new AppError('record_signed');
     const hash = sha256Hex(await recordCanonical(ctx.services, ctx.tx, r));
+    if (input.signatureId) {
+      if (!signatureVerifier) throw new AppError('validation_failed', { details: { fields: { signatureId: 'unsupported' } } });
+      await signatureVerifier(ctx, r, input.signatureId, hash);
+    }
     const [row] = await ctx.tx
       .update(clinicalRecords)
       .set({ status: 'signed', signedAt: ctx.services.now(), signedBy: actor.userId, contentHash: hash, signatureId: input.signatureId ?? null })

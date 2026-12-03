@@ -89,6 +89,8 @@ export const ERROR_CODES = {
   face_pack_state: 409,
   reconstruction_state: 409,
   builtin_not_installed: 409,
+  // ── Build 2 · documents and e-signature ──
+  signature_not_configured: 503,
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;

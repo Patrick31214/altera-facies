@@ -79,6 +79,8 @@ export { sendConfirmationReminders, purgeWaitlist, analyticsRollup } from './gro
 // Build 2 · messaging (WhatsApp, Secretary AI inbox) and Care AI follow-up
 export * from './domain/messaging/public';
 export * from './domain/care/public';
+// Build 2 · documents and e-signature
+export * from './domain/documents/public';
 // Build 3B · 3D faces
 export * from './face3d/engine-client';
 export * from './face3d/ports';
