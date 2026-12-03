@@ -91,7 +91,6 @@ describe('charge notifications', () => {
 
   it('decides the notice from the purpose, organization and status alone', () => {
     const base = { purpose: 'patient', organizationId: 'org', amountCents: 100, refundedCents: 0, currency: 'BRL', description: 'x' } as typeof paymentCharges.$inferSelect;
-    expect(chargeNotice({ ...base, organizationId: null }, 'pending')).toBeNull();
     expect(chargeNotice({ ...base, status: 'canceled' }, 'pending')).toBeNull();
     expect(chargeNotice({ ...base, status: 'paid' }, 'disputed')?.kind).toBe('payment.dispute_won');
     expect(chargeNotice({ ...base, status: 'partially_refunded' }, 'disputed')?.kind).toBe('payment.dispute_lost');

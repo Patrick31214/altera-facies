@@ -83,12 +83,7 @@ export async function createWorkerRuntime(env: WorkerEnv, log: Logger, opts: { p
     .register(authCleanup, authCleanupHandler)
     .register(proposalsExpire, proposalsExpireHandler)
     .register(reencrypt, reencryptHandler)
-    .register(
-      spendAlerts,
-      spendAlertsHandler(async (to, subject, text) => {
-        await queues.enqueue(emailSend, { messageId: randomUUID(), to, subject, text, kind: 'spend_alert' });
-      }),
-    )
+    .register(spendAlerts, spendAlertsHandler())
     // Build 2
     .register(mediaProcess, mediaProcessHandler(platform.scanner))
     .register(notificationsDeliver, notificationsDeliverHandler(platform.push))

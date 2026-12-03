@@ -40,7 +40,7 @@ const chargeLink = (c: ChargeRow) => `/financeiro/recebimentos/cobrancas/${c.id}
 
 /** What a charge's new status means for the clinic, or null when nobody needs to hear about it. */
 export function chargeNotice(c: ChargeRow, previous: ChargeRow['status']): { kind: string; permission: string; title: ReturnType<typeof L>; body: ReturnType<typeof L> } | null {
-  if (c.purpose !== 'patient' || !c.organizationId) return null;
+  if (c.purpose !== 'patient') return null;
   const m = money(c.amountCents, c.currency);
   const r = money(c.refundedCents, c.currency);
   switch (c.status) {
