@@ -50,6 +50,10 @@ export function ClinicShell({ icons, children }: { icons: NavIcons; children: Re
                 aside={m.built ? undefined : soon}
               />
             ))}
+            {/* Build 2 · documents: consent terms and other templates (documents are issued from the patient record) */}
+            {can('documents.template.read') && (
+              <SideNavItem icon={icons.ClipboardText} label={t('documents.nav.templates')} href="/documentos/modelos" active={active('/documentos')} />
+            )}
             {can('team.member.read') && (
               <SideNavItem icon={icons.UsersThree} label={t('shell.nav.team')} href="/equipe" active={active('/equipe')} />
             )}
