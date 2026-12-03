@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addDays,
+  costPerStockUnit,
   dailyUse,
   daysBetween,
   expiryBucket,
@@ -265,6 +266,32 @@ describe('totalsByCurrency', () => {
   });
   it('refuses amounts beyond safe integers', () => {
     expect(() => totalsByCurrency([{ packages: 2, unitPriceCents: Number.MAX_SAFE_INTEGER, currency: 'BRL' }])).toThrow(RangeError);
+  });
+});
+
+describe('costPerStockUnit', () => {
+  it('divides the package price by its content, in whole minor units', () => {
+    // A 100 U toxin vial at R$ 1.200,00 costs R$ 12,00 per U.
+    expect(costPerStockUnit(120_000, 100)).toBe(1200);
+    // A 1 ml syringe: the package price is the price per ml.
+    expect(costPerStockUnit(65_000, 1)).toBe(65_000);
+    // Fractional content: 1.5 ml at R$ 900,00 is R$ 600,00 per ml.
+    expect(costPerStockUnit(90_000, 1.5)).toBe(60_000);
+    expect(costPerStockUnit(0, 50)).toBe(0);
+  });
+  it('rounds half up to the minor unit', () => {
+    expect(costPerStockUnit(1000, 3)).toBe(333); // 333.33…
+    expect(costPerStockUnit(2000, 3)).toBe(667); // 666.66…
+    expect(costPerStockUnit(5, 2)).toBe(3); // 2.5
+    expect(costPerStockUnit(1, 3)).toBe(0); // 0.33…
+  });
+  it('refuses invalid prices and contents', () => {
+    expect(() => costPerStockUnit(-1, 1)).toThrow(RangeError);
+    expect(() => costPerStockUnit(10.5, 1)).toThrow(RangeError);
+    expect(() => costPerStockUnit(100, 0)).toThrow(RangeError);
+    expect(() => costPerStockUnit(100, -2)).toThrow(RangeError);
+    expect(() => costPerStockUnit(100, Number.NaN)).toThrow(RangeError);
+    expect(() => costPerStockUnit(100, Number.POSITIVE_INFINITY)).toThrow(RangeError);
   });
 });
 

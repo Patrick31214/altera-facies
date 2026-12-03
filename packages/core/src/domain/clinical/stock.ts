@@ -63,6 +63,7 @@ export const zLot = zAppStockLot.extend({
   quantityReceived: z.number(),
   packagesReceived: z.number().int(),
   locationId: zId().nullable(),
+  /** Cost of one stock unit (one U, one ml, one vial), in minor units. */
   unitCost: z.object({ amountCents: z.number().int(), currency: z.string() }).nullable(),
   receivedAt: zIso(),
 });
@@ -284,7 +285,11 @@ export const zReceiveLotInput = z.object({
   packages: z.number().int().min(1).max(100_000),
   quantity: zQty().optional(),
   locationId: zId().nullish(),
-  /** Cost of one sealed package. */
+  /**
+   * Cost of one stock unit (one U of toxin, one ml of filler, one vial), in minor units: the
+   * package price ÷ the product's content per package, rounded to the minor unit. Finance costs a
+   * session as quantity used × this value.
+   */
   unitCost: z.object({ amountCents: z.number().int().min(0).max(100_000_000), currency: z.string().regex(/^[A-Z]{3}$/) }).nullish(),
   supplierId: zId().nullish(),
   purchaseOrderId: zId().nullish(),

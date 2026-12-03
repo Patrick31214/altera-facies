@@ -260,6 +260,18 @@ export function totalsByCurrency(lines: readonly { readonly packages: number; re
   return [...sums.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([currency, amountCents]) => ({ amountCents, currency }));
 }
 
+/**
+ * Cost of one stock unit (one U of toxin, one ml of filler, one vial) from the price of one sealed
+ * package: `packageCents ÷ quantityPerPackage`, rounded half up to the minor unit (integer cents).
+ * Lots store this per-unit cost (`stock_lots.unit_cost_cents`) so Finance can cost a session as
+ * `quantity used × unit cost`; purchase orders and receipts keep their per-package prices.
+ */
+export function costPerStockUnit(packageCents: number, quantityPerPackage: number): number {
+  if (!Number.isSafeInteger(packageCents) || packageCents < 0) throw new RangeError('package price must be a non-negative integer of minor units');
+  if (!Number.isFinite(quantityPerPackage) || quantityPerPackage <= 0) throw new RangeError('quantity per package must be positive');
+  return Math.round(packageCents / quantityPerPackage);
+}
+
 /** Which expiry threshold (days) a lot falls in, the smallest that holds; 0 = expired; null = none. */
 export function expiryBucket(daysToExpiry: number, thresholds: readonly number[]): number | null {
   if (daysToExpiry < 0) return 0;

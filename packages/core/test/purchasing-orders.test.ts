@@ -225,8 +225,18 @@ describe('purchase orders', () => {
 
     const full = await call<Order>(h, 'purchasing.orders.create', { supplierId, lines: [{ productId: hyalId, packages: 1 }] }, as(manager));
     await call(h, 'purchasing.orders.send', { orderId: full.id, expectedOn: day(2) }, as(manager));
-    const got = await call<Order>(h, 'purchasing.orders.receive', { orderId: full.id, lines: [{ lineId: full.lines[0]!.id, code: 'HY-1', expiresOn: day(500), packages: 1 }] }, as(rec));
+    const got = await call<Order>(
+      h,
+      'purchasing.orders.receive',
+      { orderId: full.id, lines: [{ lineId: full.lines[0]!.id, code: 'HY-1', expiresOn: day(500), packages: 1, unitPrice: { amountCents: 30_750, currency: 'BRL' } }] },
+      as(rec),
+    );
     expect(got.status).toBe('received');
+    // The receipt keeps the package price; the lot stores the cost of one stock unit:
+    // R$ 307,50 for 1500 U = 20.5 cents per U, rounded half up to 21.
+    expect(got.receipts[0]!.lines[0]!.unitPrice).toEqual({ amountCents: 30_750, currency: 'BRL' });
+    const [hyLot] = await sys<{ unit_cost_cents: string; currency: string }>(sql`select unit_cost_cents, currency from stock_lots where purchase_order_id = ${full.id}`);
+    expect([Number(hyLot!.unit_cost_cents), hyLot!.currency]).toEqual([21, 'BRL']);
     expect((await call<Order>(h, 'purchasing.orders.close', { orderId: full.id }, as(manager))).status).toBe('closed');
   });
 

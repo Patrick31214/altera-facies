@@ -20,7 +20,7 @@ import { AppError } from '../../errors';
 import { clinicTimeZone, localDate, receiveIntoLot } from '../clinical/stock';
 import { clinicOf, orgOf } from '../clinical/shared';
 import { S, iso, pageLimit, readCursor, requireActor, zId, zIso, zPageInput, zReason } from '../shared';
-import { addDays, totalsByCurrency } from './engine';
+import { addDays, costPerStockUnit, totalsByCurrency } from './engine';
 import { PURCHASING_PERMISSIONS as P } from './permissions';
 import { HREF, isoN, money, TAGS, zDate, zMoney, zMoneyOut } from './shared';
 import { loadSupplier } from './suppliers';
@@ -485,9 +485,15 @@ export const receiveOrder = defineAction({
       createdBy: actor.userId,
     });
     const lastPrices = new Map<string, number>();
+    const content = new Map(
+      (await ctx.tx.select({ id: products.id, quantityPerPackage: products.quantityPerPackage }).from(products).where(inArray(products.id, [...new Set(lines.map((l) => l.productId))]))).map((p) => [p.id, Number(p.quantityPerPackage)]),
+    );
     for (const l of input.lines) {
       const line = lines.find((x) => x.id === l.lineId)!;
+      // Order and receipt lines carry the price of one package; the lot stores the cost of one
+      // stock unit (package price ÷ content per package, rounded to the minor unit).
       const priceCents = l.unitPrice === undefined || l.unitPrice === null ? line.unitPriceCents : l.unitPrice.amountCents;
+      const unitCostCents = priceCents === null ? null : costPerStockUnit(priceCents, content.get(line.productId)!);
       const got = await receiveIntoLot(ctx, {
         productId: line.productId,
         code: l.code,
@@ -495,7 +501,7 @@ export const receiveOrder = defineAction({
         packages: l.packages,
         quantity: l.quantity,
         locationId: l.locationId ?? null,
-        unitCost: priceCents === null ? null : { amountCents: priceCents, currency: o.currency },
+        unitCost: unitCostCents === null ? null : { amountCents: unitCostCents, currency: o.currency },
         supplierId: o.supplierId,
         purchaseOrderId: o.id,
         notes: input.invoice?.number ? `NF ${input.invoice.number}` : null,
