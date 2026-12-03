@@ -26,6 +26,11 @@
   font-size: var(--af-fs-xl);
   text-transform: capitalize;
 }
+.agenda-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
 .agenda-link {
   background: none;
   border: 0;

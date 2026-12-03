@@ -1,0 +1,288 @@
+/* Session screen (screen 2), Clinical Checklist, clinical record and its template. Colours come from the Nacre --af-* variables. */
+.session-stack {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.session-actions,
+.session-links,
+.session-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.session-card__actions {
+  justify-content: flex-end;
+}
+.session-card {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  background: var(--af-surface);
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius-card);
+}
+.session-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.session-card__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--af-fs-md);
+  font-weight: 600;
+}
+.session-card__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.session-form {
+  display: grid;
+  gap: 12px;
+}
+.session-ok {
+  color: var(--af-ok-text);
+}
+.session-warn {
+  color: var(--af-warn-text);
+}
+.session-err {
+  color: var(--af-danger-text);
+}
+
+/* Safety: hyaluronidase always visible, emphasised in filler sessions. */
+.session-safety--filler {
+  border-color: var(--af-filler);
+  box-shadow: inset 4px 0 0 var(--af-filler-solid);
+}
+.session-safety__list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.session-safety__item {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: 8px;
+  align-items: start;
+  padding: 8px 10px;
+  border-radius: var(--af-radius-control);
+}
+.session-safety__item--err {
+  background: var(--af-danger-bg);
+}
+.session-safety__item--warn {
+  background: var(--af-warn-bg);
+}
+.session-safety__label {
+  margin: 0;
+  font-weight: 500;
+}
+.session-safety__lots,
+.session-safety__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--af-fs-sm);
+}
+.session-safety__lots {
+  display: grid;
+}
+
+/* Checklist */
+.session-checklist {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.session-checklist__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--af-line);
+}
+.session-checklist__row:last-child {
+  border-bottom: 0;
+}
+.session-missing {
+  margin: 0;
+  padding-left: 20px;
+}
+
+/* Clinical record */
+.record {
+  display: grid;
+  gap: 12px;
+}
+.record__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.record__summary {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+.record__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--af-fs-sm);
+}
+.record__table th,
+.record__table td {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--af-line);
+  vertical-align: top;
+}
+.record__table th {
+  color: var(--af-text-muted);
+  font-weight: 500;
+}
+.record__hash {
+  font-family: var(--af-font-mono);
+  font-size: var(--af-fs-xs);
+  color: var(--af-text-muted);
+  word-break: break-all;
+}
+.record__amendments {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.record__amendments > li {
+  padding: 8px 10px;
+  background: var(--af-surface-2);
+  border-radius: var(--af-radius-control);
+}
+.record__subtitle {
+  margin: 0;
+  font-size: var(--af-fs-sm);
+  font-weight: 600;
+}
+.record__text {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.record-editor {
+  display: grid;
+  gap: 14px;
+}
+.record-editor__hy {
+  margin: 0;
+  padding: 8px 10px;
+  background: var(--af-filler-bg);
+  color: var(--af-filler-text);
+  border-radius: var(--af-radius-control);
+}
+.record-apps {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.record-app {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius-control);
+}
+.record-app--error {
+  border-color: var(--af-danger-solid);
+}
+.record-app__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+.record-ack {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  background: var(--af-warn-bg);
+  border-radius: var(--af-radius-control);
+}
+
+/* Checklist template */
+.template-items {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.template-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.template-item__label {
+  min-width: 0;
+}
+.template-item__tools {
+  display: inline-flex;
+  gap: 2px;
+}
+.template-add {
+  display: flex;
+  gap: 8px;
+}
+.template-add > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.photo-strip {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0 0 4px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x proximity;
+}
+.photo-strip > li {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+@media (max-width: 640px) {
+  .template-item {
+    grid-template-columns: 1fr auto;
+  }
+  .template-item__label,
+  .template-item > :first-child {
+    grid-column: 1 / -1;
+  }
+  .session-card {
+    padding: 12px;
+  }
+}
