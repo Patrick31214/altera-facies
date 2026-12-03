@@ -224,11 +224,15 @@ describe('sessions', () => {
     const c = await signInByEmail(h, 'helena@example.com');
     const old = c.token;
     h.advance(PORTAL_POLICY.session.rotateAfterMs + 1_000);
-    const me = await asPatient<{ rotated: boolean }>(h, c, 'portal.session.get');
+    // A server-side render reads the session without rotating (it could not store the cookie).
+    const read = await asPatient<{ rotated: boolean }>(h, c, 'portal.session.get');
+    expect(read.rotated).toBe(false);
+    expect(read.__effects.portalSession).toBeUndefined();
+    const me = await asPatient<{ rotated: boolean }>(h, c, 'portal.session.get', { rotate: 'true' });
     expect(me.rotated).toBe(true);
     expect(c.token).not.toBe(old);
     expect(await resolvePortalSession(h.services, old)).not.toBeNull();
-    expect((await asPatient<{ rotated: boolean }>(h, c, 'portal.session.get')).rotated).toBe(false);
+    expect((await asPatient<{ rotated: boolean }>(h, c, 'portal.session.get', { rotate: 'true' })).rotated).toBe(false);
     h.advance(PORTAL_POLICY.session.graceMs + 1_000);
     expect(await resolvePortalSession(h.services, old)).toBeNull();
     expect(await resolvePortalSession(h.services, c.token)).not.toBeNull();

@@ -68,7 +68,13 @@ export const getPortalSession = defineAction({
   path: '/portal/session',
   summary: S('Minha sessão no portal', 'My portal session', 'Mi sesión en el portal'),
   audit: 'none',
-  input: z.object({}),
+  input: z.object({
+    /**
+     * Replace the token when it is due. Only the browser asks for it: it is the one that stores
+     * the new cookie (a server-side render reading the session cannot hand a cookie back).
+     */
+    rotate: z.enum(['true', 'false']).default('false'),
+  }),
   output: z.object({
     accountId: zId(),
     locale: zLocale(),
@@ -77,10 +83,10 @@ export const getPortalSession = defineAction({
     clinics: z.array(zClinicLink),
     rotated: z.boolean(),
   }),
-  handler: async (ctx) => {
+  handler: async (ctx, input) => {
     const principal = requirePatient(ctx);
     // Rotation: the cookie gets a new token when the current one is old enough.
-    const rotated = await rotateIfDue(ctx, principal.sessionId);
+    const rotated = input.rotate === 'true' && (await rotateIfDue(ctx, principal.sessionId));
     const [account] = await ctx.tx.select().from(portalAccounts).where(eq(portalAccounts.id, principal.accountId));
     if (!account) throw new AppError('unauthenticated');
     const contacts = await ctx.tx.select().from(portalContacts).where(and(eq(portalContacts.accountId, account.id), isNull(portalContacts.deletedAt))).orderBy(portalContacts.createdAt);

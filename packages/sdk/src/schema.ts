@@ -40007,7 +40007,9 @@ export interface operations {
   };
   portalSessionGet: {
     parameters: {
-      query?: never;
+      query?: {
+        rotate?: 'true' | 'false';
+      };
       header?: never;
       path?: never;
       cookie?: never;

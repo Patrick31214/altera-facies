@@ -118702,7 +118702,21 @@
           "portal",
           "account"
         ],
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "rotate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "false",
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
