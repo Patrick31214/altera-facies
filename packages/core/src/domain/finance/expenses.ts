@@ -6,7 +6,7 @@ import type { ActionContext } from '../../actions/types';
 import { zCurrency } from '../../countries/catalog';
 import { AppError } from '../../errors';
 import { OK, okOutput, pageLimit, readCursor, requireActor, S, zId, zPageInput, zReason } from '../shared';
-import { TAGS, viewOf, viewScope, zAllUnits, zDate } from './context';
+import { loadSettings, TAGS, viewOf, viewScope, zAllUnits, zDate } from './context';
 import { FINANCE_PERMISSIONS as PERM } from './permissions';
 
 /**
@@ -133,6 +133,8 @@ export const listExpenses = defineAction({
   output: z.object({
     items: z.array(zExpense),
     nextCursor: z.string().nullable(),
+    /** The organization's currency (the default for a new expense). */
+    currency: z.string(),
     totals: z.array(
       z.object({ currency: z.string(), amountCents: z.number().int(), count: z.number().int() }),
     ),
@@ -186,6 +188,7 @@ export const listExpenses = defineAction({
     return {
       items: page.map((e) => expenseOut(e, view.today)),
       nextCursor: rows.length > limit && last ? encodeCursor([last.dueOn, last.id]) : null,
+      currency: (await loadSettings(ctx.tx, view.orgId)).currency,
       totals: totals.map((t) => ({
         currency: t.currency,
         amountCents: Number(t.amountCents),

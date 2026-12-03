@@ -206,7 +206,8 @@ export const listRates = defineAction({
   audit: 'none',
   ai: 'read',
   input: z.object({ allUnits: zAllUnits, archived: z.enum(['true', 'false']).optional() }),
-  output: z.object({ items: z.array(zRate) }),
+  /** `currency` is the organization's (the default for a new hourly cost). */
+  output: z.object({ items: z.array(zRate), currency: z.string() }),
   handler: async (ctx, input) => {
     const view = await viewOf(ctx, input.allUnits);
     const rows = await ctx.tx
@@ -228,7 +229,7 @@ export const listRates = defineAction({
         desc(financeCostRates.effectiveFrom),
       )
       .limit(1000);
-    return { items: await ratesOut(ctx, rows) };
+    return { items: await ratesOut(ctx, rows), currency: (await loadSettings(ctx.tx, view.orgId)).currency };
   },
 });
 

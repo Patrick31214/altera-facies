@@ -137,12 +137,14 @@ describe('finance settings, hourly costs and market bands', () => {
       archived: boolean;
       hourlyCostCents: number;
     };
-    const list = await call<{ items: Rate[] }>(
+    const list = await call<{ items: Rate[]; currency: string }>(
       h,
       'finance.rates.list',
       {},
       { session: f.mgr, tenant: f.c.tenant },
     );
+    // The organization's currency is the default for a new hourly cost.
+    expect(list.currency).toBe('BRL');
     expect(list.items.map((r) => [r.kind, r.hourlyCostCents, r.clinicName])).toEqual(
       expect.arrayContaining([
         ['professional', 12000, 'Centro'],
@@ -441,9 +443,11 @@ describe('expenses (manual, soft delete, audited)', () => {
 
     const overdue = await call<{
       items: Expense[];
+      currency: string;
       totals: { currency: string; amountCents: number; count: number }[];
     }>(h, 'finance.expenses.list', { status: 'overdue' }, opts);
     expect(overdue.items.map((x) => x.id)).toEqual([e.id]);
+    expect(overdue.currency).toBe('BRL');
     expect(overdue.totals).toEqual([{ currency: 'BRL', amountCents: 450000, count: 1 }]);
     // The unit view leaves out the organization's own expenses.
     expect(

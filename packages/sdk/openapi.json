@@ -51811,6 +51811,9 @@
                         "null"
                       ]
                     },
+                    "currency": {
+                      "type": "string"
+                    },
                     "totals": {
                       "type": "array",
                       "items": {
@@ -51842,6 +51845,7 @@
                   "required": [
                     "items",
                     "nextCursor",
+                    "currency",
                     "totals"
                   ],
                   "additionalProperties": false
@@ -57247,10 +57251,14 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "currency": {
+                      "type": "string"
                     }
                   },
                   "required": [
-                    "items"
+                    "items",
+                    "currency"
                   ],
                   "additionalProperties": false
                 }

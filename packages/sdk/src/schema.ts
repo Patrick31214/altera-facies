@@ -23524,6 +23524,7 @@ export interface operations {
               updatedAt: string;
             }[];
             nextCursor: string | null;
+            currency: string;
             totals: {
               currency: string;
               amountCents: number;
@@ -24920,6 +24921,7 @@ export interface operations {
               archived: boolean;
               deletionReason: string | null;
             }[];
+            currency: string;
           };
         };
       };
