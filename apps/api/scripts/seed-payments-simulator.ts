@@ -31,7 +31,9 @@ import { cliRuntime } from './runtime-lite';
 import { seedActor } from './seed-build2/index';
 
 if (!process.env.PAYMENTS_SIMULATOR_URL) {
-  console.error('PAYMENTS_SIMULATOR_URL is not set: this script only connects accounts at the test simulator.');
+  console.error(
+    'PAYMENTS_SIMULATOR_URL is not set: this script only connects accounts at the test simulator.',
+  );
   process.exit(1);
 }
 if (process.env.SERVER_ROLE) {
@@ -60,9 +62,15 @@ const services: Services = {
   ai: new NotConfiguredAiClient(),
 };
 
-const org = await withContext(rt.db, { scope: 'system' }, (tx) => tx.execute<{ id: string }>(sql`select id from organizations where slug = 'clinica-aurora' and deleted_at is null`));
+const org = await withContext(rt.db, { scope: 'system' }, (tx) =>
+  tx.execute<{ id: string }>(
+    sql`select id from organizations where slug = 'clinica-aurora' and deleted_at is null`,
+  ),
+);
 const orgId = org.rows[0]?.id;
-const ownerId = await withContext(rt.db, { scope: 'system' }, (tx) => findUserIdByEmail(tx, rt.crypto, 'marina@aurora.local'));
+const ownerId = await withContext(rt.db, { scope: 'system' }, (tx) =>
+  findUserIdByEmail(tx, rt.crypto, 'marina@aurora.local'),
+);
 if (!orgId || !ownerId) {
   console.error('Clínica Aurora is not there: run the development seed first (pnpm db:seed).');
   process.exit(1);
@@ -88,10 +96,18 @@ interface Account {
 }
 const list = await run<{ accounts: Account[] }>('payments.account.list', {});
 let account = list.accounts.find((a) => a.provider === 'stripe' && a.status !== 'disconnected');
-if (!account) account = (await run<{ account: Account }>('payments.account.connect', { provider: 'stripe', email: 'financeiro@aurora.local' })).account;
+if (!account)
+  account = (
+    await run<{ account: Account }>('payments.account.connect', {
+      provider: 'stripe',
+      email: 'financeiro@aurora.local',
+    })
+  ).account;
 account = await run<Account>('payments.account.refresh', { accountId: account.id });
 if (account.status !== 'active' || !account.chargesEnabled) {
-  console.error(`The simulated receiving account is ${account.status} (charges ${account.chargesEnabled ? 'on' : 'off'}).`);
+  console.error(
+    `The simulated receiving account is ${account.status} (charges ${account.chargesEnabled ? 'on' : 'off'}).`,
+  );
   process.exit(1);
 }
 console.log(`Clínica Aurora receives through the payments simulator (account ${account.id}).`);

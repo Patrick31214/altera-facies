@@ -7,14 +7,21 @@ import type { PaymentsConfig } from './router';
  * without real money. Refused in production (NODE_ENV or SERVER_ROLE) and with live keys: the
  * process does not start.
  */
-export function withPaymentsSimulator(config: PaymentsConfig, env: Readonly<Record<string, string | undefined>>): PaymentsConfig {
+export function withPaymentsSimulator(
+  config: PaymentsConfig,
+  env: Readonly<Record<string, string | undefined>>,
+): PaymentsConfig {
   const url = env.PAYMENTS_SIMULATOR_URL?.trim();
   if (!url) return config;
   if (env.NODE_ENV === 'production' || env.SERVER_ROLE === 'production') {
-    throw new Error('PAYMENTS_SIMULATOR_URL is test tooling and is refused in production: remove it from the environment.');
+    throw new Error(
+      'PAYMENTS_SIMULATOR_URL is test tooling and is refused in production: remove it from the environment.',
+    );
   }
   if (!config.stripe || !config.stripe.secretKey.startsWith('sk_test_')) {
-    throw new Error('PAYMENTS_SIMULATOR_URL needs test Stripe credentials (STRIPE_SECRET_KEY=sk_test_…, STRIPE_WEBHOOK_SECRET).');
+    throw new Error(
+      'PAYMENTS_SIMULATOR_URL needs test Stripe credentials (STRIPE_SECRET_KEY=sk_test_…, STRIPE_WEBHOOK_SECRET).',
+    );
   }
   return { ...config, stripe: { ...config.stripe, apiBase: url.replace(/\/+$/, '') } };
 }
