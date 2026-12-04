@@ -59,6 +59,50 @@ final class ClinicalContractTests: XCTestCase {
         XCTAssertTrue(reopened.patient.hasConsent(.explanationVideo, at: Date()))
     }
 
+    func testACallCancelledWhileItsAnswerIsOnTheWayStopsAndItsRepeatIsAppliedOnce() async throws {
+        let transport = AnswerHoldingTransport()
+        let device = try Live.Device(name: "iPhone (cancelamento)", http: transport)
+        try await device.signIn(Live.Seed.owner)
+        let session = try await Live.session(device, patient: "Camila Torres")
+        let key = UUID().uuidString.lowercased()
+        let record = API.Consents.Record(patientId: session.patient.id, purpose: .mediaSharing, sessionId: session.id, textVersion: "media_sharing.v1")
+
+        // The write reaches the server; the person leaves before the answer arrives.
+        transport.holding.withLock { $0 = true }
+        let call = Task { try await device.api.send(record, options: RequestOptions(idempotencyKey: key)) }
+        let reached = try await eventually(timeout: 20) { transport.held.current == 1 }
+        XCTAssertTrue(reached, "the request never reached the server")
+        call.cancel()
+        do {
+            _ = try await call.value
+            XCTFail("a cancelled call returned")
+        } catch let error as APIError {
+            XCTAssertEqual(error.code, .cancelled, "\(error.code.rawValue)")
+        }
+        XCTAssertEqual(transport.held.current, 1, "a cancelled call is not retried")
+
+        // A read cancelled the same way ends the same way.
+        let read = Task { try await device.api.send(API.Agenda.Session(id: session.id)) }
+        let readReached = try await eventually(timeout: 20) { transport.held.current == 2 }
+        XCTAssertTrue(readReached)
+        read.cancel()
+        do {
+            _ = try await read.value
+            XCTFail("a cancelled read returned")
+        } catch let error as APIError {
+            XCTAssertEqual(error.code, .cancelled)
+        }
+
+        // Back on the screen, the same tap repeated with its key is the record already made, once.
+        transport.holding.withLock { $0 = false }
+        let repeated = try await device.api.send(record, options: RequestOptions(idempotencyKey: key))
+        let again = try await device.api.send(record, options: RequestOptions(idempotencyKey: key))
+        XCTAssertEqual(repeated.purpose, .mediaSharing)
+        XCTAssertEqual(repeated, again)
+        let reopened = try await device.api.send(API.Agenda.Session(id: session.id))
+        XCTAssertTrue(reopened.patient.hasConsent(.mediaSharing, at: Date()))
+    }
+
     // MARK: Voice Clinic
 
     @MainActor

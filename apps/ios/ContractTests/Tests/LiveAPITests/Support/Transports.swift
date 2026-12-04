@@ -24,6 +24,23 @@ final class SwitchableTransport: HTTPTransport, PartUploadTransport, @unchecked 
     }
 }
 
+/// The real transport that can hold the server's answer after the request reached it, as when the
+/// person leaves the screen while the answer is on its way: the caller's cancellation ends the wait.
+final class AnswerHoldingTransport: HTTPTransport, @unchecked Sendable {
+    private let base = URLSessionTransport()
+    let holding = LockIsolated(false)
+    let held = LockIsolated(0)
+
+    func data(for request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        let answer = try await base.data(for: request)
+        if holding.current {
+            held.withLock { $0 += 1 }
+            try await Task.sleep(nanoseconds: 120_000_000_000)
+        }
+        return answer
+    }
+}
+
 /// Part uploads over the real transport; the connection is cut while sending part `cutAt` (the
 /// first `cutAt - 1` parts reach the server), and stays cut, as when the app is closed or the
 /// phone leaves coverage in the middle of an upload.
