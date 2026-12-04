@@ -5,7 +5,7 @@ import { newId, patients, paymentCharges, paymentReceipts, paymentRefunds, store
 import { defineAction } from '../actions/define';
 import type { ActionContext } from '../actions/types';
 import { AppError } from '../errors';
-import { L, type Locale } from '../i18n/index';
+import { L, type Locale, type LocalizedText } from '../i18n/index';
 import { formatMoney } from '../money/index';
 import { newObjectKey, sealBuffer } from '../platform/envelope';
 import { signFileUrl } from '../platform/signed-urls';
@@ -165,13 +165,16 @@ const RX = {
   installments: L('{n}×', '{n}×', '{n}×'),
 };
 
-function methodText(c: ChargeRow, locale: Locale): string {
-  const m = c.method && c.method in RX ? RX[c.method as 'pix'][locale] : (c.method ?? '—');
-  return c.method === 'card' && c.installments && c.installments > 1 ? `${m} · ${fmt(RX.installments, locale, { n: c.installments })}` : m;
+const METHOD_TEXT: Record<string, LocalizedText> = { pix: RX.pix, boleto: RX.boleto, card: RX.card, debit: RX.debit, bank_transfer: RX.bank_transfer };
+
+/** How it was paid ("Cartão de crédito · 3×"); an unknown method shows as the provider named it. */
+export function methodText(method: string | null, installments: number | null, locale: Locale): string {
+  const m = METHOD_TEXT[method ?? '']?.[locale] ?? method ?? '—';
+  return (installments ?? 1) > 1 ? `${m} · ${fmt(RX.installments, locale, { n: installments! })}` : m;
 }
 
 /** The receipt PDF of a paid charge (frozen at first generation, then served from storage). */
-async function receiptOf(ctx: ActionContext, c: ChargeRow, locale: Locale) {
+async function receiptOf(ctx: ActionContext, c: ChargeRow, payer: string, locale: Locale) {
   const [existing] = await ctx.tx.select().from(paymentReceipts).where(and(eq(paymentReceipts.chargeId, c.id), isNull(paymentReceipts.deletedAt)));
   if (existing) return existing;
   const party = await partyOf(ctx.tx, ctx.services, c.organizationId, c.clinicId);
@@ -184,16 +187,16 @@ async function receiptOf(ctx: ActionContext, c: ChargeRow, locale: Locale) {
     header: { name: party.clinicName, lines: [...party.address, ...(party.taxId ? [party.taxId] : [])] },
     title: RX.title[locale],
     facts: [
-      { label: RX.payer[locale], value: c.payerName ?? '—' },
+      { label: RX.payer[locale], value: payer },
       { label: RX.amount[locale], value: amount },
       { label: RX.regarding[locale], value: c.description },
-      { label: RX.method[locale], value: methodText(c, locale) },
+      { label: RX.method[locale], value: methodText(c.method, c.installments, locale) },
       { label: RX.paidAt[locale], value: formatDate(c.paidAt!, locale, party.timeZone) },
       ...(refundRows.length ? [{ label: RX.refunded[locale], value: formatMoney(c.refundedCents, c.currency, locale) }] : []),
       { label: RX.reference[locale], value: c.id },
     ],
     blocks: [
-      { kind: 'paragraph', text: fmt(RX.statement, locale, { payer: c.payerName ?? '—', amount, description: c.description }) },
+      { kind: 'paragraph', text: fmt(RX.statement, locale, { payer, amount, description: c.description }) },
       { kind: 'paragraph', text: `${RX.provider[locale]} ${formatDateTime(now, locale, party.timeZone)}` },
     ],
     closing: null,
@@ -251,7 +254,9 @@ export const portalReceipt = defineAction({
     if (!c) throw new AppError('not_found', { details: { resource: 'charge' } });
     if (!c.paidAt) throw new AppError('invalid_state', { details: { reason: 'not_paid' } });
     const [p] = await ctx.tx.select({ locale: patients.preferredLocale, name: patients.fullNameCiphertext }).from(patients).where(eq(patients.id, rec.patientId));
-    const receipt = await receiptOf(ctx, c.payerName ? c : { ...c, payerName: p ? await openText(ctx.services.crypto, 'patients', 'full_name', rec.patientId, p.name) : null }, p?.locale ?? 'pt-BR');
+    // The name the charge was made out to (the patient's own name for charges opened without one).
+    const payer = c.payerName ?? (await openText(ctx.services.crypto, 'patients', 'full_name', rec.patientId, p!.name));
+    const receipt = await receiptOf(ctx, c, payer, p!.locale);
     const link = signFileUrl(ctx.services.config.secretKey, receipt.objectId, 'original', ctx.services.now());
     await ctx.audit({ action: 'portal.payments.receipt', targetType: 'payment_charge', targetId: c.id, metadata: { patientId: rec.patientId, receiptId: receipt.id } });
     return { url: link.url, expiresAt: iso(link.expiresAt), fileName: `recibo-${c.id.slice(0, 8)}.pdf`, sha256: receipt.sha256 };

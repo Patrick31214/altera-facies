@@ -1,13 +1,13 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { paymentCharges, paymentReceipts, withContext, type Tx } from '@af/db';
+import { newId, paymentCharges, paymentReceipts, withContext, type Tx } from '@af/db';
 import { applyChargeSnapshot, PaymentsRouter, PORTAL_POLICY } from '../src/index';
 import { configureDocuments } from '../src/domain/documents/config';
 import { clinicFixture, type ClinicFixture } from './clinic-fixture';
 import { sealP12 } from './documents-pki';
 import { FakeProviders, SECRETS } from './fake-providers';
 import { call, createHarness, expectCode, makeFounder, type Harness } from './harness';
-import { asPatient, invitedAndSignedIn, portalPatient, type PortalClient, type PortalPatient } from './portal-fixture';
+import { asPatient, invitedAndSignedIn, portalCall, portalPatient, type PortalClient, type PortalPatient } from './portal-fixture';
 
 /**
  * The portal's "Documentos" and "Pagamentos": the patient's documents to sign and signed ones
@@ -20,7 +20,7 @@ let b: ClinicFixture;
 let helenaA: PortalPatient;
 let helenaB: PortalPatient;
 let iris: PortalPatient;
-let hc: PortalClient;
+let hc: PortalClient & { accountId: string };
 let ic: PortalClient;
 const fake = new FakeProviders();
 const SEAL = sealP12('selo-portal');
@@ -54,9 +54,9 @@ async function charge(c: ClinicFixture, patientId: string, amountCents: number, 
   return call<{ id: string }>(h, 'payments.charge.create', { amountCents, description, payer: { name: 'Helena Prado', partyType: 'patient', partyId: patientId } }, { session: c.owner, tenant: c.tenant });
 }
 
-async function settle(chargeId: string, status: 'paid' | 'failed' | 'expired' | 'refunded', refundedCents = 0) {
+async function settle(chargeId: string, status: 'paid' | 'failed' | 'expired' | 'refunded', refundedCents = 0, method: 'pix' | 'card' = 'pix', installments: number | null = null) {
   const row = (await sys((tx) => tx.select().from(paymentCharges).where(eq(paymentCharges.id, chargeId))))[0]!;
-  await sys((tx) => applyChargeSnapshot(tx, h.services, row, { providerChargeRef: row.providerChargeRef ?? 'x', status, amountCents: row.amountCents, refundedCents, currency: row.currency, paidAt: status === 'paid' || status === 'refunded' ? h.services.now() : null, method: 'pix' }));
+  await sys((tx) => applyChargeSnapshot(tx, h.services, row, { providerChargeRef: row.providerChargeRef ?? 'x', status, amountCents: row.amountCents, refundedCents, currency: row.currency, paidAt: status === 'paid' || status === 'refunded' ? h.services.now() : null, method, installments }));
 }
 
 beforeAll(async () => {
@@ -137,6 +137,10 @@ describe('Documentos', () => {
     await expectCode(asPatient(h, hc, 'portal.documents.list', { patientId: iris.patientId }), 'not_found');
     const irisDocs = await asPatient<{ items: PortalDoc[] }>(h, ic, 'portal.documents.list');
     expect(irisDocs.items.every((d) => d.patientId === iris.patientId)).toBe(true);
+    // The record list of a principal is checked against the account's active links (never trusted as given).
+    const forged = { accountId: hc.accountId, sessionId: newId(), patients: [{ orgId: a.orgId, patientId: iris.patientId }], locale: 'pt-BR' as const };
+    await expectCode(portalCall(h, 'portal.documents.list', { patientId: iris.patientId }, { principal: forged }), 'not_found');
+    await expectCode(portalCall(h, 'portal.payments.list', {}, { principal: forged }), 'not_found');
   });
 });
 
@@ -193,11 +197,18 @@ describe('Pagamentos', () => {
     const r2 = await asPatient<{ sha256: string }>(h, hc, 'portal.payments.receipt', { patientId: helenaA.patientId, chargeId: paid });
     expect(r2.sha256).toBe(r1.sha256);
     expect(await sys((tx) => tx.select().from(paymentReceipts).where(eq(paymentReceipts.chargeId, paid)))).toHaveLength(1);
+    // A charge made out without a name carries the patient's own; the clinic's tax ID heads the receipt.
+    await sys((tx) => tx.update(paymentCharges).set({ payerName: null }).where(eq(paymentCharges.id, refunded)));
+    await call(h, 'org.clinic.update', { clinicId: b.clinicId, taxId: { type: 'br.cnpj', value: '11.222.333/0001-81' } }, { session: b.owner, tenant: { orgId: b.orgId } });
     const refundedReceipt = await asPatient<{ sha256: string }>(h, hc, 'portal.payments.receipt', { patientId: helenaB.patientId, chargeId: refunded });
     expect(refundedReceipt.sha256).toMatch(/^[0-9a-f]{64}$/);
     await expectCode(asPatient(h, hc, 'portal.payments.receipt', { patientId: helenaB.patientId, chargeId: paid }), 'not_found');
     await expectCode(asPatient(h, ic, 'portal.payments.receipt', { patientId: iris.patientId, chargeId: paid }), 'not_found');
     await expectCode(asPatient(h, ic, 'portal.payments.receipt', { patientId: helenaA.patientId, chargeId: paid }), 'not_found');
+    // A card payment in instalments.
+    const card = (await charge(a, helenaA.patientId, 90_000, 'Pacote de sessões')).id;
+    await settle(card, 'paid', 0, 'card', 3);
+    expect((await asPatient<{ sha256: string }>(h, hc, 'portal.payments.receipt', { patientId: helenaA.patientId, chargeId: card })).sha256).toMatch(/^[0-9a-f]{64}$/);
     const irisList = await asPatient<{ items: PortalCharge[] }>(h, ic, 'portal.payments.list');
     expect(irisList.items.map((c) => c.patientId)).toEqual([iris.patientId]);
   });
