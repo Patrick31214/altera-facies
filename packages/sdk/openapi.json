@@ -77581,7 +77581,7 @@
         "x-step-up": false,
         "x-ai-policy": "never",
         "x-spend-meter": null,
-        "x-audit": "none"
+        "x-audit": "mutation"
       }
     },
     "/ios/ai/proposals": {

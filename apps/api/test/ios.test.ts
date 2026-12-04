@@ -644,7 +644,7 @@ describe('native push (APNs) in the same device model as Web Push', () => {
     // The test notification goes through APNs with the link of the screen to open.
     const me = (await owner.req('GET', '/v1/me')).json<{ user: { id: string } }>().user.id;
     const outcome = await deliverNotification(api.runtime.services, sender(), await latestTest(me));
-    expect(outcome.push.sent).toBe(1);
+    expect(outcome?.push.sent).toBe(1);
     expect(double.deliveries.at(-1)).toMatchObject({
       token: TOKEN,
       topic: TOPIC,
@@ -676,7 +676,7 @@ describe('native push (APNs) in the same device model as Web Push', () => {
     expect(r.statusCode, r.body).toBe(201);
     const me = (await app.req('GET', '/v1/me')).json<{ user: { id: string } }>().user.id;
     const outcome = await deliverNotification(api.runtime.services, sender(), await latestTest(me));
-    expect(outcome.push).toMatchObject({ failed: 1 });
+    expect(outcome?.push).toMatchObject({ failed: 1 });
     const status = await withContext(api.runtime.services.db, { scope: 'system' }, (tx) =>
       tx.execute(sql`select status from push_subscriptions where id = ${r.json<{ id: string }>().id}`),
     );

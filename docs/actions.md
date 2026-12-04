@@ -575,7 +575,7 @@ Every capability is one action, defined once in packages/core with Zod input/out
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
 |---|---|---|---|---|---|---|---|---|---|
-| `ios.ai.proposal_confirm` | `POST /v1/ios/ai/proposals/{proposalId}/confirm` | `ai.proposal.read` | session | optional |  | never | none |  | Confirmar e executar uma proposta da IA (aplicativo) |
+| `ios.ai.proposal_confirm` | `POST /v1/ios/ai/proposals/{proposalId}/confirm` | `ai.proposal.read` | session | optional |  | never | mutation |  | Confirmar e executar uma proposta da IA (aplicativo) |
 | `ios.ai.proposal_create` | `POST /v1/ios/ai/proposals` | `ai.proposal.create` | session | optional |  | never | mutation |  | A IA propõe uma ação (nada é executado) (aplicativo) |
 | `ios.ai.proposal_reject` | `POST /v1/ios/ai/proposals/{proposalId}/reject` | `ai.proposal.read` | session | optional |  | never | mutation |  | Recusar uma proposta da IA (aplicativo) |
 | `ios.auth.passkey_options` | `POST /v1/auth/2fa/passkey/options` | — | public | none |  | never | none |  | Opções para confirmar com passkey (aplicativo) |

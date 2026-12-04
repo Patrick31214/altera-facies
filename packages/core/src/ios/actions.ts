@@ -598,7 +598,9 @@ function profile<I extends z.ZodObject, O extends z.ZodType>(shared: AnyAction, 
     ...(shared.dbScope ? { dbScope: shared.dbScope } : {}),
     ...(shared.successStatus ? { successStatus: shared.successStatus } : {}),
     ...(shared.rateLimit ? { rateLimit: shared.rateLimit } : {}),
-    audit: shared.audit,
+    // A signed-in write is always audited (law 16). Where the shared handler writes its own row (proposal
+    // confirmation), that row stands and none is added; failures are audited too.
+    audit: shared.auth === 'session' && shared.method !== 'GET' && shared.audit === 'none' ? 'mutation' : shared.audit,
     ai: 'never',
     input: spec.input,
     output: spec.output,
