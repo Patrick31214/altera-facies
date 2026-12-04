@@ -3,7 +3,7 @@
 # (builds, backs up, migrates, restarts and waits for health). Usage: infra/scripts/update.sh
 source "$(dirname "$0")/lib.sh"
 run_as_deploy_user "$0" "$@"
-cd "$REPO_DIR"
+cd "$REPO_DIR" || exit 1
 [[ -z "$(git status --porcelain --untracked-files=no)" ]] || die "há alterações locais em $REPO_DIR; nada foi atualizado (git status)"
 log "baixando a versão mais nova"
 git pull --ff-only

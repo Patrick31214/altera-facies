@@ -5,7 +5,7 @@
 source "$(dirname "$0")/lib.sh"
 run_as_deploy_user "$0" "$@"
 require_env
-cd "$REPO_DIR"
+cd "$REPO_DIR" || exit 1
 if [[ $# -ge 1 ]]; then
   log "usando a versão $1"
   git fetch --tags origin && git checkout --quiet "$1"
