@@ -167,7 +167,8 @@ final class ScanSessionModelTests: XCTestCase {
         let reads = LockIsolated(0)
         await tracker.follow(nil, pollEvery: 2, sleeper: AdvancingSleeper(clock: clock, reads: reads))
         XCTAssertEqual(tracker.state, .done)
-        XCTAssertEqual(tracker.status?.head?.fidelity, "truedepth")
+        XCTAssertEqual(tracker.status?.head?.fidelity, "precise")
+        XCTAssertEqual(tracker.fidelityText, L10n.tr("scan.reconstruction.fidelity", ["fidelity": L10n.tr("scan.reconstruction.fidelity.precise")]))
         XCTAssertGreaterThan(reads.current, 1, "read again while it ran")
     }
 

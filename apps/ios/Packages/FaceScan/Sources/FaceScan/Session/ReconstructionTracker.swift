@@ -109,6 +109,15 @@ public final class ReconstructionTracker {
         return text == key ? L10n.tr("scan.reconstruction.stage.other") : text
     }
 
+    /// How faithful the head is, in words ("Fidelidade: precisa (TrueDepth)"); the server says
+    /// `precise`, `estimated` or `reference`.
+    public var fidelityText: String? {
+        guard let fidelity = status?.head?.fidelity ?? status?.fidelity, !fidelity.isEmpty else { return nil }
+        let key = "scan.reconstruction.fidelity.\(fidelity)"
+        let label = L10n.tr(key)
+        return label == key ? nil : L10n.tr("scan.reconstruction.fidelity", ["fidelity": label])
+    }
+
     /// Why it failed, in words (the server's error code).
     public var failureText: String? {
         guard status?.state.jobState == .failed else { return nil }

@@ -55,8 +55,8 @@ public struct ReconstructionStatusCard: View {
                 if let mm = tracker.status?.head?.accuracyMm ?? tracker.status?.accuracyMm {
                     Text(L10n.tr("scan.reconstruction.accuracy", ["mm": String(format: "%.1f", mm)])).nacreFont(.callout)
                 }
-                if let fidelity = tracker.status?.head?.fidelity ?? tracker.status?.fidelity {
-                    Text(L10n.tr("scan.reconstruction.fidelity", ["fidelity": fidelity])).nacreFont(.caption)
+                if let fidelity = tracker.fidelityText {
+                    Text(fidelity).nacreFont(.caption)
                 }
                 if let openStudio {
                     Button { openStudio(tracker.reconstructionId) } label: {

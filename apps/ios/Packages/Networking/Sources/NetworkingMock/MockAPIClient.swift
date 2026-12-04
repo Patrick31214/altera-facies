@@ -320,9 +320,9 @@ public actor MockServer {
                                         fidelity: nil, accuracyMm: nil, errorCode: nil, head: nil)
         }
         let head = includeHead
-            ? ReconstructionStatus.Head(fidelity: "truedepth", accuracyMm: 0.8, headUrl: "https://files.invalid/\(id)/head.glb", urlsExpireAt: now.addingTimeInterval(300))
+            ? ReconstructionStatus.Head(fidelity: "precise", accuracyMm: 0.8, headUrl: "https://files.invalid/\(id)/head.glb", urlsExpireAt: now.addingTimeInterval(300))
             : nil
-        return ReconstructionStatus(id: id, state: .succeeded, stage: "done", progress: 1, fidelity: "truedepth", accuracyMm: 0.8, errorCode: nil, head: head)
+        return ReconstructionStatus(id: id, state: .succeeded, stage: "done", progress: 1, fidelity: "precise", accuracyMm: 0.8, errorCode: nil, head: head)
     }
 
     private func route(_ r: Request) throws -> any Encodable {
