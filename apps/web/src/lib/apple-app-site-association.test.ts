@@ -3,6 +3,8 @@ import { GET } from '../app/.well-known/apple-app-site-association/route';
 import { APP_LINK_PATHS, aasaConfig, appleAppSiteAssociation } from './apple-app-site-association';
 import { proxy } from '../proxy';
 import { NextRequest } from 'next/server';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const saved = { team: process.env.APPLE_TEAM_ID, bundles: process.env.IOS_BUNDLE_IDS };
 afterEach(() => {
@@ -64,5 +66,18 @@ describe('apple-app-site-association', () => {
     expect(res.headers.get('location')).toBeNull();
     const signedOut = proxy(new NextRequest('https://app.example.com/sessoes/x'));
     expect(signedOut.headers.get('location')).toContain('/entrar');
+  });
+
+  it('lists exactly the paths the iPhone/iPad app opens (apps/ios DeepLinkParser.appPaths)', () => {
+    const swift = readFileSync(
+      fileURLToPath(
+        new URL('../../../ios/Packages/Core/Sources/Core/Navigation/DeepLink.swift', import.meta.url),
+      ),
+      'utf8',
+    );
+    const list = /static let appPaths: \[String\] = \[([^\]]*)\]/.exec(swift)?.[1] ?? '';
+    const appPaths = [...list.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+    expect(appPaths.length).toBeGreaterThan(0);
+    expect(APP_LINK_PATHS.map((p) => p.path)).toEqual(appPaths);
   });
 });
