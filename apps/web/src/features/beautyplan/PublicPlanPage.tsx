@@ -87,7 +87,13 @@ export function PublicPlanPage({ token }: { token: string }) {
     } catch (e) {
       const f = asFailure(e);
       const m = signingError(f.code, f.details);
-      setError(f.code === 'conflict' && f.details.reason === 'option_locked' ? t('beautyPlan.err.optionLocked') : t(m.key, m.params));
+      setError(
+        f.code === 'conflict' && f.details.reason === 'option_locked'
+          ? t('beautyPlan.err.optionLocked')
+          : f.code === 'receiving_account_required'
+            ? t('beautyPlan.public.payUnavailable')
+            : t(m.key, m.params),
+      );
       if (f.code === 'otp_invalid' && (f.details.reason === 'access_expired' || f.details.reason === 'access_invalid')) {
         setReading(null);
         setPlan(null);

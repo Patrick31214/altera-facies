@@ -179,7 +179,8 @@ test('the patient opens the link on a phone, approves and signs, and chooses how
   await page.getByRole('button', { name: 'Continuar para o pagamento' }).click();
   const paid = await Promise.race([
     page.getByRole('link', { name: 'Pagar' }).first().waitFor().then(() => true),
-    page.getByText(/conta de recebimento/).waitFor().then(() => false),
+    // Without a receiving account the patient is told plainly; no charge is created.
+    page.getByText('A clínica ainda não oferece pagamento on-line.', { exact: false }).waitFor().then(() => false),
   ]);
   if (paid) await expect(page.getByRole('link', { name: 'Pagar' }).first()).toHaveAttribute('href', /\/pagar\/[\w-]+$/);
 

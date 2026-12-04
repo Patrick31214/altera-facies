@@ -288,6 +288,7 @@ export const ptBR = {
   "beautyPlan.public.payCreate": "Continuar para o pagamento",
   "beautyPlan.public.payAgain": "Atualizar a forma de pagamento",
   "beautyPlan.public.payNow": "Pagar",
+  "beautyPlan.public.payUnavailable": "A clínica ainda não oferece pagamento on-line. Fale com a clínica para combinar o pagamento.",
 } as const;
 
 export const en: Translations<typeof ptBR> = {
@@ -574,6 +575,7 @@ export const en: Translations<typeof ptBR> = {
   "beautyPlan.public.payCreate": "Continue to payment",
   "beautyPlan.public.payAgain": "Update the payment option",
   "beautyPlan.public.payNow": "Pay",
+  "beautyPlan.public.payUnavailable": "The clinic doesn't take online payments yet. Contact the clinic to arrange the payment.",
 };
 
 export const es: Translations<typeof ptBR> = {
@@ -860,4 +862,5 @@ export const es: Translations<typeof ptBR> = {
   "beautyPlan.public.payCreate": "Continuar al pago",
   "beautyPlan.public.payAgain": "Actualizar la forma de pago",
   "beautyPlan.public.payNow": "Pagar",
+  "beautyPlan.public.payUnavailable": "La clínica aún no acepta pagos en línea. Habla con la clínica para acordar el pago.",
 };

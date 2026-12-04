@@ -51,7 +51,13 @@ export function PlanSheet({ patientId, planId, onClose }: { patientId: string; p
       await load();
       router.refresh();
     } catch (e) {
-      toast.error(e instanceof ApiError && e.code === 'conflict' ? t(signError(e.code, e.details).key) : errorText(t, e));
+      toast.error(
+        e instanceof ApiError && e.code === 'receiving_account_required'
+          ? t('plan.payUnavailable')
+          : e instanceof ApiError && e.code === 'conflict'
+            ? t(signError(e.code, e.details).key)
+            : errorText(t, e),
+      );
     } finally {
       setBusy(false);
     }
