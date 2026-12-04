@@ -52,6 +52,10 @@ public struct APIError: Error, Sendable, Equatable {
         public static let consentRequired: Code = "consent_required"
         public static let uploadExpired: Code = "upload_expired"
         public static let checksumMismatch: Code = "checksum_mismatch"
+        /// The server is still checking an uploaded file (malware scan, content sniffing).
+        public static let fileNotReady: Code = "file_not_ready"
+        /// The server's check refused an uploaded file.
+        public static let fileRejected: Code = "file_rejected"
         public static let serverError: Code = "internal_error"
         public static let unavailable: Code = "service_unavailable"
         // Client codes.

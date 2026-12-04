@@ -96,6 +96,8 @@ public struct RetryPolicy: Sendable, Equatable {
 /// after consent).
 public actor UploadService {
     public static let maxPackageBytes: Int64 = 150 * 1024 * 1024
+    /// How long one attempt waits for the server's check of a completed upload.
+    public static let fileCheckTimeout: TimeInterval = 120
 
     private let api: any APIClient
     private let journal: any DataStore
@@ -278,7 +280,7 @@ public actor UploadService {
             return true
         }
         job.attempts += 1
-        if error.isTransient || error.code == .checksumMismatch, job.attempts < retry.maxAttempts {
+        if error.isTransient || error.code == .checksumMismatch || error.code == .fileNotReady, job.attempts < retry.maxAttempts {
             job.state = .uploading
             try? persist(job, error: error)
             do {
@@ -350,14 +352,44 @@ public actor UploadService {
         try persist(job)
         let completed = try await api.send(API.Uploads.Complete(uploadId: remote.uploadId, parts: job.receipts.sorted { $0.partNumber < $1.partNumber }),
                                            options: RequestOptions(idempotencyKey: "complete-\(remote.uploadId.rawValue)"))
-        job.result = completed
-        job.state = .completed
-        job.lastError = nil
-        job.lastErrorCode = nil
-        try persist(job)
-        // The server holds the file now; the local copy is no longer needed.
-        try? FileManager.default.removeItem(at: fileURL)
-        log.info("Upload completed", ["job": .public(job.id.uuidString), "bytes": .public(String(job.byteSize))])
+        // The upload is done for the app only once the server has checked the file: until then every
+        // action on it (3D processing, sending to the patient) would answer `file_not_ready`.
+        let check = try await awaitFileCheck(remote.uploadId)
+        switch check.status {
+        case .available:
+            job.result = completed
+            job.state = .completed
+            job.lastError = nil
+            job.lastErrorCode = nil
+            try persist(job)
+            // The server holds the file now; the local copy is no longer needed.
+            try? FileManager.default.removeItem(at: fileURL)
+            log.info("Upload completed", ["job": .public(job.id.uuidString), "bytes": .public(String(job.byteSize))])
+        case .quarantined, .rejected:
+            // The server refused the content itself: sending it again cannot succeed.
+            job.state = .failed
+            job.lastErrorCode = APIError.Code.fileRejected.rawValue
+            job.lastError = L10n.tr("upload.error.rejected")
+            try persist(job)
+            try? FileManager.default.removeItem(at: fileURL)
+            log.warning("Upload refused by the server's check", ["job": .public(job.id.uuidString), "reason": .public(check.reason ?? check.status.rawValue)])
+        case .processing:
+            throw APIError(code: .fileNotReady, message: L10n.tr("upload.error.checking"))
+        }
+    }
+
+    /// Waits for the server's check of the file (seconds, usually). A check that takes longer than
+    /// `fileCheckTimeout` ends this attempt with `file_not_ready`, which is retried like any
+    /// transient error; nothing is uploaded again.
+    private func awaitFileCheck(_ uploadId: UploadID) async throws -> UploadedFileCheck {
+        let started = clock.now()
+        var wait = 0.5
+        while true {
+            let check = try await api.send(API.Uploads.FileCheck(uploadId: uploadId))
+            if check.status != .processing || clock.now().timeIntervalSince(started) >= Self.fileCheckTimeout { return check }
+            try await sleeper.sleep(seconds: wait)
+            wait = min(wait * 2, 3)
+        }
     }
 
     // MARK: Journal

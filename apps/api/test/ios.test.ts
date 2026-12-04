@@ -548,6 +548,78 @@ describe('profiles: the app shapes with the shared rules', () => {
     });
     expect(ok.json().error?.code).not.toBe('scan_package_invalid');
   }, 60_000);
+
+  it('the app learns when the server has checked an uploaded file; only the uploader can ask', async () => {
+    const send = async (bytes: Uint8Array) => {
+      const buf = Buffer.from(bytes);
+      const sha = createHash('sha256').update(buf).digest('hex');
+      const c = await owner.req(
+        'POST',
+        '/v1/uploads',
+        {
+          kind: 'scan_package',
+          patientId,
+          contentType: 'application/vnd.afscan+zip',
+          byteSize: buf.length,
+          sha256: sha,
+          metadata: {},
+        },
+        { ...tenant(), 'idempotency-key': randomUUID() },
+      );
+      const { uploadId } = c.json<{ uploadId: string }>();
+      const part = await owner.req('PUT', `/v1/uploads/${uploadId}/parts/1`, buf, {
+        ...tenant(),
+        'x-content-sha256': sha,
+      });
+      const before = await owner.req('GET', `/v1/uploads/${uploadId}/file`, undefined, tenant());
+      expect(before.statusCode, before.body).toBe(409);
+      expect(before.json().error.code).toBe('invalid_state');
+      const done = await owner.req(
+        'POST',
+        `/v1/uploads/${uploadId}/complete`,
+        { parts: [part.json()] },
+        { ...tenant(), 'idempotency-key': `complete-${uploadId}` },
+      );
+      return { uploadId, objectId: done.json<{ objectId: string }>().objectId };
+    };
+    const scanner = (clean: boolean): MalwareScanner => ({
+      scan: async (s: Readable) => {
+        for await (const _ of s) void _;
+        return { clean, engine: 'test', signature: clean ? null : 'Test.Signature' };
+      },
+    });
+
+    const good = await send(buildAfscan());
+    const checking = await owner.req('GET', `/v1/uploads/${good.uploadId}/file`, undefined, tenant());
+    expect(checking.statusCode, checking.body).toBe(200);
+    expect(checking.json()).toEqual({
+      uploadId: good.uploadId,
+      objectId: good.objectId,
+      kind: 'scan_package',
+      status: 'processing',
+      reason: null,
+    });
+    await processStoredObject(api.runtime.services, scanner(true), good.objectId);
+    const available = await owner.req('GET', `/v1/uploads/${good.uploadId}/file`, undefined, tenant());
+    expect(available.json()).toMatchObject({ objectId: good.objectId, status: 'available', reason: null });
+
+    const infected = await send(buildAfscan());
+    await processStoredObject(api.runtime.services, scanner(false), infected.objectId);
+    const refused = await owner.req('GET', `/v1/uploads/${infected.uploadId}/file`, undefined, tenant());
+    expect(refused.json()).toMatchObject({ objectId: infected.objectId, status: 'quarantined' });
+    expect(refused.json().reason).toEqual(expect.any(String));
+
+    // Someone else's upload (here: handed to another account) and unknown uploads are simply not found.
+    await withContext(api.runtime.services.db, { scope: 'system' }, (tx) =>
+      tx.execute(
+        sql`update uploads set user_id = (select u.id from users u where u.id <> uploads.user_id limit 1) where id = ${infected.uploadId}`,
+      ),
+    );
+    const other = await owner.req('GET', `/v1/uploads/${infected.uploadId}/file`, undefined, tenant());
+    expect(other.statusCode).toBe(404);
+    const unknown = await owner.req('GET', `/v1/uploads/${randomUUID()}/file`, undefined, tenant());
+    expect(unknown.statusCode).toBe(404);
+  }, 60_000);
 });
 
 describe('native push (APNs) in the same device model as Web Push', () => {

@@ -61,13 +61,29 @@ public struct PatientSummary: Codable, Hashable, Sendable, Identifiable {
     }
 }
 
-public enum ConsentPurpose: String, Codable, Sendable, CaseIterable {
+/// What a patient consented to. The server keeps an open registry of purposes (treatment, data
+/// processing, messaging, Care follow-up…, and more as modules add them), so any purpose is kept
+/// as received; the app acts on the three below.
+public struct ConsentPurpose: RawRepresentable, Codable, Hashable, Sendable, CaseIterable, CustomStringConvertible {
+    public let rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+    public init(from decoder: any Decoder) throws { rawValue = try decoder.singleValueContainer().decode(String.self) }
+    public func encode(to encoder: any Encoder) throws {
+        var c = encoder.singleValueContainer()
+        try c.encode(rawValue)
+    }
+
     /// 3D capture of the face (TrueDepth or photos) for clinical planning.
-    case faceCapture = "face_capture"
+    public static let faceCapture = ConsentPurpose(rawValue: "face_capture")
     /// Recording an explanation video that shows the patient's face.
-    case explanationVideo = "explanation_video"
+    public static let explanationVideo = ConsentPurpose(rawValue: "explanation_video")
     /// Sending media to the patient through the clinic's channels.
-    case mediaSharing = "media_sharing"
+    public static let mediaSharing = ConsentPurpose(rawValue: "media_sharing")
+
+    /// The purposes the app records and shows at the chair.
+    public static let allCases: [ConsentPurpose] = [.faceCapture, .explanationVideo, .mediaSharing]
+
+    public var description: String { rawValue }
 }
 
 public struct ConsentRecord: Codable, Hashable, Sendable {

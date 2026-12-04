@@ -47,6 +47,41 @@ final class UploadServiceTests: XCTestCase {
         XCTAssertEqual(progress, progress.sorted(), "progress never goes backwards")
     }
 
+    func testTheUploadEndsOnlyOnceTheServerCheckedTheFile() async throws {
+        let (client, _, result) = try await TestEnv.signedInClient()
+        let session = try await helenaPatient(client, result)
+        let dir = TestEnv.tempDir()
+        await client.server.scriptFileChecks([.processing, .processing, .available])
+        let service = try UploadService(api: client, journal: MemoryDataStore(), filesDirectory: dir.appendingPathComponent("f"), sleeper: InstantSleeper())
+        let job = try await service.enqueue(fileURL: try makeFile(size: 4096, in: dir), kind: .scanPackage, patientId: session.patient.id,
+                                            sessionId: session.id, contentType: "application/vnd.afscan+zip")
+        await service.waitForIdle()
+        let maybeDone = await service.job(job.id)
+        let done = try XCTUnwrap(maybeDone)
+        XCTAssertEqual(done.state, .completed)
+        XCTAssertNotNil(done.result)
+        let calls = await client.server.fileCheckCalls
+        XCTAssertEqual(calls, 3, "the service waits while the server is still checking")
+    }
+
+    func testAFileRefusedByTheServerCheckFailsWithoutRetrying() async throws {
+        let (client, _, result) = try await TestEnv.signedInClient()
+        let session = try await helenaPatient(client, result)
+        let dir = TestEnv.tempDir()
+        await client.server.scriptFileChecks([.rejected])
+        let service = try UploadService(api: client, journal: MemoryDataStore(), filesDirectory: dir.appendingPathComponent("f"), sleeper: InstantSleeper())
+        let job = try await service.enqueue(fileURL: try makeFile(size: 4096, in: dir), kind: .scanPackage, patientId: session.patient.id,
+                                            sessionId: session.id, contentType: "application/vnd.afscan+zip")
+        await service.waitForIdle()
+        let maybeDone = await service.job(job.id)
+        let failed = try XCTUnwrap(maybeDone)
+        XCTAssertEqual(failed.state, .failed)
+        XCTAssertEqual(failed.lastErrorCode, "file_rejected")
+        XCTAssertNil(failed.result, "a refused file is never offered to the next step")
+        let calls = await client.server.fileCheckCalls
+        XCTAssertEqual(calls, 1)
+    }
+
     func testConsentIsRequiredServerSide() async throws {
         let (client, _, result) = try await TestEnv.signedInClient()
         var c = Calendar(identifier: .gregorian)

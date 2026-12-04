@@ -9,6 +9,7 @@ import {
   organizations,
   storedObjects,
   type Tx,
+  uploads,
 } from '@af/db';
 import { defineAction } from '../actions/define';
 import type { ActionContext, Actor, AnyAction, Services } from '../actions/types';
@@ -266,7 +267,12 @@ export const iosSignIn = defineAction({
   output: zChallenge,
   handler: async (ctx, input) => {
     if (!ctx.request.deviceUuid) throw new AppError('bad_request', { details: { header: 'X-Device-Id' } });
-    const device = input.deviceName ? [...input.deviceName].filter((ch) => ch.charCodeAt(0) >= 0x20).join('').slice(0, 120) : null;
+    const device = input.deviceName
+      ? [...input.deviceName]
+          .filter((ch) => ch.charCodeAt(0) >= 0x20)
+          .join('')
+          .slice(0, 120)
+      : null;
     const withDevice: ActionContext = device
       ? {
           ...ctx,
@@ -600,7 +606,10 @@ function profile<I extends z.ZodObject, O extends z.ZodType>(shared: AnyAction, 
     ...(shared.rateLimit ? { rateLimit: shared.rateLimit } : {}),
     // A signed-in write is always audited (law 16). Where the shared handler writes its own row (proposal
     // confirmation), that row stands and none is added; failures are audited too.
-    audit: shared.auth === 'session' && shared.method !== 'GET' && shared.audit === 'none' ? 'mutation' : shared.audit,
+    audit:
+      shared.auth === 'session' && shared.method !== 'GET' && shared.audit === 'none'
+        ? 'mutation'
+        : shared.audit,
     ai: 'never',
     input: spec.input,
     output: spec.output,
@@ -841,6 +850,67 @@ export const iosProcessScan = profile(processScan as unknown as AnyAction, {
   },
 });
 
+// The server's check of an uploaded file (malware scan, content sniffing, derivatives) runs in the worker after
+// `uploads.complete`. Until it ends, actions on the file answer `file_not_ready`; the app's upload service asks
+// here (and listens for `file.processed`) before it reports the upload as done. Only the person who uploaded the
+// file can ask, like every other step of their upload.
+export const iosUploadFile = defineAction({
+  id: 'ios.uploads.file.get',
+  method: 'GET',
+  path: '/uploads/{uploadId}/file',
+  summary: S(
+    'Verificação do arquivo enviado (aplicativo)',
+    'Check of the uploaded file (app)',
+    'Verificación del archivo subido (aplicación)',
+  ),
+  tags: TAGS,
+  auth: 'session',
+  tenant: 'organization',
+  permission: 'files.upload.start',
+  scope: (_i, ctx) => {
+    const { orgId, clinicId } = ctx.tenant;
+    if (!orgId) throw new AppError('tenant_invalid', { details: { header: 'X-Org-Id' } });
+    return clinicId ? { kind: 'clinic', orgId, clinicId } : { kind: 'organization', orgId };
+  },
+  audit: 'none',
+  ai: 'never',
+  input: z.object({ uploadId: zId() }),
+  output: z.object({
+    uploadId: zId(),
+    objectId: zId(),
+    kind: z.string(),
+    status: z.enum(['processing', 'available', 'quarantined', 'rejected']),
+    reason: z.string().nullable(),
+  }),
+  handler: async (ctx, input) => {
+    const actor = ctx.actor as Actor;
+    const [row] = await ctx.tx
+      .select({
+        uploadId: uploads.id,
+        userId: uploads.userId,
+        organizationId: uploads.organizationId,
+        objectId: storedObjects.id,
+        kind: storedObjects.kind,
+        status: storedObjects.status,
+        reason: storedObjects.rejectionReason,
+      })
+      .from(uploads)
+      .leftJoin(storedObjects, and(eq(storedObjects.id, uploads.objectId), isNull(storedObjects.deletedAt)))
+      .where(and(eq(uploads.id, input.uploadId), isNull(uploads.deletedAt)));
+    if (!row || row.userId !== actor.userId || row.organizationId !== ctx.tenant.orgId)
+      throw new AppError('not_found', { details: { resource: 'upload' } });
+    if (!row.objectId || !row.kind || !row.status)
+      throw new AppError('invalid_state', { details: { state: 'not_completed' } });
+    return {
+      uploadId: row.uploadId,
+      objectId: row.objectId,
+      kind: row.kind,
+      status: row.status,
+      reason: row.status === 'available' || row.status === 'processing' ? null : (row.reason ?? null),
+    };
+  },
+});
+
 export const iosActions = [
   me,
   iosSignIn,
@@ -855,6 +925,7 @@ export const iosActions = [
   iosListPhotos,
   iosListLots,
   iosProcessScan,
+  iosUploadFile,
 ];
 
 /** Sign-in at the contract path (`POST /auth/sign-in`) is a profile of the shared sign-in. */

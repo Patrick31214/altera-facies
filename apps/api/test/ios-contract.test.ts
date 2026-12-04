@@ -429,6 +429,20 @@ const CONTRACTS: Contract[] = [
     body: { parts: [{ partNumber: 1, etag: '"abc"', sha256: SHA }] },
     response: CompletedUpload,
   },
+  // Build 5B: UploadService waits for the server's check of the file before it reports the upload done.
+  {
+    swift: 'UploadService (API.Uploads.FileCheck)',
+    method: 'GET',
+    path: '/uploads/{uploadId}/file',
+    params: { uploadId: U.upload },
+    response: z.object({
+      uploadId: id(),
+      objectId: z.string(),
+      kind: z.string(),
+      status: z.enum(['processing', 'available', 'quarantined', 'rejected']),
+      reason: z.string().nullish(),
+    }),
+  },
   {
     swift: 'API.Mirror.StandardPhotos',
     method: 'GET',

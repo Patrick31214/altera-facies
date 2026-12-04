@@ -5364,6 +5364,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/uploads/{uploadId}/file': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Verificação do arquivo enviado (aplicativo)
+     * @description Check of the uploaded file (app)
+     */
+    get: operations['iosUploadsFileGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/lgpd/requests/{requestId}/export/download': {
     parameters: {
       query?: never;
@@ -34636,6 +34656,40 @@ export interface operations {
               expiresAt: string;
             }[];
             nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  iosUploadsFileGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        uploadId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            uploadId: string;
+            /** Format: uuid */
+            objectId: string;
+            kind: string;
+            /** @enum {string} */
+            status: 'processing' | 'available' | 'quarantined' | 'rejected';
+            reason: string | null;
           };
         };
       };

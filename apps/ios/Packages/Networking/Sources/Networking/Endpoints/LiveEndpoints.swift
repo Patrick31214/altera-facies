@@ -172,6 +172,37 @@ public struct RevokedSessions: Codable, Sendable, Equatable {
     public init(revoked: Int) { self.revoked = revoked }
 }
 
+/// The server's check of an uploaded file (malware scan, content sniffing): actions on the file
+/// answer `file_not_ready` until it ends.
+public struct UploadedFileCheck: Codable, Sendable, Equatable {
+    public enum Status: String, Codable, Sendable { case processing, available, quarantined, rejected }
+    public var uploadId: UploadID
+    public var objectId: String
+    public var kind: String
+    public var status: Status
+    public var reason: String?
+
+    public init(uploadId: UploadID, objectId: String, kind: String, status: Status, reason: String?) {
+        self.uploadId = uploadId
+        self.objectId = objectId
+        self.kind = kind
+        self.status = status
+        self.reason = reason
+    }
+}
+
+public extension API.Uploads {
+    /// Where the server's check of a completed upload stands (only the uploader can ask).
+    struct FileCheck: Endpoint {
+        public typealias Response = UploadedFileCheck
+        public var uploadId: UploadID
+        public init(uploadId: UploadID) { self.uploadId = uploadId }
+        public var operationId: String { "uploads.file.get" }
+        public var method: HTTPMethod { .get }
+        public var path: String { "/uploads/\(uploadId.rawValue)/file" }
+    }
+}
+
 public extension API {
     enum Notifications {
         /// The person's notifications, newest first (keyset pagination).

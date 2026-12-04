@@ -141,6 +141,16 @@ final class ClinicalModelTests: XCTestCase {
         XCTAssertFalse(patient.hasConsent(.mediaSharing, at: now))
     }
 
+    func testConsentPurposesTheAppDoesNotActOnAreKept() throws {
+        let json = Data(#"[{"purpose":"care_followup","grantedAt":"2026-11-01T10:00:00Z"},{"purpose":"face_capture","grantedAt":"2026-11-01T10:00:00Z"}]"#.utf8)
+        let records = try JSONCoding.makeDecoder().decode([ConsentRecord].self, from: json)
+        XCTAssertEqual(records.map(\.purpose.rawValue), ["care_followup", "face_capture"])
+        XCTAssertEqual(records[1].purpose, .faceCapture)
+        let encoded = try JSONCoding.makeEncoder().encode(records[0].purpose)
+        XCTAssertEqual(String(decoding: encoded, as: UTF8.self), #""care_followup""#)
+        XCTAssertEqual(ConsentPurpose.allCases, [.faceCapture, .explanationVideo, .mediaSharing])
+    }
+
     func testPermissionSetDefaultDeny() throws {
         let set = PermissionSet([.scanCapture])
         XCTAssertTrue(set.allows(.scanCapture))

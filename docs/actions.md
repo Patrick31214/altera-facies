@@ -588,6 +588,7 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `ios.patients.photos_list` | `GET /v1/ios/patients/{patientId}/photos` | `patients.photo.read` | session | organization |  | never | read |  | Fotos do paciente (aplicativo) |
 | `ios.scans.process` | `POST /v1/ios/scans/{scanId}/process` | `face3d.reconstruction.create` | session | clinic |  | never | mutation | face3d.reconstruction | Processar um escaneamento TrueDepth (gera custo) (aplicativo) |
 | `ios.stock.lots_list` | `GET /v1/ios/clinics/{clinicId}/stock/lots` | `stock.lot.read` | session | clinic |  | never | none |  | Lotes em estoque (aplicativo) |
+| `ios.uploads.file.get` | `GET /v1/uploads/{uploadId}/file` | `files.upload.start` | session | organization |  | never | none |  | Verificação do arquivo enviado (aplicativo) |
 
 ## lgpd
 

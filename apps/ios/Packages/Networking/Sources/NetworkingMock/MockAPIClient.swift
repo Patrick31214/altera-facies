@@ -135,6 +135,12 @@ public actor MockServer {
     private var idempotent: [String: (Int, Data)] = [:]
     private var uploads: [String: PendingUpload] = [:]
     private var media: [String: UploadKind] = [:]
+    /// Scripted answers of the server's file check (tests); empty means the file is available at once.
+    private var scriptedFileChecks: [UploadedFileCheck.Status] = []
+    public private(set) var fileCheckCalls = 0
+
+    /// The next file checks answer these statuses in order (tests of the upload service).
+    public func scriptFileChecks(_ statuses: [UploadedFileCheck.Status]) { scriptedFileChecks = statuses }
     /// Reconstructions started from scans, with their start time (they progress with the clock).
     private var reconstructions: [String: Date] = [:]
     private var proposals: [String: AIProposal] = [:]
@@ -488,6 +494,15 @@ public actor MockServer {
             let state: UploadStatus.State = up.completed != nil ? .completed : (up.session.expiresAt <= clock.now() ? .expired : .open)
             return UploadStatus(uploadId: up.session.uploadId, state: state,
                                 receivedParts: up.parts.keys.sorted().map { UploadPartReceipt(partNumber: $0, etag: "etag-\($0)", sha256: SHA256Hasher.hex(up.parts[$0]!)) })
+
+        case "uploads.file.get":
+            _ = try authenticate(r)
+            guard let up = uploads[segment(r, 1)], let done = up.completed else { throw Self.error(404, "not_found", "Envio não encontrado.") }
+            // The demonstration server checks files instantly (unless a test scripted the answers).
+            fileCheckCalls += 1
+            let status = scriptedFileChecks.isEmpty ? .available : scriptedFileChecks.removeFirst()
+            return UploadedFileCheck(uploadId: up.session.uploadId, objectId: done.objectId, kind: up.kind.rawValue, status: status,
+                                     reason: status == .rejected ? "content_type_mismatch" : nil)
 
         case "uploads.complete":
             _ = try authenticate(r)
