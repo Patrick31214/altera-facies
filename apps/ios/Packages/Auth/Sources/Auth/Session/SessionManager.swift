@@ -42,6 +42,7 @@ public actor SessionManager: RequestContextProvider {
     private var api: (any APIClient)?
     private var session: StoredSession?
     private var refreshTask: Task<TokenPair, any Error>?
+    private var lastRefreshAt: Date?
     private var listeners: [UUID: AsyncStream<SessionEvent>.Continuation] = [:]
     private let log = AppLogger(category: "auth")
 
@@ -93,6 +94,15 @@ public actor SessionManager: RequestContextProvider {
                               locale: locale, appVersion: appVersion)
     }
 
+    /// The server refused an access token: refresh once (a refresh that just happened is reused,
+    /// so several refused calls rotate the tokens only once). Signed out when the refresh is refused.
+    public func refreshAfterRejection() async throws -> Bool {
+        guard session != nil else { return false }
+        if let last = lastRefreshAt, clock.now().timeIntervalSince(last) < 5 { return true }
+        _ = try await refresh()
+        return true
+    }
+
     /// Refreshes once even when many calls need it at the same time.
     @discardableResult
     public func refresh() async throws -> TokenPair {
@@ -119,6 +129,7 @@ public actor SessionManager: RequestContextProvider {
 
     private func apply(_ tokens: TokenPair) throws {
         guard var s = session else { return }
+        lastRefreshAt = clock.now()
         s.tokens = tokens
         try persist(s)
     }

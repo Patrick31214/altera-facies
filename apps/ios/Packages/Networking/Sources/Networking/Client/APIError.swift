@@ -29,6 +29,12 @@ public struct APIError: Error, Sendable, Equatable {
 
         // Server codes.
         public static let unauthenticated: Code = "unauthenticated"
+        public static let sessionExpired: Code = "session_expired"
+        public static let deviceMismatch: Code = "device_mismatch"
+        public static let stepUpRequired: Code = "step_up_required"
+        public static let tenantRequired: Code = "tenant_invalid"
+        public static let scanPackageInvalid: Code = "scan_package_invalid"
+        public static let apnsNotConfigured: Code = "apns_not_configured"
         public static let invalidToken: Code = "invalid_token"
         public static let invalidGrant: Code = "invalid_grant"
         public static let invalidCredentials: Code = "invalid_credentials"
@@ -51,6 +57,7 @@ public struct APIError: Error, Sendable, Equatable {
         public static let timeout: Code = "client_timeout"
         public static let invalidResponse: Code = "client_invalid_response"
         public static let cancelled: Code = "client_cancelled"
+        public static let insecureConnection: Code = "client_insecure_connection"
     }
 
     public var code: Code
@@ -84,9 +91,11 @@ public struct APIError: Error, Sendable, Equatable {
         }
     }
 
-    /// The session is no longer valid: sign the user out.
+    /// The session is no longer valid: sign the user out (and bring them back to the same
+    /// place after signing in). `session_expired` is a refused or reused refresh token,
+    /// `device_mismatch` a token presented by another installation.
     public var requiresSignIn: Bool {
-        code == .unauthenticated || code == .invalidGrant
+        code == .unauthenticated || code == .invalidGrant || code == .sessionExpired || code == .deviceMismatch
     }
 
     /// Client-side errors with catalog messages.

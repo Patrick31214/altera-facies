@@ -31,6 +31,15 @@ public protocol RequestContextProvider: Sendable {
     /// expire is refreshed first (never for the sign-in and refresh calls
     /// themselves). Signed out: a context without a token.
     func requestContext(refreshingIfNeeded: Bool) async throws -> RequestContext
+
+    /// The server refused the access token of the last call (expired early or revoked):
+    /// refresh once if possible. Returns true when a new token is available; throws when the
+    /// session is over (the provider signs the user out).
+    func refreshAfterRejection() async throws -> Bool
+}
+
+public extension RequestContextProvider {
+    func refreshAfterRejection() async throws -> Bool { false }
 }
 
 /// Builds `URLRequest`s exactly as contracts.md §3 specifies. Used by the real

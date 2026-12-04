@@ -194,4 +194,28 @@ final class OutboxTests: XCTestCase {
         XCTAssertEqual(items.first?.state, .failed)
         XCTAssertNotNil(items.first?.lastError)
     }
+
+    func testEndedSessionKeepsItemsPendingInOrderOnTheRealClient() async throws {
+        let incident = IncidentID(UUID())
+        let server = try APIServer(baseURL: "https://api.example.com", allowsLoopbackHTTP: false)
+        let expired = ScriptedTransport.Reply.json(401, #"{"error":{"code":"session_expired","message":"Entre novamente"}}"#)
+        let t = ScriptedTransport([expired])
+        let store = MemoryDataStore()
+        let api = URLSessionAPIClient(server: server, context: RotatingContext(canRefresh: false), http: t, sleeper: InstantSleeper())
+        let outbox = Outbox(api: api, store: store)
+        let first = try await outbox.enqueue(.openIncident(header(incident)))
+        try await outbox.enqueue(.appendIncidentEvents(incident, [event("e1", incident)]))
+        let result = try await outbox.flush()
+        XCTAssertEqual(result, Outbox.FlushResult(delivered: 0, remaining: 2, failed: 0))
+        XCTAssertEqual(t.count, 1)
+
+        // Signed in again: the replay continues in order, with the same idempotency keys.
+        let headerJSON = String(decoding: try JSONCoding.makeEncoder().encode(header(incident)), as: UTF8.self)
+        let ok = ScriptedTransport([.json(201, headerJSON), .json(201, #"{"accepted":["e1"]}"#)])
+        let replay = Outbox(api: URLSessionAPIClient(server: server, context: RotatingContext(), http: ok, sleeper: InstantSleeper()), store: store)
+        let flushed = try await replay.flush()
+        XCTAssertEqual(flushed.delivered, 2)
+        XCTAssertEqual(ok.request(0).value(forHTTPHeaderField: "Idempotency-Key"), first.id)
+        XCTAssertEqual(ok.request(0).url?.path, "/v1/incidents/\(incident.rawValue)")
+    }
 }

@@ -307,10 +307,12 @@ public extension API {
                 public var message: String
                 public var inputMode: String
                 public var locale: String
+                /// Streams the answer to the person's realtime channel (`ai.stream` events with this id).
+                public var streamId: String?
             }
             public var body: Body?
-            public init(conversationId: ConversationID?, message: String, viaVoice: Bool, locale: String) {
-                body = Body(conversationId: conversationId, message: message, inputMode: viaVoice ? "voice" : "text", locale: locale)
+            public init(conversationId: ConversationID?, message: String, viaVoice: Bool, locale: String, streamId: String? = nil) {
+                body = Body(conversationId: conversationId, message: message, inputMode: viaVoice ? "voice" : "text", locale: locale, streamId: streamId)
             }
             public var operationId: String { "copilot.messages.create" }
             public var method: HTTPMethod { .post }

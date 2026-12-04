@@ -103,7 +103,9 @@ public actor Outbox {
             } catch let error as APIError {
                 items[index].attempts += 1
                 items[index].lastError = error.message
-                if error.isTransient {
+                // Offline, busy, or the session ended (the person signs in again and the replay
+                // continues from here): keep the item pending and stop, preserving the order.
+                if error.isTransient || error.requiresSignIn || error.code == .cancelled {
                     try save()
                     break
                 }
