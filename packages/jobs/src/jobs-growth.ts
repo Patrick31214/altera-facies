@@ -43,4 +43,20 @@ export const growthAnalyticsRollup = defineJob({
   repeat: { pattern: '13 * * * *' },
 });
 
-export const GROWTH_JOBS = [growthQueuesScan, growthDemoReminders, growthWaitlistReminders, growthWaitlistPurge, growthAnalyticsRollup];
+/**
+ * Network notifications created outside an action (jobs, provider notifications): publishes the
+ * committed outbox rows in realtime and queues their delivery. Every minute, and nudged right
+ * after a write (runAt "nudge:<5-second bucket>").
+ */
+export const networkNotificationsDispatch = defineJob({
+  name: 'network.notifications_dispatch',
+  queue: 'network',
+  schema: z.object({ runAt: z.string().max(80) }),
+  idempotencyKey: (d) => d.runAt,
+  repeat: { pattern: '* * * * *' },
+  attempts: 5,
+  backoffMs: 5_000,
+  keepCompletedSeconds: 3_600,
+});
+
+export const GROWTH_JOBS = [growthQueuesScan, growthDemoReminders, growthWaitlistReminders, growthWaitlistPurge, growthAnalyticsRollup, networkNotificationsDispatch];

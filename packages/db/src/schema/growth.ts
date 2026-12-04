@@ -249,3 +249,12 @@ export const temporaryAccessLinks = pgTable('temporary_access_links', {
   revokedAt: tstz('revoked_at'),
   revokedBy: uuid('revoked_by'),
 });
+
+/** Network notifications created outside an action, published after their transaction ends (0161). */
+export const networkNotificationOutbox = pgTable('network_notification_outbox', {
+  ...standardColumns(),
+  notificationId: uuid('notification_id').notNull(),
+  userId: uuid('user_id').notNull(),
+  dispatchedAt: tstz('dispatched_at'),
+  attempts: integer('attempts').notNull().default(0),
+});
