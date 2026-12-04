@@ -10,16 +10,16 @@ import { DEV, expect, freshTotp, signIn, test, unique } from './fixtures';
  */
 test.describe.configure({ mode: 'serial' });
 
-async function useCentro(page: Page) {
+async function useCentro(page: Page, unit = 'Aurora Centro') {
   const session = (await (await page.request.get('/v1/auth/session')).json()) as {
     memberships: { organizationId: string; organizationName: string; clinics: { id: string; name: string }[] }[];
   };
   const m = session.memberships.find((x) => x.organizationName === 'Clínica Aurora')!;
   // Organization-wide roles (finance) belong to no unit: the unit comes from the organization's list.
-  let clinicId = m.clinics.find((c) => c.name === 'Aurora Centro')?.id;
+  let clinicId = m.clinics.find((c) => c.name === unit)?.id;
   if (!clinicId) {
     const list = (await (await page.request.get('/v1/org/clinics', { headers: { 'x-org-id': m.organizationId } })).json()) as { items: { id: string; name: string }[] };
-    clinicId = list.items.find((c) => c.name === 'Aurora Centro')!.id;
+    clinicId = list.items.find((c) => c.name === unit)!.id;
   }
   const url = new URL(process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000');
   await page.context().addCookies([
@@ -72,7 +72,8 @@ test('overview: period in the URL, sections by permission and the CSV export', a
 
 test('a reception account sees receivables only, and the server refuses the rest', async ({ page }) => {
   await signIn(page, DEV.reception);
-  const { headers } = await useCentro(page);
+  // Reception works in Jardins (dev seed).
+  const { headers } = await useCentro(page, 'Aurora Jardins');
   await page.goto('/financeiro/recebiveis');
   const nav = page.getByRole('navigation', { name: 'Seções do financeiro' });
   await expect(nav.getByRole('link', { name: 'Recebíveis' })).toBeVisible();

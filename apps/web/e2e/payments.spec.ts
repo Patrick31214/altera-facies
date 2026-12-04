@@ -25,7 +25,7 @@ let accounts: Accounts;
 
 /** Every field of a sheet, whatever its required/optional suffix. */
 const field = (scope: Pick<Page, 'getByLabel'>, label: string) =>
-  scope.getByLabel(new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( \\(obrigatório\\)| ?opcional)?$`));
+  scope.getByLabel(new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( \\((obrigatório|opcional)\\)| ?opcional)?$`));
 
 test.beforeAll(async ({ browser }: { browser: Browser }) => {
   const context = await browser.newContext({ locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', viewport: { width: 1440, height: 900 } });
@@ -92,7 +92,8 @@ test('the Pagar.me connection opens in a sheet with its own URL, is validated by
 
   // Nothing filled: the server refuses and the sheet says so (nothing is created).
   await sheet.getByRole('button', { name: 'Continuar' }).click();
-  await expect(sheet.getByRole('alert')).toContainText('Alguns campos precisam de correção.');
+  // The summary alert, above the per-field errors (each field announces its own).
+  await expect(sheet.getByRole('alert').filter({ hasText: 'Alguns campos precisam de correção.' })).toBeVisible();
 
   if (!pagarme!.configured) {
     // A complete form, but no Pagar.me credentials here: the clinic is told plainly, nothing is created.

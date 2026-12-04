@@ -227,7 +227,8 @@ test('the clinic sees the signature, the evidence and a valid seal', async ({ pa
   await expect(doc.getByText(/Assinado pelo paciente em/).first()).toBeVisible();
   await doc.getByRole('button', { name: 'Ver evidências da assinatura' }).click();
   await expect(doc.getByText('Evidências registradas')).toBeVisible();
-  await expect(doc.getByText(email.replace(/^(.).*@/, '$1•••@'))).toBeVisible();
+  // The masked address shows in the signer's details and in the evidence trail (code sent to …).
+  await expect(doc.locator('dd').filter({ hasText: email.replace(/^(.).*@/, '$1•••@') })).toBeVisible();
   await doc.getByRole('button', { name: 'Verificar assinaturas' }).click();
   await expect(doc.getByText(/Arquivo íntegro: 1 de 1 assinaturas válidas/)).toBeVisible();
 

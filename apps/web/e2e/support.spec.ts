@@ -40,7 +40,8 @@ test('the owner opens a ticket from the help page', async () => {
   await sheet.getByLabel('Assunto').fill(subject);
   await sheet.getByLabel('Mensagem').fill('Os horários de sábado não aparecem para a recepção. Podem verificar?');
   await owner.getByRole('button', { name: 'Enviar chamado' }).click();
-  await expect(owner.getByText(/Chamado #\d+ aberto/)).toBeVisible();
+  // The toast (its text is also announced in the toast's live region).
+  await expect(owner.getByText(/Chamado #\d+ aberto/).first()).toBeVisible();
   await expect(owner).toHaveURL(/\/ajuda(\?|$)/);
   await expect(owner.getByRole('link').filter({ hasText: subject })).toBeVisible();
 });
