@@ -195,7 +195,8 @@ describe('patient share links (portal)', () => {
 
   it('the preview shows no health data; every opening is recorded and the patient hears about the first one', async () => {
     const preview = await portalCall<Record<string, unknown>>(h, 'passport.public.preview', { token }, { principal: null });
-    expect(Object.keys(preview).filter((k) => k !== '__effects').sort()).toEqual(['clinicName', 'codeLockedUntil', 'expiresAt', 'organizationName', 'recipientLabel', 'requiresCode', 'sections', 'status']);
+    expect(Object.keys(preview).filter((k) => k !== '__effects').sort()).toEqual(['clinicName', 'codeLockedUntil', 'expiresAt', 'organizationName', 'recipientLabel', 'requiresCode', 'sections', 'status', 'timeZone']);
+    expect(preview.timeZone).toBe('America/Sao_Paulo');
     expect((await asPatient<{ items: Link[] }>(h, patient, 'passport.portal.links.list', { patientId })).items.find((l) => l.id === linkId)!.viewCount).toBe(0);
     const first = await publicOpen(token);
     expect(first.passport.entries).toHaveLength(1);

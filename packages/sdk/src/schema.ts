@@ -5016,6 +5016,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/lgpd/requests/{requestId}/assignees': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Quem pode decidir o pedido de privacidade
+     * @description Who can decide the privacy request
+     */
+    get: operations['lgpdRequestsAssignees'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/patients/{patientId}/lgpd/requests': {
     parameters: {
       query?: never;
@@ -31314,6 +31334,37 @@ export interface operations {
             requestedBy: string | null;
             staffReason: string | null;
             escalationLevel: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  lgpdRequestsAssignees: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        requestId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
           };
         };
       };

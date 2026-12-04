@@ -554,6 +554,7 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `lgpd.exports.download` | `POST /v1/lgpd/requests/{requestId}/export/download` | `lgpd.export.download` | session | organization | yes | never | mutation |  | Baixar a cópia dos dados do paciente |
 | `lgpd.requests.accept` | `POST /v1/lgpd/requests/{requestId}/accept` | `lgpd.request.decide` | session | organization | yes | never | mutation |  | Atender pedido de privacidade |
 | `lgpd.requests.assign` | `POST /v1/lgpd/requests/{requestId}/assign` | `lgpd.request.decide` | session | organization | yes | propose | mutation |  | Atribuir pedido de privacidade |
+| `lgpd.requests.assignees` | `GET /v1/lgpd/requests/{requestId}/assignees` | `lgpd.request.decide` | session | organization | yes | read | none |  | Quem pode decidir o pedido de privacidade |
 | `lgpd.requests.create` | `POST /v1/patients/{patientId}/lgpd/requests` | `lgpd.request.create` | session | organization |  | propose | mutation |  | Registrar pedido de privacidade do paciente |
 | `lgpd.requests.get` | `GET /v1/lgpd/requests/{requestId}` | `lgpd.request.read` | session | organization |  | read | read |  | Pedido de privacidade |
 | `lgpd.requests.list` | `GET /v1/lgpd/requests` | `lgpd.request.read` | session | organization |  | read | none |  | Pedidos de privacidade (LGPD) |

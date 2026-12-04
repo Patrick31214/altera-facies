@@ -1,6 +1,6 @@
 import { and, count, desc, eq, inArray, isNull, lt, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { encodeCursor, lgpdExports, lgpdRequests, lgpdSettings, newId, patientConsents, patients, portalLinks, storedObjects } from '@af/db';
+import { encodeCursor, lgpdExports, lgpdRequests, lgpdSettings, newId, patientConsents, patients, portalLinks, storedObjects, users } from '@af/db';
 import { defineAction } from '../../actions/define';
 import { enterPatientTenant } from '../../actions/executor';
 import type { ActionContext } from '../../actions/types';
@@ -268,6 +268,28 @@ export const createRequestByStaff = defineAction({
     if (!canOnRequest(ctx, PERM.REQUEST_CREATE, { clinicId })) throw new AppError('permission_denied', { details: { permission: PERM.REQUEST_CREATE } });
     const row = await createRequest(ctx, p, { ...input, source: 'staff', accountId: null, userId: actor.userId, staffReason: input.reason, clinicId });
     return (await staffRequestsOut(ctx, [row], patientNameOf(ctx)))[0]!;
+  },
+});
+
+/** The people a request can be assigned to: whoever may decide it in its unit. */
+export const requestAssignees = defineAction({
+  ...staff,
+  id: 'lgpd.requests.assignees',
+  method: 'GET',
+  path: '/lgpd/requests/{requestId}/assignees',
+  summary: S('Quem pode decidir o pedido de privacidade', 'Who can decide the privacy request', 'Quién puede decidir la solicitud de privacidad'),
+  permission: PERM.REQUEST_DECIDE,
+  audit: 'none',
+  ai: 'read',
+  input: z.object({ requestId: zId() }),
+  output: z.object({ items: z.array(z.object({ id: zId(), name: z.string() })) }),
+  handler: async (ctx, input) => {
+    const r = await loadRequest(ctx, input.requestId);
+    requireOnRequest(ctx, PERM.REQUEST_DECIDE, r);
+    const ids = await deciders(ctx.services, r.organizationId, r.clinicId);
+    if (!ids.length) return { items: [] };
+    const rows = await ctx.tx.select({ id: users.id, name: users.displayName }).from(users).where(and(inArray(users.id, ids), eq(users.status, 'active')));
+    return { items: rows.sort((a, b) => a.name.localeCompare(b.name)) };
   },
 });
 
@@ -675,6 +697,7 @@ export const requestActions = [
   listRequests,
   getRequest,
   createRequestByStaff,
+  requestAssignees,
   assignRequest,
   acceptRequest,
   rejectRequest,

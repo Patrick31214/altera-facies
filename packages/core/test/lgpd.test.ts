@@ -227,6 +227,10 @@ describe('corrections', () => {
     await expectCode(call(h, 'lgpd.requests.accept', input, { session: rec, tenant: c.tenant }), 'permission_denied');
     await expectCode(call(h, 'lgpd.requests.accept', input, { session: other.owner, tenant: other.tenant }), 'not_found');
     await stepUp(h, mgr);
+    const assignees = await call<{ items: { id: string; name: string }[] }>(h, 'lgpd.requests.assignees', { requestId }, { session: mgr, tenant: c.tenant });
+    expect(assignees.items.map((u) => u.id)).toContain(mgr.userId);
+    expect(assignees.items.map((u) => u.id)).not.toContain(rec.userId);
+    await expectCode(call(h, 'lgpd.requests.assignees', { requestId }, { session: rec, tenant: c.tenant }), 'permission_denied');
     await expectCode(call(h, 'lgpd.requests.assign', { requestId, userId: rec.userId }, { session: mgr, tenant: c.tenant }), 'validation_failed');
     expect(await call(h, 'lgpd.requests.assign', { requestId, userId: mgr.userId }, { session: mgr, tenant: c.tenant })).toMatchObject({ status: 'in_review', assignedTo: { id: mgr.userId } });
     const done = await call<Req>(h, 'lgpd.requests.accept', input, { session: mgr, tenant: c.tenant });
