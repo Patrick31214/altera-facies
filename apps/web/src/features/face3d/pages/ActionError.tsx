@@ -2,8 +2,7 @@
 
 import { ApiError } from '@af/sdk';
 import type { MessageKey } from '@/i18n';
-import Link from 'next/link';
-import { useApp } from '@/lib/app-context';
+import { useT } from '@/lib/app-context';
 
 /** API errors of the 3D pages that deserve a specific explanation (what happened and what to do). */
 const GUIDED: Readonly<Record<string, MessageKey>> = {
@@ -37,7 +36,7 @@ export function guidedErrorKey(error: unknown): MessageKey | null {
 
 /** A failed action: a clear explanation, the API's request id for support. */
 export function ActionError({ error, className }: { error: unknown; className?: string }) {
-  const { t, can } = useApp();
+  const t = useT();
   if (!error) return null;
   if ((error as { name?: unknown }).name === 'AbortError') return null;
   const key = guidedErrorKey(error);
@@ -52,10 +51,6 @@ export function ActionError({ error, className }: { error: unknown; className?: 
   return (
     <p role="alert" className={className ? `af-error-text ${className}` : 'af-error-text'}>
       {message}
-      {/* Build 6A · the API's message names the missing file; whoever may open the system status goes straight there. */}
-      {error instanceof ApiError && error.code === 'face_engine_model_missing' && can('platform.face_engine.read', { kind: 'platform' }) ? (
-        <> <Link href="/founder/motor-3d#motor">{t('face3dPages.error.statusLink')}</Link></>
-      ) : null}
       {id ? <span className="af-error-text__id"> {t('common.requestId', { id })}</span> : null}
     </p>
   );
