@@ -45,7 +45,7 @@ test.describe('Equipe e permissões', () => {
     await expect(sheet).toBeVisible();
 
     const email = `convite-${unique()}@aurora.local`;
-    await sheet.getByLabel('E-mail').fill(email);
+    await sheet.getByRole('textbox', { name: /^E-mail/ }).fill(email);
     await sheet.getByLabel('Nome').fill('Pessoa Convidada E2E');
     await sheet
       .getByRole('group', { name: 'Unidades', exact: true })
