@@ -97,7 +97,7 @@ No machine-learning models or datasets are used by this build.
 | @js-sdsl/ordered-map | 4.4.2 | MIT |
 | @levischuck/tiny-cbor | 0.2.11 | MIT |
 | @lukeed/ms | 2.0.2 | MIT |
-| @mediapipe/tasks-vision | 1.2.3 | Apache-2.0 |
+| @mediapipe/tasks-vision | 1.3.0 | Apache-2.0 |
 | @msgpackr-extract/msgpackr-extract-linux-x64 | 3.0.7 | MIT |
 | @next/env | 16.4.6 | MIT |
 | @next/swc-linux-x64-gnu | 16.4.6 | MIT |
