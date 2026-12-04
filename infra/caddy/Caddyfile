@@ -1,5 +1,10 @@
-# One origin for the web app and the API: the browser talks to https://{$DOMAIN}/v1/…
-# (same-origin cookies, SameSite=Strict, no CORS). Caddy obtains and renews certificates.
+# Caddy: automatic HTTPS for the three public host names (plus the test mailbox on test servers).
+# - DOMAIN: the clinic web app and the API on one origin (https://{$DOMAIN}/v1/…: same-origin cookies,
+#   SameSite=Strict, no CORS).
+# - PORTAL_DOMAIN: the patient portal, with the API under /v1 on its own origin.
+# - SITE_DOMAIN: the pre-marketing site; only the public API (/v1/public/*) is reachable from it.
+# CADDY_TLS is the ACME e-mail on a server (Let's Encrypt / ZeroSSL) or "internal" (Caddy's own CA) in CI.
+# role-<SERVER_ROLE>/ adds what the server's role needs (test: X-Robots-Tag noindex and the Mailpit host).
 {
 	email {$ACME_EMAIL}
 	servers {
@@ -7,46 +12,65 @@
 	}
 }
 
-{$DOMAIN} {
+(common) {
+	tls {$CADDY_TLS}
 	encode zstd gzip
-
-	header {
-		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
-		X-Content-Type-Options "nosniff"
-		Referrer-Policy "strict-origin-when-cross-origin"
-		-Server
-	}
-
-	# Operational endpoints are internal only.
-	@internal path /metrics /ready
-	respond @internal 404
-
-	handle /v1/* {
-		reverse_proxy api:4000
-	}
-	handle /health {
-		reverse_proxy api:4000
-	}
-	handle {
-		reverse_proxy web:3000
-	}
-
+	import /etc/caddy/role/headers.caddy
 	log {
 		output stdout
 		format json
 	}
 }
 
-# Build 4: the public pre-marketing site. Only the public API (/v1/public/*) is reachable from
-# this origin; everything else under /v1 stays on the app's origin.
-{$SITE_DOMAIN:site.localhost} {
-	encode zstd gzip
+(api) {
+	# Operational endpoints are internal only.
+	@internal path /metrics /ready
+	respond @internal 404
+	handle /v1/* {
+		reverse_proxy api:4000
+	}
+	handle /health {
+		reverse_proxy api:4000
+	}
+}
 
+{$DOMAIN} {
+	import common
 	header {
-		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+		Strict-Transport-Security "max-age=63072000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
 		-Server
 	}
+	import api
+	handle {
+		reverse_proxy web:3000
+	}
+}
 
+# Build 6A: the patient portal on its own host name; its pages call the API under /v1 on the same origin.
+{$PORTAL_DOMAIN} {
+	import common
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+	import api
+	handle {
+		reverse_proxy portal:3002
+	}
+}
+
+# Build 4: the public pre-marketing site. Only the public API (/v1/public/*) is reachable from
+# this origin; everything else under /v1 stays on the app's origin.
+{$SITE_DOMAIN} {
+	import common
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains"
+		-Server
+	}
 	handle /v1/public/* {
 		reverse_proxy api:4000
 	}
@@ -56,9 +80,6 @@
 	handle {
 		reverse_proxy site:3001
 	}
-
-	log {
-		output stdout
-		format json
-	}
 }
+
+import /etc/caddy/role/sites.caddy

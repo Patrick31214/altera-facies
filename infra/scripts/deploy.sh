@@ -1,32 +1,58 @@
 #!/usr/bin/env bash
-# Builds the images, applies migrations and (re)starts the stack with zero manual steps.
+# Deploys the whole system: builds every image one at a time, backs up, applies the migrations, starts every
+# service and waits until all of them are healthy, then prints the addresses.
 # Usage: infra/scripts/deploy.sh [git-ref]   (default: the current checkout)
 source "$(dirname "$0")/lib.sh"
+run_as_deploy_user "$0" "$@"
 require_env
 cd "$REPO_DIR"
 if [[ $# -ge 1 ]]; then
-  log "checking out $1"
+  log "usando a versão $1"
   git fetch --tags origin && git checkout --quiet "$1"
 fi
-export APP_VERSION="${APP_VERSION:-$(git rev-parse --short HEAD)}"
-log "building images ($APP_VERSION)"
-"${COMPOSE[@]}" build --pull migrate worker web
-log "starting data services"
-"${COMPOSE[@]}" up -d postgres valkey minio
-"${COMPOSE[@]}" up minio-init
-log "backing up before migrating"
-"$INFRA_DIR/scripts/backup.sh" || die "backup failed: deploy aborted"
-log "applying migrations"
-"${COMPOSE[@]}" run --rm migrate
-log "starting the application"
-"${COMPOSE[@]}" up -d --remove-orphans api worker web caddy
-log "waiting for health"
-for i in $(seq 1 60); do
-  if "${COMPOSE[@]}" exec -T api node -e "fetch('http://127.0.0.1:4000/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))" 2>/dev/null; then
-    log "healthy: https://$DOMAIN"
-    exit 0
-  fi
-  sleep 2
+APP_VERSION="$(git rev-parse --short=12 HEAD)"
+export APP_VERSION
+
+read -r -a BUILD <<<"$(built_services)"
+read -r -a SERVICES <<<"$(running_services)"
+
+log "construindo as imagens da versão $APP_VERSION, uma de cada vez"
+for s in "${BUILD[@]}"; do
+  log "  imagem: $s"
+  "${COMPOSE[@]}" build --pull "$s"
 done
-"${COMPOSE[@]}" logs --tail 100 api
-die "the API did not become ready"
+
+log "iniciando os serviços de dados"
+"${COMPOSE[@]}" up -d --wait --wait-timeout 300 postgres valkey minio
+"${COMPOSE[@]}" up --no-log-prefix minio-init
+
+if "${COMPOSE[@]}" exec -T postgres psql -U "$DB_OWNER_USER" -d "$DB_NAME" -tAc "select to_regclass('public.schema_migrations') is not null" 2>/dev/null | grep -q t; then
+  log "backup antes de migrar"
+  "$INFRA_DIR/scripts/backup.sh" || die "o backup falhou: deploy interrompido, nada foi alterado"
+else
+  log "banco novo: nada para fazer backup ainda"
+fi
+
+log "aplicando as migrações"
+"${COMPOSE[@]}" run --rm migrate
+
+# The version that is now deployed: every other script (backup, demo data, Founder) uses its images.
+env_set APP_VERSION "$APP_VERSION"
+
+if ! flame_installed; then
+  # The engine starts only with the licensed file; a previous container (file removed) is stopped.
+  "${COMPOSE[@]}" --profile face-engine rm -sf face-engine >/dev/null 2>&1 || true
+fi
+
+log "iniciando tudo: ${SERVICES[*]}"
+"${COMPOSE[@]}" up -d --remove-orphans "${SERVICES[@]}"
+log "aguardando todos os serviços ficarem saudáveis (a primeira vez o ClamAV baixa as assinaturas: alguns minutos)"
+if ! wait_healthy "${DEPLOY_HEALTH_TIMEOUT:-1200}" "${SERVICES[@]}"; then
+  "${COMPOSE[@]}" ps
+  die "nem todos os serviços ficaram saudáveis (veja os registros acima)"
+fi
+"${COMPOSE[@]}" ps --format 'table {{.Service}}\t{{.Status}}'
+docker image prune -f >/dev/null 2>&1 || true
+docker builder prune -f --filter until=168h >/dev/null 2>&1 || true
+log "deploy concluído: versão $APP_VERSION"
+print_addresses

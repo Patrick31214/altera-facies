@@ -1,0 +1,12 @@
+# Test server: the test mailbox (Mailpit) that catches every outgoing e-mail. Mailpit asks for the
+# username and password setup.sh generated (MAILPIT_UI_AUTH in infra/.env).
+{$MAIL_DOMAIN} {
+	import common
+	header {
+		Strict-Transport-Security "max-age=63072000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+	reverse_proxy mailpit:8025
+}

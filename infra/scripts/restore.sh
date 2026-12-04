@@ -1,31 +1,39 @@
 #!/usr/bin/env bash
 # Restores a backup made by backup.sh into the running stack.
 # Usage: infra/scripts/restore.sh infra/backups/<STAMP> [--yes]
-# Stops the API and worker, recreates the database from the dump, restores the bucket,
-# then starts everything again. A safety backup of the current state is taken first.
+# Takes a safety backup of the current state, stops the application, recreates the database from the dump,
+# restores the bucket exactly (files not in the backup are removed), applies any newer migrations and starts
+# everything again, waiting until it is healthy.
 source "$(dirname "$0")/lib.sh"
+run_as_deploy_user "$0" "$@"
 require_env
 SRC="${1:-}"
-[[ -n "$SRC" && -f "$SRC/postgres.dump" ]] || die "usage: restore.sh <backup directory>"
-(cd "$SRC" && sha256sum --check --quiet SHA256SUMS) || die "checksum verification failed"
+[[ -n "$SRC" && -f "$SRC/postgres.dump" ]] || die "uso: restore.sh <pasta do backup> [--yes]"
+SRC="$(cd "$SRC" && pwd)"
+(cd "$SRC" && sha256sum --check --quiet SHA256SUMS) || die "a verificação SHA-256 do backup falhou"
 if [[ "${2:-}" != "--yes" ]]; then
-  read -r -p "This replaces the current database of $DOMAIN with $SRC. Type the domain to continue: " answer
-  [[ "$answer" == "$DOMAIN" ]] || die "aborted"
+  read -r -p "Isto substitui o banco de $DOMAIN pelo backup $SRC. Digite o endereço para continuar: " answer
+  [[ "$answer" == "$DOMAIN" ]] || die "cancelado"
 fi
-log "safety backup of the current state"
-"$INFRA_DIR/scripts/backup.sh"
-log "stopping the application"
-"${COMPOSE[@]}" stop api worker web
-log "recreating the database"
+"${COMPOSE[@]}" up -d --wait --wait-timeout 300 postgres valkey minio
+if "${COMPOSE[@]}" exec -T postgres psql -U "$DB_OWNER_USER" -d "$DB_NAME" -tAc "select to_regclass('public.schema_migrations') is not null" 2>/dev/null | grep -q t; then
+  log "backup de segurança do estado atual"
+  "$INFRA_DIR/scripts/backup.sh"
+fi
+log "parando a aplicação"
+"${COMPOSE[@]}" stop api worker web portal site caddy >/dev/null 2>&1 || true
+log "recriando o banco"
 "${COMPOSE[@]}" exec -T postgres psql -U "$DB_OWNER_USER" -d postgres -v ON_ERROR_STOP=1 \
   -c "drop database if exists ${DB_NAME} with (force)" -c "create database ${DB_NAME}"
 "${COMPOSE[@]}" exec -T postgres pg_restore -U "$DB_OWNER_USER" -d "$DB_NAME" --no-owner --role="$DB_OWNER_USER" --exit-on-error <"$SRC/postgres.dump"
 if [[ -d "$SRC/objects" ]]; then
-  log "restoring object storage"
-  "${COMPOSE[@]}" run --rm --no-deps -v "$SRC:/backup:ro" minio-init \
-    "mc alias set local http://minio:9000 \$MINIO_ROOT_USER \$MINIO_ROOT_PASSWORD >/dev/null && mc mirror --overwrite --quiet /backup/objects local/\$S3_BUCKET"
+  log "restaurando o armazenamento de arquivos"
+  "${COMPOSE[@]}" run --rm --no-deps -v "$SRC/objects:/backup:ro" minio-init \
+    "mc alias set local http://minio:9000 \"\$MINIO_ROOT_USER\" \"\$MINIO_ROOT_PASSWORD\" >/dev/null && mc mb --ignore-existing local/\$S3_BUCKET >/dev/null && mc mirror --overwrite --remove --quiet --preserve /backup local/\$S3_BUCKET"
 fi
-log "re-applying migrations (no-op when the dump is current) and grants"
+log "reaplicando migrações (nada a fazer quando o dump é atual) e permissões"
 "${COMPOSE[@]}" run --rm migrate
-"${COMPOSE[@]}" up -d api worker web
-log "restore finished"
+read -r -a SERVICES <<<"$(running_services)"
+"${COMPOSE[@]}" up -d "${SERVICES[@]}"
+wait_healthy "${DEPLOY_HEALTH_TIMEOUT:-1200}" "${SERVICES[@]}" || die "a aplicação não ficou saudável depois da restauração"
+log "restauração concluída a partir de $SRC"

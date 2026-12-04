@@ -1,9 +1,18 @@
-# One test server: PostgreSQL 17, Valkey, MinIO, the API, the worker, the web app and Caddy
-# (automatic HTTPS). Configuration and secrets come from infra/.env (see .env.example).
+# The whole system on one server: PostgreSQL 17, Valkey, MinIO, ClamAV, the API, the worker, the clinic web
+# app, the patient portal, the pre-marketing site, the speech service, the face engine and Caddy (automatic
+# HTTPS). Configuration and secrets come from infra/.env (written by infra/scripts/setup.sh; see .env.example).
+#
+# Profiles (set by infra/scripts/lib.sh, never by hand):
+# - "face-engine": the 3D engine runs only once the licensed FLAME 2023 Open file is installed
+#   (infra/scripts/install-flame.sh). Without it the API and worker report exactly what is missing.
+# - "test": SERVER_ROLE=test only — Mailpit (the test mailbox that catches every e-mail) and the demo-data tool.
+#
+# Every long-running service has a health check; infra/scripts/deploy.sh waits for all of them.
 name: altera
 
 x-app-env: &app-env
   NODE_ENV: production
+  SERVER_ROLE: ${SERVER_ROLE:-production}
   DATABASE_URL: postgres://${DB_APP_USER}:${DB_APP_PASSWORD}@postgres:5432/${DB_NAME}
   REDIS_URL: redis://:${VALKEY_PASSWORD}@valkey:6379
   PUBLIC_APP_URL: https://${DOMAIN}
@@ -25,7 +34,7 @@ x-app-env: &app-env
   WEB_PUSH_SUBJECT: ${WEB_PUSH_SUBJECT:-mailto:ops@example.com}
   ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
   AI_MODEL: ${AI_MODEL:-claude-opus-5-5}
-  PORTAL_URL: https://${PORTAL_DOMAIN:-paciente.example.com}
+  PORTAL_URL: https://${PORTAL_DOMAIN}
   # Build 4: payment providers (empty = provider off)
   STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
   STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
@@ -40,20 +49,38 @@ x-app-env: &app-env
   MERCADOPAGO_CLIENT_SECRET: ${MERCADOPAGO_CLIENT_SECRET:-}
   MERCADOPAGO_WEBHOOK_SECRET: ${MERCADOPAGO_WEBHOOK_SECRET:-}
   # Build 4 — growth: the pre-marketing site's public URL (waitlist e-mail links)
-  PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-https://${SITE_DOMAIN:-site.localhost}}
+  PUBLIC_SITE_URL: https://${SITE_DOMAIN}
+  # Build 2: the platform seal of signed documents (PAdES). Empty = signing reports seal_not_configured.
+  DOCUMENT_SEAL_P12_BASE64: ${DOCUMENT_SEAL_P12_BASE64:-}
+  DOCUMENT_SEAL_P12_PASSWORD: ${DOCUMENT_SEAL_P12_PASSWORD:-}
+  # Build 3B · face engine (HMAC service auth, contracts §4). An empty FLAME digest means the licensed model is
+  # not installed: the engine is not started and the 3D actions say exactly that (Build 6A).
+  FACE_ENGINE_URL: http://face-engine:8080
+  FACE_ENGINE_HMAC_KEY: ${FACE_ENGINE_HMAC_KEY}
+  FACE_ENGINE_FLAME_MODEL_SHA256: ${FACE_ENGINE_FLAME_MODEL_SHA256:-}
+
+x-logging: &logging
+  driver: local
+  options:
+    max-size: 20m
+    max-file: '5'
 
 services:
   postgres:
     image: postgres:17-bookworm
     restart: unless-stopped
+    logging: *logging
+    shm_size: ${PG_SHM_SIZE:-512mb}
     environment:
       POSTGRES_USER: ${DB_OWNER_USER}
       POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD}
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_INITDB_ARGS: --data-checksums
+    # Memory settings are sized from the server's RAM by infra/scripts/setup.sh.
     command: >
       postgres -c shared_buffers=${PG_SHARED_BUFFERS:-1GB} -c effective_cache_size=${PG_EFFECTIVE_CACHE:-3GB}
-      -c work_mem=16MB -c maintenance_work_mem=256MB -c max_connections=200
+      -c work_mem=${PG_WORK_MEM:-16MB} -c maintenance_work_mem=${PG_MAINTENANCE_WORK_MEM:-256MB}
+      -c max_connections=${PG_MAX_CONNECTIONS:-200} -c max_wal_size=${PG_MAX_WAL_SIZE:-2GB}
       -c log_min_duration_statement=500 -c password_encryption=scram-sha-256
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -67,11 +94,13 @@ services:
   valkey:
     image: valkey/valkey:8.1-alpine
     restart: unless-stopped
-    command: valkey-server --requirepass ${VALKEY_PASSWORD} --appendonly yes --maxmemory-policy noeviction
+    logging: *logging
+    # BullMQ needs noeviction; maxmemory is sized from the server's RAM.
+    command: valkey-server --requirepass ${VALKEY_PASSWORD} --appendonly yes --maxmemory-policy noeviction --maxmemory ${VALKEY_MAXMEMORY:-512mb}
     volumes:
       - valkeydata:/data
     healthcheck:
-      test: ['CMD-SHELL', 'valkey-cli -a "$${VALKEY_PASSWORD}" ping | grep PONG']
+      test: ['CMD-SHELL', 'valkey-cli -a "$${VALKEY_PASSWORD}" --no-auth-warning ping | grep PONG']
       interval: 5s
       timeout: 3s
       retries: 20
@@ -79,12 +108,13 @@ services:
       VALKEY_PASSWORD: ${VALKEY_PASSWORD}
     networks: [internal]
 
-  # MinIO community images are no longer published upstream (October 2025); Chainguard
-  # maintains free, rebuilt images of the unmodified MinIO server. The API only speaks S3,
-  # so this service can be swapped for any S3-compatible store (managed in production).
+  # MinIO community images are no longer published upstream (October 2025); Chainguard maintains free,
+  # rebuilt images of the unmodified MinIO server (also published on Docker Hub as chainguard/*). The API
+  # only speaks S3, so this service can be swapped for any S3-compatible store (managed in production).
   minio:
-    image: cgr.dev/chainguard/minio:latest
+    image: ${MINIO_IMAGE:-chainguard/minio:latest}
     restart: unless-stopped
+    logging: *logging
     command: ['server', '/data', '--console-address', ':9001']
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
@@ -93,12 +123,19 @@ services:
       MINIO_KMS_SECRET_KEY: ${MINIO_KMS_SECRET_KEY}
     volumes:
       - miniodata:/data
+    healthcheck:
+      # The image has bash but no HTTP client: ask the liveness endpoint over /dev/tcp.
+      test: ['CMD', 'bash', '-c', 'exec 3<>/dev/tcp/127.0.0.1/9000 && printf "GET /minio/health/live HTTP/1.0\r\n\r\n" >&3 && head -n1 <&3 | grep -q " 200 "']
+      interval: 5s
+      timeout: 3s
+      retries: 30
     networks: [internal]
 
   minio-init:
-    image: cgr.dev/chainguard/minio-client:latest-dev
+    image: ${MC_IMAGE:-chainguard/minio-client:latest-dev}
+    logging: *logging
     depends_on:
-      minio: { condition: service_started }
+      minio: { condition: service_healthy }
     entrypoint: ['/bin/sh', '-c']
     command:
       - >
@@ -115,6 +152,10 @@ services:
   clamav:
     image: clamav/clamav:1.4
     restart: unless-stopped
+    logging: *logging
+    environment:
+      # On small servers the signature reload must not hold two databases in memory at once.
+      CLAMD_CONF_ConcurrentDatabaseReload: ${CLAMAV_CONCURRENT_RELOAD:-yes}
     volumes:
       - clamavdb:/var/lib/clamav
     healthcheck:
@@ -122,12 +163,13 @@ services:
       interval: 30s
       timeout: 10s
       retries: 20
-      start_period: 120s
+      start_period: 300s
     networks: [internal]
 
   migrate:
     build: { context: .., dockerfile: infra/docker/node-app.Dockerfile, args: { APP: api } }
     image: altera/api:${APP_VERSION:-latest}
+    logging: *logging
     command: ['node', 'dist/migrate.js']
     environment:
       DATABASE_ADMIN_URL: postgres://${DB_OWNER_USER}:${DB_OWNER_PASSWORD}@postgres:5432/${DB_NAME}
@@ -141,50 +183,64 @@ services:
   api:
     image: altera/api:${APP_VERSION:-latest}
     restart: unless-stopped
+    logging: *logging
     environment:
       <<: *app-env
       API_PORT: 4000
       HEALTH_PORT: 4000
-      WEBAUTHN_RP_ID: ${DOMAIN}
+      WEBAUTHN_RP_ID: ${WEBAUTHN_RP_ID:-${DOMAIN}}
       WEBAUTHN_ORIGINS: https://${DOMAIN}
       COOKIE_SECURE: 'true'
       TRUST_PROXY: 'true'
       METRICS_TOKEN: ${METRICS_TOKEN}
       APP_VERSION: ${APP_VERSION:-latest}
-      # Build 3B · face engine (HMAC service auth, contracts §4)
-      FACE_ENGINE_URL: http://face-engine:8080
-      FACE_ENGINE_HMAC_KEY: ${FACE_ENGINE_HMAC_KEY}
+      NODE_OPTIONS: --enable-source-maps --max-old-space-size=${API_HEAP_MB:-768}
     depends_on:
       migrate: { condition: service_completed_successfully }
       valkey: { condition: service_healthy }
+      minio-init: { condition: service_completed_successfully }
     networks: [internal]
 
   worker:
     build: { context: .., dockerfile: infra/docker/node-app.Dockerfile, args: { APP: worker } }
     image: altera/worker:${APP_VERSION:-latest}
     restart: unless-stopped
+    logging: *logging
     environment:
       <<: *app-env
       HEALTH_PORT: 4100
       WORKER_HEALTH_PORT: 4100
       MAIL_TRANSPORT: smtp
+      # On a test server this is always the Mailpit mailbox (checked by infra/scripts/lib.sh).
       SMTP_URL: ${SMTP_URL}
       MAIL_FROM: ${MAIL_FROM}
       # Build 2 · Voice Clinic: the speech service (HMAC with its own key)
       SPEECH_URL: http://speech:8090
       SPEECH_HMAC_KEY: ${SPEECH_HMAC_KEY}
-      # Build 3B · face engine (HMAC service auth, contracts §4)
-      FACE_ENGINE_URL: http://face-engine:8080
-      FACE_ENGINE_HMAC_KEY: ${FACE_ENGINE_HMAC_KEY}
+      NODE_OPTIONS: --enable-source-maps --max-old-space-size=${WORKER_HEAP_MB:-768}
     depends_on:
       migrate: { condition: service_completed_successfully }
       valkey: { condition: service_healthy }
+      minio-init: { condition: service_completed_successfully }
     networks: [internal]
 
   web:
     build: { context: .., dockerfile: infra/docker/web.Dockerfile }
     image: altera/web:${APP_VERSION:-latest}
     restart: unless-stopped
+    logging: *logging
+    environment:
+      API_INTERNAL_URL: http://api:4000
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [internal]
+
+  # Build 6A: the patient portal (apps/portal) on PORTAL_DOMAIN.
+  portal:
+    build: { context: .., dockerfile: infra/docker/portal.Dockerfile }
+    image: altera/portal:${APP_VERSION:-latest}
+    restart: unless-stopped
+    logging: *logging
     environment:
       API_INTERNAL_URL: http://api:4000
     depends_on:
@@ -196,9 +252,10 @@ services:
     build: { context: .., dockerfile: infra/docker/site.Dockerfile }
     image: altera/site:${APP_VERSION:-latest}
     restart: unless-stopped
+    logging: *logging
     environment:
       API_INTERNAL_URL: http://api:4000
-      PUBLIC_SITE_URL: https://${SITE_DOMAIN:-site.localhost}
+      PUBLIC_SITE_URL: https://${SITE_DOMAIN}
       PUBLIC_APP_URL: https://${DOMAIN}
     depends_on:
       api: { condition: service_healthy }
@@ -207,9 +264,14 @@ services:
   # Build 2 · Voice Clinic: speech-to-text (Whisper on CPU). Only the worker calls it (HMAC, contracts §4);
   # the model is baked into the image; read-only root filesystem, audio kept in memory only.
   speech:
-    build: { context: ../services/speech }
+    build:
+      context: ../services/speech
+      args:
+        SPEECH_MODEL_REPO: ${SPEECH_MODEL_REPO:-Systran/faster-whisper-small}
+        SPEECH_MODEL_NAME: ${SPEECH_MODEL_NAME:-whisper-small}
     image: altera/speech:${APP_VERSION:-latest}
     restart: unless-stopped
+    logging: *logging
     read_only: true
     tmpfs: [/tmp]
     environment:
@@ -220,16 +282,19 @@ services:
     networks: [internal]
 
   # Build 3B · the 3D face engine (services/face-engine): internal only, never exposed by Caddy. The licensed
-  # FLAME 2023 Open file is mounted read-only from FACE_ENGINE_MODELS_DIR (see services/face-engine/README.md).
+  # FLAME 2023 Open file is mounted read-only from FACE_ENGINE_MODELS_DIR (infra/scripts/install-flame.sh puts it
+  # there and pins its digest). Started only with the "face-engine" profile, i.e. once the file is installed.
   face-engine:
     build: { context: ../services/face-engine }
     image: altera/face-engine:${APP_VERSION:-latest}
+    profiles: [face-engine]
     restart: unless-stopped
+    logging: *logging
     environment:
       FACE_ENGINE_ENV: production
       FACE_ENGINE_HMAC_KEY: ${FACE_ENGINE_HMAC_KEY}
       FACE_ENGINE_RESULT_KEY: ${FACE_ENGINE_RESULT_KEY}
-      FACE_ENGINE_FLAME_MODEL_SHA256: ${FACE_ENGINE_FLAME_MODEL_SHA256}
+      FACE_ENGINE_FLAME_MODEL_SHA256: ${FACE_ENGINE_FLAME_MODEL_SHA256:-}
       FACE_ENGINE_WORKERS: ${FACE_ENGINE_WORKERS:-2}
       FACE_ENGINE_THREADS_PER_WORKER: ${FACE_ENGINE_THREADS_PER_WORKER:-2}
     volumes:
@@ -237,23 +302,82 @@ services:
       - faceenginedata:/var/lib/face-engine
     networks: [internal]
 
+  # Build 6A · test servers only: the test mailbox. Every e-mail the worker sends lands here (SMTP on
+  # mailpit:1025, never relayed); the web UI is on MAIL_DOMAIN behind the username and password setup.sh made.
+  mailpit:
+    image: axllent/mailpit:v1.29
+    profiles: [test]
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      MP_UI_AUTH: ${MAILPIT_UI_AUTH:-}
+      MP_MAX_MESSAGES: '5000'
+      MP_DATABASE: /data/mailpit.db
+      MP_SMTP_AUTH_ACCEPT_ANY: 'true'
+      MP_SMTP_AUTH_ALLOW_INSECURE: 'true'
+    volumes:
+      - mailpitdata:/data
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+
+  # Build 6A · test servers only: the demo-data command (the development seed with fresh credentials made on
+  # the server). Run by infra/scripts/demo-data.sh, never started by a deploy.
+  tools:
+    build: { context: .., dockerfile: infra/docker/tools.Dockerfile }
+    image: altera/tools:${APP_VERSION:-latest}
+    profiles: [test]
+    restart: 'no'
+    logging: *logging
+    environment:
+      NODE_ENV: production
+      SERVER_ROLE: ${SERVER_ROLE:-production}
+      DATABASE_URL: postgres://${DB_APP_USER}:${DB_APP_PASSWORD}@postgres:5432/${DB_NAME}
+      ENCRYPTION_KEKS: ${ENCRYPTION_KEKS}
+      ENCRYPTION_ACTIVE_KEK: ${ENCRYPTION_ACTIVE_KEK}
+      BLIND_INDEX_KEY: ${BLIND_INDEX_KEY}
+      SECRET_KEY: ${SECRET_KEY}
+      PUBLIC_APP_URL: https://${DOMAIN}
+      PORTAL_URL: https://${PORTAL_DOMAIN}
+      PUBLIC_SITE_URL: https://${SITE_DOMAIN}
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks: [internal]
+
   caddy:
     image: caddy:2.10-alpine
     restart: unless-stopped
+    logging: *logging
     ports:
       - '80:80'
       - '443:443'
       - '443:443/udp'
     environment:
       DOMAIN: ${DOMAIN}
+      PORTAL_DOMAIN: ${PORTAL_DOMAIN}
+      SITE_DOMAIN: ${SITE_DOMAIN}
+      MAIL_DOMAIN: ${MAIL_DOMAIN:-}
       ACME_EMAIL: ${ACME_EMAIL}
-      SITE_DOMAIN: ${SITE_DOMAIN:-site.localhost}
+      # "internal" (Caddy's own CA) in CI; on a server the ACME e-mail, i.e. Let's Encrypt / ZeroSSL.
+      CADDY_TLS: ${CADDY_TLS:-${ACME_EMAIL}}
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # The role's additions: on a test server X-Robots-Tag: noindex everywhere and the Mailpit host.
+      - ./caddy/role-${SERVER_ROLE:-production}:/etc/caddy/role:ro
       - caddydata:/data
       - caddyconfig:/config
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:2019/config/']
+      interval: 10s
+      timeout: 5s
+      retries: 10
     depends_on:
       web: { condition: service_healthy }
+      portal: { condition: service_healthy }
+      site: { condition: service_healthy }
     networks: [internal]
 
 volumes:
@@ -264,6 +388,7 @@ volumes:
   caddydata:
   caddyconfig:
   faceenginedata:
+  mailpitdata:
 
 networks:
   internal:
