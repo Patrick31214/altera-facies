@@ -2,14 +2,15 @@
 
 import { ApiError, unwrap } from '@af/sdk';
 import { Button, Card, DataTable, EmptyState, Field, Icon, IconButton, Pill, ProgressBar, Select, TopBar, Tooltip, useToast } from '@af/ui';
-import { ArrowCounterClockwise, PencilSimple, Plus, Trash } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, PencilSimple, Plus, Trash } from '@af/ui/icons';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { FounderTopActions } from '@/components/shell/FounderShell';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
-import { ActionError, ReasonModal, useFmt, usePaged } from '../shared';
+import { ActionError, useFmt, usePaged } from '../shared';
+import { ReasonModal } from '../ReasonModal';
 import type { LedgerPage, SpendLimit, SpendSummary, UsageMeter } from '../types';
 import { KillSwitchButton } from './KillSwitchButton';
 import { METER_KEYS, meterLabel, pricePer } from './meters';

@@ -1,4 +1,4 @@
-import { formatMoney, type IsoDate } from '@af/ui';
+import { currencyDigits, formatMoney, type IsoDate } from '@af/ui';
 
 /**
  * Formatting for the Founder console. Money is integer cents; percentages are basis points
@@ -15,7 +15,7 @@ export function money(cents: number, locale: string, currency = PLATFORM_CURRENC
 /** Large amounts in compact form for KPI tiles ("R$ 214,6 mil"); small ones in full. */
 export function moneyCompact(cents: number, locale: string, currency = PLATFORM_CURRENCY): string {
   if (Math.abs(cents) < 1_000_000) return money(cents, locale, currency);
-  return new Intl.NumberFormat(locale, { style: 'currency', currency, notation: 'compact', maximumFractionDigits: 1 }).format(cents / 100);
+  return new Intl.NumberFormat(locale, { style: 'currency', currency, notation: 'compact', maximumFractionDigits: 1 }).format(cents / 10 ** currencyDigits(currency));
 }
 
 export function percentBp(bp: number, locale: string, maxDigits = 1): string {

@@ -1,4 +1,4 @@
-import { withContext, dbErrorCode, dbErrorConstraint, type Tx } from '@af/db';
+import { applyContext, withContext, dbErrorCode, dbErrorConstraint, type Tx } from '@af/db';
 import { z } from 'zod';
 import { AppError } from '../errors';
 import type { Locale } from '../i18n/index';
@@ -6,7 +6,7 @@ import { permissionDefinition } from '../permissions/catalog';
 import type { UserPermissions } from '../permissions/engine';
 import type { ScopeTarget } from '../permissions/scope';
 import { writeAudit, type AuditEventInput } from '../audit/writer';
-import type { ActionContext, Actor, AnyAction, AuditRecord, Effects, RequestMeta, Services, Tenant } from './types';
+import type { ActionContext, Actor, AnyAction, AuditRecord, Effects, PatientPrincipal, RequestMeta, Services, Tenant } from './types';
 
 export interface ExecutionBase {
   readonly services: Services;
@@ -15,6 +15,10 @@ export interface ExecutionBase {
   readonly request: RequestMeta;
   readonly locale: Locale;
   readonly aiProposalId?: string | null;
+  /** Binary body for actions declared with `rawBody` (Build 2: upload parts). */
+  readonly rawBody?: Buffer | null;
+  /** Build 2: the signed-in patient for `auth: 'patient'` actions. */
+  readonly patient?: PatientPrincipal | null;
 }
 
 export interface ExecutionResult<T = unknown> {
@@ -72,6 +76,9 @@ export async function executeAction(action: AnyAction, rawInput: unknown, base: 
   const parsed = action.input.safeParse(rawInput ?? {});
   if (!parsed.success) throw validationError(parsed.error);
   const input = parsed.data;
+
+  // Build 2: patient (portal) actions authenticate the patient principal, a separate realm.
+  if (action.auth === 'patient') return executePatientAction(action, input, base);
 
   // Authentication
   if (action.auth !== 'public') {
@@ -151,6 +158,7 @@ export async function executeAction(action: AnyAction, rawInput: unknown, base: 
             dbScope,
             aiProposalId: base.aiProposalId ?? null,
             effects,
+            rawBody: base.rawBody ?? null,
             audit: async (record: AuditRecord) => {
               audited = true;
               await writeAudit(tx, toAuditEvent(action, record, actor, request, base.aiProposalId ?? null, orgForContext, targetClinic(target) ?? tenant.clinicId));
@@ -207,6 +215,9 @@ function toAppError(error: unknown): AppError | null {
       return new AppError('already_exists', { details: { constraint: dbErrorConstraint(error) }, cause: error });
     case 'insufficient_privilege':
       return new AppError('permission_denied', { cause: error });
+    // Build 2: a signed clinical record is never changed (database trigger)
+    case 'record_signed':
+      return new AppError('record_signed', { cause: error });
     default:
       return null;
   }
@@ -245,4 +256,84 @@ export async function auditDetached(services: Services, event: AuditEventInput):
   } catch (error) {
     console.error('[audit] failed to write a detached audit event', error);
   }
+}
+
+/**
+ * Build 2: runs an `auth: 'patient'` action. The patient principal replaces the staff actor; the
+ * action's permission is a self-service portal key held by every signed-in patient over their own
+ * data. The transaction starts with no tenant visible (RLS shows nothing); the handler enters the
+ * tenant of a patient record it was given with `enterPatientTenant`, which checks ownership.
+ */
+async function executePatientAction(action: AnyAction, input: unknown, base: ExecutionBase): Promise<ExecutionResult> {
+  const { services, request } = base;
+  const patient = base.patient;
+  if (!patient) throw new AppError('unauthenticated');
+  const effects: Effects = {};
+  const afterCommit: (() => Promise<void>)[] = [];
+  let orgForAudit: string | null = null;
+  const output = await withContext(services.db, { scope: 'tenant', userId: null, orgId: null }, async (tx: Tx) => {
+    let audited = false;
+    const ctx: ActionContext = {
+      services,
+      actor: null,
+      perms: null,
+      tenant: { orgId: null, clinicId: null },
+      request,
+      locale: base.locale,
+      tx,
+      dbScope: 'tenant',
+      aiProposalId: null,
+      effects,
+      rawBody: base.rawBody ?? null,
+      patient,
+      audit: async (record: AuditRecord) => {
+        audited = true;
+        await writeAudit(tx, {
+          organizationId: orgForAudit,
+          clinicId: null,
+          ...record,
+          action: record.action || action.id,
+          outcome: record.outcome ?? 'success',
+          actorType: 'patient',
+          actorUserId: null,
+          aiProposalId: null,
+          ip: request.ip,
+          userAgent: request.userAgent,
+          requestId: request.requestId,
+          sessionId: null,
+          metadata: { ...(record.metadata ?? {}), portalAccountId: patient.accountId, portalSessionId: patient.sessionId },
+        });
+      },
+      afterCommit: (fn) => afterCommit.push(fn),
+    };
+    (ctx as { enteredOrg?: (o: string) => void }).enteredOrg = (o: string) => {
+      orgForAudit = o;
+    };
+    const result = await action.handler(ctx, input as never);
+    const out = action.output.parse(result);
+    // A patient's reads of their own health data are audited like staff reads (law 16).
+    if (!audited && (action.audit === 'mutation' || action.audit === 'read')) await ctx.audit({ action: action.id, metadata: action.audit === 'mutation' ? { input } : null });
+    return out;
+  });
+  for (const fn of afterCommit) {
+    try {
+      await fn();
+    } catch (error) {
+      console.error(`[action ${action.id}] after-commit hook failed`, error);
+    }
+  }
+  return { output, effects };
+}
+
+/**
+ * Build 2: inside a patient action, switches the transaction to the tenant of one of the
+ * principal's patient records (RLS then shows that organization only). Throws when the patient
+ * record is not the principal's.
+ */
+export async function enterPatientTenant(ctx: ActionContext, patientId: string): Promise<{ orgId: string; patientId: string }> {
+  const link = ctx.patient?.patients.find((p) => p.patientId === patientId);
+  if (!link) throw new AppError('not_found', { details: { resource: 'patient' } });
+  await applyContext(ctx.tx, { scope: 'tenant', userId: null, orgId: link.orgId });
+  (ctx as { enteredOrg?: (o: string) => void }).enteredOrg?.(link.orgId);
+  return link;
 }

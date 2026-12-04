@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Checks, Sparkle } from '@phosphor-icons/react';
+import { Check, Checks, Sparkle } from '../icons';
 import type { ReactNode } from 'react';
 import { cx } from '../lib/cx';
 import { useUiText } from '../provider/context';

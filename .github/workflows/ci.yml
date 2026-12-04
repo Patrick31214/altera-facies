@@ -40,6 +40,8 @@ jobs:
         with: { node-version: '${{ env.NODE_VERSION }}', cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @af/web exec next typegen
+      # Build 4: the public site's route types (lint is type-aware)
+      - run: pnpm --filter @af/site exec next typegen
       - run: pnpm lint
       - run: pnpm typecheck
       - name: Generated docs and SDK are up to date
@@ -48,7 +50,7 @@ jobs:
           pnpm sdk:generate
           git diff --exit-code -- docs/permissions.md docs/actions.md packages/sdk
       - name: Dependency audit (production dependencies)
-        run: pnpm audit --prod --audit-level=critical
+        run: pnpm audit --prod
 
   test:
     name: Unit and integration tests (PostgreSQL 17, Valkey)
@@ -68,9 +70,27 @@ jobs:
         ports: ['6379:6379']
         options: >-
           --health-cmd "valkey-cli ping" --health-interval 5s --health-timeout 3s --health-retries 20
+      # Build 2: object storage and malware scanning for the platform layer.
+      minio:
+        image: bitnamilegacy/minio:2025.7.23
+        env:
+          MINIO_ROOT_USER: minioadmin
+          MINIO_ROOT_PASSWORD: minioadmin
+          MINIO_DEFAULT_BUCKETS: af-test
+        ports: ['9000:9000']
+        options: >-
+          --health-cmd "curl -fs http://127.0.0.1:9000/minio/health/live" --health-interval 5s --health-timeout 3s --health-retries 30
+      clamav:
+        image: clamav/clamav:1.4
+        ports: ['3310:3310']
+        options: >-
+          --health-cmd "clamdcheck.sh" --health-interval 10s --health-timeout 10s --health-retries 40
     env:
       TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
       TEST_REDIS_URL: redis://127.0.0.1:6379
+      # Build 2
+      TEST_S3_URL: http://minioadmin:minioadmin@127.0.0.1:9000/af-test
+      TEST_CLAMAV_URL: tcp://127.0.0.1:3310
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -97,6 +117,11 @@ jobs:
         with: { node-version: '${{ env.NODE_VERSION }}', cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      # Build 2: first-load JavaScript budget per route (design.md "Mobile PWA": 170 KB gzipped).
+      - name: First-load JS budget (web)
+        run: node packages/pwa/scripts/js-budget.mjs apps/web 170
+      - name: First-load JS budget (patient portal)
+        run: node packages/pwa/scripts/js-budget.mjs apps/portal 170
       - name: Validate the compose stack
         run: |
           sed 's/REPLACE_ME/ci-placeholder/' infra/.env.example > infra/.env
@@ -122,8 +147,41 @@ jobs:
         ports: ['6379:6379']
         options: >-
           --health-cmd "valkey-cli ping" --health-interval 5s --health-timeout 3s --health-retries 20
+      # Build 2: object storage and malware scanning
+      minio:
+        image: bitnamilegacy/minio:2025.7.23
+        env:
+          MINIO_ROOT_USER: minioadmin
+          MINIO_ROOT_PASSWORD: minioadmin
+          MINIO_DEFAULT_BUCKETS: altera-e2e
+        ports: ['9000:9000']
+        options: >-
+          --health-cmd "curl -fs http://127.0.0.1:9000/minio/health/live" --health-interval 5s --health-timeout 3s --health-retries 30
+      clamav:
+        image: clamav/clamav:1.4
+        ports: ['3310:3310']
+        options: >-
+          --health-cmd "clamdcheck.sh" --health-interval 10s --health-timeout 10s --health-retries 40
     env:
       NODE_ENV: test
+      # Build 2: platform layer
+      S3_ENDPOINT: http://127.0.0.1:9000
+      S3_BUCKET: altera-e2e
+      S3_ACCESS_KEY: minioadmin
+      S3_SECRET_KEY: minioadmin
+      S3_SSE: none
+      CLAMAV_URL: tcp://127.0.0.1:3310
+      # Build 2: messaging — the e2e specs start a fake WhatsApp Graph API on web port + 6
+      WHATSAPP_GRAPH_BASE_URL: http://127.0.0.1:3006
+      WHATSAPP_APP_SECRET: e2e-whatsapp-app-secret
+      WHATSAPP_VERIFY_TOKEN: e2e-verify
+      WHATSAPP_PHONE_NUMBER_ID: '100000000000001'
+      WHATSAPP_WABA_ID: waba-platform
+      WHATSAPP_ACCESS_TOKEN: e2e-platform-token
+      WHATSAPP_DISPLAY_PHONE_NUMBER: '+55 11 3000-0000'
+      # Build 2: Voice Clinic — b2-voice.spec.ts serves a fake, signature-checking speech service here
+      SPEECH_URL: http://127.0.0.1:3007
+      SPEECH_HMAC_KEY: e2e-speech-hmac-key-at-least-32-characters
       DATABASE_ADMIN_URL: postgres://postgres:postgres@127.0.0.1:5432/altera
       DATABASE_APP_USER: af_api
       DATABASE_APP_PASSWORD: af_api_ci
@@ -141,6 +199,10 @@ jobs:
       SEED_FOUNDER_EMAIL: founder@altera.local
       RATE_LIMIT_PER_MINUTE: '100000'
       RATE_LIMIT_ROUTE_MULTIPLIER: '50'
+      # Build 4: the public site's origin (waitlist e-mail links; the API accepts its public posts)
+      PUBLIC_SITE_URL: http://localhost:3001
+      # Build 2: the patient portal's origin (invitation links, passkey origin, allowed origin)
+      PORTAL_URL: http://localhost:3002
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -153,6 +215,9 @@ jobs:
           echo "ENCRYPTION_KEKS=ci-kek:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
           echo "BLIND_INDEX_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
           echo "SECRET_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          # A throwaway self-signed platform seal, so the e-signature e2e tests sign real PAdES documents.
+          echo "DOCUMENT_SEAL_P12_PASSWORD=ci-seal-password" >> "$GITHUB_ENV"
+          echo "DOCUMENT_SEAL_P12_BASE64=$(cd packages/core && npx tsx -e "import {sealP12} from './test/documents-pki.ts'; process.stdout.write(sealP12('ci-seal-password').base64)")" >> "$GITHUB_ENV"
       - run: pnpm --filter @af/api --filter @af/worker --filter @af/web build
       - name: Migrate, bootstrap the Founder, seed development data
         run: |
@@ -180,8 +245,57 @@ jobs:
           echo "::error::The stack (API, worker, web) did not become ready within 2 minutes"
           tail -n 100 .tmp/api.log .tmp/worker.log .tmp/web.log
           exit 1
+      # ── Build 4: the public pre-marketing site (apps/site) against the same stack ──
+      - name: Build and start the public site
+        env:
+          PUBLIC_SITE_URL: http://localhost:3001
+        run: |
+          pnpm --filter @af/site build
+          cp -r apps/site/.next/static apps/site/.next/standalone/apps/site/.next/static
+          cp -r apps/site/public apps/site/.next/standalone/apps/site/public
+          (cd apps/site/.next/standalone && PORT=3001 HOSTNAME=0.0.0.0 PUBLIC_SITE_URL=http://localhost:3001 nohup node apps/site/server.js > "$GITHUB_WORKSPACE/.tmp/site.log" 2>&1 &)
+          for i in $(seq 1 30); do
+            if curl -fs -o /dev/null http://127.0.0.1:3001/robots.txt; then echo "Site ready after $((i * 2)) s"; exit 0; fi
+            sleep 2
+          done
+          echo "::error::The public site did not become ready within 1 minute"
+          tail -n 100 .tmp/site.log
+          exit 1
+      # ── Build 2: the patient portal (apps/portal) against the same stack ──
+      - name: Build and start the patient portal
+        run: |
+          pnpm --filter @af/portal build
+          cp -r apps/portal/.next/static apps/portal/.next/standalone/apps/portal/.next/static
+          cp -r apps/portal/public apps/portal/.next/standalone/apps/portal/public
+          (cd apps/portal/.next/standalone && PORT=3002 HOSTNAME=0.0.0.0 nohup node apps/portal/server.js > "$GITHUB_WORKSPACE/.tmp/portal.log" 2>&1 &)
+          for i in $(seq 1 30); do
+            if curl -fs -o /dev/null http://127.0.0.1:3002/entrar; then echo "Portal ready after $((i * 2)) s"; exit 0; fi
+            sleep 2
+          done
+          echo "::error::The patient portal did not become ready within 1 minute"
+          tail -n 100 .tmp/portal.log
+          exit 1
       - run: pnpm --filter @af/web exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+      - name: End-to-end tests of the public site
+        run: pnpm --filter @af/site test:e2e
+        env:
+          PLAYWRIGHT_SITE_URL: http://localhost:3001
+      - name: End-to-end tests of the patient portal
+        run: pnpm test:e2e:portal
+        env:
+          PLAYWRIGHT_BASE_URL: http://localhost:3002
+          PLAYWRIGHT_API_URL: http://127.0.0.1:4000
+      - name: Patient portal logs (on failure)
+        if: failure()
+        run: |
+          tail -n 200 .tmp/portal.log || true
+          for f in apps/portal/test-results/*/error-context.md; do echo "--- $f"; head -n 60 "$f"; done 2>/dev/null || true
+      - name: Public site logs (on failure)
+        if: failure()
+        run: |
+          tail -n 200 .tmp/site.log || true
+          for f in apps/site/test-results/*/error-context.md; do echo "--- $f"; head -n 60 "$f"; done 2>/dev/null || true
       - name: Server logs (on failure)
         if: failure()
         run: |
@@ -195,3 +309,7 @@ jobs:
             apps/web/playwright-report
             apps/web/test-results
             .tmp/*.log
+            apps/site/playwright-report
+            apps/site/test-results
+            apps/portal/playwright-report
+            apps/portal/test-results

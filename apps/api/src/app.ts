@@ -6,6 +6,8 @@ import rateLimit from '@fastify/rate-limit';
 import {
   AppError,
   actorFromToken,
+  processPaymentEvent,
+  receiveWebhook,
   buildOpenApi,
   csrfTokenFor,
   executeAction,
@@ -21,6 +23,11 @@ import {
   type Locale,
   type Services,
   type Tenant,
+  // Build 2
+  portalCsrfFor,
+  resolvePatientSession,
+  verifyPortalCsrf,
+  type PatientPrincipal,
 } from '@af/core';
 import { isUuid, newId, withContext } from '@af/db';
 import { sql } from 'drizzle-orm';
@@ -28,6 +35,10 @@ import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest }
 import type { Redis } from 'ioredis';
 import type { Logger } from 'pino';
 import { Metrics } from './metrics';
+// Build 2
+import type { ValkeyRealtimeSubscriber } from '@af/platform';
+import { registerPlatformRoutes } from './platform';
+import { registerBuild2Routes } from './build2/index';
 
 export interface AppOptions {
   readonly services: Services;
@@ -43,11 +54,19 @@ export interface AppOptions {
   readonly routeRateLimitMultiplier?: number;
   readonly version: string;
   readonly metricsToken?: string | undefined;
+  /** Build 2: realtime fan-out (the WebSocket is not registered without it). */
+  readonly realtimeSubscriber?: ValkeyRealtimeSubscriber;
+  /** Build 4: hands a stored payment notification to the worker (processed inline when absent). */
+  readonly onPaymentEvent?: (eventId: string) => Promise<void>;
+  /** Build 4: the public site's origins, accepted only on the cookie-less public routes (/v1/public/…). */
+  readonly publicSiteOrigins?: readonly string[];
 }
 
 declare module 'fastify' {
   interface FastifyRequest {
     actor: Actor | null;
+    /** Build 2: a patient signed in to the portal. */
+    patient: PatientPrincipal | null;
     authMethod: 'cookie' | 'bearer' | null;
     deviceUuid: string | null;
     locale: Locale;
@@ -58,6 +77,9 @@ export const cookieNames = (secure: boolean) => ({
   session: secure ? '__Host-af_session' : 'af_session',
   csrf: secure ? '__Host-af_csrf' : 'af_csrf',
   device: secure ? '__Host-af_device' : 'af_device',
+  // Build 2: the patient portal (served on its own origin)
+  portal: secure ? '__Host-af_portal' : 'af_portal',
+  portalCsrf: secure ? '__Host-af_portal_csrf' : 'af_portal_csrf',
 });
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -86,6 +108,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   });
 
   app.decorateRequest('actor', null);
+  app.decorateRequest('patient', null);
   app.decorateRequest('authMethod', null);
   app.decorateRequest('deviceUuid', null);
   app.decorateRequest('locale', 'pt-BR');
@@ -118,7 +141,7 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
 
   app.addHook('onSend', async (req, reply, payload) => {
     reply.header('x-request-id', req.id);
-    reply.header('cache-control', 'no-store');
+    if (!reply.hasHeader('cache-control')) reply.header('cache-control', 'no-store');
     return payload;
   });
   app.addHook('onResponse', async (req, reply) => {
@@ -153,10 +176,24 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
         req.locale = actor.locale;
       }
     }
-    if (!SAFE_METHODS.has(req.method)) {
+    // Build 2: the patient portal's session (only when no staff session is present).
+    const portalToken = req.actor ? undefined : req.cookies[names.portal];
+    if (portalToken) req.patient = await resolvePatientSession(services, portalToken);
+    // RFC 8058 one-click unsubscribe: mail providers POST it server to server, with no session and
+    // any (or no) Origin. The route reads no session and acts only through its unguessable token,
+    // so there is nothing for a cross-site request to ride on (build2/marketing.ts).
+    const oneClick = req.method === 'POST' && req.url.startsWith('/v1/public/marketing/one-click/');
+    if (!SAFE_METHODS.has(req.method) && !oneClick) {
+      if (req.patient) {
+        const header = req.headers['x-csrf-token'];
+        if (!verifyPortalCsrf(services.config.secretKey, req.patient.sessionId, typeof header === 'string' ? header : null)) throw new AppError('csrf_invalid');
+      }
       // Browser requests must come from the web app (login CSRF and cross-site posts).
       const origin = req.headers.origin;
-      if (typeof origin === 'string' && !opts.allowedOrigins.includes(origin)) throw new AppError('csrf_invalid', { details: { reason: 'origin' } });
+      // Build 4: the public site (another origin) may post the waitlist, referral and analytics
+      // forms; those routes are anonymous, so no session can ride along.
+      const sitePublic = typeof origin === 'string' && !req.actor && (opts.publicSiteOrigins ?? []).includes(origin) && req.url.startsWith('/v1/public/');
+      if (typeof origin === 'string' && !sitePublic && !opts.allowedOrigins.includes(origin)) throw new AppError('csrf_invalid', { details: { reason: 'origin' } });
       if (req.authMethod === 'cookie' && req.actor) {
         const header = req.headers['x-csrf-token'];
         if (!verifyCsrfToken(services.config.secretKey, req.actor.sessionId, typeof header === 'string' ? header : null)) {
@@ -212,12 +249,38 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   const openapi = buildOpenApi(registry, { version: opts.version, serverUrl: '/v1' });
   app.get('/v1/openapi.json', { config: { rateLimit: false } }, () => openapi);
 
+  // ── Build 2: binary bodies (upload parts), signed file content, realtime ─────────────
+  app.addContentTypeParser('application/octet-stream', { parseAs: 'buffer', bodyLimit: 6 * 1024 * 1024 }, (_req, body, done) => done(null, body));
+  await registerBuild2Routes(app as unknown as FastifyInstance, { services });
+  if (opts.realtimeSubscriber) {
+    await registerPlatformRoutes(app as unknown as FastifyInstance, { services, subscriber: opts.realtimeSubscriber, allowedOrigins: opts.allowedOrigins, sessionCookieName: names.session });
+  }
+  // ── Build 4: payment-provider webhooks (raw body: signatures are computed over the exact bytes) ──
+  await app.register((scope, _opts, done) => {
+    scope.removeAllContentTypeParsers();
+    scope.addContentTypeParser('*', { parseAs: 'buffer', bodyLimit: 1024 * 1024 }, (_req, body, done) => done(null, body));
+    scope.post('/v1/webhooks/payments/:provider', { config: { rateLimit: { max: 1200, timeWindow: 60_000 } } }, async (req, reply) => {
+      const { provider } = req.params as { provider: string };
+      const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+      const headers: Record<string, string | undefined> = {};
+      for (const [k, v] of Object.entries(req.headers)) headers[k] = Array.isArray(v) ? v.join(',') : v;
+      const { eventId, duplicate } = await receiveWebhook(services, provider, raw, headers);
+      if (!duplicate) {
+        if (opts.onPaymentEvent) await opts.onPaymentEvent(eventId);
+        else await processPaymentEvent(services, eventId);
+      }
+      return reply.status(200).send({ received: true, duplicate });
+    });
+    done();
+  });
+
   // ── Every action becomes a route under /v1 ────────────────────────────────────────
   for (const action of registry.all()) {
     const url = `/v1${action.path.replace(/\{(\w+)\}/g, ':$1')}`;
     app.route({
       method: action.method,
       url,
+      ...(action.rawBody ? { bodyLimit: action.rawBody.maxBytes + 1024 } : {}),
       config: action.rateLimit
         ? {
             rateLimit: {
@@ -233,9 +296,16 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
   }
 
   async function handle(action: AnyAction, req: FastifyRequest, reply: FastifyReply) {
+    // Build 2: binary bodies travel as ctx.rawBody; their other inputs come from headers.
+    const rawBody = action.rawBody ? (Buffer.isBuffer(req.body) ? req.body : null) : null;
+    if (action.rawBody && !rawBody) throw new AppError('bad_request', { details: { reason: 'octet_stream_required' } });
+    const fromHeaders = action.rawBody
+      ? Object.fromEntries(Object.entries(action.rawBody.headers ?? {}).map(([field, h]) => [field, req.headers[h.toLowerCase()]]))
+      : {};
     const raw = {
       ...(req.query as Record<string, unknown>),
-      ...(action.method === 'GET' || action.method === 'DELETE' ? {} : ((req.body as Record<string, unknown> | null) ?? {})),
+      ...(action.method === 'GET' || action.method === 'DELETE' || action.rawBody ? {} : ((req.body as Record<string, unknown> | null) ?? {})),
+      ...fromHeaders,
       ...(req.params as Record<string, unknown>),
     };
     const header = (name: string) => {
@@ -252,12 +322,17 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
         actor: req.actor,
         tenant,
         request: { requestId: req.id, ip: req.ip, userAgent: header('user-agent'), deviceUuid: req.deviceUuid },
-        locale: req.locale,
+        locale: req.patient?.locale ?? req.locale,
+        rawBody,
+        patient: req.patient,
       });
     const idemKey = header('idempotency-key');
     const status = action.successStatus ?? (action.method === 'POST' ? 201 : 200);
     if (idemKey && action.method !== 'GET' && action.auth === 'session' && req.actor) {
       return idempotent(req, reply, idemKey, req.actor.userId, raw, status, run);
+    }
+    if (idemKey && action.method !== 'GET' && action.auth === 'patient' && req.patient) {
+      return idempotent(req, reply, idemKey, `portal:${req.patient.accountId}`, raw, status, run);
     }
     const result = await run();
     applyEffects(reply, result.effects);
@@ -320,6 +395,14 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
 
   function applyEffects(reply: FastifyReply, effects: Effects) {
     const base = { path: '/', sameSite: 'strict' as const, secure: opts.cookieSecure };
+    // Build 2: the patient portal session
+    if (effects.portalSession === 'clear') {
+      reply.clearCookie(names.portal, { ...base, httpOnly: true });
+      reply.clearCookie(names.portalCsrf, { ...base, httpOnly: false });
+    } else if (effects.portalSession) {
+      reply.setCookie(names.portal, effects.portalSession.token, { ...base, httpOnly: true, expires: effects.portalSession.expiresAt });
+      reply.setCookie(names.portalCsrf, portalCsrfFor(services.config.secretKey, effects.portalSession.sessionId), { ...base, httpOnly: false, expires: effects.portalSession.expiresAt });
+    }
     if (effects.deviceUuid) {
       reply.setCookie(names.device, effects.deviceUuid, { ...base, httpOnly: true, maxAge: 400 * 86_400 });
     }

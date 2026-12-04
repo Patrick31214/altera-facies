@@ -291,7 +291,7 @@ export const passkeyRemove = defineAction({
     await assertKeepsAFactor(ctx, 'passkey');
     const r = await ctx.tx
       .update(webauthnCredentials)
-      .set({ deletedAt: ctx.services.now(), deletionReason: 'removed by the owner' })
+      .set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: 'removed by the owner' })
       .where(and(eq(webauthnCredentials.id, input.passkeyId), eq(webauthnCredentials.userId, actor.userId), isNull(webauthnCredentials.deletedAt)))
       .returning({ id: webauthnCredentials.id });
     if (!r.length) throw new AppError('not_found');
@@ -489,7 +489,7 @@ export const forgetDevice = defineAction({
       .where(and(eq(sessions.deviceId, d.id), inArray(sessions.state, ['active', 'pending_mfa', 'pending_mfa_setup'])));
     const now = ctx.services.now();
     for (const s of live) await revokeSessionRow(ctx.tx, s.id, actor.userId, 'device_forgotten', now);
-    await ctx.tx.update(devices).set({ deletedAt: now, deletionReason: 'forgotten by the owner' }).where(eq(devices.id, d.id));
+    await ctx.tx.update(devices).set({ deletedAt: now, deletedBy: ctx.actor?.userId ?? null, deletionReason: 'forgotten by the owner' }).where(eq(devices.id, d.id));
     if (live.some((s) => s.id === actor.sessionId)) ctx.effects.session = 'clear';
     await ctx.audit({ action: 'account.device.forget', targetType: 'device', targetId: d.id, metadata: { revoked: live.length } });
     return { revoked: live.length };

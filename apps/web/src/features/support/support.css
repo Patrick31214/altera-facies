@@ -1,0 +1,288 @@
+/* Build 4 — support center and help page. Colours come from --af-* variables only. */
+.sp-paragraph {
+  margin: 0 0 0.6em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sp-paragraph:last-child {
+  margin-bottom: 0;
+}
+
+/* Clinic help page */
+.sp-help {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1000px) {
+  .sp-help {
+    grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+    align-items: start;
+  }
+}
+.sp-search {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.sp-search form {
+  flex: 1 1 260px;
+}
+.sp-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.sp-chip {
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius-pill);
+  padding: 6px 12px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+  font-size: 0.875rem;
+  background: var(--af-card);
+}
+.sp-chip[aria-current='page'] {
+  background: var(--af-ink);
+  color: var(--af-card);
+  border-color: var(--af-ink);
+}
+.sp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.sp-item {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--af-radius-control);
+  color: inherit;
+  text-decoration: none;
+  min-height: 44px;
+}
+.sp-item:hover,
+.sp-item:focus-visible {
+  background: var(--af-porcelain-2);
+}
+.sp-item[aria-current='true'] {
+  background: var(--af-card);
+  box-shadow: inset 0 0 0 1px var(--af-line);
+}
+.sp-item__top {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.sp-item__meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 0.8125rem;
+  color: var(--af-muted);
+}
+.sp-tour {
+  display: grid;
+  gap: 8px;
+}
+.sp-tour__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Conversation */
+.sp-thread {
+  display: grid;
+  gap: 12px;
+}
+.sp-bubble {
+  max-width: min(640px, 92%);
+  padding: 10px 14px;
+  border-radius: var(--af-radius-card);
+  background: var(--af-card);
+  border: 1px solid var(--af-line);
+}
+.sp-bubble--mine {
+  justify-self: end;
+  background: var(--af-porcelain-2);
+}
+.sp-bubble--internal {
+  background: var(--af-warn-bg);
+  border-color: transparent;
+}
+.sp-bubble__who {
+  font-size: 0.8125rem;
+  color: var(--af-muted);
+  margin-bottom: 4px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sp-system {
+  justify-self: center;
+  font-size: 0.8125rem;
+  color: var(--af-muted);
+  text-align: center;
+}
+.sp-composer {
+  display: grid;
+  gap: 8px;
+}
+.sp-composer__bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.sp-stars {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Founder desk (screen 18): list · conversation · side column */
+.sp-desk {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  .sp-desk {
+    grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.8fr) minmax(260px, 0.9fr);
+  }
+}
+@media (max-width: 1099px) {
+  .sp-desk[data-selected='true'] .sp-desk__list {
+    display: none;
+  }
+  .sp-desk[data-selected='false'] .sp-desk__conversation {
+    display: none;
+  }
+}
+.sp-desk__list,
+.sp-desk__conversation,
+.sp-desk__side {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.sp-banner {
+  background: var(--af-ink);
+  color: var(--af-card);
+  border-radius: var(--af-radius-card);
+  padding: 14px 16px;
+  display: grid;
+  gap: 4px;
+}
+.sp-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.sp-conv-head {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.sp-conv-head__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sp-diagnostic {
+  font-size: 0.8125rem;
+  color: var(--af-muted);
+  text-align: center;
+}
+.sp-suggestion {
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius-card);
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+  background: var(--af-card);
+}
+.sp-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.sp-team {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.sp-team li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.875rem;
+}
+.sp-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+  background: var(--af-muted-2);
+}
+.sp-dot--available {
+  background: var(--af-ok-solid);
+}
+.sp-dot--paused {
+  background: var(--af-warn-solid);
+}
+.sp-grid-form {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  align-items: end;
+}
+
+/* Attachments (files of the platform's storage) */
+.sp-attachments {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sp-attachment {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius-pill);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.sp-picker {
+  display: grid;
+  gap: 8px;
+}
+.sp-picker progress {
+  inline-size: 120px;
+}
+.sp-picker__error {
+  color: var(--af-danger-text);
+}

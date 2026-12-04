@@ -1,6 +1,6 @@
 'use client';
 
-import { LockSimple } from '@phosphor-icons/react';
+import { LockSimple } from '@af/ui/icons';
 import { Checkbox, Icon, Pill, SegmentedControl, Toggle } from '@af/ui';
 import { useId, useMemo } from 'react';
 import type { MessageKey } from '@/i18n';

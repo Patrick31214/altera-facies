@@ -2,8 +2,9 @@
 
 import { Modal, Sheet, useToast } from '@af/ui';
 import { usePathname, useRouter } from 'next/navigation';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useT } from '@/lib/app-context';
+import { requestRefreshAfterClose } from './refresh';
 
 /**
  * Overlay navigation (law 11): every item opens over the page you are on, with its own URL.
@@ -30,22 +31,6 @@ export function useOverlay(): OverlayApi {
   const ctx = useContext(OverlayContext);
   if (!ctx) throw new Error('useOverlay must be used inside a RouteSheet or RouteModal');
   return ctx;
-}
-
-// A refresh requested by an overlay runs after the navigation that closed it.
-let refreshPending = false;
-
-/** Mounted once in the app layout: refreshes server data after an overlay closed with a save. */
-export function OverlayRefresher() {
-  const pathname = usePathname();
-  const router = useRouter();
-  useEffect(() => {
-    if (refreshPending) {
-      refreshPending = false;
-      router.refresh();
-    }
-  }, [pathname, router]);
-  return null;
 }
 
 interface RouteOverlayProps {
@@ -76,7 +61,7 @@ function useRouteOverlay(mode: RouteOverlayProps['mode'], parentHref: string) {
   const closeAfterSave = useCallback(
     (message?: string) => {
       toast.success(message ?? t('common.saved'));
-      refreshPending = true;
+      requestRefreshAfterClose();
       close();
     },
     [close, toast, t],

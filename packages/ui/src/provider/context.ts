@@ -1,7 +1,8 @@
 'use client';
 
 import { createContext, useContext, type AnchorHTMLAttributes, type ComponentType, type Ref } from 'react';
-import { defaultLocale, formatMessage, uiCatalogs, type UiLocale, type UiMessages } from '../i18n';
+import { formatMessage } from '../i18n/format';
+import type { UiLocale, UiMessages } from '../i18n/types';
 import type { ThemeName } from '../tokens';
 
 /** Props every link component receives (a Next.js `Link` satisfies this). */
@@ -23,9 +24,14 @@ export interface UiContextValue {
 }
 
 export const UiContext = createContext<UiContextValue>({
-  locale: defaultLocale,
+  locale: 'pt-BR',
   intlLocale: 'pt-BR',
-  messages: uiCatalogs[defaultLocale],
+  // Outside a NacreProvider there is no catalog: reading one is a mounting error, said plainly.
+  messages: new Proxy({} as UiMessages, {
+    get() {
+      throw new Error('Nacre components must be rendered inside <NacreProvider catalog={…}>.');
+    },
+  }),
   linkComponent: 'a',
   timeZone: undefined,
 });

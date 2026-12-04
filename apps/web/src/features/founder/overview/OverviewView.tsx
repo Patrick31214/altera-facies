@@ -1,21 +1,32 @@
 'use client';
 
 import { BRAND_NAME } from '@af/config/brand';
-import { AreaChart, Button, Card, Emph, EmptyState, Icon, KpiTile, MetricRow, Pill, SpendBar, Theme, TopBar } from '@af/ui';
-import { ArrowRight, Pause } from '@phosphor-icons/react';
+import { AreaChart, Button, Card, Emph, EmptyState, Icon, KpiTile, MetricRow, Pill, SegmentedControl, SpendBar, Theme, TopBar } from '@af/ui';
+import { ArrowRight, Pause } from '@af/ui/icons';
 import Link from 'next/link';
+import { useState } from 'react';
 import { FounderTopActions } from '@/components/shell/FounderShell';
 import { useApp } from '@/lib/app-context';
 import { actionLabel, auditEventHref, targetHref } from '../activity';
 import { useFmt } from '../shared';
 import type { Overview } from '../types';
 import { KillSwitchButton } from '../spend/KillSwitchButton';
+import { CountryChips, NetworkSections, RevenueByCurrency, type NetworkOverview } from './NetworkOverview';
 import '../founder.css';
+import './network-overview.css';
 
 /** Screen 19: the Founder's overview in the dark theatre theme. Real numbers only. */
-export function OverviewView({ data }: { data: Overview | null }) {
+export function OverviewView({ data, network = null }: { data: Overview | null; network?: NetworkOverview | null }) {
   const { t, can } = useApp();
   const fmt = useFmt();
+  // Build 4: amounts in different currencies are never added together. With a country chosen or
+  // more than one currency, the revenue tiles and the chart follow one currency at a time.
+  const [chartCurrency, setChartCurrency] = useState<string | null>(null);
+  const currencies = network?.mrr.map((m) => m.currency) ?? [];
+  const multi = Boolean(network && (network.country || currencies.length > 1));
+  const cur = network && multi ? (network.mrr.find((m) => m.currency === chartCurrency) ?? network.mrr[0] ?? null) : null;
+  const curHistory = cur ? (network?.mrrHistory.find((h) => h.currency === cur.currency)?.points ?? []) : null;
+  const curChange = cur && cur.previousMrrCents > 0 ? Math.round(((cur.mrrCents - cur.previousMrrCents) * 10_000) / cur.previousMrrCents) : null;
   return (
     <Theme theme="theatre" className="founder-theatre">
       <div className="page">
@@ -25,19 +36,33 @@ export function OverviewView({ data }: { data: Overview | null }) {
               {t('founder.overview.titleA')} <Emph>{t('founder.overview.titleB')}</Emph>
             </>
           }
-          actions={<FounderTopActions />}
+          actions={
+            <>
+              {network && <CountryChips data={network} />}
+              <FounderTopActions />
+            </>
+          }
         />
         {!data ? (
           <EmptyState title={t('founder.forbidden.title')} description={t('founder.forbidden.body')} />
         ) : (
           <>
             <div className="founder-kpis">
-              <KpiTile
-                label={t('founder.overview.mrr')}
-                value={fmt.moneyCompact(data.mrrCents)}
-                caption={data.mrrChangeBp === null ? t('founder.overview.mrrNoPrevious') : t('founder.overview.mrrChange', { change: fmt.signedPct(data.mrrChangeBp) })}
-                captionTone={data.mrrChangeBp === null ? 'muted' : data.mrrChangeBp >= 0 ? 'ok' : 'danger'}
-              />
+              {multi ? (
+                <KpiTile
+                  label={`${t('founder.overview.mrr')}${cur ? ` · ${cur.currency}` : ''}`}
+                  value={cur ? fmt.moneyCompact(cur.mrrCents, cur.currency) : '—'}
+                  caption={curChange === null ? t('founder.overview.mrrNoPrevious') : t('founder.overview.mrrChange', { change: fmt.signedPct(curChange) })}
+                  captionTone={curChange === null ? 'muted' : curChange >= 0 ? 'ok' : 'danger'}
+                />
+              ) : (
+                <KpiTile
+                  label={t('founder.overview.mrr')}
+                  value={fmt.moneyCompact(data.mrrCents)}
+                  caption={data.mrrChangeBp === null ? t('founder.overview.mrrNoPrevious') : t('founder.overview.mrrChange', { change: fmt.signedPct(data.mrrChangeBp) })}
+                  captionTone={data.mrrChangeBp === null ? 'muted' : data.mrrChangeBp >= 0 ? 'ok' : 'danger'}
+                />
+              )}
               <KpiTile
                 label={t('founder.overview.activeClinics')}
                 value={fmt.int(data.activeSubscriptions + data.trialingSubscriptions)}
@@ -50,19 +75,37 @@ export function OverviewView({ data }: { data: Overview | null }) {
                 caption={data.churn30dBp === null ? t('founder.overview.churnNoBase') : t('founder.overview.churnCaption')}
                 captionTone={data.churn30dBp !== null && data.churn30dBp > 300 ? 'danger' : 'muted'}
               />
-              <KpiTile label={t('founder.overview.ticket')} value={fmt.money(data.averageTicketCents)} caption={t('founder.overview.ticketCaption')} />
+              <KpiTile
+                label={t('founder.overview.ticket')}
+                value={multi ? (cur ? fmt.money(cur.averageTicketCents, cur.currency) : '—') : fmt.money(data.averageTicketCents)}
+                caption={t('founder.overview.ticketCaption')}
+              />
             </div>
 
             <div className="founder-overview-grid">
               <Card eyebrow={t('founder.overview.revenueChart')} className="founder-chart-card">
+                {multi && currencies.length > 1 && (
+                  <SegmentedControl
+                    aria-label={t('fnet.chartCurrency')}
+                    value={cur?.currency ?? currencies[0]!}
+                    onValueChange={(v) => setChartCurrency(v)}
+                    options={currencies.map((c) => ({ value: c, label: c }))}
+                  />
+                )}
                 <AreaChart
                   title={t('founder.overview.revenueChart')}
-                  data={data.mrrHistory.map((m) => ({ label: fmt.month(m.month), value: m.mrrCents }))}
-                  formatValue={(v) => fmt.moneyCompact(v)}
+                  data={(curHistory ?? data.mrrHistory).map((m) => ({ label: fmt.month(m.month), value: m.mrrCents }))}
+                  formatValue={(v) => fmt.moneyCompact(v, cur?.currency)}
                   unit={t('founder.overview.chartUnit')}
                   height={260}
                 />
-                <PlanMix mix={data.planMix} total={data.mrrCents} />
+                {!multi && <PlanMix mix={data.planMix} total={data.mrrCents} />}
+                {network && (
+                  <section className="fnet-revenue" aria-label={t('fnet.revenueTitle')}>
+                    <h3 className="af-eyebrow">{t('fnet.revenueTitle')}</h3>
+                    <RevenueByCurrency data={network} />
+                  </section>
+                )}
               </Card>
 
               <div className="stack">
@@ -111,6 +154,7 @@ export function OverviewView({ data }: { data: Overview | null }) {
                 </Card>
               </div>
             </div>
+            {network && <NetworkSections data={network} />}
           </>
         )}
       </div>

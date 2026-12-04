@@ -9,6 +9,7 @@ import {
   newId,
   organizations,
   rolePermissions,
+  roleTemplateOffers,
   roles,
   users,
   type Tx,
@@ -24,7 +25,7 @@ import { emailAad, findUserIdByEmail } from '../auth/users';
 import { newOpaqueToken } from '../auth/tokens';
 import { revokeAllSessions } from '../auth/sessions';
 import { normalizeEmail } from '../validators/index';
-import { OK, S, iso, isoOrNull, okOutput, pageLimit, pageOutput, readCursor, requireActor, zId, zIso, zPageInput, zReason } from './shared';
+import { OK, S, iso, isoOrNull, okOutput, pageLimit, pageOutput, readCursor, requireActor, zBool, zId, zIso, zPageInput, zReason } from './shared';
 import {
   assertCanGrant,
   assertClinicsInOrg,
@@ -362,7 +363,7 @@ export const updateMember = defineAction({
       const wanted = new Set(input.clinicIds);
       for (const c of currentClinics) {
         if (!wanted.has(c.clinicId)) {
-          await ctx.tx.update(membershipClinics).set({ deletedAt: ctx.services.now(), deletionReason: 'unit removed from member' }).where(eq(membershipClinics.id, c.id));
+          await ctx.tx.update(membershipClinics).set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: 'unit removed from member' }).where(eq(membershipClinics.id, c.id));
         }
       }
       const have = new Set(currentClinics.map((c) => c.clinicId));
@@ -810,7 +811,7 @@ export const listRoles = defineAction({
   scope: orgOrPlatform,
   audit: 'none',
   ai: 'read',
-  input: z.object({ includeDeleted: z.coerce.boolean().default(false) }),
+  input: z.object({ includeDeleted: zBool().default(false) }),
   output: z.object({ items: z.array(zRole) }),
   handler: async (ctx, input) => {
     const space = spaceOf(ctx);
@@ -935,7 +936,7 @@ export const deleteRole = defineAction({
   output: okOutput,
   handler: async (ctx, input) => {
     const role = await roleInSpace(ctx, input.roleId);
-    await ctx.tx.update(roles).set({ deletedAt: ctx.services.now(), deletionReason: input.reason }).where(eq(roles.id, role.id));
+    await ctx.tx.update(roles).set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason }).where(eq(roles.id, role.id));
     await ctx.audit({ action: 'team.role.delete', targetType: 'role', targetId: role.id, reason: input.reason });
     return OK;
   },
@@ -1043,7 +1044,7 @@ export const revokeGrant = defineAction({
     assertNotSelf(ctx, g.userId);
     // To take a permission away you must be able to grant it (law 6, symmetric).
     assertCanGrant(ctx.perms!, { ...specOfRow(g), expiresAt: g.expiresAt });
-    await ctx.tx.update(grants).set({ deletedAt: ctx.services.now(), deletionReason: input.reason }).where(eq(grants.id, g.id));
+    await ctx.tx.update(grants).set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason }).where(eq(grants.id, g.id));
     await ctx.audit({ action: 'team.grant.revoke', targetType: 'grant', targetId: g.id, reason: input.reason, before: { userId: g.userId, ...specOfRow(g) } });
     ctx.services.permissions.invalidate(g.userId);
     return OK;
@@ -1209,6 +1210,8 @@ export async function seedRoleTemplates(tx: Tx, orgId: string | null, locale: 'p
     await tx.insert(roles).values({ id, organizationId: orgId, name: localizedText(tpl.name, locale), description: localizedText(tpl.description, locale), systemKey: tpl.systemKey });
     for (const p of tpl.permissions) {
       await tx.insert(rolePermissions).values({ id: newId(), roleId: id, organizationId: orgId, permissionKey: p.key, scopeType: p.scope });
+      // Offered once: a later removal by the organization is never undone by syncRoleTemplates.
+      await tx.insert(roleTemplateOffers).values({ id: newId(), roleId: id, organizationId: orgId, permissionKey: p.key, scopeType: p.scope }).onConflictDoNothing();
     }
     ids.set(tpl.systemKey, id);
   }

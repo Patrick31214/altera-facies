@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { AccountPage } from '@/features/account/AccountPage';
-import { RecoveryCodesOverlayRoute } from '@/features/account/routes';
+import { RecoveryCodesOverlayRoute } from '@/features/account/routes/RecoveryCodesOverlayRoute';
 import { getT } from '@/lib/locale';
 
 export async function generateMetadata(): Promise<Metadata> {

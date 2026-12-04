@@ -12,6 +12,7 @@ import { z } from 'zod';
 import { loadWorkerEnv } from '../src/env';
 import { authCleanupHandler, partitionsHandler, reencryptAll } from '../src/handlers/maintenance';
 import { createWorkerRuntime, type WorkerRuntime } from '../src/runtime';
+import { testPlatformEnv } from './platform-env';
 
 configurePasswordHashing({ memoryCost: 4096, timeCost: 2 });
 const key = (n: number) => Buffer.alloc(32, n).toString('base64');
@@ -46,6 +47,7 @@ beforeAll(async () => {
     MAIL_TRANSPORT: 'file',
     MAIL_OUTBOX_DIR: outbox,
     WORKER_CONCURRENCY: '4',
+    ...testPlatformEnv(),
   });
   rt = await createWorkerRuntime(env, log, { prefix: `t${Date.now()}` });
   rt.jobs.register(flaky, () => Promise.reject(new Error('boom')));
@@ -122,13 +124,13 @@ describe('maintenance jobs', () => {
       await rt.services.spend.record(tx, { orgId: null, meter: 'ai.credit', quantity: 100, idempotencyKey: 'alert-test', sourceType: 'job' });
     });
     const { spendAlertsHandler } = await import('../src/handlers/spend');
-    const sent: string[] = [];
-    const handler = spendAlertsHandler((to) => {
-      sent.push(to);
-      return Promise.resolve();
-    });
+    const handler = spendAlertsHandler();
     expect(await handler({ services: rt.services } as never)).toEqual({ crossings: 1, sent: 1 });
     expect(await handler({ services: rt.services } as never)).toEqual({ crossings: 1, sent: 0 });
-    expect(sent).toEqual(['founder@x.com']);
+    // Delivered through the platform's notifications: in the Founder's inbox, urgent, pointing at the console.
+    const inbox = await withContext(rt.services.db, { scope: 'system' }, (tx) =>
+      tx.execute<{ category: string; priority: string; link: string; title: string }>(sql`select n.category, n.priority, n.link, n.title from notifications n join founder f on f.user_id = n.user_id`),
+    );
+    expect(inbox.rows).toEqual([{ category: 'founder.spend_alert', priority: 'urgent', link: '/founder/gastos', title: 'Gastos em 80% do limite' }]);
   });
 });

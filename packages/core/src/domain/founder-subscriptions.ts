@@ -31,7 +31,7 @@ export const zSubscription = z.object({
   organizationName: z.string(),
   planId: zId(),
   planName: z.string(),
-  status: z.enum(['trialing', 'active', 'past_due', 'paused', 'canceled']),
+  status: z.enum(['trialing', 'active', 'past_due', 'paused', 'canceled', /* Build 4 */ 'incomplete', 'suspended']),
   billingCycle: z.enum(['monthly', 'annual']),
   currency: z.string(),
   unitPriceCents: z.number().int(),
@@ -106,7 +106,7 @@ export const listSubscriptions = defineAction({
   ai: 'read',
   input: z.object({
     ...zPageInput,
-    status: z.enum(['trialing', 'active', 'past_due', 'paused', 'canceled']).optional(),
+    status: z.enum(['trialing', 'active', 'past_due', 'paused', 'canceled', /* Build 4 */ 'incomplete', 'suspended']).optional(),
     planId: zId().optional(),
     organizationId: zId().optional(),
   }),

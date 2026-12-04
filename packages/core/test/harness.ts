@@ -21,6 +21,11 @@ import {
   type Effects,
   type Services,
   type Tenant,
+  // Build 2 (platform)
+  MemoryJobEnqueuer,
+  MemoryObjectStorage,
+  MemoryRealtime,
+  ScriptedAiClient,
 } from '../src/index';
 
 configurePasswordHashing({ memoryCost: 4096, timeCost: 2 });
@@ -36,6 +41,11 @@ export interface Harness {
   readonly mailer: MemoryMailer;
   readonly database: Database;
   readonly adminUrl: string;
+  // Build 2 (platform): in-memory adapters the tests inspect.
+  readonly storage: MemoryObjectStorage;
+  readonly jobs: MemoryJobEnqueuer;
+  readonly realtime: MemoryRealtime;
+  readonly ai: ScriptedAiClient;
   /** Moves the clock forward (TOTP steps can only be used once). */
   advance(ms: number): void;
   close(): Promise<void>;
@@ -52,6 +62,10 @@ export async function createHarness(prefix: string): Promise<Harness> {
   const listener = listen(appUrl, 'af_perm_invalidate', (p) => permissions.invalidate(p));
   const mailer = new MemoryMailer();
   await syncPermissionCatalog(database.db);
+  const storage = new MemoryObjectStorage();
+  const jobs = new MemoryJobEnqueuer();
+  const realtime = new MemoryRealtime();
+  const ai = new ScriptedAiClient();
   const services: Services = {
     db: database.db,
     permissions,
@@ -62,12 +76,20 @@ export async function createHarness(prefix: string): Promise<Harness> {
     challenges: new MemoryChallengeStore(),
     payments: new NotConnectedPaymentProvider(),
     now,
+    storage,
+    jobs,
+    realtime,
+    ai,
   };
   return {
     services,
     mailer,
     database,
     adminUrl,
+    storage,
+    jobs,
+    realtime,
+    ai,
     advance: (ms) => {
       offset += ms;
     },
@@ -97,7 +119,7 @@ export async function call<T = Record<string, unknown>>(
   h: Harness,
   id: string,
   input: unknown,
-  opts: { session?: Session | null; tenant?: Partial<Tenant>; deviceUuid?: string | null } = {},
+  opts: { session?: Session | null; tenant?: Partial<Tenant>; deviceUuid?: string | null; rawBody?: Buffer } = {},
 ): Promise<T & { __effects: Effects }> {
   const action = registry.get(id);
   if (!action) throw new Error(`unknown action ${id}`);
@@ -113,6 +135,7 @@ export async function call<T = Record<string, unknown>>(
     tenant: { orgId: opts.tenant?.orgId ?? null, clinicId: opts.tenant?.clinicId ?? null },
     request: req,
     locale: 'pt-BR',
+    rawBody: opts.rawBody ?? null,
   });
   return Object.assign(res.output as object, { __effects: res.effects }) as T & { __effects: Effects };
 }

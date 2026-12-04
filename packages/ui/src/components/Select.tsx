@@ -1,11 +1,11 @@
 'use client';
 
-import { CaretDown, Check } from '@phosphor-icons/react';
-import * as SelectPrimitive from '@radix-ui/react-select';
-import type { ReactNode } from 'react';
+import { CaretDown } from '../icons';
+import { useState, type ReactNode } from 'react';
 import { cx } from '../lib/cx';
-import { useTheme, useUiText } from '../provider/context';
-import { useField } from './Field';
+import { deferred, useDeferred } from '../lib/deferred';
+import { useUiText } from '../provider/context';
+import { useField } from './field-context';
 import { Icon } from './Icon';
 
 export interface SelectOption<V extends string = string> {
@@ -43,73 +43,70 @@ export interface SelectProps<V extends string = string> {
   onOpenChange?: (open: boolean) => void;
 }
 
-/** Themed select: the list follows the current theme (never a plain white dropdown on theatre). */
-export function Select<V extends string = string>({
-  options,
-  groups,
-  value,
-  defaultValue,
-  onValueChange,
-  placeholder,
-  disabled,
-  required,
-  name,
-  id,
-  size = 'md',
-  leadingIcon,
-  className,
-  open,
-  onOpenChange,
-  ...rest
-}: SelectProps<V>) {
-  const { t } = useUiText();
-  const theme = useTheme();
-  const field = useField();
-  const renderOption = (option: SelectOption<V>) => (
-    <SelectPrimitive.Item
-      key={option.value}
-      value={option.value}
-      disabled={option.disabled}
-      className="af-menu__item af-select__item"
-    >
-      {option.icon && (
-        <span className="af-menu__icon" aria-hidden="true">
-          {option.icon}
-        </span>
-      )}
-      <span className="af-select__item-text">
-        <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
-        {option.description && <span className="af-select__item-desc">{option.description}</span>}
-      </span>
-      <SelectPrimitive.ItemIndicator className="af-select__check">
-        <Icon icon={Check} size={16} />
-      </SelectPrimitive.ItemIndicator>
-    </SelectPrimitive.Item>
-  );
+const impl = deferred(() => import('./SelectImpl'));
 
+/**
+ * Themed select: the list follows the current theme (never a plain white dropdown on theatre). The
+ * trigger (with the chosen value) renders at once; the list (Radix) loads when the browser is idle or
+ * at the first hover, focus or press, and a press made before it arrived opens the list when it does.
+ */
+export function Select<V extends string = string>(props: SelectProps<V>) {
+  const loaded = useDeferred(impl);
+  const { t } = useUiText();
+  const field = useField();
+  const [pending, setPending] = useState(false);
+  const [focused, setFocused] = useState(false);
+  if (loaded) {
+    const Impl = loaded.default as unknown as (p: SelectProps<V> & { initialOpen?: boolean; focusTrigger?: boolean }) => ReactNode;
+    return <Impl {...props} initialOpen={pending} focusTrigger={focused} />;
+  }
+  const { options, groups, value, defaultValue, placeholder, disabled, required, name, id, size = 'md', leadingIcon, className } = props;
+  const current = value ?? defaultValue ?? '';
+  const all = [...(options ?? []), ...(groups ?? []).flatMap((g) => g.options)];
+  const chosen = all.find((o) => o.value === current);
+  const isDisabled = disabled ?? field?.disabled;
+  const openSoon = () => {
+    if (isDisabled) return;
+    setPending(true);
+    void impl.load();
+  };
   return (
-    <SelectPrimitive.Root
-      value={value}
-      defaultValue={defaultValue}
-      onValueChange={(next) => onValueChange?.(next as V)}
-      disabled={disabled ?? field?.disabled}
-      required={required ?? field?.required}
-      name={name}
-      open={open}
-      onOpenChange={onOpenChange}
-    >
-      <SelectPrimitive.Trigger
+    <>
+      <button
+        type="button"
+        role="combobox"
+        aria-controls={undefined}
+        aria-expanded={false}
+        aria-autocomplete="none"
+        aria-required={(required ?? field?.required) || undefined}
         id={id ?? field?.id}
-        aria-label={rest['aria-label']}
+        aria-label={props['aria-label']}
         aria-describedby={field?.describedBy}
         aria-invalid={field?.invalid || undefined}
-        className={cx(
-          'af-input',
-          'af-select',
-          `af-input--${size}`,
-          field?.invalid && 'af-input--invalid',
-          className,
-        )}
+        disabled={isDisabled}
+        data-state="closed"
+        data-placeholder={chosen ? undefined : ''}
+        className={cx('af-input', 'af-select', `af-input--${size}`, field?.invalid && 'af-input--invalid', className)}
+        onPointerEnter={() => void impl.load().catch(() => undefined)}
+        onFocus={() => {
+          setFocused(true);
+          void impl.load().catch(() => undefined);
+        }}
+        onBlur={() => {
+          setFocused(false);
+        }}
+        onPointerDown={(e) => {
+          if (e.button === 0 && !e.ctrlKey) {
+            e.preventDefault();
+            openSoon();
+          }
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            openSoon();
+          }
+        }}
       >
         {leadingIcon && (
           <span className="af-input__icon" aria-hidden="true">
@@ -117,31 +114,13 @@ export function Select<V extends string = string>({
           </span>
         )}
         <span className="af-select__value">
-          <SelectPrimitive.Value placeholder={placeholder ?? t.select.placeholder} />
+          <span style={{ pointerEvents: 'none' }}>{chosen?.label ?? placeholder ?? t.select.placeholder}</span>
         </span>
-        <SelectPrimitive.Icon className="af-select__caret">
+        <span aria-hidden="true" className="af-select__caret">
           <Icon icon={CaretDown} size={16} />
-        </SelectPrimitive.Icon>
-      </SelectPrimitive.Trigger>
-      <SelectPrimitive.Portal>
-        <SelectPrimitive.Content
-          data-theme={theme}
-          position="popper"
-          sideOffset={6}
-          collisionPadding={12}
-          className="af-menu af-select__content"
-        >
-          <SelectPrimitive.Viewport className="af-select__viewport">
-            {options?.map(renderOption)}
-            {groups?.map((group) => (
-              <SelectPrimitive.Group key={group.label} className="af-select__group">
-                <SelectPrimitive.Label className="af-menu__label">{group.label}</SelectPrimitive.Label>
-                {group.options.map(renderOption)}
-              </SelectPrimitive.Group>
-            ))}
-          </SelectPrimitive.Viewport>
-        </SelectPrimitive.Content>
-      </SelectPrimitive.Portal>
-    </SelectPrimitive.Root>
+        </span>
+      </button>
+      {name && <input type="hidden" name={name} value={current} />}
+    </>
   );
 }

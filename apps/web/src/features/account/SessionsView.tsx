@@ -3,7 +3,7 @@
 import './account.css';
 import type { paths } from '@af/sdk';
 import { Button, Card, Icon, Modal, Pill, useToast } from '@af/ui';
-import { DesktopTower, DeviceMobile, Devices } from '@phosphor-icons/react';
+import { DesktopTower, DeviceMobile, Devices } from '@af/ui/icons';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ErrorText } from '@/components/ErrorText';

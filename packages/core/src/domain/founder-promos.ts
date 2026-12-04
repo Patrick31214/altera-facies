@@ -5,7 +5,7 @@ import { defineAction } from '../actions/define';
 import { AppError } from '../errors';
 import { hashIp } from '../auth/tokens';
 import { slugify } from '../validators/index';
-import { S, iso, isoOrNull, pageLimit, pageOutput, readCursor, zId, zIso, zPageInput, zReason } from './shared';
+import { S, iso, isoOrNull, pageLimit, pageOutput, readCursor, zBool, zId, zIso, zPageInput, zReason } from './shared';
 
 const TAGS = ['founder', 'promotions'];
 const platform = { auth: 'session' as const, tenant: 'none' as const, tags: TAGS };
@@ -269,7 +269,7 @@ export const deletePromoCode = defineAction({
   handler: async (ctx, input) => {
     const before = await onePromo(ctx.tx, input.promoCodeId);
     if (before.deleted) throw new AppError('conflict', { details: { reason: 'already_deleted' } });
-    await ctx.tx.update(promoCodes).set({ deletedAt: ctx.services.now(), deletionReason: input.reason }).where(eq(promoCodes.id, input.promoCodeId));
+    await ctx.tx.update(promoCodes).set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason }).where(eq(promoCodes.id, input.promoCodeId));
     const after = await onePromo(ctx.tx, input.promoCodeId);
     await ctx.audit({ action: 'platform.promo_code.delete', targetType: 'promo_code', targetId: input.promoCodeId, reason: input.reason, before, after });
     return after;
@@ -369,7 +369,7 @@ export const listPromoLinks = defineAction({
   permission: 'platform.promo.read',
   audit: 'none',
   ai: 'read',
-  input: z.object({ promoCodeId: zId().optional(), includeDeleted: z.coerce.boolean().default(false) }),
+  input: z.object({ promoCodeId: zId().optional(), includeDeleted: zBool().default(false) }),
   output: z.object({ items: z.array(zPromoLink) }),
   handler: async (ctx, input) => ({
     items: await loadLinks(

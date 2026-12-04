@@ -1,0 +1,254 @@
+/* Patients list, record (screen 4) and anamnesis. Colours come from the Nacre --af-* variables. */
+.patients-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.patients-toolbar__search {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.patients-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.patients-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.patients-form {
+  display: grid;
+  gap: 16px;
+}
+.patients-form__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+.patients-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+}
+.patients-fieldset {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius-card);
+}
+.patients-fieldset legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+.patients-note {
+  margin: 0;
+}
+
+.patient {
+  gap: 16px;
+}
+.patient-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--af-radius-card);
+  background: var(--af-warn-soft, var(--af-surface-2));
+  border: 1px solid var(--af-line);
+}
+.patient-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  align-items: start;
+  padding: 16px;
+  border-radius: var(--af-radius-card);
+  border: 1px solid var(--af-line);
+  background: var(--af-surface);
+}
+.patient-head__who {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.patient-head__name {
+  margin: 0;
+  font-family: var(--af-font-display, inherit);
+  font-size: 1.6rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.patient-head__who p {
+  margin: 0;
+}
+.patient-head__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.patient-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 900px) {
+  .patient-head {
+    grid-template-columns: auto 1fr auto;
+  }
+  .patient-head__actions {
+    grid-column: auto;
+    justify-content: flex-end;
+    max-width: 360px;
+  }
+}
+
+.patient-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.patient-stack {
+  display: grid;
+  gap: 16px;
+}
+.patient-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.patient-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.patient-list__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 44px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--af-line);
+  overflow-wrap: anywhere;
+}
+.patient-list__row:last-child {
+  border-bottom: 0;
+}
+.patient-answers {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+.patient-answers__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--af-line);
+}
+.patient-answers__row dt {
+  font-size: 0.85rem;
+  color: var(--af-ink-muted, inherit);
+}
+.patient-answers__row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 720px) {
+  .patient-answers__row {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 16px;
+  }
+}
+.patient-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.patient-photo {
+  display: grid;
+  gap: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+.patient-photo img,
+.patient-photo__state {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--af-radius-card);
+  background: var(--af-surface-2, var(--af-line));
+}
+.patient-photo__state {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
+.anamnesis {
+  display: grid;
+  gap: 20px;
+}
+.anamnesis__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.anamnesis__section {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.anamnesis__section legend {
+  padding: 0 0 8px;
+  font-family: var(--af-font-display, inherit);
+  font-size: 1.2rem;
+}
+.anamnesis__q {
+  display: grid;
+  gap: 8px;
+  scroll-margin-top: 80px;
+}
+.anamnesis__q[data-missing] {
+  padding-left: 10px;
+  border-left: 3px solid var(--af-err, currentColor);
+}
+.anamnesis__choices {
+  display: grid;
+  gap: 4px;
+}
+.anamnesis__actions {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0;
+  background: var(--af-surface);
+}

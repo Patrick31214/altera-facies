@@ -1,22 +1,21 @@
+import { CURRENCY_DATA } from './currencies.generated';
+import { escapeRegExp, numberFormat, separators } from './number-format';
+
+export { centsFromDigits, formatNumber, parseLocaleNumber, separators } from './number-format';
+
 /**
  * Locale-aware formatting helpers shared by the components (money in integer cents, numbers, ISO dates).
  * All money is an integer number of cents plus an ISO 4217 currency (docs/brief/contracts.md §2).
  */
 
-const formatterCache = new Map<string, Intl.NumberFormat>();
-
-function numberFormat(locale: string, options: Intl.NumberFormatOptions): Intl.NumberFormat {
-  const key = `${locale}|${JSON.stringify(options)}`;
-  let formatter = formatterCache.get(key);
-  if (!formatter) {
-    formatter = new Intl.NumberFormat(locale, options);
-    formatterCache.set(key, formatter);
-  }
-  return formatter;
-}
-
-/** Number of minor units (cents) for a currency, e.g. 2 for BRL, 0 for JPY. */
+/**
+ * Number of minor units (the exponent of `amountCents`) for a currency, from ISO 4217 (contracts.md §2):
+ * 2 for BRL, 0 for JPY, 3 for KWD. Browsers' CLDR data differs for a few currencies (IQD, LBP…);
+ * ISO 4217 is what the API uses, so it wins. Unknown codes fall back to the browser.
+ */
 export function currencyDigits(currency: string, locale = 'pt-BR'): number {
+  const iso = (CURRENCY_DATA as Record<string, { minorUnits: number } | undefined>)[currency];
+  if (iso) return iso.minorUnits;
   return numberFormat(locale, { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
 }
 
@@ -31,15 +30,6 @@ export function formatMoney(cents: number, currency = 'BRL', locale = 'pt-BR'): 
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   }).format(cents / 10 ** digits);
-}
-
-/** Decimal and group separators of a locale. */
-export function separators(locale: string): { decimal: string; group: string } {
-  const parts = numberFormat(locale, { useGrouping: true }).formatToParts(12345.6);
-  return {
-    decimal: parts.find((p) => p.type === 'decimal')?.value ?? '.',
-    group: parts.find((p) => p.type === 'group')?.value ?? ',',
-  };
 }
 
 /**
@@ -66,41 +56,3 @@ export function parseMoneyToCents(text: string, currency = 'BRL', locale = 'pt-B
   return negative ? -cents : cents;
 }
 
-/**
- * Cash-register entry used while typing in a money field: every digit typed shifts in from the right,
- * so typing "123456" gives 123456 cents (R$ 1.234,56). Returns null when no digit remains.
- */
-export function centsFromDigits(text: string): number | null {
-  const digits = text.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
-  if (!digits) return null;
-  const cents = Number(digits);
-  return Number.isSafeInteger(cents) ? cents : null;
-}
-
-export function formatNumber(
-  value: number,
-  locale = 'pt-BR',
-  options: Intl.NumberFormatOptions = {},
-): string {
-  return numberFormat(locale, options).format(value);
-}
-
-/**
- * Parses a localized decimal number: "1.234,5" (pt-BR) → 1234.5. Returns null when empty or invalid.
- */
-export function parseLocaleNumber(text: string, locale = 'pt-BR'): number | null {
-  const { decimal, group } = separators(locale);
-  const trimmed = text.trim();
-  if (!trimmed) return null;
-  const normalized = trimmed
-    .split(group === '\u00a0' || group === '\u202f' ? /[\s\u00a0\u202f]/ : group)
-    .join('')
-    .replace(decimal, '.');
-  if (!/^-?\d*(\.\d*)?$/.test(normalized) || normalized === '-' || normalized === '.') return null;
-  const value = Number(normalized);
-  return Number.isFinite(value) ? value : null;
-}
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}

@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowCounterClockwise, Plus, UserPlus } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, Plus, UserPlus } from '@af/ui/icons';
 import {
   Avatar,
   Button,

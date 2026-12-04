@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
-const PUBLIC = ['/entrar', '/redefinir-senha', '/convite', '/p/', '/dev/'];
+const PUBLIC = ['/entrar', '/redefinir-senha', '/convite', '/p/', '/dev/', /* Build 2 */ '/offline', /* Build 4: public payment page */ '/pagar/', /* Build 4: referral links */ '/r/', /* Build 3B: self-hosted MediaPipe files */ '/vendor/', /* Build 2 · marketing: unsubscribe link of marketing e-mails */ '/descadastro/', /* Build 2 · documents: the patient's signing link and the return from the ICP-Brasil PSC */ '/assinar/', '/assinatura-icp/', /* Build 2 · Beauty Plan: the patient's plan link */ '/plano/'];
 
 /** Fast gate before rendering: signed-out visitors go to the sign-in page. The API validates every session. */
 export function proxy(request: NextRequest) {
@@ -22,5 +22,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!v1/|_next/|favicon|icon|logo|robots).*)'],
+  matcher: ['/((?!v1/|_next/|favicon|icon|logo|robots|sw\\.js|manifest\\.webmanifest|pwa/).*)'],
 };

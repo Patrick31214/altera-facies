@@ -1,0 +1,213 @@
+/* Privacy (LGPD) in the clinic web: the request queue, a request over it, the settings and the patient card. */
+.lgpd-counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.lgpd-count {
+  display: grid;
+  gap: 2px;
+  padding: 12px 16px;
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius-md, 12px);
+  background: var(--af-surface, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  min-height: 44px;
+}
+.lgpd-count[aria-pressed='true'] {
+  border-color: var(--af-accent, currentColor);
+  box-shadow: inset 0 0 0 1px var(--af-accent, currentColor);
+}
+.lgpd-count:focus-visible {
+  outline: 2px solid var(--af-focus, var(--af-accent, currentColor));
+  outline-offset: 2px;
+}
+.lgpd-count__n {
+  font-size: 24px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.lgpd-count--alert .lgpd-count__n {
+  color: var(--af-err, #b3261e);
+}
+.lgpd-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+.lgpd-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lgpd-list > li + li {
+  border-top: 1px solid var(--af-line);
+}
+.lgpd-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 4px;
+  color: inherit;
+  text-decoration: none;
+  min-height: 44px;
+}
+.lgpd-row:hover {
+  background: var(--af-hover, rgba(0, 0, 0, 0.03));
+}
+.lgpd-row:focus-visible {
+  outline: 2px solid var(--af-focus, var(--af-accent, currentColor));
+  outline-offset: -2px;
+}
+.lgpd-row__main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.lgpd-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.lgpd-sheet {
+  display: grid;
+  gap: 20px;
+}
+.lgpd-sheet__head {
+  display: grid;
+  gap: 6px;
+}
+.lgpd-sheet__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+.lgpd-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lgpd-block {
+  display: grid;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--af-line);
+}
+.lgpd-block h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.lgpd-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lgpd-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.lgpd-decide {
+  gap: 12px;
+}
+.lgpd-fields {
+  display: grid;
+  gap: 12px;
+}
+.lgpd-contacts {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lgpd-contacts li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.lgpd-contacts__removed span {
+  text-decoration: line-through;
+  color: var(--af-text-muted);
+}
+.lgpd-diff {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.lgpd-diff caption {
+  text-align: left;
+  padding-bottom: 4px;
+  color: var(--af-text-muted);
+}
+.lgpd-diff th,
+.lgpd-diff td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--af-line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.lgpd-diff thead th {
+  color: var(--af-text-muted);
+  font-weight: 600;
+}
+.lgpd-form {
+  display: grid;
+  gap: 14px;
+}
+.lgpd-form__section {
+  display: grid;
+  gap: 12px;
+}
+.lgpd-form__section + .lgpd-form__section {
+  padding-top: 16px;
+  border-top: 1px solid var(--af-line);
+}
+.lgpd-form__section h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.lgpd-card-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lgpd-card-list > li + li {
+  border-top: 1px solid var(--af-line);
+}
+.lgpd-card-list a {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 8px 0;
+  color: inherit;
+  text-decoration: none;
+  min-height: 44px;
+  align-items: center;
+}
+@media (max-width: 640px) {
+  .lgpd-counts {
+    gap: 8px;
+  }
+  .lgpd-count {
+    padding: 10px 12px;
+  }
+  .lgpd-count__n {
+    font-size: 20px;
+  }
+}

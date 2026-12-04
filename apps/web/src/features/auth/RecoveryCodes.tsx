@@ -2,7 +2,7 @@
 
 import { BRAND_NAME } from '@af/config/brand';
 import { Button, Icon } from '@af/ui';
-import { Check, Copy, DownloadSimple } from '@phosphor-icons/react';
+import { Check, Copy, DownloadSimple } from '@af/ui/icons';
 import { useId } from 'react';
 import { useApp } from '@/lib/app-context';
 import { downloadText, useCopy } from './useCopy';

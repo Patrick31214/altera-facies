@@ -1,6 +1,6 @@
 'use client';
 
-import { Hourglass } from '@phosphor-icons/react';
+import { Hourglass } from '../icons';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { cx } from '../lib/cx';
 import { useUiText } from '../provider/context';

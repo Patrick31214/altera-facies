@@ -131,3 +131,37 @@ body {
   text-decoration: none;
   color: inherit;
 }
+
+/* Build 2 · mobile-first (law 20): grid page containers never grow past the viewport. Without an
+   explicit track, a grid column sizes to its widest unbreakable content (e.g. the Copilot entry's
+   one-line examples) and the whole page scrolls sideways on phones. */
+.page,
+.stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 599px) {
+  .topbar-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .topbar-actions .af-select-trigger,
+  .topbar-actions [role='combobox'] {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .topbar-actions > .af-search,
+  .topbar-actions > :first-child:has(input[type='search']) {
+    flex: 1 1 100%;
+  }
+}
+
+/* Heavy client-only engines (3D, camera, AR) keep their space while they load. */
+.engine-loading {
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+}
+.engine-loading > .af-skeleton {
+  flex: 1 1 auto;
+}

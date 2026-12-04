@@ -1,21 +1,21 @@
 'use client';
 
 import { Button, Field, Icon, IconButton, Select, TextInput } from '@af/ui';
-import { Plus, Trash } from '@phosphor-icons/react';
+import { Plus, Trash } from '@af/ui/icons';
 import { useState } from 'react';
 import { RouteSheet } from '@/components/overlay/RouteOverlay';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
-import { ActionError, CopyField, WithOverlay, fieldError } from '../shared';
-
-const UF = ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO'] as const;
-type Uf = (typeof UF)[number];
+import { ActionError, WithOverlay, fieldError } from '../shared';
+import { CopyField } from '../CopyField';
+import { useCountryDetail, useCountryList } from '../../network/useCountries';
 
 interface Unit {
   key: number;
   name: string;
   city: string;
-  state: Uf | '';
+  /** Subdivision key of the country (Build 4: every country's regions, e.g. 'SP'). */
+  region: string;
 }
 
 /** "Nova clínica" (/founder/clinicas/nova): the organization, its units and the owner's invitation. */
@@ -24,8 +24,14 @@ export function NewClinicOverlay({ mode }: { mode: 'intercepted' | 'page' }) {
   const { call } = useApi();
   const [name, setName] = useState('');
   const [legalName, setLegalName] = useState('');
-  const [cnpj, setCnpj] = useState('');
-  const [units, setUnits] = useState<Unit[]>([{ key: 1, name: '', city: '', state: '' }]);
+  const [country, setCountry] = useState('BR');
+  const [taxType, setTaxType] = useState('br.cnpj');
+  const [taxValue, setTaxValue] = useState('');
+  const [units, setUnits] = useState<Unit[]>([{ key: 1, name: '', city: '', region: '' }]);
+  const countries = useCountryList();
+  const detail = useCountryDetail(country);
+  const taxTypes = detail?.taxIdTypes.filter((x) => x.entity !== 'individual') ?? [];
+  const regions = detail?.address.regions ?? [];
   const [owner, setOwner] = useState({ displayName: '', email: '' });
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
@@ -48,8 +54,9 @@ export function NewClinicOverlay({ mode }: { mode: 'intercepted' | 'page' }) {
           body: {
             name: name.trim(),
             ...(legalName.trim() ? { legalName: legalName.trim() } : {}),
-            ...(cnpj.trim() ? { cnpj: cnpj.trim() } : {}),
-            clinics: units.map((u) => ({ name: u.name.trim(), ...(u.city.trim() ? { city: u.city.trim() } : {}), ...(u.state ? { state: u.state } : {}) })),
+            countryCode: country,
+            ...(taxValue.trim() ? { taxId: { type: taxType, value: taxValue.trim() } } : {}),
+            clinics: units.map((u) => ({ name: u.name.trim(), ...(u.city.trim() ? { city: u.city.trim() } : {}), ...(u.region ? { region: u.region } : {}) })),
             owner: { displayName: owner.displayName.trim(), email: owner.email.trim() },
           },
         }),
@@ -115,8 +122,35 @@ export function NewClinicOverlay({ mode }: { mode: 'intercepted' | 'page' }) {
             <Field label={t('founder.clinics.legalName')} optional error={fieldError(t, error, 'legalName')}>
               <TextInput value={legalName} maxLength={200} onChange={(e) => setLegalName(e.target.value)} />
             </Field>
-            <Field label={t('founder.clinics.cnpj')} optional error={fieldError(t, error, 'cnpj')}>
-              <TextInput value={cnpj} maxLength={30} inputMode="numeric" placeholder="00.000.000/0000-00" onChange={(e) => setCnpj(e.target.value)} />
+            <Field label={t('countries.field.country')} required error={fieldError(t, error, 'countryCode')}>
+              <Select
+                value={country}
+                onValueChange={(v) => {
+                  setCountry(v);
+                  setTaxType(`${v.toLowerCase()}.tax_id`);
+                  setTaxValue('');
+                  setUnits((list) => list.map((u) => ({ ...u, region: '' })));
+                }}
+                options={(countries ?? [{ code: 'BR', name: 'Brasil' }]).map((c) => ({ value: c.code, label: c.name }))}
+              />
+            </Field>
+            <Field label={t('countries.field.taxIdType')} optional error={fieldError(t, error, 'taxId.type')}>
+              <Select
+                value={taxTypes.some((x) => x.id === taxType) ? taxType : (taxTypes[0]?.id ?? '')}
+                onValueChange={setTaxType}
+                options={taxTypes.map((x) => ({ value: x.id, label: x.abbreviation }))}
+              />
+            </Field>
+            <Field label={t('countries.field.taxIdValue')} optional error={fieldError(t, error, 'taxId.value', 'cnpj')}>
+              <TextInput
+                value={taxValue}
+                maxLength={40}
+                placeholder={country === 'BR' ? '00.000.000/0000-00' : undefined}
+                onChange={(e) => {
+                  setTaxValue(e.target.value);
+                  if (!taxTypes.some((x) => x.id === taxType) && taxTypes[0]) setTaxType(taxTypes[0].id);
+                }}
+              />
             </Field>
           </div>
 
@@ -133,8 +167,12 @@ export function NewClinicOverlay({ mode }: { mode: 'intercepted' | 'page' }) {
                   <Field label={t('founder.clinics.city')} optional>
                     <TextInput value={u.city} maxLength={100} onChange={(e) => setUnit(u.key, { city: e.target.value })} />
                   </Field>
-                  <Field label={t('founder.clinics.state')} optional error={fieldError(t, error, `clinics.${i}.state`)}>
-                    <Select value={u.state} placeholder="—" onValueChange={(v) => setUnit(u.key, { state: v })} options={UF.map((s) => ({ value: s, label: s }))} />
+                  <Field label={t('founder.clinics.state')} optional error={fieldError(t, error, `clinics.${i}.region`)}>
+                    {regions.length ? (
+                      <Select value={u.region} placeholder="—" onValueChange={(v) => setUnit(u.key, { region: v })} options={regions.map((r) => ({ value: r.key, label: r.key === r.name ? r.name : `${r.name} (${r.key})` }))} />
+                    ) : (
+                      <TextInput value={u.region} maxLength={120} onChange={(e) => setUnit(u.key, { region: e.target.value })} />
+                    )}
                   </Field>
                   <IconButton
                     icon={<Icon icon={Trash} />}
@@ -151,7 +189,7 @@ export function NewClinicOverlay({ mode }: { mode: 'intercepted' | 'page' }) {
                 size="sm"
                 leadingIcon={<Icon icon={Plus} />}
                 disabled={units.length >= 50}
-                onClick={() => setUnits((list) => [...list, { key: Math.max(...list.map((x) => x.key)) + 1, name: '', city: '', state: '' }])}
+                onClick={() => setUnits((list) => [...list, { key: Math.max(...list.map((x) => x.key)) + 1, name: '', city: '', region: '' }])}
               >
                 {t('founder.clinics.addUnit')}
               </Button>

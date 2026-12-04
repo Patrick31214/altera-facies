@@ -1,0 +1,9 @@
+.venv/
+.env
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+__pycache__/
+# Converted Whisper models are downloaded (image build, CI), never committed.
+models/
+tests/models/

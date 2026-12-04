@@ -1,6 +1,5 @@
 'use client';
 
-import * as ProgressPrimitive from '@radix-ui/react-progress';
 import { useId, type ReactNode } from 'react';
 import { cx } from '../lib/cx';
 import { useSvgId } from '../lib/useSvgId';
@@ -227,19 +226,19 @@ export function ProgressBar({
 }: ProgressBarProps) {
   const ratio = max > 0 ? Math.max(0, Math.min(1, value / max)) : 0;
   return (
-    <ProgressPrimitive.Root
-      value={Math.min(Math.max(value, 0), max > 0 ? max : 1)}
-      max={max > 0 ? max : 1}
-      getValueLabel={valueText ? () => valueText : undefined}
+    <div
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={max > 0 ? max : 1}
+      aria-valuenow={Math.min(Math.max(value, 0), max > 0 ? max : 1)}
+      aria-valuetext={valueText ?? `${Math.round(ratio * 100)}%`}
       aria-label={rest['aria-label']}
       aria-labelledby={rest['aria-labelledby']}
+      data-state={ratio >= 1 ? 'complete' : 'loading'}
       className={cx('af-progress', `af-progress--${size}`, className)}
     >
-      <ProgressPrimitive.Indicator
-        className={cx('af-progress__fill', `af-fill--${tone}`)}
-        style={{ width: `${ratio * 100}%` }}
-      />
-    </ProgressPrimitive.Root>
+      <div className={cx('af-progress__fill', `af-fill--${tone}`)} style={{ width: `${ratio * 100}%` }} />
+    </div>
   );
 }
 

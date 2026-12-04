@@ -1,0 +1,117 @@
+/* Build 4 — the growth half of the Founder overview (screen 19). Colours are --af-* variables only. */
+
+.fnet-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fnet-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--af-border-2);
+  border-radius: var(--af-radius-pill);
+  color: var(--af-text-muted);
+  font-size: var(--af-fs-xs);
+  font-family: var(--af-font-mono);
+  text-decoration: none;
+}
+.fnet-chip:hover {
+  background: var(--af-hover);
+  color: var(--af-text);
+}
+.fnet-chip:focus-visible {
+  outline: 2px solid var(--af-focus);
+  outline-offset: 2px;
+}
+.fnet-chip--on {
+  background: var(--af-surface-2);
+  color: var(--af-text);
+  border-color: var(--af-text-muted);
+}
+
+.fnet-revenue {
+  display: grid;
+  gap: 10px;
+}
+.fnet-currencies {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+.fnet-currency {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--af-border-2);
+  border-radius: var(--af-radius-sm);
+}
+.fnet-currency__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fnet-currency__value {
+  font-family: var(--af-font-display);
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+.fnet-up {
+  color: var(--af-ok-text);
+}
+.fnet-down {
+  color: var(--af-danger-text);
+}
+.fnet-lines {
+  display: grid;
+  gap: 2px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--af-fs-sm);
+}
+.fnet-lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.fnet-lines a,
+.fnet-top a {
+  color: var(--af-text);
+}
+
+.fnet-grid {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+@media (min-width: 700px) {
+  .fnet-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1300px) {
+  .fnet-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.fnet-grid > * {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.fnet-top {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0;
+  padding-left: 18px;
+  font-size: var(--af-fs-sm);
+}
+.fnet-top li span {
+  display: block;
+}

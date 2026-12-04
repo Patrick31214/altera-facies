@@ -1,0 +1,173 @@
+/* Build 4 — partners and affiliates (screen 16) and the partner portal. Colours come from --af-* variables only. */
+.pt-rule {
+  display: grid;
+  gap: 8px;
+}
+.pt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pt-chip-item {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.pt-define {
+  text-decoration: none;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+.pt-name {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+}
+.pt-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--af-radius-pill);
+  background: var(--af-porcelain-2, var(--af-line-2));
+  color: var(--af-ink-2, var(--af-ink));
+  font-size: 0.75rem;
+  font-weight: 600;
+  flex: none;
+}
+.pt-facts {
+  display: grid;
+  grid-template-columns: minmax(120px, 200px) minmax(0, 1fr);
+  gap: 8px 16px;
+  margin: 0;
+}
+.pt-facts dt {
+  color: var(--af-muted);
+}
+.pt-facts dd {
+  margin: 0;
+}
+.pt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+}
+.pt-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pt-links {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pt-link {
+  display: grid;
+  gap: 4px;
+}
+.pt-link-meta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pt-negative {
+  color: var(--af-danger-text);
+}
+.pt-inline-dialog {
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius-card);
+  padding: 12px 16px;
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  background: var(--af-card);
+}
+.pt-inline-dialog h4 {
+  margin: 0;
+}
+.pt-rules {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pt-rule-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius-card);
+  padding: 12px 14px;
+}
+.pt-rule-form,
+.pt-tiers {
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius-card);
+  padding: 12px 16px;
+  margin: 0;
+}
+.pt-tiers {
+  display: grid;
+  gap: 10px;
+}
+.pt-tier {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+
+/* The partner portal: one column, safe areas respected, comfortable touch targets. */
+.pt-portal {
+  min-height: 100dvh;
+  background: var(--af-porcelain, var(--af-bg));
+}
+.pt-portal__header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(10px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+  background: var(--af-card);
+  border-bottom: 1px solid var(--af-line);
+}
+.pt-portal__title {
+  flex: 1;
+  color: var(--af-muted);
+  font-size: 0.875rem;
+}
+.pt-portal__main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 20px max(16px, env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+.pt-portal__hello {
+  margin: 0;
+}
+@media (max-width: 599px) {
+  .pt-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pt-tier {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .pt-portal__title {
+    display: none;
+  }
+}

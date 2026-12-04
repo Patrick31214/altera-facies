@@ -1,0 +1,316 @@
+/* Finance AI and Smart Pricing. Mobile first; colours come from the Nacre --af-* variables. */
+.fin {
+  display: grid;
+  gap: 16px;
+}
+
+/* Section navigation: one scrolling row on phones, 44 px targets. */
+.fin-nav {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 -4px;
+  padding: 0 4px;
+  -webkit-overflow-scrolling: touch;
+}
+.fin-nav::-webkit-scrollbar {
+  display: none;
+}
+.fin-nav__item {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--af-radius-pill);
+  color: var(--af-text-muted);
+  font-size: var(--af-fs-sm);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.fin-nav__item:hover {
+  background: var(--af-hover);
+  color: var(--af-text);
+}
+.fin-nav__item[aria-current='page'] {
+  background: var(--af-ink);
+  color: var(--af-bg);
+}
+.fin-nav__item:focus-visible,
+.fin-insight:focus-visible,
+.fin-ageing__item:focus-visible {
+  outline: 2px solid var(--af-focus);
+  outline-offset: 2px;
+}
+
+.fin-period,
+.fin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.fin-filters--inset {
+  padding: 12px 16px 4px;
+  justify-content: space-between;
+}
+.fin-note {
+  margin: 0;
+}
+
+/* KPI tiles of one currency. */
+.fin-kpis {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.fin-insights,
+.fin-reasons,
+.fin-links,
+.fin-ageing__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.fin-insight {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--af-radius-card);
+  border: 1px solid var(--af-line);
+  background: var(--af-card);
+  color: inherit;
+  font-size: var(--af-fs-sm);
+  text-decoration: none;
+}
+.fin-insight:hover {
+  box-shadow: var(--af-shadow-card);
+}
+.fin-insight[data-severity='danger'] {
+  background: var(--af-danger-bg);
+  border-color: transparent;
+}
+.fin-insight[data-severity='warn'] {
+  background: var(--af-warn-bg);
+  border-color: transparent;
+}
+.fin-insight__text {
+  min-width: 0;
+}
+
+.fin-split {
+  display: grid;
+  gap: 16px;
+}
+.fin-metrics {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+.fin-metrics--grid {
+  grid-template-columns: 1fr;
+}
+.fin-currencies {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.fin-totals {
+  margin: 0;
+  font-size: var(--af-fs-sm);
+  color: var(--af-text-muted);
+}
+
+.fin-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--af-radius-card);
+  background: var(--af-warn-bg);
+  color: var(--af-warn-text);
+  font-size: var(--af-fs-sm);
+}
+
+.fin-cell-name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.fin-margin[data-tone='danger'] {
+  color: var(--af-danger-text);
+  font-weight: 600;
+}
+.fin-margin[data-tone='warn'] {
+  color: var(--af-warn-text);
+}
+.fin-margin[data-tone='ok'] {
+  color: var(--af-ok-text);
+}
+.fin-row-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+}
+.fin-clear {
+  color: inherit;
+  text-decoration: underline;
+  font-size: var(--af-fs-xs);
+}
+
+/* Receivables ageing. */
+.fin-ageing {
+  display: grid;
+  gap: 12px;
+}
+.fin-ageing__list {
+  gap: 2px;
+}
+.fin-ageing__item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: var(--af-radius-sm);
+  color: inherit;
+  text-decoration: none;
+  font-size: var(--af-fs-sm);
+}
+.fin-ageing__item:hover {
+  background: var(--af-hover);
+}
+.fin-ageing__item[aria-current='true'] {
+  background: var(--af-surface-2);
+  font-weight: 600;
+}
+.fin-ageing__item[data-bucket='d61_90'] strong,
+.fin-ageing__item[data-bucket='d90_plus'] strong {
+  color: var(--af-danger-text);
+}
+
+/* Sheets and forms. */
+.fin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.fin-row2 {
+  display: grid;
+  gap: 12px;
+}
+.fin-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.fin-sheet-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.fin-suggestion__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.fin-suggestion__name {
+  margin: 0;
+  font-weight: 600;
+  font-size: var(--af-fs-md, 1rem);
+}
+.fin-price-compare {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.fin-price-compare strong {
+  display: block;
+  font-family: var(--af-font-display);
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.fin-reasons li {
+  padding-left: 14px;
+  position: relative;
+  font-size: var(--af-fs-sm);
+}
+.fin-reasons li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--af-border-2);
+}
+.fin-reasons li[data-reason='below_cost']::before,
+.fin-reasons li[data-reason='market_below_cost']::before {
+  background: var(--af-danger-solid);
+}
+.fin-ai {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border-radius: var(--af-radius-card);
+  background: var(--af-surface-2);
+}
+.fin-ai__label {
+  margin: 0;
+  font-size: var(--af-fs-xs);
+  color: var(--af-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.fin-ai__text {
+  margin: 0;
+  white-space: pre-line;
+}
+.fin-confirm {
+  padding-top: 8px;
+  border-top: 1px solid var(--af-line);
+}
+
+@media (min-width: 640px) {
+  .fin-kpis {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+  .fin-metrics--grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+  .fin-row2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fin-price-compare {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fin-ageing {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .fin-split {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}

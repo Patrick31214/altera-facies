@@ -1,11 +1,7 @@
 'use client';
 
-import { CheckCircle, Info, WarningCircle, X } from '@phosphor-icons/react';
-import * as ToastPrimitive from '@radix-ui/react-toast';
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
-import { cx } from '../lib/cx';
-import { useTheme, useUiText } from '../provider/context';
-import { Icon } from './Icon';
+import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useUiText } from '../provider/context';
 
 export type ToastTone = 'success' | 'error' | 'info';
 
@@ -24,7 +20,7 @@ export interface ToastOptions {
   action?: ToastAction;
 }
 
-interface ToastRecord extends ToastOptions {
+export interface ToastRecord extends ToastOptions {
   id: number;
   tone: ToastTone;
   message: string;
@@ -51,6 +47,11 @@ export function useToast(): ToastApi {
 
 const MAX_VISIBLE = 4;
 
+// The toast region (Radix Toast) is loaded after the page is interactive, so it never weighs on the
+// first load of a route; it is fetched while the browser is idle, well before anyone saves anything.
+const loadList = () => import('./ToastList');
+const ToastList = lazy(loadList);
+
 export interface ToastProviderProps {
   children: ReactNode;
   /** Default duration in ms (success/info). Errors use twice this. */
@@ -60,7 +61,6 @@ export interface ToastProviderProps {
 /** Toast system (included in NacreProvider). Success and info are polite; errors are assertive. */
 export function ToastProvider({ children, duration = 4000 }: ToastProviderProps) {
   const { t } = useUiText();
-  const theme = useTheme();
   const [toasts, setToasts] = useState<ToastRecord[]>([]);
   const nextId = useRef(1);
 
@@ -89,53 +89,26 @@ export function ToastProvider({ children, duration = 4000 }: ToastProviderProps)
     [push, dismiss, t.common.saved, t.toast.errorDefault],
   );
 
+  // Mount the region once the browser is idle (or at the first toast, whichever comes first).
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const w = globalThis as typeof globalThis & { requestIdleCallback?: (cb: () => void) => number; cancelIdleCallback?: (id: number) => void };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(() => setReady(true));
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const id = setTimeout(() => setReady(true), 200);
+    return () => clearTimeout(id);
+  }, []);
+
   return (
     <ToastContext.Provider value={api}>
-      <ToastPrimitive.Provider swipeDirection="right" duration={duration} label={t.toast.region}>
-        {children}
-        {toasts.map((toast) => (
-          <ToastPrimitive.Root
-            key={toast.id}
-            open={toast.open}
-            type={toast.tone === 'error' ? 'foreground' : 'background'}
-            duration={toast.duration ?? (toast.tone === 'error' ? duration * 2 : duration)}
-            onOpenChange={(open) => {
-              if (!open) dismiss(toast.id);
-            }}
-            onAnimationEnd={() => {
-              if (!toast.open) remove(toast.id);
-            }}
-            className={cx('af-toast', `af-toast--${toast.tone}`)}
-            data-theme={theme}
-          >
-            <span className="af-toast__icon" aria-hidden="true">
-              <Icon
-                icon={toast.tone === 'success' ? CheckCircle : toast.tone === 'error' ? WarningCircle : Info}
-                size={20}
-              />
-            </span>
-            <div className="af-toast__body">
-              <ToastPrimitive.Title className="af-toast__title">{toast.message}</ToastPrimitive.Title>
-              {toast.description && (
-                <ToastPrimitive.Description className="af-toast__desc">
-                  {toast.description}
-                </ToastPrimitive.Description>
-              )}
-            </div>
-            {toast.action && (
-              <ToastPrimitive.Action asChild altText={toast.action.altText}>
-                <button type="button" className="af-toast__action" onClick={toast.action.onClick}>
-                  {toast.action.label}
-                </button>
-              </ToastPrimitive.Action>
-            )}
-            <ToastPrimitive.Close className="af-toast__close" aria-label={t.toast.close}>
-              <Icon icon={X} size={16} />
-            </ToastPrimitive.Close>
-          </ToastPrimitive.Root>
-        ))}
-        <ToastPrimitive.Viewport className="af-toast-viewport" data-theme={theme} />
-      </ToastPrimitive.Provider>
+      {children}
+      {(ready || toasts.length > 0) && (
+        <Suspense fallback={null}>
+          <ToastList toasts={toasts} duration={duration} dismiss={dismiss} remove={remove} />
+        </Suspense>
+      )}
     </ToastContext.Provider>
   );
 }

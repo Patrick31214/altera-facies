@@ -15,6 +15,7 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 | `account.profile.update` | Editar o próprio perfil | own records |  | yes |
 | `account.security.manage` | Gerenciar a própria segurança (senha, 2FA, passkeys) | own records |  | yes |
 | `account.session.manage` | Gerenciar as próprias sessões e dispositivos | own records |  | yes |
+| `account.notification.manage` | Gerenciar as próprias notificações e aparelhos | own records |  | yes |
 
 ## team
 
@@ -48,6 +49,9 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 |---|---|---|---|---|
 | `billing.subscription.read` | Ver a assinatura | platform, organization |  |  |
 | `billing.entitlement.read` | Ver os recursos do plano | platform, organization, unit (clinic) |  |  |
+| `billing.invoice.read` | Ver faturas e recibos da assinatura | platform, organization |  |  |
+| `billing.checkout.create` | Assinar e pagar o plano | platform, organization | yes |  |
+| `billing.subscription.manage` | Trocar ou cancelar o plano da organização | platform, organization | yes |  |
 
 ## spend
 
@@ -84,6 +88,380 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 | `platform.kill_switch.manage` | Pausar e retomar gastos (kill switch) | platform | yes |  |
 | `platform.audit.read` | Ver a auditoria da plataforma | platform |  |  |
 | `platform.flag.manage` | Gerenciar feature flags e configurações | platform |  |  |
+| `platform.country.read` | Ver países e suas configurações de venda | platform |  |  |
+| `platform.country.manage` | Configurar países, preços por país e ligar vendas | platform | yes |  |
+| `platform.payment_provider.read` | Ver provedores de pagamento | platform |  |  |
+| `platform.payment.read` | Ver pagamentos, estornos e disputas da plataforma | platform |  |  |
+| `platform.payment.manage` | Conciliar pagamentos e reprocessar notificações | platform | yes |  |
+| `platform.invoice.read` | Ver faturas de todas as clínicas | platform |  |  |
+| `platform.invoice.manage` | Anular, reemitir e baixar faturas manualmente | platform | yes |  |
+| `platform.dunning.manage` | Definir regras de cobrança, carência e suspensão | platform | yes |  |
+| `platform.partner.read` | Ver parceiros e afiliados | platform |  |  |
+| `platform.partner.manage` | Cadastrar e gerenciar parceiros e afiliados | platform |  |  |
+| `platform.commission.read` | Ver comissões | platform |  |  |
+| `platform.commission.manage` | Definir regras de comissão e ajustar o livro de comissões | platform | yes |  |
+| `platform.payout.read` | Ver repasses a parceiros, afiliados e agentes | platform |  |  |
+| `platform.payout.approve` | Aprovar e enviar repasses | platform | yes |  |
+| `platform.agent.read` | Ver agentes, trabalhadores e desempenho | platform |  |  |
+| `platform.agent.manage` | Gerenciar agentes, metas e acessos temporários | platform | yes |  |
+| `platform.lead.read` | Ver todos os leads e o funil | platform |  |  |
+| `platform.lead.manage` | Atribuir, importar e editar qualquer lead | platform |  |  |
+| `platform.agent_payout.manage` | Gerenciar os dados de repasse dos agentes (dados fiscais e chave Pix) | platform | yes |  |
+| `platform.queue.read` | Ver filas de trabalho e SLAs | platform |  |  |
+| `platform.queue.manage` | Configurar filas de trabalho e SLAs | platform |  |  |
+| `platform.ticket.read` | Ver a fila de atendimento | platform |  |  |
+| `platform.ticket.reply` | Responder chamados | platform |  |  |
+| `platform.ticket.manage` | Atribuir, escalar e encerrar chamados | platform |  |  |
+| `platform.macro.manage` | Gerenciar macros e categorias de suporte | platform |  |  |
+| `platform.kb.manage` | Escrever e publicar artigos de ajuda | platform |  |  |
+| `platform.site.read` | Ver a página de pré-lançamento e a lista de espera | platform |  |  |
+| `platform.site.manage` | Editar a página de pré-lançamento por país | platform |  |  |
+| `platform.waitlist.manage` | Gerenciar a lista de espera (convites, exportação, remoções) | platform | yes |  |
+| `platform.face_engine.read` | Ver o motor 3D (fila, limites, estado) | platform |  |  |
+| `platform.face_engine.manage` | Pausar o motor 3D e parar processamentos | platform | yes |  |
+| `platform.face_pack.read` | Ver pacotes de anatomia e modelos 3D | platform |  |  |
+| `platform.face_pack.manage` | Enviar, verificar, instalar e retirar pacotes licenciados | platform | yes |  |
+
+## copilot
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `copilot.conversation.use` | Usar o Copilot | platform, organization, unit (clinic), own records |  |  |
+
+## files
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `files.scan_package.upload` | Enviar escaneamentos 3D | platform, organization, unit (clinic) |  |  |
+| `files.scan_package.read` | Ver escaneamentos 3D | platform, organization, unit (clinic) |  |  |
+| `files.explanation_video.upload` | Gravar vídeos de explicação | platform, organization, unit (clinic) |  |  |
+| `files.explanation_video.read` | Ver vídeos de explicação | platform, organization, unit (clinic) |  |  |
+| `files.incident_photo.upload` | Anexar fotos a intercorrências | platform, organization, unit (clinic) |  |  |
+| `files.incident_photo.read` | Ver fotos de intercorrências | platform, organization, unit (clinic) |  |  |
+| `files.patient_photo.upload` | Enviar fotos de pacientes | platform, organization, unit (clinic) |  |  |
+| `files.patient_photo.read` | Ver fotos de pacientes | platform, organization, unit (clinic) |  |  |
+| `files.clinical_document.upload` | Enviar documentos clínicos | platform, organization, unit (clinic) |  |  |
+| `files.clinical_document.read` | Ver documentos clínicos | platform, organization, unit (clinic) |  |  |
+| `files.message_attachment.upload` | Enviar anexos de mensagens | platform, organization, unit (clinic) |  |  |
+| `files.message_attachment.read` | Ver anexos de mensagens | platform, organization, unit (clinic) |  |  |
+| `files.voice_audio.upload` | Enviar áudio de ditado | platform, organization, unit (clinic) |  |  |
+| `files.clinic_asset.upload` | Enviar logotipo e imagens da clínica | platform, organization |  |  |
+| `files.clinic_asset.read` | Ver logotipo e imagens da clínica | platform, organization, unit (clinic) |  |  |
+| `files.upload.start` | Enviar arquivos (o tipo de arquivo também é verificado) | platform, organization, unit (clinic), own records |  |  |
+| `files.link.create` | Gerar links temporários de arquivos (o tipo de arquivo também é verificado) | platform, organization, unit (clinic), own records |  |  |
+| `files.support_attachment.upload` | Anexar arquivos aos chamados de suporte | platform, organization, unit (clinic) |  |  |
+| `files.support_attachment.read` | Ver os anexos dos chamados de suporte | platform, organization, unit (clinic) |  |  |
+
+## patients
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `patients.patient.read` | Ver pacientes | platform, organization, unit (clinic), own records |  |  |
+| `patients.patient.create` | Cadastrar pacientes | platform, organization, unit (clinic) |  |  |
+| `patients.patient.update` | Editar dados de pacientes | platform, organization, unit (clinic) |  |  |
+| `patients.patient.archive` | Arquivar e restaurar pacientes | platform, organization, unit (clinic) | yes |  |
+| `patients.contact.read` | Ver contatos e documentos completos do paciente | platform, organization, unit (clinic), own records |  |  |
+| `patients.alert.read` | Ver alergias e contraindicações | platform, organization, unit (clinic), own records |  |  |
+| `patients.alert.manage` | Registrar alergias e contraindicações | platform, organization, unit (clinic) |  |  |
+| `patients.consent.read` | Ver consentimentos | platform, organization, unit (clinic), own records |  |  |
+| `patients.consent.record` | Registrar consentimentos do paciente | platform, organization, unit (clinic) |  |  |
+| `patients.consent.revoke` | Registrar a revogação de consentimentos | platform, organization, unit (clinic) |  |  |
+| `patients.photo.read` | Ver fotos padronizadas | platform, organization, unit (clinic), own records |  |  |
+| `patients.photo.create` | Registrar fotos padronizadas | platform, organization, unit (clinic) |  |  |
+| `patients.photo.archive` | Arquivar fotos | platform, organization, unit (clinic) |  |  |
+
+## clinical
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `clinical.session.read` | Ver sessões e agenda clínica | platform, organization, unit (clinic), own records |  |  |
+| `clinical.session.manage` | Abrir, conduzir e concluir sessões | platform, organization, unit (clinic), own records |  |  |
+| `clinical.record.read` | Ver prontuários | platform, organization, unit (clinic), own records |  |  |
+| `clinical.record.write` | Escrever prontuários (rascunho) | platform, organization, unit (clinic), own records |  |  |
+| `clinical.record.sign` | Assinar prontuários | platform, organization, unit (clinic), own records | yes |  |
+| `clinical.record.amend` | Adicionar adendos a prontuários assinados | platform, organization, unit (clinic), own records |  |  |
+| `clinical.checklist.manage` | Editar o modelo do Checklist Clínico | platform, organization, unit (clinic) |  |  |
+| `clinical.procedure.read` | Ver procedimentos | platform, organization, unit (clinic) |  |  |
+| `clinical.procedure.manage` | Criar e editar procedimentos e preços | platform, organization |  |  |
+
+## stock
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `stock.product.read` | Ver produtos | platform, organization, unit (clinic) |  |  |
+| `stock.product.manage` | Cadastrar e editar produtos | platform, organization |  |  |
+| `stock.lot.read` | Ver lotes e estoque | platform, organization, unit (clinic) |  |  |
+| `stock.lot.receive` | Receber mercadoria (novos lotes) | platform, organization, unit (clinic) |  |  |
+| `stock.lot.adjust` | Ajustar, descartar e transferir estoque | platform, organization, unit (clinic) | yes |  |
+| `stock.location.manage` | Gerenciar locais de estoque | platform, organization, unit (clinic) |  |  |
+| `stock.rule.manage` | Definir estoque mínimo e ponto de reposição | platform, organization, unit (clinic) |  |  |
+| `stock.alert.read` | Ver alertas de estoque (validade, mínimo, hialuronidase) | platform, organization, unit (clinic) |  |  |
+| `stock.alert.manage` | Receber e assumir alertas de estoque (com escalonamento) | platform, organization, unit (clinic) |  |  |
+| `stock.settings.manage` | Configurar o estoque da unidade (responsável pela hialuronidase, alertas) | platform, organization, unit (clinic) |  |  |
+| `stock.product.archive` | Arquivar e restaurar produtos | platform, organization | yes |  |
+
+## plans
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `plans.plan.read` | Ver Beauty Plans | platform, organization, unit (clinic), own records |  |  |
+| `plans.plan.write` | Criar e editar Beauty Plans | platform, organization, unit (clinic), own records |  |  |
+| `plans.plan.send` | Enviar Beauty Plans ao paciente (WhatsApp, e-mail ou portal) | platform, organization, unit (clinic), own records |  |  |
+| `plans.plan.archive` | Arquivar e restaurar Beauty Plans (fica registrado) | platform, organization, unit (clinic) |  |  |
+| `plans.plan.charge` | Gerar e cancelar links de pagamento de Beauty Plans | platform, organization, unit (clinic), own records |  |  |
+| `plans.plan.progress` | Vincular sessões às etapas do Beauty Plan | platform, organization, unit (clinic), own records |  |  |
+| `plans.settings.manage` | Configurar a apresentação e as condições de pagamento dos Beauty Plans | platform, organization, unit (clinic) |  |  |
+
+## agenda
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `agenda.appointment.read` | Ver a agenda | platform, organization, unit (clinic), own records |  |  |
+| `agenda.appointment.book` | Agendar e remarcar consultas | platform, organization, unit (clinic), own records |  |  |
+| `agenda.appointment.cancel` | Cancelar e restaurar consultas | platform, organization, unit (clinic), own records |  |  |
+| `agenda.attendance.manage` | Registrar chegada e faltas | platform, organization, unit (clinic), own records |  |  |
+| `agenda.confirmation.send` | Pedir e registrar a confirmação do paciente | platform, organization, unit (clinic), own records |  |  |
+| `agenda.availability.manage` | Bloquear horários e liberar horários extras | platform, organization, unit (clinic), own records |  |  |
+| `agenda.resource.manage` | Gerenciar salas, profissionais e horários de atendimento | platform, organization, unit (clinic) |  |  |
+| `agenda.waitlist.read` | Ver a lista de espera | platform, organization, unit (clinic) |  |  |
+| `agenda.waitlist.manage` | Gerenciar a lista de espera e encaixes | platform, organization, unit (clinic) |  |  |
+| `agenda.reminder.manage` | Configurar lembretes e confirmações automáticas | platform, organization, unit (clinic) | yes |  |
+| `agenda.portal.respond` | Confirmar ou recusar as próprias consultas (paciente) | own records |  | yes |
+
+## briefing
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `briefing.daily.read` | Ver o resumo do dia (Início) | platform, organization, unit (clinic), own records |  |  |
+
+## anamnesis
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `anamnesis.form.read` | Ver formulários de anamnese | platform, organization, unit (clinic) |  |  |
+| `anamnesis.form.manage` | Criar, editar e publicar formulários de anamnese | platform, organization |  |  |
+| `anamnesis.response.read` | Ver anamneses dos pacientes | platform, organization, unit (clinic), own records |  |  |
+| `anamnesis.response.write` | Preencher e concluir anamneses | platform, organization, unit (clinic), own records |  |  |
+| `anamnesis.response.correct` | Corrigir anamneses concluídas (fica registrado) | platform, organization, unit (clinic), own records | yes |  |
+
+## documents
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `documents.template.read` | Ver modelos de documentos | platform, organization, unit (clinic) |  |  |
+| `documents.template.manage` | Criar, editar, publicar e vincular modelos de documentos | platform, organization |  |  |
+| `documents.document.read` | Ver e baixar documentos dos pacientes | platform, organization, unit (clinic), own records |  |  |
+| `documents.document.issue` | Emitir documentos para pacientes | platform, organization, unit (clinic), own records |  |  |
+| `documents.document.archive` | Arquivar e restaurar documentos (fica registrado) | platform, organization, unit (clinic) |  |  |
+| `documents.signature.request` | Enviar documentos para o paciente assinar e cancelar pedidos | platform, organization, unit (clinic), own records |  |  |
+| `documents.signature.professional` | Assinar documentos como profissional (ICP-Brasil) | platform, organization, unit (clinic), own records | yes |  |
+| `documents.evidence.read` | Ver as evidências das assinaturas (IP, aparelho, horários) | platform, organization, unit (clinic), own records |  |  |
+
+## purchasing
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `purchasing.supplier.read` | Ver fornecedores e preços | platform, organization, unit (clinic) |  |  |
+| `purchasing.supplier.manage` | Cadastrar, editar e arquivar fornecedores | platform, organization |  |  |
+| `purchasing.order.read` | Ver pedidos de compra | platform, organization, unit (clinic) |  |  |
+| `purchasing.order.write` | Criar e editar pedidos de compra (rascunho) | platform, organization, unit (clinic) |  |  |
+| `purchasing.order.send` | Enviar pedidos de compra ao fornecedor | platform, organization, unit (clinic) |  |  |
+| `purchasing.order.receive` | Receber pedidos de compra (lotes, validade e nota fiscal) | platform, organization, unit (clinic) |  |  |
+| `purchasing.order.cancel` | Cancelar, encerrar, arquivar e restaurar pedidos de compra | platform, organization, unit (clinic) |  |  |
+| `purchasing.suggestion.read` | Ver sugestões de compra | platform, organization, unit (clinic) |  |  |
+| `purchasing.suggestion.generate` | Gerar sugestões de compra e transformá-las em pedidos | platform, organization, unit (clinic) |  |  |
+| `purchasing.suggestion.ai` | Pedir a explicação da IA para uma sugestão de compra (consome créditos de IA) | platform, organization, unit (clinic) |  |  |
+
+## finance
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `finance.revenue.read` | Ver receitas (por período, unidade, profissional e procedimento) | platform, organization, unit (clinic) |  |  |
+| `finance.cost.read` | Ver custos e margens por procedimento | platform, organization, unit (clinic) |  |  |
+| `finance.cashflow.read` | Ver o fluxo de caixa | platform, organization, unit (clinic) |  |  |
+| `finance.receivable.read` | Ver contas a receber e atrasos | platform, organization, unit (clinic) |  |  |
+| `finance.receivable.resolve` | Dar baixa em recebíveis (recebido por fora ou perda) | platform, organization, unit (clinic) | yes |  |
+| `finance.expense.read` | Ver despesas | platform, organization, unit (clinic) |  |  |
+| `finance.expense.manage` | Lançar, editar, arquivar e restaurar despesas | platform, organization, unit (clinic) |  |  |
+| `finance.settings.read` | Ver as configurações financeiras e os custos por hora | platform, organization, unit (clinic) |  |  |
+| `finance.settings.manage` | Definir custos por hora, margens-alvo e faixas de mercado | platform, organization, unit (clinic) |  |  |
+| `finance.pricing.read` | Ver sugestões de preço | platform, organization |  |  |
+| `finance.pricing.generate` | Calcular sugestões de preço | platform, organization |  |  |
+| `finance.pricing.explain` | Pedir à IA a explicação de uma sugestão de preço (tem custo) | platform, organization |  |  |
+| `finance.pricing.confirm` | Confirmar sugestões e alterar o preço dos procedimentos | platform, organization | yes |  |
+| `finance.export.create` | Exportar relatórios financeiros (CSV) | platform, organization, unit (clinic) |  |  |
+| `finance.patient.read` | Ver cobranças, pagamentos e saldo do paciente | platform, organization, unit (clinic), own records |  |  |
+
+## marketing
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `marketing.insight.read` | Ver os insights do negócio | platform, organization, unit (clinic) |  |  |
+| `marketing.insight.manage` | Adiar e restaurar insights | platform, organization, unit (clinic) |  |  |
+| `marketing.settings.manage` | Configurar intervalos de manutenção, horários e limites de campanhas | platform, organization |  |  |
+| `marketing.ai.use` | Pedir análises e rascunhos à IA de marketing (tem custo) | platform, organization, unit (clinic) |  |  |
+| `marketing.segment.read` | Ver públicos e suas contagens | platform, organization, unit (clinic) |  |  |
+| `marketing.segment.manage` | Criar, editar e arquivar públicos | platform, organization, unit (clinic) |  |  |
+| `marketing.audience.read` | Ver quais pacientes estão em um público | platform, organization, unit (clinic) |  |  |
+| `marketing.preference.read` | Ver as preferências de marketing do paciente | platform, organization, unit (clinic) |  |  |
+| `marketing.preference.manage` | Registrar aceite ou recusa de marketing por canal | platform, organization, unit (clinic) |  |  |
+| `marketing.campaign.read` | Ver campanhas e resultados | platform, organization, unit (clinic) |  |  |
+| `marketing.campaign.write` | Criar, editar e enviar campanhas para revisão | platform, organization, unit (clinic) |  |  |
+| `marketing.campaign.send` | Aprovar o custo e confirmar o envio de campanhas | platform, organization, unit (clinic) | yes |  |
+| `marketing.campaign.stop` | Interromper campanhas em andamento | platform, organization, unit (clinic) |  |  |
+| `marketing.portal.preference` | Escolher receber ou não comunicações de marketing | own records |  | yes |
+
+## messaging
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `messaging.conversation.read` | Ver conversas da caixa de mensagens | platform, organization, unit (clinic), own records |  |  |
+| `messaging.conversation.reply` | Responder pacientes e contatos | platform, organization, unit (clinic), own records |  |  |
+| `messaging.conversation.assign` | Atribuir conversas a outra pessoa | platform, organization, unit (clinic) |  |  |
+| `messaging.conversation.manage` | Encerrar, reabrir e vincular conversas a pacientes | platform, organization, unit (clinic) |  |  |
+| `messaging.note.write` | Escrever notas internas nas conversas | platform, organization, unit (clinic), own records |  |  |
+| `messaging.suggestion.use` | Pedir e usar sugestões da Secretária IA | platform, organization, unit (clinic), own records |  |  |
+| `messaging.media.send` | Enviar fotos, vídeos e documentos ao paciente | platform, organization, unit (clinic), own records |  |  |
+| `messaging.quick_reply.manage` | Gerenciar respostas rápidas | platform, organization, unit (clinic) |  |  |
+| `messaging.template.manage` | Gerenciar modelos de mensagem do WhatsApp | platform, organization, unit (clinic) |  |  |
+| `messaging.settings.read` | Ver configurações de mensagens | platform, organization, unit (clinic) |  |  |
+| `messaging.settings.manage` | Configurar automações, horários e escalonamento das mensagens | platform, organization, unit (clinic) | yes |  |
+| `messaging.channel.manage` | Conectar e desconectar números de WhatsApp | platform, organization | yes |  |
+| `messaging.unrouted.manage` | Encaminhar mensagens do número da plataforma sem clínica | platform |  |  |
+| `messaging.portal.use` | Ler e responder às próprias mensagens no portal | own records |  | yes |
+
+## care
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `care.plan.read` | Ver acompanhamentos pós-procedimento (Care AI) | platform, organization, unit (clinic), own records |  |  |
+| `care.plan.manage` | Iniciar, encerrar e reenviar acompanhamentos | platform, organization, unit (clinic), own records |  |  |
+| `care.alert.manage` | Assumir e resolver alertas do Care AI | platform, organization, unit (clinic), own records |  |  |
+| `care.protocol.read` | Ver protocolos de cuidados | platform, organization, unit (clinic) |  |  |
+| `care.protocol.manage` | Criar e editar protocolos de cuidados | platform, organization | yes |  |
+| `care.portal.use` | Responder ao próprio acompanhamento no portal | own records |  | yes |
+
+## portal
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `portal.self.use` | Usar o portal do paciente (os próprios dados) | own records |  | yes |
+| `portal.access.read` | Ver o acesso do paciente ao portal | platform, organization, unit (clinic), own records |  |  |
+| `portal.access.invite` | Convidar pacientes para o portal | platform, organization, unit (clinic), own records |  |  |
+| `portal.access.revoke` | Revogar o acesso do paciente ao portal | platform, organization, unit (clinic), own records | yes |  |
+| `portal.photo.share` | Mostrar fotos ao paciente no portal | platform, organization, unit (clinic), own records |  |  |
+
+## passport
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `passport.passport.read` | Ver o Beauty Passport do paciente | platform, organization, unit (clinic), own records |  |  |
+| `passport.link.read` | Ver os links de compartilhamento do Passport e quem os abriu | platform, organization, unit (clinic), own records |  |  |
+| `passport.link.create` | Criar link do Passport em nome do paciente (fica registrado) | platform, organization, unit (clinic), own records |  |  |
+| `passport.link.revoke` | Revogar links do Passport | platform, organization, unit (clinic), own records |  |  |
+| `passport.settings.manage` | Definir as regras dos links do Passport | platform, organization |  |  |
+| `passport.portal.share` | Compartilhar o próprio Passport (paciente) | own records |  | yes |
+
+## voice
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `voice.dictation.use` | Ditar prontuários (Voice Clinic) e estruturá-los com IA | platform, organization, unit (clinic), own records |  |  |
+
+## emergency
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `emergency.assist.use` | Usar a Assistência de emergência (protocolos aprovados, contatos, registro da intercorrência) | platform, organization, unit (clinic) |  |  |
+| `emergency.protocol.read` | Ver os protocolos de emergência, versões e rascunhos | platform, organization, unit (clinic) |  |  |
+| `emergency.protocol.manage` | Instalar, escrever e arquivar protocolos de emergência | platform, organization, unit (clinic) |  |  |
+| `emergency.protocol.approve` | Aprovar protocolos de emergência (responsável técnico) | platform, organization, unit (clinic) | yes |  |
+| `emergency.contact.manage` | Gerenciar os contatos de referência | platform, organization, unit (clinic) |  |  |
+| `emergency.incident.read` | Ver intercorrências e suas linhas do tempo | platform, organization, unit (clinic), own records |  |  |
+| `emergency.incident.respond` | Ser acionado(a) em intercorrências e assumir o atendimento | platform, organization, unit (clinic) |  |  |
+| `emergency.settings.manage` | Definir quem é acionado e a escalada | platform, organization, unit (clinic) |  |  |
+
+## lgpd
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `lgpd.request.read` | Ver os pedidos de privacidade (LGPD) | platform, organization, unit (clinic) |  |  |
+| `lgpd.request.create` | Registrar pedido de privacidade em nome do paciente | platform, organization, unit (clinic) |  |  |
+| `lgpd.request.decide` | Decidir pedidos de privacidade (aplicar correções, recusar com base legal) | platform, organization, unit (clinic) | yes |  |
+| `lgpd.export.download` | Baixar a exportação de dados de um paciente | platform, organization, unit (clinic) | yes |  |
+| `lgpd.settings.manage` | Definir o encarregado de dados e as regras de privacidade | platform, organization |  |  |
+| `lgpd.portal.self` | Exercer os próprios direitos de titular (paciente) | own records |  | yes |
+
+## reference
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `reference.country.read` | Consultar países, formatos e validações | own records |  | yes |
+
+## payments
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `payments.account.read` | Ver a conta de recebimento da clínica | platform, organization |  |  |
+| `payments.account.manage` | Conectar e desconectar a conta de recebimento | platform, organization | yes |  |
+| `payments.charge.read` | Ver cobranças de pacientes | platform, organization, unit (clinic) |  |  |
+| `payments.charge.create` | Criar cobranças e links de pagamento | platform, organization, unit (clinic) |  |  |
+| `payments.charge.cancel` | Cancelar cobranças pendentes | platform, organization, unit (clinic) |  |  |
+| `payments.charge.refund` | Estornar pagamentos de pacientes | platform, organization, unit (clinic) | yes |  |
+| `payments.dispute.read` | Ver disputas e chargebacks | platform, organization |  |  |
+| `payments.dispute.manage` | Responder disputas e chargebacks | platform, organization |  |  |
+| `payments.payout.read` | Ver repasses recebidos pela clínica | platform, organization |  |  |
+
+## partner
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `partner.portal.use` | Usar o próprio portal de parceiro (links, ganhos, repasses, dados fiscais) | own records |  | yes |
+
+## sales
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `sales.lead.work` | Trabalhar os próprios leads (demos, testes, conversões) | platform |  |  |
+| `sales.payout.manage_own` | Cadastrar os próprios dados de repasse (dados fiscais, Pix, conta Stripe) e ver os próprios repasses | platform | yes |  |
+
+## support
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `support.ticket.read` | Ver os chamados de suporte da clínica | platform, organization, unit (clinic) |  |  |
+| `support.ticket.create` | Abrir chamados e responder ao suporte | platform, organization, unit (clinic) |  |  |
+
+## help
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `help.article.read` | Ler a central de ajuda | own records |  | yes |
+
+## face3d
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `face3d.reconstruction.read` | Ver rostos 3D e seus resultados | platform, organization, unit (clinic), own records |  |  |
+| `face3d.reconstruction.create` | Processar rostos 3D (fotos ou escaneamento; gera custo) | organization, unit (clinic), own records |  |  |
+| `face3d.reconstruction.cancel` | Cancelar o processamento 3D | organization, unit (clinic), own records |  |  |
+| `face3d.reconstruction.delete` | Excluir e restaurar rostos 3D (pedidos LGPD) | organization, unit (clinic) | yes |  |
+| `face3d.reconstruction.export` | Exportar dados biométricos 3D (LGPD) | organization, unit (clinic) | yes |  |
+| `face3d.scan.capture` | Escanear e enviar rostos 3D (iPhone e iPad) | organization, unit (clinic), own records |  |  |
+| `face3d.builtin.read` | Usar os modelos 3D de referência | platform, organization, unit (clinic), own records |  |  |
+| `face3d.map.read` | Ver o Smart Face Map (pontos planejados) | organization, unit (clinic), own records |  |  |
+| `face3d.map.manage` | Planejar pontos no Smart Face Map | organization, unit (clinic), own records |  |  |
+| `face3d.evolution.read` | Ver a Beauty Evolution (comparação 3D) | organization, unit (clinic), own records |  |  |
+| `face3d.ar_mirror.use` | Usar o espelho AR ao vivo | organization, unit (clinic), own records |  |  |
+| `face3d.ar_mirror.record` | Gravar explicações no espelho AR | organization, unit (clinic), own records |  |  |
+
+## face_ai
+
+| Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
+|---|---|---|---|---|
+| `face_ai.analysis.read` | Ver análises da Face AI | organization, unit (clinic), own records |  |  |
+| `face_ai.analysis.create` | Rodar análises da Face AI (gera custo) | organization, unit (clinic), own records |  |  |
+| `face_ai.photo.check` | Verificar e alinhar fotos padronizadas (Photo AI) | organization, unit (clinic), own records |  |  |
 
 ## Role templates
 
@@ -114,6 +492,197 @@ Acesso completo à organização e a todas as unidades.
 - `spend.usage.read` — organization
 - `ai.proposal.create` — organization
 - `ai.proposal.read` — organization
+- `copilot.conversation.use` — organization
+- `files.scan_package.upload` — organization
+- `files.scan_package.read` — organization
+- `files.explanation_video.upload` — organization
+- `files.explanation_video.read` — organization
+- `files.incident_photo.upload` — organization
+- `files.incident_photo.read` — organization
+- `files.patient_photo.upload` — organization
+- `files.patient_photo.read` — organization
+- `files.clinical_document.upload` — organization
+- `files.clinical_document.read` — organization
+- `files.message_attachment.upload` — organization
+- `files.message_attachment.read` — organization
+- `files.voice_audio.upload` — organization
+- `files.clinic_asset.upload` — organization
+- `files.clinic_asset.read` — organization
+- `files.upload.start` — organization
+- `files.link.create` — organization
+- `patients.patient.read` — organization
+- `patients.patient.create` — organization
+- `patients.patient.update` — organization
+- `patients.patient.archive` — organization
+- `patients.contact.read` — organization
+- `patients.alert.read` — organization
+- `patients.alert.manage` — organization
+- `patients.consent.read` — organization
+- `patients.consent.record` — organization
+- `patients.consent.revoke` — organization
+- `patients.photo.read` — organization
+- `patients.photo.create` — organization
+- `patients.photo.archive` — organization
+- `clinical.session.read` — organization
+- `clinical.session.manage` — organization
+- `clinical.record.read` — organization
+- `clinical.record.write` — organization
+- `clinical.record.sign` — organization
+- `clinical.record.amend` — organization
+- `clinical.checklist.manage` — organization
+- `clinical.procedure.read` — organization
+- `clinical.procedure.manage` — organization
+- `stock.product.read` — organization
+- `stock.product.manage` — organization
+- `stock.lot.read` — organization
+- `stock.lot.receive` — organization
+- `stock.lot.adjust` — organization
+- `stock.location.manage` — organization
+- `plans.plan.read` — organization
+- `plans.plan.write` — organization
+- `agenda.appointment.read` — organization
+- `agenda.appointment.book` — organization
+- `agenda.appointment.cancel` — organization
+- `agenda.attendance.manage` — organization
+- `agenda.confirmation.send` — organization
+- `agenda.availability.manage` — organization
+- `agenda.resource.manage` — organization
+- `agenda.waitlist.read` — organization
+- `agenda.waitlist.manage` — organization
+- `agenda.reminder.manage` — organization
+- `briefing.daily.read` — organization
+- `anamnesis.form.read` — organization
+- `anamnesis.form.manage` — organization
+- `anamnesis.response.read` — organization
+- `anamnesis.response.write` — organization
+- `anamnesis.response.correct` — organization
+- `documents.template.read` — organization
+- `documents.template.manage` — organization
+- `documents.document.read` — organization
+- `documents.document.issue` — organization
+- `documents.document.archive` — organization
+- `documents.signature.request` — organization
+- `documents.signature.professional` — organization
+- `documents.evidence.read` — organization
+- `plans.plan.send` — organization
+- `plans.plan.archive` — organization
+- `plans.plan.charge` — organization
+- `plans.plan.progress` — organization
+- `plans.settings.manage` — organization
+- `purchasing.supplier.read` — organization
+- `purchasing.supplier.manage` — organization
+- `purchasing.order.read` — organization
+- `purchasing.order.write` — organization
+- `purchasing.order.send` — organization
+- `purchasing.order.receive` — organization
+- `purchasing.order.cancel` — organization
+- `purchasing.suggestion.read` — organization
+- `purchasing.suggestion.generate` — organization
+- `purchasing.suggestion.ai` — organization
+- `stock.rule.manage` — organization
+- `stock.alert.read` — organization
+- `stock.alert.manage` — organization
+- `stock.settings.manage` — organization
+- `stock.product.archive` — organization
+- `finance.revenue.read` — organization
+- `finance.cost.read` — organization
+- `finance.cashflow.read` — organization
+- `finance.receivable.read` — organization
+- `finance.receivable.resolve` — organization
+- `finance.expense.read` — organization
+- `finance.expense.manage` — organization
+- `finance.settings.read` — organization
+- `finance.settings.manage` — organization
+- `finance.pricing.read` — organization
+- `finance.pricing.generate` — organization
+- `finance.pricing.explain` — organization
+- `finance.pricing.confirm` — organization
+- `finance.export.create` — organization
+- `finance.patient.read` — organization
+- `marketing.insight.read` — organization
+- `marketing.insight.manage` — organization
+- `marketing.settings.manage` — organization
+- `marketing.ai.use` — organization
+- `marketing.segment.read` — organization
+- `marketing.segment.manage` — organization
+- `marketing.audience.read` — organization
+- `marketing.preference.read` — organization
+- `marketing.preference.manage` — organization
+- `marketing.campaign.read` — organization
+- `marketing.campaign.write` — organization
+- `marketing.campaign.send` — organization
+- `marketing.campaign.stop` — organization
+- `messaging.conversation.read` — organization
+- `messaging.conversation.reply` — organization
+- `messaging.conversation.assign` — organization
+- `messaging.conversation.manage` — organization
+- `messaging.note.write` — organization
+- `messaging.suggestion.use` — organization
+- `messaging.media.send` — organization
+- `messaging.quick_reply.manage` — organization
+- `messaging.template.manage` — organization
+- `messaging.settings.read` — organization
+- `messaging.settings.manage` — organization
+- `messaging.channel.manage` — organization
+- `care.plan.read` — organization
+- `care.plan.manage` — organization
+- `care.alert.manage` — organization
+- `care.protocol.read` — organization
+- `care.protocol.manage` — organization
+- `portal.access.read` — organization
+- `portal.access.invite` — organization
+- `portal.access.revoke` — organization
+- `portal.photo.share` — organization
+- `passport.passport.read` — organization
+- `passport.link.read` — organization
+- `passport.link.create` — organization
+- `passport.link.revoke` — organization
+- `passport.settings.manage` — organization
+- `voice.dictation.use` — organization
+- `emergency.assist.use` — organization
+- `emergency.protocol.read` — organization
+- `emergency.protocol.manage` — organization
+- `emergency.protocol.approve` — organization
+- `emergency.contact.manage` — organization
+- `emergency.incident.read` — organization
+- `emergency.incident.respond` — organization
+- `emergency.settings.manage` — organization
+- `lgpd.request.read` — organization
+- `lgpd.request.create` — organization
+- `lgpd.request.decide` — organization
+- `lgpd.export.download` — organization
+- `lgpd.settings.manage` — organization
+- `payments.account.read` — organization
+- `payments.account.manage` — organization
+- `payments.charge.read` — organization
+- `payments.charge.create` — organization
+- `payments.charge.cancel` — organization
+- `payments.charge.refund` — organization
+- `payments.dispute.read` — organization
+- `payments.dispute.manage` — organization
+- `payments.payout.read` — organization
+- `billing.invoice.read` — organization
+- `billing.checkout.create` — organization
+- `billing.subscription.manage` — organization
+- `support.ticket.read` — organization
+- `support.ticket.create` — organization
+- `files.support_attachment.upload` — organization
+- `files.support_attachment.read` — organization
+- `face3d.reconstruction.read` — organization
+- `face3d.reconstruction.create` — organization
+- `face3d.reconstruction.cancel` — organization
+- `face3d.reconstruction.delete` — organization
+- `face3d.reconstruction.export` — organization
+- `face3d.scan.capture` — organization
+- `face3d.builtin.read` — organization
+- `face3d.map.read` — organization
+- `face3d.map.manage` — organization
+- `face3d.evolution.read` — organization
+- `face3d.ar_mirror.use` — organization
+- `face3d.ar_mirror.record` — organization
+- `face_ai.analysis.read` — organization
+- `face_ai.analysis.create` — organization
+- `face_ai.photo.check` — organization
 
 ### Gerente da unidade (`unit_manager`, organization)
 
@@ -131,6 +700,126 @@ Equipe e permissões da própria unidade.
 - `billing.entitlement.read` — unit (clinic)
 - `ai.proposal.create` — unit (clinic)
 - `ai.proposal.read` — unit (clinic)
+- `face3d.reconstruction.read` — unit (clinic)
+- `face3d.builtin.read` — unit (clinic)
+- `face3d.map.read` — unit (clinic)
+- `face3d.evolution.read` — unit (clinic)
+- `face_ai.analysis.read` — unit (clinic)
+- `patients.patient.read` — unit (clinic)
+- `patients.patient.create` — unit (clinic)
+- `patients.patient.update` — unit (clinic)
+- `patients.patient.archive` — unit (clinic)
+- `patients.contact.read` — unit (clinic)
+- `patients.alert.read` — unit (clinic)
+- `patients.consent.read` — unit (clinic)
+- `clinical.session.read` — unit (clinic)
+- `clinical.checklist.manage` — unit (clinic)
+- `clinical.procedure.read` — unit (clinic)
+- `stock.product.read` — unit (clinic)
+- `stock.lot.read` — unit (clinic)
+- `stock.lot.receive` — unit (clinic)
+- `stock.lot.adjust` — unit (clinic)
+- `stock.location.manage` — unit (clinic)
+- `plans.plan.read` — unit (clinic)
+- `copilot.conversation.use` — unit (clinic)
+- `files.link.create` — unit (clinic)
+- `files.upload.start` — unit (clinic)
+- `files.clinic_asset.read` — unit (clinic)
+- `agenda.appointment.read` — unit (clinic)
+- `agenda.appointment.book` — unit (clinic)
+- `agenda.appointment.cancel` — unit (clinic)
+- `agenda.attendance.manage` — unit (clinic)
+- `agenda.confirmation.send` — unit (clinic)
+- `agenda.availability.manage` — unit (clinic)
+- `agenda.waitlist.read` — unit (clinic)
+- `agenda.waitlist.manage` — unit (clinic)
+- `briefing.daily.read` — unit (clinic)
+- `agenda.resource.manage` — unit (clinic)
+- `agenda.reminder.manage` — unit (clinic)
+- `anamnesis.form.read` — unit (clinic)
+- `anamnesis.response.read` — unit (clinic)
+- `anamnesis.response.write` — unit (clinic)
+- `anamnesis.response.correct` — unit (clinic)
+- `documents.template.read` — unit (clinic)
+- `documents.document.read` — unit (clinic)
+- `documents.document.issue` — unit (clinic)
+- `documents.document.archive` — unit (clinic)
+- `documents.signature.request` — unit (clinic)
+- `documents.evidence.read` — unit (clinic)
+- `plans.plan.send` — unit (clinic)
+- `plans.plan.archive` — unit (clinic)
+- `plans.plan.charge` — unit (clinic)
+- `plans.plan.progress` — unit (clinic)
+- `plans.settings.manage` — unit (clinic)
+- `purchasing.supplier.read` — unit (clinic)
+- `purchasing.order.read` — unit (clinic)
+- `purchasing.order.write` — unit (clinic)
+- `purchasing.order.send` — unit (clinic)
+- `purchasing.order.receive` — unit (clinic)
+- `purchasing.order.cancel` — unit (clinic)
+- `purchasing.suggestion.read` — unit (clinic)
+- `purchasing.suggestion.generate` — unit (clinic)
+- `purchasing.suggestion.ai` — unit (clinic)
+- `stock.rule.manage` — unit (clinic)
+- `stock.alert.read` — unit (clinic)
+- `stock.alert.manage` — unit (clinic)
+- `stock.settings.manage` — unit (clinic)
+- `finance.revenue.read` — unit (clinic)
+- `finance.cost.read` — unit (clinic)
+- `finance.cashflow.read` — unit (clinic)
+- `finance.receivable.read` — unit (clinic)
+- `finance.expense.read` — unit (clinic)
+- `finance.expense.manage` — unit (clinic)
+- `finance.settings.read` — unit (clinic)
+- `finance.export.create` — unit (clinic)
+- `finance.patient.read` — unit (clinic)
+- `marketing.insight.read` — unit (clinic)
+- `marketing.insight.manage` — unit (clinic)
+- `marketing.ai.use` — unit (clinic)
+- `marketing.segment.read` — unit (clinic)
+- `marketing.segment.manage` — unit (clinic)
+- `marketing.audience.read` — unit (clinic)
+- `marketing.preference.read` — unit (clinic)
+- `marketing.preference.manage` — unit (clinic)
+- `marketing.campaign.read` — unit (clinic)
+- `marketing.campaign.write` — unit (clinic)
+- `marketing.campaign.send` — unit (clinic)
+- `marketing.campaign.stop` — unit (clinic)
+- `messaging.conversation.read` — unit (clinic)
+- `messaging.conversation.reply` — unit (clinic)
+- `messaging.conversation.assign` — unit (clinic)
+- `messaging.conversation.manage` — unit (clinic)
+- `messaging.note.write` — unit (clinic)
+- `messaging.suggestion.use` — unit (clinic)
+- `messaging.media.send` — unit (clinic)
+- `messaging.quick_reply.manage` — unit (clinic)
+- `messaging.template.manage` — unit (clinic)
+- `messaging.settings.read` — unit (clinic)
+- `messaging.settings.manage` — unit (clinic)
+- `care.plan.read` — unit (clinic)
+- `care.plan.manage` — unit (clinic)
+- `care.alert.manage` — unit (clinic)
+- `care.protocol.read` — unit (clinic)
+- `portal.access.read` — unit (clinic)
+- `portal.access.invite` — unit (clinic)
+- `portal.access.revoke` — unit (clinic)
+- `portal.photo.share` — unit (clinic)
+- `passport.passport.read` — unit (clinic)
+- `passport.link.read` — unit (clinic)
+- `passport.link.create` — unit (clinic)
+- `passport.link.revoke` — unit (clinic)
+- `emergency.assist.use` — unit (clinic)
+- `emergency.protocol.read` — unit (clinic)
+- `emergency.protocol.manage` — unit (clinic)
+- `emergency.contact.manage` — unit (clinic)
+- `emergency.incident.read` — unit (clinic)
+- `emergency.incident.respond` — unit (clinic)
+- `emergency.settings.manage` — unit (clinic)
+- `lgpd.request.read` — unit (clinic)
+- `lgpd.request.create` — unit (clinic)
+- `lgpd.request.decide` — unit (clinic)
+- `lgpd.export.download` — unit (clinic)
+- `patients.consent.revoke` — unit (clinic)
 
 ### Profissional (`professional`, organization)
 
@@ -141,6 +830,105 @@ Dentistas, médicos, biomédicos e outros profissionais.
 - `billing.entitlement.read` — unit (clinic)
 - `ai.proposal.create` — own records
 - `ai.proposal.read` — own records
+- `face3d.reconstruction.read` — unit (clinic)
+- `face3d.reconstruction.create` — unit (clinic)
+- `face3d.reconstruction.cancel` — unit (clinic)
+- `face3d.scan.capture` — unit (clinic)
+- `face3d.builtin.read` — unit (clinic)
+- `face3d.map.read` — unit (clinic)
+- `face3d.map.manage` — unit (clinic)
+- `face3d.evolution.read` — unit (clinic)
+- `face3d.ar_mirror.use` — unit (clinic)
+- `face3d.ar_mirror.record` — unit (clinic)
+- `face_ai.analysis.read` — unit (clinic)
+- `face_ai.analysis.create` — unit (clinic)
+- `face_ai.photo.check` — unit (clinic)
+- `copilot.conversation.use` — own records
+- `clinical.record.sign` — own records
+- `clinical.record.amend` — own records
+- `patients.patient.read` — unit (clinic)
+- `patients.patient.create` — unit (clinic)
+- `patients.patient.update` — unit (clinic)
+- `patients.contact.read` — unit (clinic)
+- `patients.alert.read` — unit (clinic)
+- `patients.alert.manage` — unit (clinic)
+- `patients.consent.read` — unit (clinic)
+- `patients.consent.record` — unit (clinic)
+- `patients.consent.revoke` — unit (clinic)
+- `patients.photo.read` — unit (clinic)
+- `patients.photo.create` — unit (clinic)
+- `patients.photo.archive` — unit (clinic)
+- `clinical.session.read` — unit (clinic)
+- `clinical.session.manage` — unit (clinic)
+- `clinical.record.read` — unit (clinic)
+- `clinical.record.write` — unit (clinic)
+- `clinical.procedure.read` — unit (clinic)
+- `stock.product.read` — unit (clinic)
+- `stock.lot.read` — unit (clinic)
+- `plans.plan.read` — unit (clinic)
+- `plans.plan.write` — unit (clinic)
+- `files.link.create` — unit (clinic)
+- `files.upload.start` — unit (clinic)
+- `files.scan_package.upload` — unit (clinic)
+- `files.scan_package.read` — unit (clinic)
+- `files.explanation_video.upload` — unit (clinic)
+- `files.explanation_video.read` — unit (clinic)
+- `files.incident_photo.upload` — unit (clinic)
+- `files.incident_photo.read` — unit (clinic)
+- `files.patient_photo.upload` — unit (clinic)
+- `files.patient_photo.read` — unit (clinic)
+- `files.clinical_document.upload` — unit (clinic)
+- `files.clinical_document.read` — unit (clinic)
+- `files.voice_audio.upload` — unit (clinic)
+- `files.clinic_asset.read` — unit (clinic)
+- `files.message_attachment.read` — unit (clinic)
+- `agenda.appointment.read` — own records
+- `agenda.appointment.book` — own records
+- `agenda.appointment.cancel` — own records
+- `agenda.attendance.manage` — own records
+- `agenda.confirmation.send` — own records
+- `agenda.availability.manage` — own records
+- `briefing.daily.read` — own records
+- `anamnesis.form.read` — unit (clinic)
+- `anamnesis.response.read` — own records
+- `anamnesis.response.write` — own records
+- `anamnesis.response.correct` — own records
+- `documents.template.read` — unit (clinic)
+- `documents.document.read` — unit (clinic)
+- `documents.document.issue` — unit (clinic)
+- `documents.signature.request` — unit (clinic)
+- `documents.signature.professional` — own records
+- `documents.evidence.read` — own records
+- `plans.plan.send` — unit (clinic)
+- `plans.plan.progress` — unit (clinic)
+- `plans.plan.charge` — own records
+- `stock.alert.read` — unit (clinic)
+- `finance.patient.read` — own records
+- `marketing.insight.read` — unit (clinic)
+- `marketing.preference.read` — unit (clinic)
+- `marketing.preference.manage` — unit (clinic)
+- `messaging.conversation.read` — own records
+- `messaging.conversation.reply` — own records
+- `messaging.note.write` — own records
+- `messaging.suggestion.use` — own records
+- `messaging.media.send` — own records
+- `care.plan.read` — own records
+- `care.plan.manage` — own records
+- `care.alert.manage` — own records
+- `care.protocol.read` — unit (clinic)
+- `portal.access.read` — own records
+- `portal.access.invite` — own records
+- `portal.access.revoke` — own records
+- `portal.photo.share` — own records
+- `passport.passport.read` — own records
+- `passport.link.read` — own records
+- `passport.link.create` — own records
+- `passport.link.revoke` — own records
+- `voice.dictation.use` — own records
+- `emergency.assist.use` — unit (clinic)
+- `emergency.protocol.read` — unit (clinic)
+- `emergency.incident.respond` — unit (clinic)
+- `emergency.incident.read` — own records
 
 ### Recepção e secretaria (`reception`, organization)
 
@@ -151,6 +939,69 @@ Atendimento, agenda e mensagens da unidade.
 - `billing.entitlement.read` — unit (clinic)
 - `ai.proposal.create` — own records
 - `ai.proposal.read` — own records
+- `copilot.conversation.use` — own records
+- `patients.patient.read` — unit (clinic)
+- `patients.patient.create` — unit (clinic)
+- `patients.patient.update` — unit (clinic)
+- `patients.contact.read` — unit (clinic)
+- `patients.alert.read` — unit (clinic)
+- `patients.consent.read` — unit (clinic)
+- `patients.consent.record` — unit (clinic)
+- `clinical.session.read` — unit (clinic)
+- `clinical.procedure.read` — unit (clinic)
+- `stock.product.read` — unit (clinic)
+- `stock.lot.read` — unit (clinic)
+- `stock.lot.receive` — unit (clinic)
+- `plans.plan.read` — unit (clinic)
+- `files.link.create` — unit (clinic)
+- `files.upload.start` — unit (clinic)
+- `files.message_attachment.upload` — unit (clinic)
+- `files.message_attachment.read` — unit (clinic)
+- `files.clinic_asset.read` — unit (clinic)
+- `agenda.appointment.read` — unit (clinic)
+- `agenda.appointment.book` — unit (clinic)
+- `agenda.appointment.cancel` — unit (clinic)
+- `agenda.attendance.manage` — unit (clinic)
+- `agenda.confirmation.send` — unit (clinic)
+- `agenda.availability.manage` — unit (clinic)
+- `agenda.waitlist.read` — unit (clinic)
+- `agenda.waitlist.manage` — unit (clinic)
+- `briefing.daily.read` — unit (clinic)
+- `anamnesis.form.read` — unit (clinic)
+- `documents.template.read` — unit (clinic)
+- `documents.document.read` — unit (clinic)
+- `documents.document.issue` — unit (clinic)
+- `documents.signature.request` — unit (clinic)
+- `plans.plan.send` — unit (clinic)
+- `plans.plan.charge` — unit (clinic)
+- `plans.plan.progress` — unit (clinic)
+- `purchasing.supplier.read` — unit (clinic)
+- `purchasing.order.read` — unit (clinic)
+- `purchasing.order.receive` — unit (clinic)
+- `stock.alert.read` — unit (clinic)
+- `finance.receivable.read` — unit (clinic)
+- `finance.patient.read` — unit (clinic)
+- `marketing.insight.read` — unit (clinic)
+- `marketing.segment.read` — unit (clinic)
+- `marketing.campaign.read` — unit (clinic)
+- `marketing.preference.read` — unit (clinic)
+- `marketing.preference.manage` — unit (clinic)
+- `messaging.conversation.read` — unit (clinic)
+- `messaging.conversation.reply` — unit (clinic)
+- `messaging.conversation.assign` — unit (clinic)
+- `messaging.conversation.manage` — unit (clinic)
+- `messaging.note.write` — unit (clinic)
+- `messaging.suggestion.use` — unit (clinic)
+- `messaging.media.send` — unit (clinic)
+- `messaging.quick_reply.manage` — unit (clinic)
+- `messaging.settings.read` — unit (clinic)
+- `care.plan.read` — unit (clinic)
+- `portal.access.read` — unit (clinic)
+- `portal.access.invite` — unit (clinic)
+- `emergency.assist.use` — unit (clinic)
+- `emergency.incident.read` — own records
+- `lgpd.request.read` — unit (clinic)
+- `lgpd.request.create` — unit (clinic)
 
 ### Financeiro (`finance`, organization)
 
@@ -161,6 +1012,31 @@ Assinatura, consumo e gastos da organização.
 - `billing.subscription.read` — organization
 - `billing.entitlement.read` — organization
 - `spend.usage.read` — organization
+- `clinical.procedure.read` — organization
+- `stock.product.read` — organization
+- `stock.lot.read` — organization
+- `plans.plan.read` — organization
+- `briefing.daily.read` — organization
+- `plans.plan.charge` — organization
+- `purchasing.supplier.read` — organization
+- `purchasing.supplier.manage` — organization
+- `purchasing.order.read` — organization
+- `purchasing.suggestion.read` — organization
+- `finance.revenue.read` — organization
+- `finance.cost.read` — organization
+- `finance.cashflow.read` — organization
+- `finance.receivable.read` — organization
+- `finance.receivable.resolve` — organization
+- `finance.expense.read` — organization
+- `finance.expense.manage` — organization
+- `finance.settings.read` — organization
+- `finance.settings.manage` — organization
+- `finance.pricing.read` — organization
+- `finance.pricing.generate` — organization
+- `finance.pricing.explain` — organization
+- `finance.export.create` — organization
+- `finance.patient.read` — organization
+- `marketing.campaign.read` — organization
 
 ### Gerente da plataforma (`platform_admin`, platform)
 
@@ -202,6 +1078,220 @@ Opera clínicas, planos e a equipe da plataforma.
 - `platform.spend.read` — platform
 - `platform.audit.read` — platform
 - `platform.flag.manage` — platform
+- `copilot.conversation.use` — platform
+- `files.scan_package.upload` — platform
+- `files.scan_package.read` — platform
+- `files.explanation_video.upload` — platform
+- `files.explanation_video.read` — platform
+- `files.incident_photo.upload` — platform
+- `files.incident_photo.read` — platform
+- `files.patient_photo.upload` — platform
+- `files.patient_photo.read` — platform
+- `files.clinical_document.upload` — platform
+- `files.clinical_document.read` — platform
+- `files.message_attachment.upload` — platform
+- `files.message_attachment.read` — platform
+- `files.voice_audio.upload` — platform
+- `files.clinic_asset.upload` — platform
+- `files.clinic_asset.read` — platform
+- `files.upload.start` — platform
+- `files.link.create` — platform
+- `patients.patient.read` — platform
+- `patients.patient.create` — platform
+- `patients.patient.update` — platform
+- `patients.patient.archive` — platform
+- `patients.contact.read` — platform
+- `patients.alert.read` — platform
+- `patients.alert.manage` — platform
+- `patients.consent.read` — platform
+- `patients.consent.record` — platform
+- `patients.consent.revoke` — platform
+- `patients.photo.read` — platform
+- `patients.photo.create` — platform
+- `patients.photo.archive` — platform
+- `clinical.session.read` — platform
+- `clinical.session.manage` — platform
+- `clinical.record.read` — platform
+- `clinical.record.write` — platform
+- `clinical.record.sign` — platform
+- `clinical.record.amend` — platform
+- `clinical.checklist.manage` — platform
+- `clinical.procedure.read` — platform
+- `clinical.procedure.manage` — platform
+- `stock.product.read` — platform
+- `stock.product.manage` — platform
+- `stock.lot.read` — platform
+- `stock.lot.receive` — platform
+- `stock.lot.adjust` — platform
+- `stock.location.manage` — platform
+- `plans.plan.read` — platform
+- `plans.plan.write` — platform
+- `agenda.appointment.read` — platform
+- `agenda.appointment.book` — platform
+- `agenda.appointment.cancel` — platform
+- `agenda.attendance.manage` — platform
+- `agenda.confirmation.send` — platform
+- `agenda.availability.manage` — platform
+- `agenda.resource.manage` — platform
+- `agenda.waitlist.read` — platform
+- `agenda.waitlist.manage` — platform
+- `agenda.reminder.manage` — platform
+- `briefing.daily.read` — platform
+- `anamnesis.form.read` — platform
+- `anamnesis.form.manage` — platform
+- `anamnesis.response.read` — platform
+- `anamnesis.response.write` — platform
+- `anamnesis.response.correct` — platform
+- `documents.template.read` — platform
+- `documents.template.manage` — platform
+- `documents.document.read` — platform
+- `documents.document.issue` — platform
+- `documents.document.archive` — platform
+- `documents.signature.request` — platform
+- `documents.signature.professional` — platform
+- `documents.evidence.read` — platform
+- `plans.plan.send` — platform
+- `plans.plan.archive` — platform
+- `plans.plan.charge` — platform
+- `plans.plan.progress` — platform
+- `plans.settings.manage` — platform
+- `purchasing.supplier.read` — platform
+- `purchasing.supplier.manage` — platform
+- `purchasing.order.read` — platform
+- `purchasing.order.write` — platform
+- `purchasing.order.send` — platform
+- `purchasing.order.receive` — platform
+- `purchasing.order.cancel` — platform
+- `purchasing.suggestion.read` — platform
+- `purchasing.suggestion.generate` — platform
+- `purchasing.suggestion.ai` — platform
+- `stock.rule.manage` — platform
+- `stock.alert.read` — platform
+- `stock.alert.manage` — platform
+- `stock.settings.manage` — platform
+- `stock.product.archive` — platform
+- `finance.revenue.read` — platform
+- `finance.cost.read` — platform
+- `finance.cashflow.read` — platform
+- `finance.receivable.read` — platform
+- `finance.receivable.resolve` — platform
+- `finance.expense.read` — platform
+- `finance.expense.manage` — platform
+- `finance.settings.read` — platform
+- `finance.settings.manage` — platform
+- `finance.pricing.read` — platform
+- `finance.pricing.generate` — platform
+- `finance.pricing.explain` — platform
+- `finance.pricing.confirm` — platform
+- `finance.export.create` — platform
+- `finance.patient.read` — platform
+- `marketing.insight.read` — platform
+- `marketing.insight.manage` — platform
+- `marketing.settings.manage` — platform
+- `marketing.ai.use` — platform
+- `marketing.segment.read` — platform
+- `marketing.segment.manage` — platform
+- `marketing.audience.read` — platform
+- `marketing.preference.read` — platform
+- `marketing.preference.manage` — platform
+- `marketing.campaign.read` — platform
+- `marketing.campaign.write` — platform
+- `marketing.campaign.send` — platform
+- `marketing.campaign.stop` — platform
+- `messaging.conversation.read` — platform
+- `messaging.conversation.reply` — platform
+- `messaging.conversation.assign` — platform
+- `messaging.conversation.manage` — platform
+- `messaging.note.write` — platform
+- `messaging.suggestion.use` — platform
+- `messaging.media.send` — platform
+- `messaging.quick_reply.manage` — platform
+- `messaging.template.manage` — platform
+- `messaging.settings.read` — platform
+- `messaging.settings.manage` — platform
+- `messaging.channel.manage` — platform
+- `messaging.unrouted.manage` — platform
+- `care.plan.read` — platform
+- `care.plan.manage` — platform
+- `care.alert.manage` — platform
+- `care.protocol.read` — platform
+- `care.protocol.manage` — platform
+- `portal.access.read` — platform
+- `portal.access.invite` — platform
+- `portal.access.revoke` — platform
+- `portal.photo.share` — platform
+- `passport.passport.read` — platform
+- `passport.link.read` — platform
+- `passport.link.create` — platform
+- `passport.link.revoke` — platform
+- `passport.settings.manage` — platform
+- `voice.dictation.use` — platform
+- `emergency.assist.use` — platform
+- `emergency.protocol.read` — platform
+- `emergency.protocol.manage` — platform
+- `emergency.protocol.approve` — platform
+- `emergency.contact.manage` — platform
+- `emergency.incident.read` — platform
+- `emergency.incident.respond` — platform
+- `emergency.settings.manage` — platform
+- `lgpd.request.read` — platform
+- `lgpd.request.create` — platform
+- `lgpd.request.decide` — platform
+- `lgpd.export.download` — platform
+- `lgpd.settings.manage` — platform
+- `platform.country.read` — platform
+- `platform.country.manage` — platform
+- `platform.payment_provider.read` — platform
+- `platform.payment.read` — platform
+- `platform.payment.manage` — platform
+- `payments.account.read` — platform
+- `payments.account.manage` — platform
+- `payments.charge.read` — platform
+- `payments.charge.create` — platform
+- `payments.charge.cancel` — platform
+- `payments.charge.refund` — platform
+- `payments.dispute.read` — platform
+- `payments.dispute.manage` — platform
+- `payments.payout.read` — platform
+- `billing.invoice.read` — platform
+- `billing.checkout.create` — platform
+- `billing.subscription.manage` — platform
+- `platform.invoice.read` — platform
+- `platform.invoice.manage` — platform
+- `platform.dunning.manage` — platform
+- `platform.partner.read` — platform
+- `platform.partner.manage` — platform
+- `platform.commission.read` — platform
+- `platform.commission.manage` — platform
+- `platform.payout.read` — platform
+- `platform.payout.approve` — platform
+- `platform.agent.read` — platform
+- `platform.agent.manage` — platform
+- `platform.lead.read` — platform
+- `platform.lead.manage` — platform
+- `sales.lead.work` — platform
+- `sales.payout.manage_own` — platform
+- `platform.agent_payout.manage` — platform
+- `platform.queue.read` — platform
+- `platform.queue.manage` — platform
+- `support.ticket.read` — platform
+- `support.ticket.create` — platform
+- `files.support_attachment.upload` — platform
+- `files.support_attachment.read` — platform
+- `platform.ticket.read` — platform
+- `platform.ticket.reply` — platform
+- `platform.ticket.manage` — platform
+- `platform.macro.manage` — platform
+- `platform.kb.manage` — platform
+- `platform.site.read` — platform
+- `platform.site.manage` — platform
+- `platform.waitlist.manage` — platform
+- `face3d.reconstruction.read` — platform
+- `face3d.builtin.read` — platform
+- `platform.face_engine.read` — platform
+- `platform.face_engine.manage` — platform
+- `platform.face_pack.read` — platform
+- `platform.face_pack.manage` — platform
 
 ### Suporte (`platform_support`, platform)
 
@@ -214,6 +1304,7 @@ Atende clínicas: vê contas, assinaturas e auditoria.
 - `team.member.read` — platform
 - `org.organization.read` — platform
 - `org.clinic.read` — platform
+- `messaging.unrouted.manage` — platform
 
 ### Agente de vendas (`platform_sales`, platform)
 
@@ -263,5 +1354,14 @@ Vê planos e promoções e acompanha clínicas.
 | `whatsapp.message.utility` | WhatsApp · utilidade | mensagem |
 | `whatsapp.message.authentication` | WhatsApp · autenticação | mensagem |
 | `whatsapp.message.service` | WhatsApp · atendimento | mensagem |
+| `marketing.email` | Marketing · e-mail | e-mail |
 | `ai.credit` | IA · créditos | crédito |
 | `face3d.reconstruction` | Reconstrução 3D | reconstrução |
+| `ai.tokens.input` | IA · tokens de entrada | token |
+| `ai.tokens.output` | IA · tokens de saída | token |
+| `ai.tokens.cache_read` | IA · tokens lidos do cache | token |
+| `ai.tokens.cache_write` | IA · tokens gravados no cache | token |
+| `speech.transcription` | Transcrição de voz | segundo de áudio |
+| `esign.patient_otp` | Assinatura · código ao paciente | código |
+| `esign.icp_signature` | Assinatura ICP-Brasil | assinatura |
+| `face_ai.analysis` | Face AI · análise | análise |

@@ -2,14 +2,16 @@
 
 import { unwrap } from '@af/sdk';
 import { Button, Card, DataTable, EmptyState, Icon, IconButton, Pill, PillTabs, TopBar, Tooltip, useToast } from '@af/ui';
-import { ArrowCounterClockwise, Copy, LinkSimple, Pause, Play, Plus, Ticket, Trash } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, Copy, LinkSimple, Pause, Play, Plus, Ticket, Trash } from '@af/ui/icons';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { FounderTopActions } from '@/components/shell/FounderShell';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
-import { ActionError, ReasonModal, useBenefit, useFmt, usePaged } from '../shared';
+import { ActionError, useFmt, usePaged } from '../shared';
+import { useBenefit } from '../PlanStatusPill';
+import { ReasonModal } from '../ReasonModal';
 import type { Plan, PromoCode, PromoCodePage, PromoLink, RedemptionPage } from '../types';
 import '../founder.css';
 

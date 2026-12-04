@@ -1,0 +1,10 @@
+{
+  "app": "portal",
+  "offlineApi": [
+    "^/v1/portal/session$",
+    "^/v1/portal/patients/[0-9a-f-]{36}/(home|care|messages|photos|appointments/history)(\\?|$)",
+    "^/v1/portal/agenda/appointments\\?",
+    "^/v1/portal/notifications(\\?|$)"
+  ],
+  "precache": ["/pwa/icon-192.png", "/pwa/icon-512.png", "/pwa/badge-96.png", "/logo.svg"]
+}

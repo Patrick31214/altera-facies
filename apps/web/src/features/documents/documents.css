@@ -1,0 +1,358 @@
+/* Documents and e-signature: the patient's documents, a document, templates and the public signing
+   pages. Mobile first; colours come from the Nacre --af-* variables. Touch targets are 44px. */
+.doc-stack {
+  display: grid;
+  gap: 12px;
+}
+.doc-page {
+  gap: 16px;
+}
+.doc-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.doc-list > li + li {
+  border-top: 1px solid var(--af-line);
+}
+.doc-list--plain > li {
+  padding: 8px 0;
+}
+.doc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 4px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--af-radius-sm);
+}
+a.doc-row:hover {
+  background: var(--af-hover);
+}
+a.doc-row:focus-visible {
+  outline: 2px solid var(--af-focus);
+  outline-offset: 2px;
+}
+.doc-row__main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.doc-row__title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.doc-row__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+/* Forms */
+.doc-form {
+  display: grid;
+  gap: 16px;
+}
+.doc-form__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.doc-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.doc-fieldset {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius-card);
+  min-width: 0;
+}
+.doc-fieldset legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+.doc-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px 16px;
+}
+.doc-variables {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.doc-chip {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius-pill);
+  background: var(--af-surface-2, transparent);
+  color: var(--af-text);
+  font: inherit;
+  font-size: var(--af-fs-xs);
+  cursor: pointer;
+}
+.doc-chip:hover {
+  background: var(--af-hover);
+}
+.doc-chip:focus-visible {
+  outline: 2px solid var(--af-focus);
+  outline-offset: 2px;
+}
+.doc-blocks {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.doc-block {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px dashed var(--af-line);
+  border-radius: var(--af-radius-card);
+}
+.doc-block__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.doc-block__tools {
+  display: inline-flex;
+  gap: 4px;
+}
+
+/* Messages */
+.doc-alert {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--af-radius-card);
+  background: var(--af-warn-bg, var(--af-surface-2));
+  color: var(--af-warn-text, var(--af-text));
+}
+.doc-ok {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--af-radius-card);
+  background: var(--af-ok-bg, var(--af-surface-2));
+  color: var(--af-ok-text, var(--af-text));
+}
+.doc-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius-card);
+  background: var(--af-surface-2);
+}
+.doc-hash {
+  margin: 0;
+  font-family: var(--af-font-mono, ui-monospace, monospace);
+  font-size: var(--af-fs-xs);
+  color: var(--af-text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* A document */
+.doc-sheet {
+  display: grid;
+  gap: 16px;
+}
+.doc-sheet__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.doc-sheet__title {
+  margin: 0;
+}
+.doc-sheet__grid {
+  display: grid;
+  gap: 16px;
+}
+.doc-sheet__main,
+.doc-sheet__side {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+@media (min-width: 960px) {
+  .doc-sheet__grid {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+.doc-metrics {
+  display: grid;
+  gap: 6px;
+}
+.doc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.doc-actions--center {
+  justify-content: center;
+}
+.doc-send {
+  display: grid;
+  gap: 12px;
+}
+.doc-request {
+  display: grid;
+  gap: 4px;
+}
+.doc-request__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.doc-request__facts {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0 0 0 4px;
+  list-style: none;
+}
+.doc-details > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.doc-sig {
+  display: grid;
+  gap: 2px;
+}
+.doc-evidence {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--af-radius-card);
+  background: var(--af-surface-2);
+}
+.doc-verify {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.doc-verify__ok {
+  margin: 0;
+  color: var(--af-ok-text, var(--af-text));
+}
+.doc-verify__bad {
+  margin: 0;
+  color: var(--af-danger-text, var(--af-text));
+}
+.doc-verify__list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+  font-size: var(--af-fs-sm);
+}
+
+/* The document's text (read in the sheet and on the signing page) */
+.doc-content {
+  display: grid;
+  gap: 10px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.doc-content p,
+.doc-content ul,
+.doc-content h2,
+.doc-content h3 {
+  margin: 0;
+}
+.doc-content h2,
+.doc-content h3 {
+  font-family: var(--af-font-title, inherit);
+  font-size: var(--af-fs-md, 1.05rem);
+  margin-top: 6px;
+}
+.doc-content ul {
+  padding-left: 20px;
+}
+.doc-content__org {
+  font-weight: 600;
+}
+.doc-content__closing {
+  font-style: italic;
+}
+.doc-facts {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.doc-facts > div {
+  display: grid;
+  grid-template-columns: minmax(120px, 40%) 1fr;
+  gap: 8px;
+}
+.doc-facts dt {
+  color: var(--af-text-muted);
+  font-size: var(--af-fs-sm);
+}
+.doc-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Public pages: the patient's signing link and the professional's return from the PSC */
+.sign-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: start center;
+  padding: max(16px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom));
+  background: var(--af-porcelain);
+}
+@media (min-width: 640px) {
+  .sign-page {
+    place-items: center;
+    padding: 32px 16px;
+  }
+}
+.sign-card {
+  width: min(480px, 100%);
+  display: grid;
+  gap: 16px;
+}
+.sign-page--wide .sign-card {
+  width: min(720px, 100%);
+}
+.sign-title {
+  margin: 0;
+  font-size: var(--af-fs-xl, 1.5rem);
+}
+.sign-reading {
+  max-height: 60dvh;
+  overflow-y: auto;
+  padding: 12px;
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius-card);
+  background: var(--af-card, transparent);
+  -webkit-overflow-scrolling: touch;
+}

@@ -1,16 +1,21 @@
 'use client';
 
 import { Button, Emph, EmptyState, Icon, PillTabs, TopBar } from '@af/ui';
-import { Gift, Plus, Ticket, Trash } from '@phosphor-icons/react';
+import { Gift, Plus, Ticket, Trash } from '@af/ui/icons';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { FounderTopActions } from '@/components/shell/FounderShell';
 import { useApp } from '@/lib/app-context';
-import { PlanStatusPill, useFmt } from '../shared';
+import { useFmt } from '../shared';
+import { PlanStatusPill } from '../PlanStatusPill';
 import type { Plan, PromoCode, PromoLink, UsageMeter } from '../types';
-import { PlanEditor, plansHref, usePendingRefresh, type PlansViewKey } from './PlanEditor';
-import { CodesCard, PromoPlansCard, ReferralCard } from './PlansSide';
+import { lazyView } from '@/lib/lazy';
+import { plansHref, usePendingRefresh, type PlansViewKey } from './planNav';
+import { CodesCard, PromoPlansCard, ReferralCard } from './PlansSideDeferred';
 import '../founder.css';
+
+/* The plan editor: server-rendered, its code hydrates as its own chunk (first-load budget). */
+const PlanEditor = lazyView(() => import('./PlanEditor').then((m) => m.PlanEditor));
 
 export interface PlansViewProps {
   view: PlansViewKey;

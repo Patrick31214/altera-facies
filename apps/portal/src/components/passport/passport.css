@@ -1,0 +1,143 @@
+/* Beauty Passport in the portal (screen 11): the card, the treatment list with lot codes, the share
+   sheet's QR code and a link's facts. Mobile-first; nothing here needs JavaScript. */
+.passport-card-wrap {
+  display: grid;
+  gap: 10px;
+}
+.passport-card {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 20px;
+  border-radius: var(--af-radius-card);
+  background:
+    linear-gradient(var(--af-surface), var(--af-surface)) padding-box,
+    var(--af-pearl-strong) border-box;
+  border: 1.5px solid transparent;
+  overflow: hidden;
+}
+.passport-card__name {
+  margin: 0;
+  font-family: var(--af-font-title);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: var(--af-lh-tight);
+}
+.passport-card__id {
+  font-family: var(--af-font-mono, ui-monospace, monospace);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--af-text-muted);
+}
+.passport-card__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--af-text-muted);
+}
+
+.passport-entries {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.passport-entry {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--af-border);
+}
+.passport-entry:last-child {
+  border-bottom: 0;
+}
+.passport-entry__date {
+  min-width: 56px;
+  padding: 4px 8px;
+  border-radius: var(--af-radius-pill);
+  background: var(--af-bg, #f4f0eb);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+.passport-entry__body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.passport-entry__title {
+  font-weight: 550;
+}
+.passport-entry__lots {
+  display: grid;
+  gap: 4px;
+  justify-items: end;
+}
+.passport-lot {
+  font-family: var(--af-font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  color: var(--af-text-muted);
+  white-space: nowrap;
+}
+.passport-applied {
+  display: grid;
+  gap: 2px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+.passport-applied li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+.passport-thumbs {
+  display: flex;
+  gap: 4px;
+}
+.passport-thumbs img {
+  width: 36px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: var(--af-border);
+}
+.passport-fieldset {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.passport-qr {
+  display: block;
+  width: 220px;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  padding: 8px;
+  border-radius: var(--af-radius-control);
+  background: #fff;
+}
+.passport-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 14px;
+  margin: 0;
+  font-size: 14px;
+}
+.passport-facts dt {
+  color: var(--af-text-muted);
+}
+.passport-facts dd {
+  margin: 0;
+}

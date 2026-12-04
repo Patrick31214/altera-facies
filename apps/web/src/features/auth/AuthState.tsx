@@ -1,7 +1,7 @@
 'use client';
 
 import { Icon } from '@af/ui';
-import { CheckCircle, EnvelopeSimple, LinkBreak, ShieldCheck } from '@phosphor-icons/react';
+import { CheckCircle, EnvelopeSimple, LinkBreak, ShieldCheck } from '@af/ui/icons';
 import type { ReactNode } from 'react';
 
 const ICONS = { ok: CheckCircle, mail: EnvelopeSimple, broken: LinkBreak, shield: ShieldCheck } as const;

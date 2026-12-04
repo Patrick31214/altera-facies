@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowCounterClockwise, SignOut, UserMinus } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, SignOut, UserMinus } from '@af/ui/icons';
 import { ApiError } from '@af/sdk';
 import {
   Avatar,

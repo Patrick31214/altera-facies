@@ -1,4 +1,4 @@
-import { RoleOverlayRoute } from '@/features/team/routes';
+import { RoleOverlayRoute } from '@/features/team/routes/RoleOverlayRoute';
 
 export default async function Page({ params }: PageProps<'/equipe/funcoes/[roleId]'>) {
   const { roleId } = await params;

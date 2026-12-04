@@ -1,6 +1,6 @@
 'use client';
 
-import { Microphone, Sparkle } from '@phosphor-icons/react';
+import { Microphone, Sparkle } from '../icons';
 import { useEffect, useState, type ReactNode } from 'react';
 import { cx } from '../lib/cx';
 import { useUiText } from '../provider/context';

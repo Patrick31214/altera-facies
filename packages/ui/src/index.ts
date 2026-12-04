@@ -106,16 +106,13 @@ export {
   useField,
   TextInput,
   Textarea,
-  PasswordInput,
-  NumberInput,
-  MoneyInput,
   type FieldProps,
   type TextInputProps,
   type TextareaProps,
-  type PasswordInputProps,
-  type NumberInputProps,
-  type MoneyInputProps,
 } from './components/Field';
+export { PasswordInput, type PasswordInputProps } from './components/PasswordInput';
+export { NumberInput, type NumberInputProps } from './components/NumberInput';
+export { MoneyInput, type MoneyInputProps } from './components/MoneyInput';
 export { Checkbox, type CheckboxProps } from './components/Checkbox';
 export { RadioCardGroup, type RadioCardGroupProps, type RadioCardOption } from './components/RadioCard';
 export { Toggle, ToggleRow, ToggleGrid, type ToggleProps, type ToggleRowProps } from './components/Toggle';
@@ -125,7 +122,8 @@ export {
   type SegmentedOption,
 } from './components/SegmentedControl';
 export { Select, type SelectProps, type SelectOption, type SelectGroup } from './components/Select';
-export { DatePicker, Calendar, type DatePickerProps, type CalendarProps } from './components/DatePicker';
+export { DatePicker, type DatePickerProps } from './components/DatePicker';
+export { Calendar, type CalendarProps } from './components/Calendar';
 export { Slider, type SliderProps } from './components/Slider';
 export { SearchField, type SearchFieldProps } from './components/SearchField';
 

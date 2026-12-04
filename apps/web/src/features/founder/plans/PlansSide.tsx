@@ -1,16 +1,18 @@
 'use client';
 
 import { Button, Card, ComingSoon, DataTable, EmptyState, Icon, Pill, useToast } from '@af/ui';
-import { Gift, LinkSimple, Plus, Ticket } from '@phosphor-icons/react';
+import { Gift, LinkSimple, Plus, Ticket } from '@af/ui/icons';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
 import { windowState } from '../format';
-import { ActionError, CopyField, useBenefit, useFmt } from '../shared';
+import { ActionError, useFmt } from '../shared';
+import { useBenefit } from '../PlanStatusPill';
+import { CopyField } from '../CopyField';
 import type { Plan, PromoCode, PromoLink } from '../types';
-import { plansHref } from './PlanEditor';
+import { plansHref } from './planNav';
 
 /** CÓDIGOS E LINKS PROMOCIONAIS (screen 15, right column). */
 export function CodesCard({ codes, links, newCodeHref }: { codes: readonly PromoCode[]; links: readonly PromoLink[]; newCodeHref: string }) {
@@ -185,12 +187,23 @@ export function PromoPlansCard({ plans, view }: { plans: readonly Plan[]; view: 
   );
 }
 
-/** RECOMPENSA POR INDICAÇÃO: the referral engine is part of Build 4 (law 14). */
+/**
+ * RECOMPENSA POR INDICAÇÃO (screen 15: "clínica indica clínica · 1 mês grátis", "paciente indica
+ * paciente · R$ 50 em crédito"). The reward engine is not built: how a free month is granted on
+ * the platform's billing and who funds a patient's credit are open product decisions (see the
+ * Build 4 report). "Em breve" stays honest (law 14) and points to what works today: clinics that
+ * refer clinics are paid through the affiliate programme.
+ */
 export function ReferralCard() {
-  const { t } = useApp();
+  const { t, can } = useApp();
   return (
     <Card eyebrow={t('founder.promo.referral')} icon={<Icon icon={Gift} />}>
       <ComingSoon variant="card" description={t('founder.promo.referralSoon')} />
+      {can('platform.partner.read', { kind: 'platform' }) && (
+        <Button size="sm" variant="ghost" href="/founder/afiliados">
+          {t('founder.promo.referralAffiliates')}
+        </Button>
+      )}
     </Card>
   );
 }

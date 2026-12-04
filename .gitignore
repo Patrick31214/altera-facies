@@ -16,3 +16,10 @@ infra/backups/
 *.log
 apps/web/AGENTS.md
 apps/web/next-env.d.ts
+apps/portal/AGENTS.md
+apps/portal/next-env.d.ts
+# Build 2: generated service workers (packages/pwa build:sw)
+apps/*/public/sw.js
+
+# Local agent worktrees (never committed)
+.claude/worktrees/

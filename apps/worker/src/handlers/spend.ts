@@ -1,4 +1,4 @@
-import { SPEND_TIME_ZONE, emailAad, t, writeAudit, type Services } from '@af/core';
+import { SPEND_ALERT_CATEGORY, SPEND_ALERT_TEXT, SPEND_TIME_ZONE, notify, t, writeAudit, type Services } from '@af/core';
 import { withContext } from '@af/db';
 import { sql } from 'drizzle-orm';
 import type { JobHandler } from '../framework';
@@ -17,10 +17,11 @@ interface Crossing extends Record<string, unknown> {
 }
 
 /**
- * Makes spending visible (law 15): when a limit crosses its alert threshold, the Founder is
- * e-mailed once per limit and period, and the alert is audited.
+ * Makes spending visible (law 15): when a limit crosses its alert threshold, the Founder is told
+ * once per limit and period through the platform's notifications (in-app, push and e-mail, with a
+ * link to the spending console), and the alert is audited.
  */
-export function spendAlertsHandler(sendMail: (to: string, subject: string, text: string) => Promise<void>): JobHandler {
+export function spendAlertsHandler(): JobHandler {
   return async ({ services }) => {
     const crossings = await findCrossings(services);
     let sent = 0;
@@ -30,20 +31,36 @@ export function spendAlertsHandler(sendMail: (to: string, subject: string, text:
           and metadata->>'periodStart' = ${c.period_start} limit 1`),
       );
       if (already.rows.length) continue;
-      const founder = await withContext(services.db, { scope: 'system' }, (tx) =>
-        tx.execute<{ id: string; email_ciphertext: string; locale: 'pt-BR' | 'en' | 'es' }>(sql`
-          select u.id, u.email_ciphertext, u.locale from founder f join users u on u.id = f.user_id`),
-      );
-      const f = founder.rows[0];
-      if (f) {
-        const to = await services.crypto.decrypt(f.email_ciphertext, emailAad(f.id));
+      const founder = await services.permissions.founderId();
+      if (founder) {
+        const [person] = (await withContext(services.db, { scope: 'system' }, (tx) => tx.execute<{ locale: 'pt-BR' | 'en' | 'es' }>(sql`select locale from users where id = ${founder}`))).rows;
+        const locale = person?.locale ?? 'pt-BR';
         const pct = Math.round((Number(c.used) * 100) / Math.max(1, Number(c.limit_cents)));
-        const scope = c.organization_name ?? t(f.locale, 'scopes.platform');
-        await sendMail(
-          to,
-          `${t(f.locale, 'errors.spend_limit_reached').replace(/\.$/, '')} · ${pct}%`,
-          `${scope} · ${c.meter_key} · ${c.period}: ${(Number(c.used) / 100).toFixed(2)} / ${(Number(c.limit_cents) / 100).toFixed(2)}\n${services.config.appUrl}/founder/gastos`,
+        const after: (() => Promise<void>)[] = [];
+        await withContext(services.db, { scope: 'system' }, (tx) =>
+          notify(
+            { tx, services, afterCommit: (fn) => after.push(fn) },
+            {
+              userIds: [founder],
+              category: SPEND_ALERT_CATEGORY.key,
+              orgId: null,
+              title: SPEND_ALERT_TEXT.title,
+              body: SPEND_ALERT_TEXT.body,
+              params: {
+                pct,
+                scope: c.organization_name ?? t(locale, 'scopes.platform'),
+                meter: c.meter_key,
+                period: c.period,
+                used: (Number(c.used) / 100).toFixed(2),
+                limit: (Number(c.limit_cents) / 100).toFixed(2),
+              },
+              link: '/founder/gastos',
+              priority: 'urgent',
+              data: { spendLimitId: c.id, periodStart: c.period_start },
+            },
+          ),
         );
+        for (const fn of after) await fn();
         sent++;
       }
       await withContext(services.db, { scope: 'system' }, (tx) =>

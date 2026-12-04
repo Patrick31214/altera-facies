@@ -21,7 +21,10 @@ export function emailHandler(env: WorkerEnv): JobHandler<typeof emailSend.schema
           to: data.to,
           subject: data.subject,
           text: data.text,
-          headers: { 'X-Entity-Ref-ID': data.messageId },
+          headers: {
+            'X-Entity-Ref-ID': data.messageId,
+            ...(data.listUnsubscribeUrl ? { 'List-Unsubscribe': `<${data.listUnsubscribeUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } : {}),
+          },
         });
         return { messageId: info.messageId };
       }
@@ -29,7 +32,7 @@ export function emailHandler(env: WorkerEnv): JobHandler<typeof emailSend.schema
         const dir = env.MAIL_OUTBOX_DIR as string;
         mkdirSync(dir, { recursive: true });
         const file = join(dir, `${Date.now()}-${data.messageId}.json`);
-        writeFileSync(file, JSON.stringify({ to: data.to, subject: data.subject, text: data.text, kind: data.kind }, null, 2));
+        writeFileSync(file, JSON.stringify({ to: data.to, subject: data.subject, text: data.text, kind: data.kind, listUnsubscribeUrl: data.listUnsubscribeUrl ?? null }, null, 2));
         return { file };
       }
       case 'log':

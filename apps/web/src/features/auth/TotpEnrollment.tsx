@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Field, Icon, TextInput } from '@af/ui';
-import { ArrowSquareOut, Check, Copy } from '@phosphor-icons/react';
+import { ArrowSquareOut, Check, Copy } from '@af/ui/icons';
 import { useState } from 'react';
 import { ErrorText, fieldErrors } from '@/components/ErrorText';
 import { useT } from '@/lib/app-context';

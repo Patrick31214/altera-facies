@@ -21,6 +21,13 @@ export interface CoreConfig {
   readonly aiProposalTtlHours: number;
   /** HMAC key for recovery codes, CSRF tokens and IP hashing (32+ bytes). */
   readonly secretKey: Buffer;
+  // Build 2 (platform)
+  /** VAPID public key for Web Push (null when push is not configured). */
+  readonly webPushPublicKey?: string | null;
+  /** The patient portal's public URL (links in patient messages). */
+  readonly portalUrl?: string;
+  /** Build 4: public URL of the pre-marketing site (apps/site), for waitlist e-mail links. */
+  readonly siteUrl?: string;
 }
 
 export function defaultCoreConfig(overrides: Partial<CoreConfig> & Pick<CoreConfig, 'secretKey'>): CoreConfig {

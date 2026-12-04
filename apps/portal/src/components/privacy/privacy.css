@@ -1,0 +1,29 @@
+/* Privacy self-service (LGPD) in the portal. Mobile-first: every action is a full-width tile. */
+.privacy-action {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.privacy-block {
+  padding-top: 12px;
+  border-top: 1px solid var(--af-border);
+}
+.privacy-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.privacy-file {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.privacy-file-input {
+  width: 100%;
+  min-height: 44px;
+  font: inherit;
+  font-size: 14px;
+}

@@ -12,6 +12,7 @@
     "dev": { "cache": false, "persistent": true },
     "lint": { "dependsOn": [] },
     "typecheck": { "dependsOn": [] },
-    "test": { "dependsOn": [], "outputs": ["coverage/**"], "cache": false }
+    "test": { "dependsOn": [], "outputs": ["coverage/**"], "cache": false },
+    "e2e": { "dependsOn": [], "cache": false, "passThroughEnv": ["PLAYWRIGHT_BASE_URL", "PLAYWRIGHT_API_URL", "MAIL_OUTBOX_DIR"] }
   }
 }

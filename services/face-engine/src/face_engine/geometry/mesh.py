@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import numba
 import numpy as np
 import scipy.sparse as sp
 from scipy.sparse import csgraph
-from scipy.spatial import cKDTree
 
 from face_engine.types import F64, I32, I64, Arr
 
@@ -78,7 +78,7 @@ def cotangent_laplacian(vertices: F64, faces: I32) -> sp.csr_matrix:
     return sp.csr_matrix(sp.diags(np.asarray(W.sum(axis=1)).ravel()) - W)
 
 
-def barycentric_interpolate(values: F64, faces: I32, face_index: I64, bary: F64) -> F64:
+def barycentric_interpolate(values: F64, faces: I32 | I64, face_index: I64, bary: F64) -> F64:
     """Interpolate per-vertex `values` (V, C) at surface samples given by (face, barycentric)."""
     tri = faces[face_index]
     out = (
@@ -142,62 +142,140 @@ class ClosestPoints:
     distance: F64
 
 
+@numba.njit(cache=True, nogil=True)
+def _closest_on_triangle(
+    px: float, py: float, pz: float, V: Arr, F: Arr, f: int
+) -> tuple[float, float, float]:
+    """Barycentrics (Ericson, Real-Time Collision Detection 5.1.5) of the closest point of triangle f to p."""
+    i0, i1, i2 = F[f, 0], F[f, 1], F[f, 2]
+    ax, ay, az = V[i0, 0], V[i0, 1], V[i0, 2]
+    abx, aby, abz = V[i1, 0] - ax, V[i1, 1] - ay, V[i1, 2] - az
+    acx, acy, acz = V[i2, 0] - ax, V[i2, 1] - ay, V[i2, 2] - az
+    apx, apy, apz = px - ax, py - ay, pz - az
+    d1 = abx * apx + aby * apy + abz * apz
+    d2 = acx * apx + acy * apy + acz * apz
+    if d1 <= 0.0 and d2 <= 0.0:
+        return 1.0, 0.0, 0.0
+    bpx, bpy, bpz = px - V[i1, 0], py - V[i1, 1], pz - V[i1, 2]
+    d3 = abx * bpx + aby * bpy + abz * bpz
+    d4 = acx * bpx + acy * bpy + acz * bpz
+    if d3 >= 0.0 and d4 <= d3:
+        return 0.0, 1.0, 0.0
+    vc = d1 * d4 - d3 * d2
+    if vc <= 0.0 and d1 >= 0.0 and d3 <= 0.0:
+        v = d1 / (d1 - d3)
+        return 1.0 - v, v, 0.0
+    cpx, cpy, cpz = px - V[i2, 0], py - V[i2, 1], pz - V[i2, 2]
+    d5 = abx * cpx + aby * cpy + abz * cpz
+    d6 = acx * cpx + acy * cpy + acz * cpz
+    if d6 >= 0.0 and d5 <= d6:
+        return 0.0, 0.0, 1.0
+    vb = d5 * d2 - d1 * d6
+    if vb <= 0.0 and d2 >= 0.0 and d6 <= 0.0:
+        w = d2 / (d2 - d6)
+        return 1.0 - w, 0.0, w
+    va = d3 * d6 - d5 * d4
+    if va <= 0.0 and (d4 - d3) >= 0.0 and (d5 - d6) >= 0.0:
+        w = (d4 - d3) / ((d4 - d3) + (d5 - d6))
+        return 0.0, 1.0 - w, w
+    denom = va + vb + vc
+    if denom == 0.0:
+        return 1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0
+    v = vb / denom
+    w = vc / denom
+    return 1.0 - v - w, v, w
+
+
+@numba.njit(cache=True, nogil=True, parallel=True)
+def _closest_kernel(
+    P: Arr, V: Arr, F: Arr, lo: Arr, cs: Arr, dims: Arr, start: Arr, items: Arr,
+    out_f: Arr, out_b: Arr, out_d2: Arr,
+) -> None:  # fmt: skip
+    n = P.shape[0]
+    cs_min = min(cs[0], cs[1], cs[2])
+    max_ring = max(dims[0], dims[1], dims[2])
+    for i in numba.prange(n):
+        px, py, pz = P[i, 0], P[i, 1], P[i, 2]
+        cx = min(max(int(np.floor((px - lo[0]) / cs[0])), 0), dims[0] - 1)
+        cy = min(max(int(np.floor((py - lo[1]) / cs[1])), 0), dims[1] - 1)
+        cz = min(max(int(np.floor((pz - lo[2]) / cs[2])), 0), dims[2] - 1)
+        best = np.inf
+        best_f = -1
+        b0 = 1.0
+        b1 = 0.0
+        b2 = 0.0
+        for ring in range(max_ring + 1):
+            # Cells of ring k are at least (k - 1) cells away from the query point's cell.
+            if best_f >= 0 and ring >= 1:
+                gap = (ring - 1) * cs_min
+                if best <= gap * gap:
+                    break
+            for ix in range(cx - ring, cx + ring + 1):
+                if ix < 0 or ix >= dims[0]:
+                    continue
+                for iy in range(cy - ring, cy + ring + 1):
+                    if iy < 0 or iy >= dims[1]:
+                        continue
+                    on_x = ix == cx - ring or ix == cx + ring
+                    on_y = iy == cy - ring or iy == cy + ring
+                    for iz in range(cz - ring, cz + ring + 1):
+                        if iz < 0 or iz >= dims[2]:
+                            continue
+                        if not (on_x or on_y or iz == cz - ring or iz == cz + ring):
+                            continue
+                        c = (ix * dims[1] + iy) * dims[2] + iz
+                        for k in range(start[c], start[c + 1]):
+                            f = items[k]
+                            u0, u1, u2 = _closest_on_triangle(px, py, pz, V, F, f)
+                            qx = V[F[f, 0], 0] * u0 + V[F[f, 1], 0] * u1 + V[F[f, 2], 0] * u2
+                            qy = V[F[f, 0], 1] * u0 + V[F[f, 1], 1] * u1 + V[F[f, 2], 1] * u2
+                            qz = V[F[f, 0], 2] * u0 + V[F[f, 1], 2] * u1 + V[F[f, 2], 2] * u2
+                            d2 = (qx - px) ** 2 + (qy - py) ** 2 + (qz - pz) ** 2
+                            if d2 < best or (d2 == best and f < best_f):
+                                best = d2
+                                best_f = f
+                                b0 = u0
+                                b1 = u1
+                                b2 = u2
+        out_f[i] = best_f
+        out_b[i, 0] = b0
+        out_b[i, 1] = b1
+        out_b[i, 2] = b2
+        out_d2[i] = best
+
+
 class MeshQuery:
     """Exact closest-point queries on a fixed triangle mesh.
 
-    Candidate triangles come from a KD-tree over centroids; a second pass with a guaranteed search radius
-    (best distance + largest centroid-to-vertex radius) makes the answer exact, not approximate.
+    Triangles are binned into a uniform grid; each query searches rings of cells around its own cell until the
+    best distance found is below the distance to the next ring, so the answer is exact, not approximate. Ties are
+    broken by the lowest triangle index (deterministic, independent of the number of threads).
     """
 
-    def __init__(self, vertices: F64, faces: I32, k: int = 12) -> None:
+    def __init__(self, vertices: F64, faces: I32) -> None:
+        from face_engine.geometry.raycast import TriangleGrid  # noqa: PLC0415 - avoids an import cycle
+
         self.vertices = np.asarray(vertices, dtype=np.float64)
         self.faces = np.asarray(faces, dtype=np.int32)
-        tri = self.vertices[self.faces]
-        self._a = tri[:, 0]
-        self._b = tri[:, 1]
-        self._c = tri[:, 2]
-        self.centroids = tri.mean(axis=1)
-        self.radius = float(np.linalg.norm(tri - self.centroids[:, None, :], axis=2).max())
-        self.tree = cKDTree(self.centroids)
-        self.k = min(k, len(self.faces))
-
-    def _eval(self, p: F64, cand: I64) -> tuple[F64, F64, F64]:
-        n, k = cand.shape
-        pr = np.repeat(p, k, axis=0)
-        flat = cand.ravel()
-        pts, bary = closest_point_on_triangles(pr, self._a[flat], self._b[flat], self._c[flat])
-        d = np.linalg.norm(pts - pr, axis=1).reshape(n, k)
-        return pts.reshape(n, k, 3), bary.reshape(n, k, 3), d
+        self._grid = TriangleGrid(self.vertices, self.faces, target_per_cell=2.0)
 
     def closest(self, points: F64) -> ClosestPoints:
-        p = np.asarray(points, dtype=np.float64).reshape(-1, 3)
+        p = np.ascontiguousarray(np.asarray(points, dtype=np.float64).reshape(-1, 3))
         n = len(p)
-        out_p = np.zeros((n, 3))
+        g = self._grid
+        out_f = np.full(n, -1, dtype=np.int64)
         out_b = np.zeros((n, 3))
-        out_f = np.zeros(n, dtype=np.int64)
-        out_d = np.full(n, np.inf)
-        todo = np.arange(n)
-        k = self.k
-        n_faces = len(self.faces)
-        while len(todo):
-            cdist, cand = self.tree.query(p[todo], k=k)
-            cand = np.asarray(cand, dtype=np.int64).reshape(len(todo), -1)
-            cdist = np.asarray(cdist).reshape(len(todo), -1)
-            pts, bary, d = self._eval(p[todo], cand)
-            best = np.argmin(d, axis=1)
-            rows = np.arange(len(todo))
-            out_p[todo] = pts[rows, best]
-            out_b[todo] = bary[rows, best]
-            out_f[todo] = cand[rows, best]
-            out_d[todo] = d[rows, best]
-            if k >= n_faces:
-                break
-            # A triangle closer than the best one must have its centroid within best + radius; if the k-th
-            # candidate is not beyond that bound, widen the search for those points (exact, not approximate).
-            unsure = cdist[:, -1] < d[rows, best] + self.radius
-            todo = todo[unsure]
-            k = min(k * 4, n_faces)
-        return ClosestPoints(out_p, out_f, out_b, out_d)
+        out_d2 = np.full(n, np.inf)
+        if n:
+            _closest_kernel(
+                p, g.vertices, g.faces, g.lo, g.cs, g.dims, g.start, g.items, out_f, out_b, out_d2
+            )
+        tri = self.vertices[self.faces[out_f]]
+        pts = np.asarray(
+            tri[:, 0] * out_b[:, 0:1] + tri[:, 1] * out_b[:, 1:2] + tri[:, 2] * out_b[:, 2:3],
+            dtype=np.float64,
+        )
+        return ClosestPoints(pts, out_f, out_b, np.linalg.norm(pts - p, axis=1))
 
 
 def farthest_point_sampling(points: F64, count: int, start: int = 0) -> I64:

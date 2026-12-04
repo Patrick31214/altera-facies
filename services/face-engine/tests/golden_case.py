@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
+import numpy as np
+
 from face_engine.export.gltf import read_glb
 from face_engine.pipeline.outputs import finalize
 from face_engine.pipeline.photos import reconstruct_photos
@@ -30,6 +32,10 @@ def run_golden_case() -> dict[str, Any]:
     return {
         "measurements": meas,
         "shape": json.loads(files["model_params.json"])["shape"][:12],
+        "regions": {
+            r["id"]: int((np.frombuffer(files["regions.u8"], dtype=np.uint8) == i).sum())
+            for i, r in enumerate(json.loads(files["regions.json"])["regions"])
+        },
         "lods": [
             {
                 "vertices": gltf["accessors"][m["primitives"][0]["attributes"]["POSITION"]]["count"],

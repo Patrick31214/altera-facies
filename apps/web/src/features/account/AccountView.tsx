@@ -12,7 +12,7 @@ import {
   Password,
   ShieldCheck,
   UserCircle,
-} from '@phosphor-icons/react';
+} from '@af/ui/icons';
 import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 

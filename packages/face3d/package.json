@@ -1,0 +1,28 @@
+{
+  "name": "@af/face3d",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "3D face geometry shared by the web Studio, the API and the worker: head GLB reader, rigid alignment, Beauty Evolution, surface anchors, heat-map colours and illustrative volume simulation. Pure TypeScript, no DOM.",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./colormap": "./src/colormap.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@af/config": "workspace:*",
+    "meshoptimizer": "1.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "9.39.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

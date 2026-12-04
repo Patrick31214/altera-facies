@@ -1,9 +1,10 @@
 'use client';
 
-import * as RadioGroup from '@radix-ui/react-radio-group';
 import { useId, type ReactNode } from 'react';
+import { useControllable } from '../lib/controllable';
 import { cx } from '../lib/cx';
-import { useField } from './Field';
+import { ROVING_ATTR, ROVING_GROUP_ATTR, rovingKeyDown } from '../lib/roving';
+import { useField } from './field-context';
 
 export interface RadioCardOption<V extends string = string> {
   value: V;
@@ -44,33 +45,59 @@ export function RadioCardGroup<V extends string = string>({
 }: RadioCardGroupProps<V>) {
   const id = useId();
   const field = useField();
+  const [current, setCurrent] = useControllable<V | ''>(value, defaultValue ?? '');
+  const groupDisabled = disabled ?? field?.disabled;
+  const enabled = options.filter((o) => !o.disabled && !groupDisabled);
+  // One tab stop: the checked option, else the first enabled one.
+  const tabStop = enabled.some((o) => o.value === current) ? current : enabled[0]?.value;
+  const choose = (next: V) => {
+    if (next === current) return;
+    setCurrent(next);
+    onValueChange?.(next);
+  };
   return (
-    <RadioGroup.Root
-      value={value}
-      defaultValue={defaultValue}
-      onValueChange={(next) => onValueChange?.(next as V)}
-      name={name}
-      required={required ?? field?.required}
-      disabled={disabled ?? field?.disabled}
+    <div
+      role="radiogroup"
+      aria-required={(required ?? field?.required) || undefined}
+      aria-disabled={groupDisabled || undefined}
       aria-label={rest['aria-label']}
       aria-labelledby={rest['aria-label'] ? undefined : field?.labelId}
       aria-describedby={field?.describedBy}
+      data-disabled={groupDisabled ? '' : undefined}
       className={cx('af-radio-cards', `af-radio-cards--${columns}`, className)}
+      {...{ [ROVING_GROUP_ATTR]: '' }}
     >
       {options.map((option, index) => {
         const titleId = `${id}-${index}-t`;
         const descId = option.description ? `${id}-${index}-d` : undefined;
+        const checked = option.value === current;
+        const itemDisabled = option.disabled || groupDisabled;
         return (
-          <RadioGroup.Item
+          <button
             key={option.value}
-            value={option.value}
-            disabled={option.disabled}
+            type="button"
+            role="radio"
+            aria-checked={checked}
             aria-labelledby={titleId}
             aria-describedby={descId}
+            data-state={checked ? 'checked' : 'unchecked'}
+            data-disabled={itemDisabled ? '' : undefined}
+            data-value={option.value}
+            {...{ [ROVING_ATTR]: '' }}
+            disabled={itemDisabled}
+            tabIndex={option.value === tabStop ? 0 : -1}
+            value={option.value}
             className="af-radio-card"
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') event.preventDefault();
+              // Arrow keys move and select (radio group pattern).
+              const next = rovingKeyDown(event)?.dataset.value as V | undefined;
+              if (next !== undefined) choose(next);
+            }}
+            onClick={() => choose(option.value)}
           >
             <span className="af-radio-card__dot" aria-hidden="true">
-              <RadioGroup.Indicator className="af-radio-card__dot-inner" />
+              {checked && <span className="af-radio-card__dot-inner" data-state="checked" />}
             </span>
             <span className="af-radio-card__body">
               <span className="af-radio-card__title" id={titleId}>
@@ -83,9 +110,10 @@ export function RadioCardGroup<V extends string = string>({
               )}
             </span>
             {option.aside && <span className="af-radio-card__aside">{option.aside}</span>}
-          </RadioGroup.Item>
+          </button>
         );
       })}
-    </RadioGroup.Root>
+      {name && <input type="hidden" name={name} value={current} disabled={groupDisabled} />}
+    </div>
   );
 }

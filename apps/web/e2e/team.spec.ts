@@ -45,8 +45,8 @@ test.describe('Equipe e permissões', () => {
     await expect(sheet).toBeVisible();
 
     const email = `convite-${unique()}@aurora.local`;
-    await sheet.getByLabel('E-mail').fill(email);
-    await sheet.getByLabel('Nome').fill('Pessoa Convidada E2E');
+    await sheet.getByRole('textbox', { name: /^E-mail/ }).fill(email);
+    await sheet.getByRole('textbox', { name: /^Nome/ }).fill('Pessoa Convidada E2E');
     await sheet
       .getByRole('group', { name: 'Unidades', exact: true })
       .getByRole('checkbox', { name: 'Aurora Centro' })
@@ -64,7 +64,7 @@ test.describe('Equipe e permissões', () => {
     const link = sheet.getByTestId('team-invite-link');
     await expect(link).toHaveValue(/\/convite\/[\w-]+$/);
     await page.getByRole('button', { name: 'Concluir' }).click();
-    await expect(page.getByText('Alterações salvas', { exact: true })).toBeVisible();
+    await expect(page.getByText('Alterações salvas', { exact: true }).first()).toBeVisible();
     await expect(page).toHaveURL(/\/equipe$/);
 
     await page.getByRole('tab', { name: /Convites/ }).click();

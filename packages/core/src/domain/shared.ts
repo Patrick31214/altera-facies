@@ -5,6 +5,11 @@ import type { ActionContext } from '../actions/types';
 import { L, type LocalizedText } from '../i18n/index';
 
 export const zId = () => z.uuid();
+/**
+ * A boolean input that also arrives as a query string (?archived=true). Only true/false (or 1/0) are
+ * accepted: a plain coercion to boolean would read the string "false" as true.
+ */
+export const zBool = () => z.union([z.boolean(), z.enum(['true', 'false', '1', '0']).transform((v) => v === 'true' || v === '1')]);
 export const zIso = () => z.iso.datetime({ offset: true });
 export const zIsoNullable = () => zIso().nullable();
 export const iso = (d: Date) => d.toISOString();

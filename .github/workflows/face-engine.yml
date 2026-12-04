@@ -41,6 +41,9 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           enable-cache: true
           cache-dependency-glob: services/face-engine/uv.lock
+      - name: System libraries for MediaPipe (EGL, GLES)
+        working-directory: .
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libegl1 libgles2
       - name: Install (locked)
         run: uv sync --frozen
       - name: Ruff lint
@@ -58,11 +61,7 @@ jobs:
       - name: Dependency audit
         run: |
           uv export --frozen --no-dev --no-emit-project --format requirements-txt > /tmp/requirements.txt
-          # Accepted by Patrick on 30 Nov 2026 as a written, temporary exception: PYSEC-2026-1805 (protobuf DoS on
-          # crafted messages). protobuf stays below 5 because mediapipe 0.10.21 (the last release that ships the
-          # face-mesh models) requires it, and the engine never parses untrusted protobuf: MediaPipe only loads
-          # its own bundled graph configs. Removed in wave 2 (build 3B) by moving to the newest MediaPipe.
-          uvx pip-audit==2.9.0 --disable-pip -r /tmp/requirements.txt --ignore-vuln PYSEC-2026-1805
+          uvx pip-audit==2.9.0 --disable-pip -r /tmp/requirements.txt
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -125,6 +124,7 @@ jobs:
       - name: FLAME tests
         if: steps.cfg.outputs.enabled == 'true'
         run: |
+          sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libegl1 libgles2
           uv sync --frozen
           FACE_ENGINE_FLAME_MODEL_PATH=$HOME/flame/flame2023_Open.pkl uv run pytest -q -m flame
 

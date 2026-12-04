@@ -30,7 +30,7 @@ import {
   Users,
   Warning,
   WarningCircle,
-} from '@phosphor-icons/react';
+} from '../icons';
 import { useState, type ReactNode } from 'react';
 import { AreaChart } from '../components/AreaChart';
 import { Avatar } from '../components/Avatar';
@@ -46,7 +46,10 @@ import { CopilotBar } from '../components/CopilotBar';
 import { DataTable, type DataTableColumn } from '../components/DataTable';
 import { DatePicker } from '../components/DatePicker';
 import { DropdownMenu } from '../components/DropdownMenu';
-import { Field, MoneyInput, NumberInput, PasswordInput, Textarea, TextInput } from '../components/Field';
+import { Field, Textarea, TextInput } from '../components/Field';
+import { MoneyInput } from '../components/MoneyInput';
+import { NumberInput } from '../components/NumberInput';
+import { PasswordInput } from '../components/PasswordInput';
 import { GlassPanel } from '../components/GlassPanel';
 import { Icon } from '../components/Icon';
 import { LayerRow } from '../components/LayerRow';
@@ -68,6 +71,8 @@ import { Tooltip } from '../components/Tooltip';
 import { Divider, Emph, Eyebrow, Figure, Kbd, Title } from '../components/Typography';
 import type { UiLocale } from '../i18n';
 import { formatMoney } from '../lib/format';
+import { uiCatalogs } from '../i18n/catalogs';
+import { resolveUiLocale } from '../i18n/format';
 import { NacreProvider } from '../provider/NacreProvider';
 import { Theme } from '../provider/Theme';
 import {
@@ -1046,7 +1051,7 @@ export interface GalleryProps {
 export function Gallery({ locale: initialLocale = 'pt-BR' }: GalleryProps) {
   const [locale, setLocale] = useState<UiLocale>(initialLocale);
   return (
-    <NacreProvider locale={locale}>
+    <NacreProvider locale={locale} catalog={uiCatalogs[resolveUiLocale(locale)]}>
       <div className="af-gallery af-theme-surface" data-theme="clinic">
         <nav className="af-gallery__toc" aria-label="Gallery sections">
           <Wordmark withLogo size="sm" />

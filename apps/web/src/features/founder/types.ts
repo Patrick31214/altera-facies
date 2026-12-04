@@ -37,3 +37,27 @@ export type OrganizationDetail = Get<'/founder/organizations/{organizationId}'>;
 export type SubscriptionOverrides = Get<'/founder/subscriptions/{subscriptionId}/overrides'>;
 export type OrgClinics = Get<'/org/clinics'>;
 export type OrgEntitlements = Get<'/org/entitlements'>;
+
+// Build 4 — countries
+export type CountryList = Get<'/founder/countries'>;
+export type CountryRow = CountryList['items'][number];
+export type FounderCountry = Get<'/founder/countries/{countryCode}'>;
+
+// Build 4 — growth
+export type SiteContentState = Get<'/founder/site/{countryCode}/{locale}'>;
+export type SiteContent = SiteContentState['defaults'];
+export type WaitlistPage = Get<'/founder/waitlist'>;
+export type WaitlistEntry = WaitlistPage['items'][number];
+export type SiteAnalytics = Get<'/founder/site/analytics'>;
+export type AgentList = Get<'/founder/agents'>;
+export type Agent = AgentList['items'][number];
+export type Hierarchy = Get<'/founder/agents/hierarchy'>;
+export type LeadPage = Get<'/founder/leads'>;
+export type Lead = LeadPage['items'][number];
+export type LeadDetail = Get<'/founder/leads/{leadId}'>;
+export type QueuePage = Get<'/founder/queues'>;
+export type QueueSettings = Get<'/founder/queues/settings'>;
+export type AgentPayoutDetails = Get<'/founder/agents/me/payouts'>;
+export type AgentPayout = AgentPayoutDetails['payouts'][number];
+export type TemporaryAccessList = Get<'/founder/temporary-access'>;
+export type Performance = Get<'/founder/agents/performance'>;

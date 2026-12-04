@@ -1,0 +1,131 @@
+/* Build 4 — subscription, receipts, receiving accounts and charges. Colours from --af-* variables only. */
+.billing-align-start {
+  align-items: start;
+}
+.billing-plan {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.billing-plan__name {
+  font-family: var(--af-font-title, serif);
+  font-size: 1.5rem;
+}
+.billing-plan__price {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.billing-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.billing-open {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.billing-open li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-height: 44px;
+  align-items: center;
+}
+.billing-offers {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+.billing-offer {
+  display: grid;
+  gap: 8px;
+  text-align: start;
+  padding: 16px;
+  border-radius: var(--af-radius-card);
+  border: 1px solid var(--af-line);
+  background: var(--af-card);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.billing-offer--selected {
+  border-color: var(--af-ink);
+  box-shadow: 0 0 0 1px var(--af-ink);
+}
+.billing-offer:focus-visible {
+  outline: 2px solid var(--af-ink);
+  outline-offset: 2px;
+}
+.billing-offer__head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.billing-offer__price {
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+.billing-offer__features {
+  display: grid;
+  gap: 2px;
+}
+.billing-preview,
+.billing-receipt__totals {
+  display: grid;
+  gap: 4px;
+}
+.billing-receipt {
+  display: grid;
+  gap: 16px;
+}
+.billing-receipt__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.billing-receipt__customer {
+  display: grid;
+  gap: 2px;
+  text-align: end;
+}
+.pay-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: var(--af-porcelain);
+}
+.pay-card {
+  width: min(480px, 100%);
+  display: grid;
+  gap: 16px;
+}
+.pay-amount {
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+.pay-actions {
+  display: grid;
+  gap: 8px;
+}
+.pay-pix {
+  word-break: break-all;
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+  padding: 8px;
+  border-radius: var(--af-radius-control);
+  background: var(--af-porcelain-2, var(--af-porcelain));
+}
+@media print {
+  .billing-receipt {
+    color: #000;
+  }
+}

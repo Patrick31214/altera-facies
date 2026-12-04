@@ -18,6 +18,6 @@ export class RedisChallengeStore implements ChallengeStore {
 export class QueueMailer implements Mailer {
   constructor(private readonly queues: JobQueues) {}
   async send(message: MailMessage): Promise<void> {
-    await this.queues.enqueue(emailSend, { messageId: randomUUID(), to: message.to, subject: message.subject, text: message.text, kind: message.kind });
+    await this.queues.enqueue(emailSend, { messageId: randomUUID(), to: message.to, subject: message.subject, text: message.text, kind: message.kind, ...(message.listUnsubscribeUrl ? { listUnsubscribeUrl: message.listUnsubscribeUrl } : {}) });
   }
 }

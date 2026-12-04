@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { TeamPage } from '@/features/team/TeamPage';
-import { MemberOverlayRoute } from '@/features/team/routes';
+import { TeamBackdrop } from '@/features/team/TeamBackdrop';
+import { MemberOverlayRoute } from '@/features/team/routes/MemberOverlayRoute';
 import { getT } from '@/lib/locale';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -12,7 +12,7 @@ export default async function Page({ params }: PageProps<'/founder/equipe/membro
   const { userId } = await params;
   return (
     <>
-      <TeamPage space="platform" />
+      <TeamBackdrop space="platform" />
       <MemberOverlayRoute space="platform" mode="page" userId={userId} />
     </>
   );

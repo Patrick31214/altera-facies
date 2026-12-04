@@ -1,17 +1,9 @@
 'use client';
 
-import { IconContext } from '@phosphor-icons/react';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { useMemo, type ReactNode } from 'react';
 import { ToastProvider } from '../components/Toast';
-import {
-  mergeMessages,
-  resolveUiLocale,
-  uiCatalogs,
-  type DeepPartial,
-  type UiLocale,
-  type UiMessages,
-} from '../i18n';
+import { mergeMessages, resolveUiLocale } from '../i18n/format';
+import type { DeepPartial, UiLocale, UiMessages } from '../i18n/types';
 import type { ThemeName } from '../tokens';
 import { UiContext, type LinkComponent, type UiContextValue } from './context';
 import { Theme } from './Theme';
@@ -24,6 +16,11 @@ export interface NacreProviderProps {
    * `data-theme` on `<html>` (clinic by default).
    */
   theme?: ThemeName;
+  /**
+   * The catalog of the active locale: `uiCatalogs[resolveUiLocale(locale)]` from `@af/ui/i18n`, passed by
+   * a server layout, so a client bundle never carries the catalogs (the active one travels in the page).
+   */
+  catalog: UiMessages;
   /** Overrides for individual catalog strings. */
   messages?: DeepPartial<UiMessages>;
   /** Link component used for every `href` inside the design system (e.g. Next.js `Link`). */
@@ -37,15 +34,14 @@ export interface NacreProviderProps {
 
 const intlTags: Record<UiLocale, string> = { 'pt-BR': 'pt-BR', en: 'en-US', es: 'es' };
 
-const iconDefaults = { weight: 'light', size: 18, color: 'currentColor', mirrored: false } as const;
-
 /**
- * Root provider of the Nacre design system: message catalog, link component, Phosphor icons in Light weight,
- * tooltip timing and the toast system. Mount once near the root of every app.
+ * Root provider of the Nacre design system: message catalog, link component, time zone and the toast
+ * system (icons default to the Light weight; tooltips carry their own timing). Mount once near the root of every app.
  */
 export function NacreProvider({
   locale,
   theme,
+  catalog,
   messages,
   linkComponent,
   timeZone,
@@ -58,24 +54,19 @@ export function NacreProvider({
       locale: resolved,
       intlLocale:
         locale && resolveUiLocale(locale) === resolved && locale.includes('-') ? locale : intlTags[resolved],
-      messages: mergeMessages(uiCatalogs[resolved], messages),
+      messages: mergeMessages(catalog, messages),
       linkComponent: linkComponent ?? 'a',
       timeZone,
     }),
-    [resolved, locale, messages, linkComponent, timeZone],
+    [resolved, locale, catalog, messages, linkComponent, timeZone],
   );
 
   const content = (
-    <ToastProvider duration={toastDuration}>
-      <TooltipPrimitive.Provider delayDuration={350} skipDelayDuration={200}>
-        {children}
-      </TooltipPrimitive.Provider>
-    </ToastProvider>
+    <ToastProvider duration={toastDuration}>{children}</ToastProvider>
   );
 
   return (
     <UiContext.Provider value={value}>
-      <IconContext.Provider value={iconDefaults}>
         {theme ? (
           <Theme theme={theme} mode="contents">
             {content}
@@ -83,7 +74,6 @@ export function NacreProvider({
         ) : (
           content
         )}
-      </IconContext.Provider>
     </UiContext.Provider>
   );
 }

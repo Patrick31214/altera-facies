@@ -4,7 +4,7 @@ import { Field, Select, TextInput } from '@af/ui';
 import { useId, useState } from 'react';
 import { ErrorText, fieldErrors } from '@/components/ErrorText';
 import { RouteSheet, useOverlay } from '@/components/overlay/RouteOverlay';
-import { LOCALES, type Locale } from '@/i18n';
+import { LOCALES, type Locale } from '@/i18n/types';
 import { useApi } from '@/lib/api/client';
 import { useT } from '@/lib/app-context';
 import { OverlayFooter } from './OverlayFooter';

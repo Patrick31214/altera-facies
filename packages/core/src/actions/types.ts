@@ -10,6 +10,12 @@ import type { CoreConfig } from '../config';
 import type { SpendGuard } from '../spend/guard';
 import type { ChallengeStore } from '../auth/challenges';
 import type { PaymentProvider } from '../billing/provider';
+// Build 2 (platform)
+import type { ObjectStorage } from '../platform/storage';
+import type { JobEnqueuer } from '../platform/jobs';
+import type { RealtimePublisher } from '../platform/realtime';
+import type { AiModelClient } from '../ai/model';
+import type { Face3dServices } from '../face3d/ports';
 
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 
@@ -24,6 +30,15 @@ export interface Actor {
   readonly locale: Locale;
   readonly deviceId: string | null;
   readonly deviceUuid?: string | null;
+}
+
+/** Build 2: a patient signed in to the portal. Patients are a separate realm from staff users. */
+export interface PatientPrincipal {
+  readonly accountId: string;
+  readonly sessionId: string;
+  /** The patient records (one per organization) this portal account may act for. */
+  readonly patients: readonly { readonly orgId: string; readonly patientId: string }[];
+  readonly locale: Locale;
 }
 
 export interface RequestMeta {
@@ -49,6 +64,13 @@ export interface Services {
   readonly challenges: ChallengeStore;
   readonly payments: PaymentProvider;
   readonly now: () => Date;
+  // Build 2 (platform): object storage, background jobs, realtime, the AI model.
+  readonly storage: ObjectStorage;
+  readonly jobs: JobEnqueuer;
+  readonly realtime: RealtimePublisher;
+  readonly ai: AiModelClient;
+  /** Build 3B · face engine, storage, jobs and events of the 3D modules (absent in processes that do not use them). */
+  readonly face3d?: Face3dServices;
 }
 
 /** Instructions for the transport layer (cookies, tokens) produced by auth actions. */
@@ -64,6 +86,8 @@ export interface Effects {
       }
     | 'clear';
   deviceUuid?: string;
+  /** Build 2: the patient portal session cookie. */
+  portalSession?: { readonly token: string; readonly sessionId: string; readonly expiresAt: Date } | 'clear';
 }
 
 export type AuditRecord = Omit<AuditEventInput, 'actorType' | 'actorUserId' | 'ip' | 'userAgent' | 'requestId' | 'sessionId' | 'outcome' | 'aiProposalId'> & {
@@ -83,6 +107,10 @@ export interface ActionContext {
   readonly dbScope: 'tenant' | 'platform' | 'system';
   readonly aiProposalId: string | null;
   readonly effects: Effects;
+  /** Build 2: the signed-in patient (portal actions, `auth: 'patient'`). */
+  readonly patient?: PatientPrincipal | null;
+  /** The raw request body of actions declared with `rawBody` (binary upload parts). */
+  readonly rawBody?: Buffer | null;
   /** Records an audit event in the same transaction as the change. */
   audit(record: AuditRecord): Promise<void>;
   /** Runs after the transaction commits (e-mails, cache refreshes). Failures are logged, not thrown. */
@@ -105,7 +133,8 @@ export interface ActionDefinition<I extends z.ZodObject = z.ZodObject, O extends
   readonly summary: LocalizedText;
   readonly tags: readonly string[];
   /** public: anyone · pending: a pending-MFA session is enough · session: full MFA-verified session. */
-  readonly auth: 'public' | 'pending' | 'session';
+  /** public: anyone · pending: a pending-MFA session is enough · session: full MFA-verified session · patient: a signed-in patient (portal; Build 2). */
+  readonly auth: 'public' | 'pending' | 'session' | 'patient';
   /** Tenant headers: required organization (X-Org-Id), required clinic (X-Clinic-Id), optional or none. */
   readonly tenant: 'none' | 'organization' | 'clinic' | 'optional';
   readonly input: I;
@@ -126,6 +155,8 @@ export interface ActionDefinition<I extends z.ZodObject = z.ZodObject, O extends
   readonly successStatus?: 200 | 201 | 202 | 204;
   /** Per-route rate limit (requests per window, keyed by IP or user). */
   readonly rateLimit?: { readonly max: number; readonly windowSeconds: number; readonly by: 'ip' | 'user' };
+  /** Binary request body (application/octet-stream) handed to the handler as `ctx.rawBody`. */
+  readonly rawBody?: { readonly maxBytes: number; /** input field → request header */ readonly headers?: Readonly<Record<string, string>> };
   readonly handler: (ctx: ActionContext, input: z.output<I>) => Promise<z.input<O>>;
 }
 

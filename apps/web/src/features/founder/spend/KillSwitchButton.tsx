@@ -1,12 +1,12 @@
 'use client';
 
 import { Button, Icon, useToast } from '@af/ui';
-import { Pause, Play } from '@phosphor-icons/react';
+import { Pause, Play } from '@af/ui/icons';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
-import { ReasonModal } from '../shared';
+import { ReasonModal } from '../ReasonModal';
 
 /**
  * The platform kill switch (law 15): pauses every action that spends money (AI calls, messages,

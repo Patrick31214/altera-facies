@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { renderWithNacre } from '../test/render';
-import { Calendar } from './DatePicker';
+import { Calendar } from './Calendar';
 import { SegmentedControl } from './SegmentedControl';
 import { Toggle, ToggleRow } from './Toggle';
 

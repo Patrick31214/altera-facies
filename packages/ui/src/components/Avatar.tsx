@@ -1,6 +1,6 @@
 'use client';
 
-import * as AvatarPrimitive from '@radix-ui/react-avatar';
+import { useEffect, useState } from 'react';
 import { cx } from '../lib/cx';
 
 export interface AvatarProps {
@@ -40,8 +40,19 @@ function tintOf(name: string): number {
 
 /** Avatar with photo support and a soft-tinted initials fallback (screens 10, 16). */
 export function Avatar({ name, src, size = 'md', decorative = true, ring, className }: AvatarProps) {
+  // The photo shows once it has loaded; until then (and if it fails) the initials do, after a short
+  // delay when a photo is coming so a fast load does not flash the initials.
+  const [status, setStatus] = useState<{ src: string; state: 'loaded' | 'error' } | null>(null);
+  const [delayedFor, setDelayedFor] = useState<string | null>(null);
+  const state = src && status?.src === src ? status.state : 'loading';
+  const showFallback = !src || delayedFor === src;
+  useEffect(() => {
+    if (!src) return;
+    const timer = setTimeout(() => setDelayedFor(src), 400);
+    return () => clearTimeout(timer);
+  }, [src]);
   return (
-    <AvatarPrimitive.Root
+    <span
       className={cx(
         'af-avatar',
         `af-avatar--${size}`,
@@ -53,10 +64,17 @@ export function Avatar({ name, src, size = 'md', decorative = true, ring, classN
       aria-label={decorative ? undefined : name}
       aria-hidden={decorative ? true : undefined}
     >
-      {src && <AvatarPrimitive.Image className="af-avatar__img" src={src} alt="" />}
-      <AvatarPrimitive.Fallback className="af-avatar__fallback" delayMs={src ? 400 : 0}>
-        {initialsOf(name)}
-      </AvatarPrimitive.Fallback>
-    </AvatarPrimitive.Root>
+      {src && state !== 'error' && (
+        <img
+          className="af-avatar__img"
+          src={src}
+          alt=""
+          onLoad={() => setStatus({ src, state: 'loaded' })}
+          onError={() => setStatus({ src, state: 'error' })}
+          style={state === 'loaded' ? undefined : { display: 'none' }}
+        />
+      )}
+      {state !== 'loaded' && (showFallback || state === 'error') && <span className="af-avatar__fallback">{initialsOf(name)}</span>}
+    </span>
   );
 }

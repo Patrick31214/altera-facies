@@ -10,7 +10,7 @@ import { draftFromEntitlements } from '../entitlements';
 import { ActionError, useFmt } from '../shared';
 import type { Plan, UsageMeter } from '../types';
 import { IdentityFields, LimitsFields, ModulesGrid, PricingFields, PromoFields, WhatsappChoice } from './PlanFields';
-import { navigateAfterChange, navigateAfterClosing, plansHref } from './PlanEditor';
+import { navigateAfterChange, navigateAfterClosing, plansHref } from './planNav';
 import { bodyFromDraft, newPlanDraft, previewMarginBp, promoDraftFrom, type PlanDraft } from './planDraft';
 
 /**

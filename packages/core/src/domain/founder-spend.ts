@@ -52,7 +52,7 @@ export const listUsagePrices = defineAction({
     meters: z.array(z.object({ key: z.string(), label: z.string(), unit: z.string(), current: zUsagePrice.nullable(), history: z.array(zUsagePrice) })),
   }),
   handler: async (ctx) => {
-    const rows = await ctx.tx.select().from(usagePrices).where(isNull(usagePrices.deletedAt)).orderBy(desc(usagePrices.effectiveFrom)).limit(1000);
+    const rows = await ctx.tx.select().from(usagePrices).where(and(isNull(usagePrices.deletedAt), isNull(usagePrices.countryCode))).orderBy(desc(usagePrices.effectiveFrom)).limit(1000);
     return {
       meters: METERS.map((m) => {
         const list = rows.filter((r) => r.meterKey === m.key);
@@ -87,7 +87,7 @@ export const setUsagePrice = defineAction({
     const [previous] = await ctx.tx
       .update(usagePrices)
       .set({ effectiveUntil: now })
-      .where(and(eq(usagePrices.meterKey, input.meterKey), isNull(usagePrices.effectiveUntil), isNull(usagePrices.deletedAt)))
+      .where(and(eq(usagePrices.meterKey, input.meterKey), isNull(usagePrices.countryCode), isNull(usagePrices.effectiveUntil), isNull(usagePrices.deletedAt)))
       .returning();
     const id = newId();
     const [row] = await ctx.tx
@@ -344,7 +344,7 @@ export const deleteSpendLimit = defineAction({
   input: z.object({ limitId: zId(), reason: zReason() }),
   output: okOutput,
   handler: async (ctx, input) => {
-    const r = await ctx.tx.update(spendLimits).set({ deletedAt: ctx.services.now(), deletionReason: input.reason }).where(and(eq(spendLimits.id, input.limitId), isNull(spendLimits.deletedAt))).returning();
+    const r = await ctx.tx.update(spendLimits).set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason }).where(and(eq(spendLimits.id, input.limitId), isNull(spendLimits.deletedAt))).returning();
     if (!r.length) throw new AppError('not_found');
     await ctx.audit({ action: 'platform.spend_limit.delete', organizationId: r[0]!.organizationId, targetType: 'spend_limit', targetId: input.limitId, reason: input.reason, before: r[0] });
     return OK;

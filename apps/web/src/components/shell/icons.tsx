@@ -1,5 +1,3 @@
-'use client';
-
 import {
   Buildings,
   CalendarBlank,
@@ -7,6 +5,7 @@ import {
   ChatCircle,
   ClipboardText,
   Coins,
+  CreditCard,
   Cube,
   GearSix,
   Globe,
@@ -17,8 +16,11 @@ import {
   Key,
   Lifebuoy,
   Megaphone,
+  Microphone,
+  FirstAid,
   Package,
   Question,
+  Receipt,
   RocketLaunch,
   ScanSmiley,
   ShieldCheck,
@@ -29,9 +31,10 @@ import {
   Users,
   UsersThree,
   Wallet,
-  type Icon as PhosphorIcon,
-} from '@phosphor-icons/react';
+  type IconComponent as PhosphorIcon,
+} from '@af/ui/icons';
 import { Icon } from '@af/ui';
+import type { ReactNode } from 'react';
 
 const ICONS: Record<string, PhosphorIcon> = {
   Buildings,
@@ -40,6 +43,7 @@ const ICONS: Record<string, PhosphorIcon> = {
   ChatCircle,
   ClipboardText,
   Coins,
+  CreditCard,
   Cube,
   GearSix,
   Globe,
@@ -50,8 +54,11 @@ const ICONS: Record<string, PhosphorIcon> = {
   Key,
   Lifebuoy,
   Megaphone,
+  Microphone,
+  FirstAid,
   Package,
   Question,
+  Receipt,
   RocketLaunch,
   ScanSmiley,
   ShieldCheck,
@@ -64,8 +71,18 @@ const ICONS: Record<string, PhosphorIcon> = {
   Wallet,
 };
 
-/** Named Phosphor icon (Light weight) usable from server components through a string name. */
+/**
+ * Named Phosphor icon (Light weight) for server components. Rendered on the server, the SVG travels in
+ * the page payload instead of the JavaScript bundle (first-load budget).
+ */
 export function NamedIcon({ name, label }: { name: string; label?: string }) {
   const icon = ICONS[name] ?? Question;
   return <Icon icon={icon} label={label} />;
+}
+
+/** Icons of the navigation, rendered on the server and handed to the (client) shell by name. */
+export type NavIcons = Readonly<Record<string, ReactNode>>;
+
+export function navIcons(names: readonly string[]): NavIcons {
+  return Object.fromEntries(names.map((name) => [name, <NamedIcon key={name} name={name} />]));
 }

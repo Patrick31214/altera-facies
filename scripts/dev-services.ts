@@ -61,6 +61,15 @@ const shared = [
   `BLIND_INDEX_KEY=${keys.blind}`,
   `SECRET_KEY=${keys.secret}`,
   'LOG_LEVEL=info',
+  // Build 2: object storage (MinIO, e.g. `docker run -p 9000:9000 bitnamilegacy/minio`), the
+  // EICAR-only development scanner, and the AI/push keys you add yourself (never committed).
+  'S3_ENDPOINT=http://127.0.0.1:9000',
+  'S3_BUCKET=altera-dev',
+  'S3_ACCESS_KEY=minioadmin',
+  'S3_SECRET_KEY=minioadmin',
+  'S3_SSE=none',
+  'CLAMAV_URL=development',
+  'PORTAL_URL=http://localhost:3002',
 ];
 const files: [string, string[]][] = [
   ['apps/api/.env', [...shared, 'API_PORT=4000', 'WEBAUTHN_RP_ID=localhost', 'WEBAUTHN_ORIGINS=http://localhost:3000', 'COOKIE_SECURE=false', `METRICS_TOKEN=${keys.metrics}`]],

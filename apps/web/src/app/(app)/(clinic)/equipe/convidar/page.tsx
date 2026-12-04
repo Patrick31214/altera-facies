@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { TeamPage } from '@/features/team/TeamPage';
-import { InviteOverlayRoute } from '@/features/team/routes';
+import { TeamBackdrop } from '@/features/team/TeamBackdrop';
+import { InviteOverlayRoute } from '@/features/team/routes/InviteOverlayRoute';
 import { getT } from '@/lib/locale';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function Page() {
   return (
     <>
-      <TeamPage space="organization" />
+      <TeamBackdrop space="organization" />
       <InviteOverlayRoute space="organization" mode="page" />
     </>
   );

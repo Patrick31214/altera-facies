@@ -84,7 +84,7 @@ export const setFlagOverride = defineAction({
     const now = ctx.services.now();
     await ctx.tx
       .update(featureFlagOverrides)
-      .set({ deletedAt: now, deletionReason: 'replaced' })
+      .set({ deletedAt: now, deletedBy: ctx.actor?.userId ?? null, deletionReason: 'replaced' })
       .where(and(eq(featureFlagOverrides.flagId, flag.id), sql`${featureFlagOverrides.organizationId} is not distinct from ${input.organizationId ?? null}`, sql`${featureFlagOverrides.userId} is not distinct from ${input.userId ?? null}`, isNull(featureFlagOverrides.deletedAt)));
     if (input.enabled !== null) {
       await ctx.tx.insert(featureFlagOverrides).values({ id: newId(), flagId: flag.id, organizationId: input.organizationId ?? null, userId: input.userId ?? null, enabled: input.enabled });

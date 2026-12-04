@@ -1,0 +1,24 @@
+/* Build 4 — shared pieces of the growth and network screens (colours from --af-* variables only). */
+.nw-notice {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: var(--af-radius-card);
+  border: 1px solid var(--af-line);
+  background: var(--af-card);
+}
+.nw-notice--ok {
+  background: var(--af-ok-bg);
+  border-color: transparent;
+}
+.nw-notice--warn {
+  background: var(--af-warn-bg);
+  border-color: transparent;
+}
+.nw-notice--danger {
+  background: var(--af-danger-bg);
+  border-color: transparent;
+}
+.nw-notice__title {
+  font-weight: 600;
+}
