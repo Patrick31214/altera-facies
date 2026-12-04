@@ -166,7 +166,7 @@ public actor RealtimeClient {
                     }
                 }
                 defer { pinger.cancel() }
-                try await read(conn, onReady: { attempt = 0 })
+                try await read(conn, token: token, onReady: { attempt = 0 })
             } catch is CancellationError {
                 return
             } catch let error as APIError where error.requiresSignIn {
@@ -186,7 +186,7 @@ public actor RealtimeClient {
         set(.idle)
     }
 
-    private func read(_ conn: any WebSocketConnection, onReady: () -> Void) async throws {
+    private func read(_ conn: any WebSocketConnection, token: String, onReady: () -> Void) async throws {
         while !Task.isCancelled {
             let text = try await conn.receive()
             guard let data = text.data(using: .utf8), let msg = try? JSONDecoder().decode(ServerMessage.self, from: data) else { continue }
@@ -206,7 +206,7 @@ public actor RealtimeClient {
                     deliver(c, .denied(reason: msg.reason ?? "error"))
                 } else if msg.reason == "session_expired" || msg.reason == "unauthenticated" {
                     // The token expired or was revoked: refresh (or end the session), then reconnect.
-                    _ = try await context.refreshAfterRejection()
+                    _ = try await context.refreshAfterRejection(of: token)
                     throw WebSocketError.closed(code: 4401)
                 }
             default:

@@ -32,7 +32,9 @@ final class StepUpRetryingClientTests: XCTestCase {
         XCTAssertEqual(thing.id, "new")
         XCTAssertEqual(handler.asked.current, 1)
         XCTAssertEqual(t.count, 2)
-        XCTAssertEqual(t.request(0).value(forHTTPHeaderField: "Idempotency-Key"), t.request(1).value(forHTTPHeaderField: "Idempotency-Key"))
+        // The refusal is the stored answer to the first key: the repeat carries a key derived from it.
+        let first = try XCTUnwrap(t.request(0).value(forHTTPHeaderField: "Idempotency-Key"))
+        XCTAssertEqual(t.request(1).value(forHTTPHeaderField: "Idempotency-Key"), first + ".step-up")
     }
 
     func testCancelledStepUpReportsTheError() async throws {

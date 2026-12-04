@@ -57,7 +57,7 @@ final class RotatingContext: RequestContextProvider, @unchecked Sendable {
 
     func requestContext(refreshingIfNeeded: Bool) async throws -> RequestContext { state.current }
 
-    func refreshAfterRejection() async throws -> Bool {
+    func refreshAfterRejection(of rejectedAccessToken: String?) async throws -> Bool {
         refreshes.withLock { $0 += 1 }
         guard canRefresh else { return false }
         state.withLock { $0.accessToken = "at_2" }

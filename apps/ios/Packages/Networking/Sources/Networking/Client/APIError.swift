@@ -39,6 +39,8 @@ public struct APIError: Error, Sendable, Equatable {
         public static let invalidGrant: Code = "invalid_grant"
         public static let invalidCredentials: Code = "invalid_credentials"
         public static let invalidCode: Code = "invalid_code"
+        /// A wrong second factor on re-authentication (step-up) for a signed-in session.
+        public static let mfaInvalidCode: Code = "mfa_invalid_code"
         public static let challengeExpired: Code = "challenge_expired"
         public static let permissionDenied: Code = "permission_denied"
         public static let notFound: Code = "not_found"
@@ -89,6 +91,11 @@ public struct APIError: Error, Sendable, Equatable {
             if let s = httpStatus { return s == 408 || s == 429 || (500...599).contains(s) }
             return false
         }
+    }
+
+    /// A wrong authenticator code, recovery code or passkey answer (sign-in or step-up).
+    public var isWrongSecondFactor: Bool {
+        code == .invalidCode || code == .mfaInvalidCode
     }
 
     /// The session is no longer valid: sign the user out (and bring them back to the same

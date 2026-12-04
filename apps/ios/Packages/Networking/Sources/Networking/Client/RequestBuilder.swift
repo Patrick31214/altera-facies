@@ -32,14 +32,14 @@ public protocol RequestContextProvider: Sendable {
     /// themselves). Signed out: a context without a token.
     func requestContext(refreshingIfNeeded: Bool) async throws -> RequestContext
 
-    /// The server refused the access token of the last call (expired early or revoked):
-    /// refresh once if possible. Returns true when a new token is available; throws when the
-    /// session is over (the provider signs the user out).
-    func refreshAfterRejection() async throws -> Bool
+    /// The server refused `rejectedAccessToken` (expired early, or the session was revoked):
+    /// refresh unless a newer token already replaced it. Returns true when a newer token is
+    /// available; throws when the session is over (the provider signs the user out).
+    func refreshAfterRejection(of rejectedAccessToken: String?) async throws -> Bool
 }
 
 public extension RequestContextProvider {
-    func refreshAfterRejection() async throws -> Bool { false }
+    func refreshAfterRejection(of rejectedAccessToken: String?) async throws -> Bool { false }
 }
 
 /// Builds `URLRequest`s exactly as contracts.md §3 specifies. Used by the real
@@ -104,7 +104,11 @@ public struct HTTPRequestBuilder: Sendable {
             do {
                 return try JSONCoding.makeDecoder().decode(R.self, from: data)
             } catch {
-                throw APIError.client(.invalidResponse)
+                // The body does not match the contract: keep why (for logs and diagnostics), never the body itself.
+                var err = APIError.client(.invalidResponse)
+                err.details = .string(String(describing: error))
+                err.httpStatus = status
+                throw err
             }
         }
         if let envelope = try? JSONCoding.makeDecoder().decode(APIErrorEnvelope.self, from: data) {

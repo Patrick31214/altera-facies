@@ -8,8 +8,10 @@ public protocol StepUpHandling: Sendable {
 }
 
 /// Sensitive actions answer `step_up_required` when the last strong authentication is too old.
-/// This client then asks the person to re-authenticate and repeats the same request once, with
-/// the same idempotency key, so the action still runs at most once.
+/// This client then asks the person to re-authenticate and repeats the same request once. The
+/// refusal happens before the action runs, and the server keeps that refusal as the answer to the
+/// first idempotency key; the repeat therefore carries a key derived from it (`<key>.step-up`), so
+/// the action still runs at most once, and repeating the repeat (a lost connection) stays idempotent.
 public final class StepUpRetryingClient: APIClient, Sendable {
     private let base: any APIClient
     private let handler: LockIsolated<(any StepUpHandling)?>
@@ -34,8 +36,13 @@ public final class StepUpRetryingClient: APIClient, Sendable {
             // The step-up endpoints themselves never loop back here.
             guard endpoint.operationId != "auth.step_up", endpoint.operationId != "auth.step_up.passkey_options",
                   let handler = handler.current, await handler.reauthenticate(reason: error) else { throw error }
-            return try await base.send(endpoint, options: options)
+            return try await base.send(endpoint, options: Self.afterStepUp(options))
         }
+    }
+
+    static func afterStepUp(_ options: RequestOptions) -> RequestOptions {
+        guard let key = options.idempotencyKey, !key.isEmpty else { return options }
+        return RequestOptions(idempotencyKey: key + ".step-up")
     }
 
     public func uploadPart(_ part: UploadPartRequest) async throws -> UploadPartReceipt {

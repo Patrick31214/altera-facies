@@ -81,7 +81,7 @@ final class StepUpModel: Identifiable {
             finish(true)
         } catch let error as APIError {
             code = ""
-            errorMessage = error.code == .invalidCode || error.code == .unauthenticated ? L10n.tr("auth.error.invalid_code") : error.message
+            errorMessage = error.isWrongSecondFactor ? L10n.tr("auth.error.invalid_code") : error.message
         } catch let error as PasskeyError {
             errorMessage = error == .cancelled ? nil : L10n.tr("auth.error.passkey_failed")
         } catch {

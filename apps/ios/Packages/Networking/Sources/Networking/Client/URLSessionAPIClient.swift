@@ -185,16 +185,19 @@ public final class URLSessionAPIClient: APIClient, Sendable {
         var refreshed = false
         while true {
             attempt += 1
+            var usedToken: String?
             do {
                 let ctx = try await context.requestContext(refreshingIfNeeded: endpoint.requiresAuth)
+                usedToken = ctx.accessToken
                 let request = try build(endpoint, context: ctx, options: options)
                 let (data, response) = try await perform(request)
                 return try HTTPRequestBuilder.decode(E.Response.self, data: data, status: response.statusCode)
             } catch let error as APIError {
-                // The access token was refused: refresh once (rotation) and repeat the call.
-                if endpoint.requiresAuth, !refreshed, error.code == .unauthenticated {
+                // The access token was refused: refresh once (rotation) and repeat the call. A session
+                // the server ended makes the refresh fail, and the provider signs the person out.
+                if endpoint.requiresAuth, !refreshed, usedToken != nil, Self.refusesToken(error) {
                     refreshed = true
-                    if try await context.refreshAfterRejection() { continue }
+                    if try await context.refreshAfterRejection(of: usedToken) { continue }
                 }
                 guard safeToRepeat, error.isTransient, error.code != .offline, attempt < retry.maxAttempts else { throw error }
                 try await backoff(attempt: attempt, error: error)
@@ -210,8 +213,10 @@ public final class URLSessionAPIClient: APIClient, Sendable {
         var refreshed = false
         while true {
             attempt += 1
+            var usedToken: String?
             do {
                 let ctx = try await context.requestContext(refreshingIfNeeded: true)
+                usedToken = ctx.accessToken
                 var built = try build(endpoint, context: ctx, options: options)
                 built.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
                 built.setValue(part.sha256, forHTTPHeaderField: "X-Content-SHA256")
@@ -221,9 +226,9 @@ public final class URLSessionAPIClient: APIClient, Sendable {
                 let (data, response) = try await mapTransport { try await self.parts.upload(request, fileURL: part.fileURL, offset: part.offset, length: part.length) }
                 return try HTTPRequestBuilder.decode(UploadPartReceipt.self, data: data, status: response.statusCode)
             } catch let error as APIError {
-                if !refreshed, error.code == .unauthenticated {
+                if !refreshed, usedToken != nil, Self.refusesToken(error) {
                     refreshed = true
-                    if try await context.refreshAfterRejection() { continue }
+                    if try await context.refreshAfterRejection(of: usedToken) { continue }
                 }
                 guard error.isTransient, error.code != .offline, attempt < retry.maxAttempts else { throw error }
                 try await backoff(attempt: attempt, error: error)
@@ -324,6 +329,12 @@ public final class URLSessionAPIClient: APIClient, Sendable {
             }
             throw APIError.client(.invalidResponse)
         }
+    }
+
+    /// The server answered that the access token is no longer good (expired early, or its
+    /// session expired or was revoked), as opposed to a refusal of the request itself.
+    static func refusesToken(_ error: APIError) -> Bool {
+        error.httpStatus == 401 && (error.code == .unauthenticated || error.code == .sessionExpired)
     }
 
     static func map(_ error: URLError) -> APIError {
