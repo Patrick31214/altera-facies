@@ -18,7 +18,7 @@ export const CLINIC_MODULES: readonly ModuleEntry[] = [
   { slug: 'estudio-3d', label: 'shell.nav.studio', icon: 'Cube', built: true },
   { slug: 'face-ai', label: 'shell.nav.faceAi', icon: 'ScanSmiley', built: true },
   { slug: 'fotos', label: 'shell.nav.photos', icon: 'Images', built: true },
-  { slug: 'beauty-plans', label: 'shell.nav.beautyPlans', icon: 'Sparkle', built: false },
+  { slug: 'beauty-plans', label: 'shell.nav.beautyPlans', icon: 'Sparkle', built: true },
   { slug: 'mensagens', label: 'shell.nav.messages', icon: 'ChatCircle', built: true },
   { slug: 'cuidados', label: 'shell.nav.care', icon: 'Heartbeat', built: true },
   { slug: 'estoque', label: 'shell.nav.stock', icon: 'Package', built: false },

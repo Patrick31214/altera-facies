@@ -1,0 +1,391 @@
+/* Beauty Plan: the plan as the patient sees it (screen 5), the clinic's editor, detail and list, and the
+   public link. Mobile first (one column), two columns from 900px. Colours come from the Nacre --af-*
+   variables; the clinic's accent colour (if set) only tints the plan's areas and accents. */
+.bp-view {
+  --bp-accent: var(--af-accent);
+  display: grid;
+  gap: 24px;
+  color: var(--af-text);
+}
+@media (min-width: 900px) {
+  .bp-view {
+    grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
+    align-items: start;
+  }
+  .bp-view__aside {
+    position: sticky;
+    top: 16px;
+  }
+}
+.bp-view__main,
+.bp-view__aside {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.bp-view__clinic {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bp-view__clinic-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.bp-view__clinic-name {
+  font-family: var(--af-font-title);
+  font-size: var(--af-fs-lg);
+}
+.bp-view__logo,
+.bp-view__initial {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex: none;
+  object-fit: cover;
+}
+.bp-view__initial {
+  display: grid;
+  place-items: center;
+  background: var(--af-ink);
+  color: var(--af-porcelain);
+  font-weight: 600;
+}
+.bp-view__headline {
+  margin: 0;
+  font-family: var(--af-font-display);
+  font-size: clamp(28px, 6vw, 44px);
+  font-weight: 400;
+  line-height: var(--af-lh-tight);
+}
+.bp-view__headline em {
+  font-style: italic;
+}
+.bp-view__title {
+  margin: -8px 0 0;
+  font-weight: 600;
+}
+.bp-view__intro,
+.bp-prose {
+  margin: 0;
+  white-space: pre-line;
+  color: var(--af-text-2);
+}
+.bp-eyebrow {
+  margin: 0 0 8px;
+  font-size: var(--af-fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--af-text-muted);
+}
+.bp-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--af-radius-sm);
+  background: var(--af-warn-bg);
+  color: var(--af-warn-text);
+}
+.bp-goals {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bp-goals li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.bp-goals li > :first-child {
+  flex: none;
+  margin-top: 3px;
+  color: var(--bp-accent);
+}
+.bp-steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bp-step {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 4px 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--af-line);
+}
+.bp-step__when {
+  color: var(--af-text-muted);
+  font-size: var(--af-fs-sm);
+}
+.bp-step__body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.bp-step__title {
+  font-weight: 600;
+}
+.bp-step__progress {
+  color: var(--af-ok-text);
+}
+.bp-step__aside {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+@media (min-width: 600px) {
+  .bp-step {
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+  }
+  .bp-step__aside {
+    grid-column: 3;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+}
+.bp-num {
+  font-feature-settings: var(--af-features-figures);
+}
+.bp-areas {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 16px;
+  border-radius: var(--af-radius-card);
+  background: var(--af-card);
+  border: 1px solid var(--af-line);
+}
+.bp-face {
+  width: 100%;
+  max-width: 280px;
+  justify-self: center;
+}
+.bp-face__lines {
+  stroke: var(--af-text-muted);
+  stroke-width: 1.4;
+}
+.bp-face__areas ellipse {
+  fill: var(--bp-accent);
+  fill-opacity: 0.32;
+  stroke: var(--bp-accent);
+  stroke-opacity: 0.7;
+}
+.bp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bp-invest {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--af-radius-card);
+  background: var(--af-card);
+  box-shadow: var(--af-shadow-card);
+}
+.bp-invest__amount {
+  margin: 0;
+  font-size: var(--af-fs-3xl);
+  font-weight: 600;
+}
+.bp-terms {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--af-text-2);
+}
+.bp-invest__actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.bp-disclaimer {
+  margin: 4px 0 0;
+  font-size: var(--af-fs-xs);
+}
+
+/* The clinic's editor */
+.bp-form {
+  display: grid;
+  gap: 16px;
+}
+.bp-grid {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .bp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bp-grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.bp-fieldset {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius-card);
+}
+.bp-fieldset > legend {
+  padding: 0 4px;
+  font-weight: 600;
+}
+.bp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.bp-row--between {
+  justify-content: space-between;
+}
+.bp-regions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.bp-region {
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: var(--af-radius-pill);
+  border: 1px solid var(--af-border);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--af-fs-sm);
+  cursor: pointer;
+}
+.bp-region[aria-pressed='true'] {
+  background: var(--af-ink);
+  border-color: var(--af-ink);
+  color: var(--af-porcelain);
+}
+.bp-region:focus-visible {
+  outline: 2px solid var(--af-focus);
+  outline-offset: 2px;
+}
+.bp-totals {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border-radius: var(--af-radius-card);
+  background: var(--af-surface-2);
+}
+.bp-totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.bp-totals strong {
+  font-feature-settings: var(--af-features-figures);
+}
+
+/* Lists (patient record card, module page, detail sections) */
+.bp-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bp-list > li + li {
+  border-top: 1px solid var(--af-line);
+}
+.bp-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 4px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--af-radius-sm);
+}
+a.bp-item:hover {
+  background: var(--af-hover);
+}
+a.bp-item:focus-visible {
+  outline: 2px solid var(--af-focus);
+  outline-offset: 2px;
+}
+.bp-item__main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.bp-item__title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.bp-item__aside {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  text-align: end;
+}
+.bp-detail {
+  display: grid;
+  gap: 16px;
+}
+.bp-filters {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+/* The public link */
+.bp-public {
+  min-height: 100dvh;
+  padding: 16px;
+  background: var(--af-bg);
+}
+.bp-public__inner {
+  display: grid;
+  gap: 16px;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.bp-public__card {
+  display: grid;
+  gap: 14px;
+  max-width: 480px;
+  width: 100%;
+  margin: 8vh auto 0;
+}
+.bp-pay {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--af-radius-card);
+  background: var(--af-card);
+  border: 1px solid var(--af-line);
+}
+.bp-ok {
+  margin: 0;
+  color: var(--af-ok-text);
+  font-weight: 600;
+}
+.bp-alert {
+  margin: 0;
+  color: var(--af-danger-text);
+}
