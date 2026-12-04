@@ -16,6 +16,8 @@ let package = Package(
         .package(path: "../Packages/FaceScan"),
         .package(path: "../Packages/Copilot"),
         .package(path: "../Packages/ARMirror"),
+        .package(path: "../Packages/VoiceClinic"),
+        .package(path: "../Packages/EmergencyAssist"),
     ],
     targets: [
         .testTarget(
@@ -27,6 +29,8 @@ let package = Package(
                 .product(name: "FaceScan", package: "FaceScan"),
                 .product(name: "Copilot", package: "Copilot"),
                 .product(name: "ARMirror", package: "ARMirror"),
+                .product(name: "VoiceClinic", package: "VoiceClinic"),
+                .product(name: "EmergencyAssist", package: "EmergencyAssist"),
             ],
             swiftSettings: [.enableUpcomingFeature("ExistentialAny")]
         ),

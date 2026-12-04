@@ -34002,6 +34002,7 @@ export interface operations {
               /** @enum {string} */
               status: 'pending' | 'confirmed' | 'rejected' | 'executed' | 'failed' | 'expired';
               createdAt: string;
+              errorCode: string | null;
             };
             result: unknown;
           };
@@ -34054,6 +34055,7 @@ export interface operations {
             /** @enum {string} */
             status: 'pending' | 'confirmed' | 'rejected' | 'executed' | 'failed' | 'expired';
             createdAt: string;
+            errorCode: string | null;
           };
         };
       };
@@ -34102,6 +34104,7 @@ export interface operations {
             /** @enum {string} */
             status: 'pending' | 'confirmed' | 'rejected' | 'executed' | 'failed' | 'expired';
             createdAt: string;
+            errorCode: string | null;
           };
         };
       };

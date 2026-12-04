@@ -9,6 +9,9 @@ public enum ProductKind: String, Codable, Sendable, CaseIterable {
     case other
 
     public var labelKey: String { "product.kind.\(rawValue)" }
+
+    /// Products whose lot must be recorded for traceability (the server refuses a record without it).
+    public var requiresLot: Bool { self != .other }
 }
 
 public enum QuantityUnit: String, Codable, Sendable, CaseIterable {
@@ -171,6 +174,11 @@ public struct ClinicalRecordDraft: Codable, Hashable, Sendable {
     }
 
     /// Distinct lot codes in order of first mention.
+    /// Applications of traceable products that still have no lot.
+    public var applicationsMissingLot: [ClinicalApplication] {
+        applications.filter { $0.productKind.requiresLot && $0.lot == nil }
+    }
+
     public var lotCodes: [String] {
         var seen = Set<String>()
         return applications.compactMap { $0.lot?.code }.filter { seen.insert($0).inserted }

@@ -77536,6 +77536,12 @@
                         },
                         "createdAt": {
                           "type": "string"
+                        },
+                        "errorCode": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
@@ -77547,7 +77553,8 @@
                         "effects",
                         "cost",
                         "status",
-                        "createdAt"
+                        "createdAt",
+                        "errorCode"
                       ],
                       "additionalProperties": false
                     },
@@ -77703,6 +77710,12 @@
                     },
                     "createdAt": {
                       "type": "string"
+                    },
+                    "errorCode": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -77714,7 +77727,8 @@
                     "effects",
                     "cost",
                     "status",
-                    "createdAt"
+                    "createdAt",
+                    "errorCode"
                   ],
                   "additionalProperties": false
                 }
@@ -77862,6 +77876,12 @@
                     },
                     "createdAt": {
                       "type": "string"
+                    },
+                    "errorCode": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -77873,7 +77893,8 @@
                     "effects",
                     "cost",
                     "status",
-                    "createdAt"
+                    "createdAt",
+                    "errorCode"
                   ],
                   "additionalProperties": false
                 }

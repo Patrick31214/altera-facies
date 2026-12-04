@@ -34,6 +34,7 @@ enum Live {
         static let unitManager = "carla@aurora.local"
         static let professional = "rafael@aurora.local"
         static let reception = "bianca@aurora.local"
+        static let founder = "founder@altera.local"
         /// Patients with a session today at Aurora Centro, every consent recorded.
         static let patients = ["Helena Duarte", "Juliana Prado", "Camila Torres", "Fernanda Lima"]
     }
@@ -88,6 +89,11 @@ enum Live {
         }
 
         func accessToken() async -> String? { await session.current?.tokens.accessToken }
+
+        func userId() async throws -> UserID {
+            guard let id = await session.current?.user.id else { throw APIError(code: "signed_out", message: "\(name) is not signed in") }
+            return id
+        }
     }
 
     /// One signed-in device per account, shared by the tests that only need "a signed-in person"
@@ -176,7 +182,7 @@ enum Live {
 }
 
 /// Asserts that a call fails with the API's error envelope and the given code.
-func XCTAssertAPIError<T>(_ code: APIError.Code, status: Int? = nil, _ body: () async throws -> T,
+nonisolated(nonsending) func XCTAssertAPIError<T>(_ code: APIError.Code, status: Int? = nil, _ body: () async throws -> T,
                           file: StaticString = #filePath, line: UInt = #line) async {
     do {
         let value = try await body()
@@ -192,7 +198,8 @@ func XCTAssertAPIError<T>(_ code: APIError.Code, status: Int? = nil, _ body: () 
 }
 
 /// Waits for a condition, polling (the worker and realtime are asynchronous).
-func eventually(timeout: TimeInterval = 30, every: TimeInterval = 0.5, _ condition: () async throws -> Bool) async throws -> Bool {
+/// Runs on the caller's actor (`nonisolated(nonsending)`), so a main-actor test can poll its models.
+nonisolated(nonsending) func eventually(timeout: TimeInterval = 30, every: TimeInterval = 0.5, _ condition: () async throws -> Bool) async throws -> Bool {
     let deadline = Date().addingTimeInterval(timeout)
     while Date() < deadline {
         if try await condition() { return true }
@@ -221,7 +228,7 @@ final class Collector<Element: Sendable>: @unchecked Sendable {
     var isFinished: Bool { finished.current }
 
     /// The next element after the ones already returned that matches, or nil after `timeout`.
-    func next(timeout: TimeInterval = 20, where predicate: (Element) -> Bool = { _ in true }) async -> Element? {
+    nonisolated(nonsending) func next(timeout: TimeInterval = 20, where predicate: (Element) -> Bool = { _ in true }) async -> Element? {
         let deadline = Date().addingTimeInterval(timeout)
         while true {
             let snapshot = items.current

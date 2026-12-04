@@ -135,6 +135,25 @@ final class VoiceClinicModelTests: XCTestCase {
         XCTAssertEqual(model.phase, .idle)
     }
 
+    func testATraceableProductWithoutItsLotIsNotProposed() async throws {
+        let (model, api) = try await makeModel(recognizer: nil)
+        model.editTranscript("Toxina 4 U glabela.")
+        await model.structure()
+        var app = try XCTUnwrap(model.draft?.applications.first)
+        XCTAssertNil(app.lot)
+        await model.review()
+        XCTAssertEqual(model.phase, .drafted, "no proposal while a toxin has no lot")
+        XCTAssertEqual(model.errorMessage, L10n.tr("voice.error.lot_required", ["count": "1"]))
+        let records = await api.server.createdRecords()
+        XCTAssertTrue(records.isEmpty)
+
+        app.lot = LotReference(code: "TX-88A1")
+        model.updateApplication(app)
+        await model.review()
+        guard case .confirming = model.phase else { return XCTFail("\(model.phase)") }
+        XCTAssertNil(model.errorMessage)
+    }
+
     func testTypedNoteWithoutSpeechIsStructuredLikeDictation() async throws {
         // No recognizer (Simulator, speech unavailable): the professional types the note.
         let (model, _) = try await makeModel(recognizer: nil)

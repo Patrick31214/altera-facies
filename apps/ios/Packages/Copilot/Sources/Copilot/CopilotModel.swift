@@ -157,6 +157,7 @@ public final class CopilotModel {
             let result = try await api.send(API.Proposals.Confirm(id: proposal.id), options: RequestOptions(idempotencyKey: "confirm-\(proposal.id.rawValue)"))
             update(result.proposal)
             pendingDecision = nil
+            if let failure = result.proposal.failureText { errorMessage = failure }
         } catch let error as APIError {
             errorMessage = error.message
         } catch {

@@ -151,6 +151,18 @@ final class ClinicalModelTests: XCTestCase {
         XCTAssertEqual(ConsentPurpose.allCases, [.faceCapture, .explanationVideo, .mediaSharing])
     }
 
+    func testAFailedProposalSaysWhyAndNothingElseDoes() {
+        func proposal(_ status: AIProposal.Status, _ code: String?) -> AIProposal {
+            AIProposal(id: ProposalID(rawValue: "p"), actionId: "records.create", input: .object([:]), rationale: "r", summary: "s",
+                       effects: [], cost: nil, status: status, createdAt: Date(), errorCode: code)
+        }
+        XCTAssertNil(proposal(.executed, nil).failureText)
+        XCTAssertNil(proposal(.pending, nil).failureText)
+        XCTAssertEqual(proposal(.failed, "validation_failed").failureText, L10n.tr("proposal.failed.validation_failed"))
+        XCTAssertEqual(proposal(.failed, "something_new").failureText, L10n.tr("proposal.failed"))
+        XCTAssertEqual(proposal(.failed, nil).failureText, L10n.tr("proposal.failed"))
+    }
+
     func testPermissionSetDefaultDeny() throws {
         let set = PermissionSet([.scanCapture])
         XCTAssertTrue(set.allows(.scanCapture))

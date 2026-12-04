@@ -218,9 +218,11 @@ public struct AIProposal: Codable, Hashable, Sendable, Identifiable {
     public var cost: Money?
     public var status: Status
     public var createdAt: Date
+    /// Why the confirmed action did not run (status `failed`): the server's error code.
+    public var errorCode: String?
 
     public init(id: ProposalID, actionId: String, input: JSONValue, rationale: String, summary: String,
-                effects: [String], cost: Money?, status: Status, createdAt: Date) {
+                effects: [String], cost: Money?, status: Status, createdAt: Date, errorCode: String? = nil) {
         self.id = id
         self.actionId = actionId
         self.input = input
@@ -230,5 +232,17 @@ public struct AIProposal: Codable, Hashable, Sendable, Identifiable {
         self.cost = cost
         self.status = status
         self.createdAt = createdAt
+        self.errorCode = errorCode
+    }
+
+    /// What to tell the person when the confirmed action did not run.
+    public var failureText: String? {
+        guard status == .failed else { return nil }
+        if let errorCode {
+            let key = "proposal.failed.\(errorCode)"
+            let text = L10n.tr(key)
+            if text != key { return text }
+        }
+        return L10n.tr("proposal.failed")
     }
 }

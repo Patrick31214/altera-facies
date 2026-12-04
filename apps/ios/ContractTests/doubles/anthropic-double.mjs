@@ -149,9 +149,10 @@ const server = http.createServer((req, res) => {
       res.end(JSON.stringify({ type: 'error', error: { type: 'invalid_request_error', message: 'invalid JSON' } }));
       return;
     }
-    if (!req.headers['x-api-key']) {
+    // The SDK sends the key as x-api-key or as an Authorization bearer, depending on its version.
+    if (!req.headers['x-api-key'] && !req.headers.authorization) {
       res.writeHead(401, { 'content-type': 'application/json' });
-      res.end(JSON.stringify({ type: 'error', error: { type: 'authentication_error', message: 'x-api-key missing' } }));
+      res.end(JSON.stringify({ type: 'error', error: { type: 'authentication_error', message: 'API key missing' } }));
       return;
     }
     requests.push({ at: new Date().toISOString(), tools: (body.tools ?? []).map((t) => t.name), messages: body.messages, system: body.system });

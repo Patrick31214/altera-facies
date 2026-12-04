@@ -182,6 +182,13 @@ public final class VoiceClinicModel {
     /// Creates the AI proposal for the record. Executes nothing.
     public func review() async {
         guard let draft, canConfirm else { return }
+        // Traceability: every toxin, filler, biostimulator or hyaluronidase needs its lot before saving.
+        let missing = draft.applicationsMissingLot
+        guard missing.isEmpty else {
+            errorMessage = L10n.tr("voice.error.lot_required", ["count": String(missing.count)])
+            return
+        }
+        errorMessage = nil
         phase = .proposing
         do {
             let proposal = try await api.send(API.Proposals.Create(actionId: "records.create", input: try JSONValue.from(draft),
@@ -202,7 +209,14 @@ public final class VoiceClinicModel {
         guard case .confirming(let proposal) = phase else { return false }
         phase = .saving
         do {
-            _ = try await api.send(API.Proposals.Confirm(id: proposal.id), options: RequestOptions(idempotencyKey: "confirm-\(proposal.id.rawValue)"))
+            let result = try await api.send(API.Proposals.Confirm(id: proposal.id), options: RequestOptions(idempotencyKey: "confirm-\(proposal.id.rawValue)"))
+            if let failure = result.proposal.failureText {
+                // Confirmed, but the server could not save it: nothing was written. The draft stays
+                // here to be fixed, and a new proposal is made from it.
+                errorMessage = failure
+                phase = .drafted
+                return false
+            }
             phase = .saved
             try? store.remove(draftKey)
             return true

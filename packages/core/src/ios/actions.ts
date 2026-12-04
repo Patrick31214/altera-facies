@@ -636,6 +636,8 @@ const zAppProposal = z.object({
   cost: z.object({ amountCents: z.number().int(), currency: z.string() }).nullable(),
   status: z.enum(['pending', 'confirmed', 'rejected', 'executed', 'failed', 'expired']),
   createdAt: z.string(),
+  /** Why a confirmed action did not run (status `failed`). */
+  errorCode: z.string().nullable(),
 });
 type SharedProposal = {
   id: string;
@@ -646,6 +648,7 @@ type SharedProposal = {
   status: 'pending' | 'rejected' | 'expired' | 'executed' | 'failed';
   result: unknown;
   createdAt: string;
+  errorCode?: string | null;
 };
 
 /** What confirming does, in the person's language (each module's describer; the action's name when it has none). */
@@ -671,6 +674,7 @@ const appProposal = (ctx: ActionContext, p: SharedProposal) => ({
   cost: null,
   status: p.status,
   createdAt: p.createdAt,
+  errorCode: p.errorCode ?? null,
 });
 
 export const iosCreateProposal = profile(createProposal as unknown as AnyAction, {
