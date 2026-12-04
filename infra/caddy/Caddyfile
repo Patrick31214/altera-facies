@@ -22,10 +22,17 @@
 	}
 }
 
-(api) {
-	# Operational endpoints are internal only.
+# Operational endpoints are internal only, on every host (a handle runs before the catch-all proxy; a bare
+# respond would run after it). Every service's /ready and /metrics stay on the internal network.
+(internal) {
 	@internal path /metrics /ready
-	respond @internal 404
+	handle @internal {
+		respond 404
+	}
+}
+
+(api) {
+	import internal
 	handle /v1/* {
 		reverse_proxy api:4000
 	}
@@ -71,6 +78,7 @@
 		Strict-Transport-Security "max-age=63072000; includeSubDomains"
 		-Server
 	}
+	import internal
 	handle /v1/public/* {
 		reverse_proxy api:4000
 	}

@@ -198,10 +198,11 @@ if (phase === 'stack') {
       assert(/max-age=\d+/.test(res.headers.get('strict-transport-security') ?? ''), `${url}: HSTS missing`);
     }
     // Internal endpoints are not public.
-    for (const path of ['/ready', '/metrics']) {
-      const res = await fetch(`${APP}${path}`);
-      assert(res.status === 404, `${APP}${path} must not be public (HTTP ${res.status})`);
-    }
+    for (const origin of [APP, PORTAL, SITE])
+      for (const path of ['/ready', '/metrics']) {
+        const res = await fetch(`${origin}${path}`, { redirect: 'manual' });
+        assert(res.status === 404, `${origin}${path} must not be public (HTTP ${res.status})`);
+      }
     // HTTP is redirected to HTTPS.
     const plain = await fetch(`http://${env('APP_HOST')}/entrar`, { redirect: 'manual' });
     assert(
