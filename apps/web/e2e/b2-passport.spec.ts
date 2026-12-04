@@ -51,7 +51,7 @@ test('the Passaporte tab shows the history and a staff link is created over the 
   const sheet = page.getByRole('dialog', { name: 'Criar link do Passport' });
   await expect(sheet.getByRole('heading', { name: 'Autorização do paciente' })).toBeVisible();
   await sheet.getByRole('button', { name: 'O paciente autorizou: registrar' }).click();
-  await expect(page.getByText('Autorização registrada')).toBeVisible();
+  await expect(page.getByText('Autorização registrada').first()).toBeVisible();
 
   await sheet.getByLabel('Destinatário (opcional)').fill('Dr. Paulo, cirurgião');
   // The reason is required (it is recorded and the patient sees it).
@@ -115,7 +115,7 @@ test('revoking needs a reason; the public page then says the link was ended', as
   const confirm = page.getByRole('alertdialog', { name: 'Revogar este link do Passport?' });
   await confirm.getByLabel('Motivo').fill('Consulta já realizada');
   await confirm.getByRole('button', { name: 'Revogar' }).click();
-  await expect(page.getByText('Link revogado')).toBeVisible();
+  await expect(page.getByText('Link revogado').first()).toBeVisible();
   await expect(page.getByText('Nenhum link criado.')).toBeVisible();
   await page.getByText('Mostrar também expirados e revogados').click();
   await expect(page.getByText(/Revogado .* pela equipe · Motivo: Consulta já realizada/)).toBeVisible();

@@ -147,7 +147,7 @@ test('registers a supplier, drafts, sends and receives a purchase order', async 
   await draft.getByLabel('Embalagens').first().fill('2');
   await draft.getByLabel('Preço por embalagem').first().fill('450,00');
   await draft.getByRole('button', { name: 'Criar rascunho' }).click();
-  await expect(page.getByText('Rascunho do pedido criado')).toBeVisible();
+  await expect(page.getByText('Rascunho do pedido criado').first()).toBeVisible();
   await expect(page).toHaveURL(/aba=pedidos/);
 
   // Send
@@ -162,7 +162,7 @@ test('registers a supplier, drafts, sends and receives a purchase order', async 
   await order.getByRole('button', { name: 'Enviar ao fornecedor' }).click();
   await order.getByLabel('Previsão de entrega').fill(typed(5));
   await order.getByRole('button', { name: 'Confirmar envio' }).click();
-  await expect(page.getByText('Pedido marcado como enviado')).toBeVisible();
+  await expect(page.getByText('Pedido marcado como enviado').first()).toBeVisible();
 
   // Receive: one lot per printed code; the order becomes received.
   await page.goto('/estoque?aba=pedidos&situacao=enviados');
@@ -177,7 +177,7 @@ test('registers a supplier, drafts, sends and receives a purchase order', async 
   // The invoice price per package shows what one stock unit will cost.
   await expect(order.getByText('Custo por unidade de estoque').first()).toBeVisible();
   await order.getByRole('button', { name: 'Confirmar recebimento' }).click();
-  await expect(page.getByText('Mercadoria recebida')).toBeVisible();
+  await expect(page.getByText('Mercadoria recebida').first()).toBeVisible();
 
   await page.goto('/estoque?aba=pedidos&situacao=recebidos');
   await page

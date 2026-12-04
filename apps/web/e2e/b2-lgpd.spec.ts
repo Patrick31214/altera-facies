@@ -62,7 +62,7 @@ test('reception registers a correction from the patient record but cannot decide
   await sheet.getByRole('button', { name: 'Registrar pedido' }).click();
 
   // Saved: the sheet closes back to the record, which lists the request with its deadline.
-  await expect(page.getByText('Pedido registrado')).toBeVisible();
+  await expect(page.getByText('Pedido registrado').first()).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`/pacientes/${patientId}$`));
   const row = page.getByRole('link', { name: /Correção · Identificação/ });
   await expect(row).toContainText('Recebido');
@@ -100,7 +100,7 @@ test('the unit manager takes the request from the queue and applies the correcti
 
   const detail = page.getByRole('dialog', { name: 'Pedidos de privacidade' });
   await detail.getByRole('button', { name: 'Assumir' }).click();
-  await expect(page.getByText('Responsável atualizado')).toBeVisible();
+  await expect(page.getByText('Responsável atualizado').first()).toBeVisible();
 
   await detail.getByRole('button', { name: 'Aceitar' }).click();
   await expect(detail.getByRole('heading', { name: 'Aceitar e aplicar' })).toBeVisible();
@@ -110,7 +110,7 @@ test('the unit manager takes the request from the queue and applies the correcti
   await detail.getByRole('button', { name: 'Aceitar' }).click();
 
   // Saved: the sheet closes back to the filtered queue.
-  await expect(page.getByText('Pedido aceito')).toBeVisible();
+  await expect(page.getByText('Pedido aceito').first()).toBeVisible();
   await expect(page).toHaveURL(/\/privacidade\?tipo=correction$/);
 
   // The decision, with before and after, stays on the request.
@@ -146,7 +146,7 @@ test('a deletion request is rejected with a legal basis; nothing is erased', asy
   await page.getByRole('option', { name: 'Guarda obrigatória por lei (prontuário)' }).click();
   await detail.getByLabel('Resposta ao paciente').fill('O prontuário precisa ser guardado por 20 anos (CFM).');
   await detail.getByRole('button', { name: 'Recusar' }).click();
-  await expect(page.getByText('Pedido recusado')).toBeVisible();
+  await expect(page.getByText('Pedido recusado').first()).toBeVisible();
   await expect(page).toHaveURL(/\/privacidade$/);
 
   // The patient is still there, unchanged.

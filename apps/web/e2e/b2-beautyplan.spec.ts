@@ -130,7 +130,7 @@ test('creates a plan from the record header, previews it as the patient and send
   await modal.getByRole('radio', { name: /E-mail/ }).click();
   await modal.getByRole('button', { name: 'Enviar ao paciente' }).click();
   const outcome = await Promise.race([
-    page.getByText('Plano enviado').waitFor().then(() => 'sent' as const),
+    page.getByText('Plano enviado').first().waitFor().then(() => 'sent' as const),
     modal.getByText(/não está incluído no plano da clínica|assinatura eletrônica não está configurada/).waitFor().then(() => 'refused' as const),
   ]);
   if (outcome === 'refused') return; // Never a fake send: the clinic sees why.
@@ -223,11 +223,11 @@ test('a draft is archived with a reason and restored (nothing is deleted)', asyn
   const confirm = page.getByRole('dialog', { name: 'Arquivar o plano?' });
   await confirm.getByLabel('Motivo').fill('Criado por engano');
   await confirm.getByRole('button', { name: 'Arquivar' }).click();
-  await expect(page.getByText('Plano arquivado')).toBeVisible();
+  await expect(page.getByText('Plano arquivado').first()).toBeVisible();
   await expect(sheet.getByText('Arquivado: Criado por engano')).toBeVisible();
 
   await sheet.getByRole('button', { name: 'Restaurar' }).click();
-  await expect(page.getByText('Plano restaurado')).toBeVisible();
+  await expect(page.getByText('Plano restaurado').first()).toBeVisible();
   await expect(sheet.getByText('Rascunho').first()).toBeVisible();
 });
 
