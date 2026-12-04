@@ -540,16 +540,18 @@ async function linkByToken(ctx: ActionContext, token: string): Promise<LinkRow> 
 
 async function brandOf(ctx: ActionContext, l: LinkRow) {
   const [[org], cl] = await Promise.all([
-    ctx.tx.select({ name: organizations.name }).from(organizations).where(eq(organizations.id, l.organizationId)),
-    l.clinicId ? ctx.tx.select({ name: clinics.name }).from(clinics).where(eq(clinics.id, l.clinicId)) : Promise.resolve([]),
+    ctx.tx.select({ name: organizations.name, timeZone: organizations.timeZone }).from(organizations).where(eq(organizations.id, l.organizationId)),
+    l.clinicId ? ctx.tx.select({ name: clinics.name, timeZone: clinics.timeZone }).from(clinics).where(eq(clinics.id, l.clinicId)) : Promise.resolve([]),
   ]);
-  return { organizationName: org?.name ?? '', clinicName: cl[0]?.name ?? org?.name ?? '' };
+  return { organizationName: org?.name ?? '', clinicName: cl[0]?.name ?? org?.name ?? '', timeZone: cl[0]?.timeZone ?? org?.timeZone ?? 'America/Sao_Paulo' };
 }
 
 const zPreview = z.object({
   status: z.enum(['active', 'expired', 'revoked']),
   organizationName: z.string(),
   clinicName: z.string(),
+  /** The clinic's time zone: dates on the public page are shown as the clinic records them. */
+  timeZone: z.string(),
   expiresAt: zIso(),
   sections: z.array(zSection),
   recipientLabel: z.string().nullable(),

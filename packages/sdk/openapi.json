@@ -102970,6 +102970,9 @@
                         "clinicName": {
                           "type": "string"
                         },
+                        "timeZone": {
+                          "type": "string"
+                        },
                         "expiresAt": {
                           "type": "string",
                           "format": "date-time",
@@ -103013,6 +103016,7 @@
                         "status",
                         "organizationName",
                         "clinicName",
+                        "timeZone",
                         "expiresAt",
                         "sections",
                         "recipientLabel",
@@ -103587,6 +103591,9 @@
                     "clinicName": {
                       "type": "string"
                     },
+                    "timeZone": {
+                      "type": "string"
+                    },
                     "expiresAt": {
                       "type": "string",
                       "format": "date-time",
@@ -103630,6 +103637,7 @@
                     "status",
                     "organizationName",
                     "clinicName",
+                    "timeZone",
                     "expiresAt",
                     "sections",
                     "recipientLabel",

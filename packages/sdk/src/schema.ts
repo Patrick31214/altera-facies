@@ -38695,6 +38695,7 @@ export interface operations {
               status: 'active' | 'expired' | 'revoked';
               organizationName: string;
               clinicName: string;
+              timeZone: string;
               /** Format: date-time */
               expiresAt: string;
               sections: ('procedures' | 'products' | 'alerts' | 'photos')[];
@@ -38838,6 +38839,7 @@ export interface operations {
             status: 'active' | 'expired' | 'revoked';
             organizationName: string;
             clinicName: string;
+            timeZone: string;
             /** Format: date-time */
             expiresAt: string;
             sections: ('procedures' | 'products' | 'alerts' | 'photos')[];

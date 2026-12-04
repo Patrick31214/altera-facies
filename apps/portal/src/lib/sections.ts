@@ -36,10 +36,12 @@ export const MAX_TABS = 5;
  */
 export const SECTIONS: readonly PortalSection[] = [
   { id: 'home', href: '/', label: 'shell.nav.home', icon: 'home', tab: 10 },
+  { id: 'passport', href: '/passaporte', label: 'shell.nav.passport', icon: 'passport', tab: 30 },
   { id: 'messages', href: '/mensagens', label: 'shell.nav.messages', icon: 'messages', tab: 40, badge: 'messages' },
   { id: 'appointments', href: '/consultas', label: 'shell.nav.appointments', icon: 'calendar', tab: 50 },
   { id: 'care', href: '/cuidados', label: 'shell.nav.care', icon: 'care', tab: 60, badge: 'care' },
   { id: 'photos', href: '/fotos', label: 'shell.nav.photos', icon: 'photos', homeTile: 20 },
+  { id: 'privacy', href: '/privacidade', label: 'shell.nav.privacy', icon: 'privacy', profileEntry: true },
   { id: 'profile', href: '/perfil', label: 'shell.nav.profile', icon: 'profile' },
 ];
 
