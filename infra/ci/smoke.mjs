@@ -56,15 +56,22 @@ function base32(secret) {
   for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8), 2));
   return Buffer.from(bytes);
 }
-let lastStep = 0;
+// A code is single-use per 30 s step on the server (replays are refused), across the phases (separate processes):
+// the last step used is kept in STATE_DIR and the next code waits for a fresh step.
+const STEP_FILE = join(STATE, 'totp-last-step');
 async function totp(secret) {
-  // A code is single-use per 30 s step on the server: wait for a fresh step after the last one used.
+  let lastStep = 0;
+  try {
+    lastStep = Number(readFileSync(STEP_FILE, 'utf8')) || 0;
+  } catch {
+    // First code of the run.
+  }
   let step = Math.floor(Date.now() / 30_000);
   while (step <= lastStep) {
     await new Promise((r) => setTimeout(r, 1_000));
     step = Math.floor(Date.now() / 30_000);
   }
-  lastStep = step;
+  writeFileSync(STEP_FILE, String(step));
   const counter = Buffer.alloc(8);
   counter.writeBigUInt64BE(BigInt(step));
   const h = createHmac('sha1', base32(secret)).update(counter).digest();
@@ -179,7 +186,9 @@ if (phase === 'stack') {
       [`${APP}/health`, 200],
       [`${PORTAL}/entrar`, 200],
       [`${PORTAL}/health`, 200],
-      [`${SITE}/`, 200],
+      // The site's home sends each visitor to their language.
+      [`${SITE}/`, 307],
+      [`${SITE}/pt-BR`, 200],
       [`${SITE}/robots.txt`, 200],
       [`${MAIL}/`, 401],
     ]) {
@@ -202,7 +211,7 @@ if (phase === 'stack') {
   });
 
   await check('the public site and the patient portal render their pages', async () => {
-    const site = await (await fetch(`${SITE}/`)).text();
+    const site = await (await fetch(`${SITE}/pt-BR`)).text();
     assert(/<html[^>]*lang="pt-BR"/i.test(site), 'site home in pt-BR');
     const portal = await (await fetch(`${PORTAL}/entrar`)).text();
     assert(/<html[^>]*lang="pt-BR"/i.test(portal), 'portal sign-in in pt-BR');
