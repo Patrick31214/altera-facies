@@ -141,7 +141,9 @@ test('settings save in place and an hourly cost is added from its sheet', async 
   await sheet.getByLabel('Custo por hora').fill('40,00');
   await sheet.getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByText('Alterações salvas').first()).toBeVisible();
-  await expect(page).toHaveURL(/secao=custos-hora/);
+  // Opened over the settings page, it closes back to exactly that page (opened directly, it
+  // closes to the hourly costs section).
+  await expect(page).toHaveURL(/\/financeiro\/configuracoes$/);
   await expect(page.getByRole('link', { name: /Padrão das salas da unidade/ }).first()).toBeVisible();
 });
 
