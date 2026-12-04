@@ -3,6 +3,11 @@
  * staff in different roles, demo plans, promo codes and links, usage prices and limits.
  * Refuses to run in production (NODE_ENV/APP_ENV) and is not included in production images.
  * Every dev account uses the same password and TOTP secret, printed at the end.
+ *
+ * Build 6A · on a server (SERVER_ROLE set) it runs only when SERVER_ROLE=test, as the demo-data command
+ * (infra/scripts/demo-data.sh): every demo account gets its own random password and TOTP secret generated there,
+ * printed once as `AF_DEMO_ACCOUNT` lines for the script to save; the public development credentials below are
+ * never used. The Founder must already exist (created by its owner) and is never given a password or factor.
  */
 import { sql } from 'drizzle-orm';
 import {
@@ -26,6 +31,10 @@ import {
   NotConfiguredAiClient,
 } from '@af/core';
 import { mfaTotpFactors, newId, users, withContext } from '@af/db';
+// Build 6A · demo data on test servers
+import { randomBytes } from 'node:crypto';
+import { Secret } from 'otpauth';
+import { hashToken } from '@af/core';
 import { eq } from 'drizzle-orm';
 import { cliRuntime } from './runtime-lite';
 // Build 4
@@ -35,13 +44,37 @@ import { seedPayments } from './seed-payments';
 // Build 2
 import { seedActor, seedBuild2 } from './seed-build2/index';
 
-if (process.env.NODE_ENV === 'production' || process.env.APP_ENV === 'production') {
+// Build 6A · on a server the seed is the demo-data command of a TEST server only.
+const SERVER_ROLE = process.env.SERVER_ROLE?.trim() ?? '';
+const ON_SERVER = SERVER_ROLE !== '';
+if (ON_SERVER && SERVER_ROLE !== 'test') {
+  console.error(`Refusing to seed: demo data exists only on test servers (SERVER_ROLE=test); this server is "${SERVER_ROLE}".`);
+  process.exit(1);
+}
+if (!ON_SERVER && (process.env.NODE_ENV === 'production' || process.env.APP_ENV === 'production')) {
   console.error('Refusing to seed: this is a production environment. Seeds are for development only.');
   process.exit(1);
 }
 
 export const DEV_PASSWORD = process.env.SEED_PASSWORD ?? 'altera-dev-password-2026';
 export const DEV_TOTP_SECRET = process.env.SEED_TOTP_SECRET ?? 'KVKFKRCPNZQUYMLXOVYDSQKJKZDTSRLD';
+
+/** Build 6A · the sign-in of one seeded account: the shared development one, or (on a test server) its own. */
+interface SeedCredential {
+  readonly password: string;
+  readonly totpSecret: string;
+}
+const serverCredentials = new Map<string, SeedCredential>();
+function credentialFor(email: string): SeedCredential {
+  if (!ON_SERVER) return { password: DEV_PASSWORD, totpSecret: DEV_TOTP_SECRET };
+  const key = email.toLowerCase();
+  let c = serverCredentials.get(key);
+  if (!c) {
+    c = { password: `demo-${randomBytes(15).toString('base64url')}`, totpSecret: new Secret({ size: 20 }).base32 };
+    serverCredentials.set(key, c);
+  }
+  return c;
+}
 const FOUNDER_EMAIL = process.env.SEED_FOUNDER_EMAIL ?? 'founder@altera.local';
 
 const rt = await cliRuntime();
@@ -72,23 +105,41 @@ async function existingFounder(): Promise<string | null> {
   return r.rows[0]?.user_id ?? null;
 }
 
-/** Gives a dev account a confirmed TOTP factor with the shared dev secret and recovery codes. */
-async function enrollDevTotp(userId: string): Promise<void> {
+/** Build 6A · the e-mail an invitation was sent to (the seed accepts its own invitations). */
+async function invitationEmail(token: string): Promise<string> {
+  return withContext(rt.db, { scope: 'system' }, async (tx) => {
+    const r = await tx.execute<{ id: string; email_ciphertext: string }>(sql`select id, email_ciphertext from invitations where token_hash = ${hashToken(token)}`);
+    const row = r.rows[0];
+    if (!row) throw new Error('seed: invitation not found');
+    return rt.crypto.decrypt(row.email_ciphertext, aadFor('invitations', 'email', row.id));
+  });
+}
+
+/** Gives a dev account a confirmed TOTP factor with its seed secret and recovery codes. */
+async function enrollDevTotp(userId: string, email: string): Promise<void> {
   await withContext(rt.db, { scope: 'system', userId }, async (tx) => {
     const has = await tx.execute(sql`select 1 from mfa_totp_factors where user_id = ${userId} and confirmed_at is not null`);
     if (has.rows.length) return;
     const id = newId();
-    await tx.insert(mfaTotpFactors).values({ id, userId, secretCiphertext: rt.crypto.encrypt(DEV_TOTP_SECRET, aadFor('mfa_totp_factors', 'secret', id)), confirmedAt: new Date() });
+    await tx.insert(mfaTotpFactors).values({ id, userId, secretCiphertext: rt.crypto.encrypt(credentialFor(email).totpSecret, aadFor('mfa_totp_factors', 'secret', id)), confirmedAt: new Date() });
     await tx.update(users).set({ mfaEnrolledAt: new Date() }).where(eq(users.id, userId));
     await regenerateRecoveryCodes({ tx, services } as never, userId);
   });
 }
 
 let founderId = await existingFounder();
-if (!founderId) {
-  founderId = (await bootstrapFounder(services, { email: FOUNDER_EMAIL, displayName: 'Patrick', password: DEV_PASSWORD, from: 'dev-seed' })).userId;
+if (ON_SERVER) {
+  // The real Founder (created by its owner with founder-bootstrap.sh) is never given a password or factor here.
+  if (!founderId) {
+    console.error('Create the Founder first (infra/scripts/founder-bootstrap.sh), then load the demo data.');
+    process.exit(1);
+  }
+} else {
+  if (!founderId) {
+    founderId = (await bootstrapFounder(services, { email: FOUNDER_EMAIL, displayName: 'Patrick', password: DEV_PASSWORD, from: 'dev-seed' })).userId;
+  }
+  await enrollDevTotp(founderId, FOUNDER_EMAIL);
 }
-await enrollDevTotp(founderId);
 
 const founder: Actor = {
   userId: founderId,
@@ -190,7 +241,8 @@ if (already.rows.length) {
   const [centro, jardins] = aurora.clinicIds as [string, string];
   const accept = async (link: string, displayName: string) => {
     const token = /convite\/([\w-]+)/.exec(link)![1]!;
-    await run('auth.invitation.accept', { token, displayName, password: DEV_PASSWORD }, {}, null as unknown as Actor);
+    const password = credentialFor(await invitationEmail(token)).password;
+    await run('auth.invitation.accept', { token, displayName, password }, {}, null as unknown as Actor);
   };
   await accept(aurora.ownerInvitationLink, 'Dra. Marina Alves');
   const roles = await run<{ items: { id: string; systemKey: string | null }[] }>('team.role.list', {}, { orgId });
@@ -212,7 +264,7 @@ if (already.rows.length) {
   await accept(supportInv.link, 'Carla Suporte');
   for (const email of ['marina@aurora.local', ...staff.map((s) => s[0]), 'suporte@altera.local']) {
     const id = await withContext(rt.db, { scope: 'system' }, (tx) => findUserIdByEmail(tx, rt.crypto, email));
-    if (id) await enrollDevTotp(id);
+    if (id) await enrollDevTotp(id, email);
   }
 
   // Build 4: support center (categories, SLAs, macros, help articles, the support roster).
@@ -226,9 +278,9 @@ if (already.rows.length) {
   });
   await run('platform.subscription.create', { organizationId: sorriso.organizationId, planId: solo.id, billingCycle: 'annual' });
   // Build 4 — partners and affiliates (screen 16)
-  await (await import('./seed-partners')).seedPartners(run, { accept, enroll: async (email) => { const id = await withContext(rt.db, { scope: 'system' }, (tx) => findUserIdByEmail(tx, rt.crypto, email)); if (id) await enrollDevTotp(id); } });
+  await (await import('./seed-partners')).seedPartners(run, { accept, enroll: async (email) => { const id = await withContext(rt.db, { scope: 'system' }, (tx) => findUserIdByEmail(tx, rt.crypto, email)); if (id) await enrollDevTotp(id, email); } });
   // Build 4 — growth (screens 14 and 17)
-  await seedGrowth({ run, accept, mailer, enroll: async (email) => { const id = await withContext(rt.db, { scope: 'system' }, (tx) => findUserIdByEmail(tx, rt.crypto, email)); if (id) await enrollDevTotp(id); return id; } });
+  await seedGrowth({ run, accept, mailer, enroll: async (email) => { const id = await withContext(rt.db, { scope: 'system' }, (tx) => findUserIdByEmail(tx, rt.crypto, email)); if (id) await enrollDevTotp(id, email); return id; } });
   // Build 4 — the clinic's disputes and payouts (/financeiro/recebimentos)
   await seedPayments(rt.db, orgId, centro);
   // ── Build 2: clinical core and scope modules ─────────────────────────────────────
@@ -251,12 +303,23 @@ if (already.rows.length) {
   console.log('Development data created.');
 }
 
-console.log('');
-console.log('  Sign in at the web app with any of these accounts:');
-console.log(`    ${FOUNDER_EMAIL} (Founder), marina@aurora.local (owner), carla@aurora.local (unit manager),`);
-console.log('    rafael@aurora.local (professional), bianca@aurora.local (reception), lucas@aurora.local (finance),');
-console.log('    suporte@altera.local (platform support)');
-console.log(`  Password: ${DEV_PASSWORD}`);
-console.log(`  TOTP secret (add it to an authenticator app): ${DEV_TOTP_SECRET}`);
-console.log(`  ${totpUri(DEV_TOTP_SECRET, 'dev accounts')}`);
+if (ON_SERVER) {
+  // Build 6A · one line per demo account, read and saved (root only) by infra/scripts/demo-data.sh.
+  const roles: Record<string, string> = {
+    'marina@aurora.local': 'dona da clínica', 'carla@aurora.local': 'gerente da unidade', 'rafael@aurora.local': 'profissional',
+    'bianca@aurora.local': 'recepção', 'lucas@aurora.local': 'financeiro', 'suporte@altera.local': 'suporte da plataforma',
+  };
+  for (const [email, c] of serverCredentials) {
+    console.log(['AF_DEMO_ACCOUNT', [email, roles[email] ?? 'conta de demonstração', c.password, c.totpSecret, totpUri(c.totpSecret, email)].join('\t')].join(' '));
+  }
+} else {
+  console.log('');
+  console.log('  Sign in at the web app with any of these accounts:');
+  console.log(`    ${FOUNDER_EMAIL} (Founder), marina@aurora.local (owner), carla@aurora.local (unit manager),`);
+  console.log('    rafael@aurora.local (professional), bianca@aurora.local (reception), lucas@aurora.local (finance),');
+  console.log('    suporte@altera.local (platform support)');
+  console.log(`  Password: ${DEV_PASSWORD}`);
+  console.log(`  TOTP secret (add it to an authenticator app): ${DEV_TOTP_SECRET}`);
+  console.log(`  ${totpUri(DEV_TOTP_SECRET, 'dev accounts')}`);
+}
 await rt.database.close();
