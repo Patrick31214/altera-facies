@@ -3,6 +3,7 @@
 import * as ToastPrimitive from '@radix-ui/react-toast';
 import { CheckCircle, Info, WarningCircle, X } from '../icons';
 import { cx } from '../lib/cx';
+import { handOverEscape } from '../lib/escape';
 import { useTheme, useUiText } from '../provider/context';
 import { Icon } from './Icon';
 import type { ToastRecord } from './Toast';
@@ -31,6 +32,10 @@ export default function ToastList({
             duration={toast.duration ?? (toast.tone === 'error' ? duration * 2 : duration)}
             onOpenChange={(open) => {
               if (!open) dismiss(toast.id);
+            }}
+            onEscapeKeyDown={(event) => {
+              // Escape belongs to the sheet or modal the user is working in, not to this toast.
+              if (handOverEscape(event)) event.preventDefault();
             }}
             onAnimationEnd={() => {
               if (!toast.open) remove(toast.id);

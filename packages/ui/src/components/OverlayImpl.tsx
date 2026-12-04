@@ -2,7 +2,8 @@
 
 import { X } from '../icons';
 import * as Dialog from '@radix-ui/react-dialog';
-import { useRef } from 'react';
+import { useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { ESCAPE_CLOSES_ATTR, wasEscapeHandedOver } from '../lib/escape';
 import { cx } from '../lib/cx';
 import { useTheme, useUiText } from '../provider/context';
 import { Icon } from './Icon';
@@ -66,9 +67,19 @@ function useReturnFocus(onOpenAutoFocus?: (event: Event) => void, onCloseAutoFoc
   };
 }
 
-function useDismissHandlers(dismissible: boolean) {
+function useDismissHandlers(dismissible: boolean, onOpenChange: (open: boolean) => void) {
   return dismissible
-    ? {}
+    ? {
+        [ESCAPE_CLOSES_ATTR]: '',
+        /* A toast above this overlay handed the Escape key over (see lib/escape.ts): close, unless
+           the key came from a nested overlay, which is portalled outside this content. */
+        onKeyDown: (event: ReactKeyboardEvent<HTMLElement>) => {
+          if (!wasEscapeHandedOver(event.nativeEvent)) return;
+          if (!event.currentTarget.contains(event.target as Node)) return;
+          event.stopPropagation();
+          onOpenChange(false);
+        },
+      }
     : {
         onEscapeKeyDown: (event: Event) => event.preventDefault(),
         onPointerDownOutside: (event: Event) => event.preventDefault(),
@@ -95,7 +106,7 @@ export function Sheet({
   className,
 }: SheetProps) {
   const theme = useTheme();
-  const dismiss = useDismissHandlers(dismissible);
+  const dismiss = useDismissHandlers(dismissible, onOpenChange);
   const focus = useReturnFocus(onOpenAutoFocus, onCloseAutoFocus);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -137,7 +148,7 @@ export function Modal({
   className,
 }: ModalProps) {
   const theme = useTheme();
-  const dismiss = useDismissHandlers(dismissible && role !== 'alertdialog');
+  const dismiss = useDismissHandlers(dismissible && role !== 'alertdialog', onOpenChange);
   const focus = useReturnFocus(onOpenAutoFocus, onCloseAutoFocus);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
