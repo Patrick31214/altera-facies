@@ -186,7 +186,8 @@ The `stack` job of `.github/workflows/ci.yml` runs the same scripts as a server:
 on the runner, `SERVER_ROLE=test`), `deploy.sh` (every production image built), with Caddy's internal certificate
 authority instead of Let's Encrypt and the four host names in `/etc/hosts`. Through Caddy it then checks
 (`infra/ci/smoke.mjs`) every host name with TLS, noindex and HSTS, `/health` and `/ready` of every service, the
-Founder's creation and sign-in with forced 2FA, an upload scanned by ClamAV (EICAR refused), a push subscription,
+Founder's creation and sign-in with forced 2FA, uploads scanned by ClamAV (EICAR refused, a clean file served byte for
+byte), a push subscription,
 a short pt-BR transcription by `speech`, the missing-FLAME status and the 3D actions' answer, the portal and the
 site, an e-mail arriving in Mailpit, the demo-data command (and its refusal outside test servers), and backup and
-restore into a fresh stack.
+restore into a fresh stack (same rows, same files, the Founder and the clean file back).

@@ -16,6 +16,23 @@ async function useCentro(page: Page) {
   return { orgId: m.organizationId, clinicId, userId: session.user.id };
 }
 
+/**
+ * After a save the app can still be finishing its own navigation back to the session (at times a full document
+ * load, which `networkidle` cannot see coming). A goto that navigation interrupts (net::ERR_ABORTED) is tried
+ * again; any other failure fails the test.
+ */
+async function gotoAfterAppNavigation(page: Page, url: string) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await page.goto(url);
+      return;
+    } catch (error) {
+      if (attempt >= 3 || !String(error).includes('net::ERR_ABORTED')) throw error;
+      await page.waitForLoadState('load');
+    }
+  }
+}
+
 async function apiHeaders(page: Page, t: { orgId: string; clinicId: string }) {
   const cookies = await page.context().cookies();
   const csrf = cookies.find((c) => c.name === '__Host-af_csrf' || c.name === 'af_csrf')?.value ?? '';
@@ -65,7 +82,7 @@ test.describe('Standardized photos', () => {
     const second = await api<{ id: string }>('POST', '/sessions', { patientId: patient.id, startsAt: new Date().toISOString() });
 
     const capture = async (sessionId: string, shots: number, hue: number) => {
-      await page.goto(`/pacientes/${patient.id}/fotos/nova?sessao=${sessionId}`);
+      await gotoAfterAppNavigation(page, `/pacientes/${patient.id}/fotos/nova?sessao=${sessionId}`);
       const sheet = page.getByRole('dialog', { name: 'Captura padronizada' });
       await expect(sheet).toBeVisible();
       await expect(sheet.getByRole('list', { name: 'Sequência padrão' }).or(sheet.getByLabel('Sequência padrão'))).toBeVisible();
