@@ -9,6 +9,8 @@ import {
   type Mailer,
   type Services,
 } from '@af/core';
+// Build 6A · end-to-end stacks: the payments-provider simulator (refused in production)
+import { withPaymentsSimulator } from '@af/core';
 import { createDatabase, listen, type Database, type Listener } from '@af/db';
 import { JobQueues, emailSend, redisConnection, authCleanup, partitionsEnsure, proposalsExpire, reencrypt, spendAlerts } from '@af/jobs';
 // Build 2
@@ -67,7 +69,7 @@ export async function createWorkerRuntime(env: WorkerEnv, log: Logger, opts: { p
     spend: new SpendGuard(database.db),
     challenges: noChallenges,
     // Build 4: the payments layer; provider credentials come from the environment only.
-    payments: new PaymentsRouter(paymentsConfigFromEnv(process.env)),
+    payments: new PaymentsRouter(withPaymentsSimulator(paymentsConfigFromEnv(process.env), process.env)), // Build 6A: simulator only in end-to-end stacks
     now: () => new Date(),
     storage: platform.storage,
     jobs: new QueueJobEnqueuer(queues),

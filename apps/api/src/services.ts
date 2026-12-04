@@ -9,6 +9,8 @@ import {
   syncRoleTemplates,
   type Services,
 } from '@af/core';
+// Build 6A · end-to-end stacks: the payments-provider simulator (refused in production)
+import { withPaymentsSimulator } from '@af/core';
 import { createDatabase, listen, type Database, type Listener } from '@af/db';
 import { JobQueues, redisConnection } from '@af/jobs';
 import { Redis } from 'ioredis';
@@ -69,7 +71,7 @@ export async function createRuntime(env: ApiEnv, log: (msg: string, err?: unknow
     spend: new SpendGuard(database.db),
     challenges: new RedisChallengeStore(redis),
     // Build 4: the payments layer; provider credentials come from the environment only.
-    payments: new PaymentsRouter(paymentsConfigFromEnv(process.env)),
+    payments: new PaymentsRouter(withPaymentsSimulator(paymentsConfigFromEnv(process.env), process.env)), // Build 6A: simulator only in end-to-end stacks
     now: () => new Date(),
     storage: platform.storage,
     jobs: new QueueJobEnqueuer(queues),

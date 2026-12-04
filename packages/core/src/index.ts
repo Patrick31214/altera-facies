@@ -106,3 +106,5 @@ export { platformFace3dEvents, face3dEvents, setReconstructionLinkResolver, FACE
 export { runAnalysis } from './face3d/analysis-run';
 // Build 6A · the engine waiting for its licensed file
 export { FLAME_MODEL_FILE, FACE_ENGINE_STATUS_PATH, faceEngineMissingFiles, faceEngineModelMissing, explainFaceEngineError } from './face3d/missing';
+// Build 6A · the payments-provider simulator switch (end-to-end stacks only, refused in production)
+export { withPaymentsSimulator } from './payments/simulator';
