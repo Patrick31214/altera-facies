@@ -19,7 +19,7 @@ import type { ActionContext } from '../../actions/types';
 import { AppError } from '../../errors';
 import { clinicTimeZone, localDate, receiveIntoLot } from '../clinical/stock';
 import { clinicOf, orgOf } from '../clinical/shared';
-import { S, iso, pageLimit, readCursor, requireActor, zId, zIso, zPageInput, zReason } from '../shared';
+import { S, iso, pageLimit, readCursor, requireActor, zBool, zId, zIso, zPageInput, zReason } from '../shared';
 import { addDays, costPerStockUnit, totalsByCurrency } from './engine';
 import { PURCHASING_PERMISSIONS as P } from './permissions';
 import { HREF, isoN, money, TAGS, zDate, zMoney, zMoneyOut } from './shared';
@@ -270,7 +270,7 @@ export const listOrders = defineAction({
     status: z.enum([...STATUSES, 'open', 'overdue']).optional(),
     supplierId: zId().optional(),
     productId: zId().optional(),
-    archived: z.coerce.boolean().optional(),
+    archived: zBool().optional(),
   }),
   output: z.object({ items: z.array(zOrderSummary), nextCursor: z.string().nullable() }),
   handler: async (ctx, input) => {

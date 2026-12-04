@@ -4,7 +4,7 @@ import { agendaAvailabilityExceptions, agendaProfessionals, agendaRooms, agendaW
 import { defineAction } from '../../actions/define';
 import type { ActionContext } from '../../actions/types';
 import { AppError } from '../../errors';
-import { iso, S, zId, zIso, zReason } from '../shared';
+import { iso, S, zBool, zId, zIso, zReason } from '../shared';
 import { clinicOf, orgOf, ownScope, unitScope } from '../clinical/shared';
 import { agendaReach, requireOnAppointment } from './access';
 import { activeRoom, clinicTimeZone } from './model';
@@ -78,7 +78,7 @@ export const getResources = defineAction({
   scope: ownScope,
   audit: 'none',
   ai: 'read',
-  input: z.object({ clinicId: zId(), includeArchived: z.coerce.boolean().optional() }),
+  input: z.object({ clinicId: zId(), includeArchived: zBool().optional() }),
   output: z.object({ timeZone: z.string(), professionals: z.array(zProfessional), rooms: z.array(zRoom) }),
   handler: async (ctx, input) => {
     const clinicId = requireClinicParam(ctx, input.clinicId);

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { newId, procedures, products, stockLocations } from '@af/db';
 import { defineAction } from '../../actions/define';
 import { AppError } from '../../errors';
-import { S, iso, okOutput, OK, zId, zIso, zReason } from '../shared';
+import { S, iso, okOutput, OK, zBool, zId, zIso, zReason } from '../shared';
 import { clinicOf, orgOf, unitScope } from './shared';
 
 /** Procedures (the agenda's catalogue, with duration and price) and products (what is applied and stocked). */
@@ -71,7 +71,7 @@ export const listProcedures = defineAction({
   scope: unitScope,
   audit: 'none',
   ai: 'read',
-  input: z.object({ includeInactive: z.coerce.boolean().optional() }),
+  input: z.object({ includeInactive: zBool().optional() }),
   output: z.object({ items: z.array(zProcedure) }),
   handler: async (ctx, input) => {
     const rows = await ctx.tx
@@ -194,7 +194,7 @@ export const listProducts = defineAction({
   scope: unitScope,
   audit: 'none',
   ai: 'read',
-  input: z.object({ kind: zProductKind().optional(), includeInactive: z.coerce.boolean().optional() }),
+  input: z.object({ kind: zProductKind().optional(), includeInactive: zBool().optional() }),
   output: z.object({ items: z.array(zProduct) }),
   handler: async (ctx, input) => {
     const rows = await ctx.tx
@@ -275,7 +275,7 @@ export const listLocations = defineAction({
   audit: 'none',
   ai: 'read',
   /** `archived: true` lists the archived locations instead (to restore one). */
-  input: z.object({ archived: z.coerce.boolean().optional() }),
+  input: z.object({ archived: zBool().optional() }),
   output: z.object({ items: z.array(zLocation.extend({ archivedReason: z.string().nullable() })) }),
   handler: async (ctx, input) => {
     const rows = await ctx.tx

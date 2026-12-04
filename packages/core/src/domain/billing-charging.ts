@@ -13,7 +13,7 @@ import { BUILT_IN_DUNNING, addCycle, cancelSubscriptionNow, chargedAmount, dunni
 import { billingHooks } from '../billing/hooks';
 import { purchasablePlan } from './founder-plans';
 import { validatePromo } from './founder-subscriptions';
-import { S, iso, isoOrNull, okOutput, OK, pageLimit, pageOutput, readCursor, requireActor, zId, zIso, zPageInput, zReason } from './shared';
+import { S, iso, isoOrNull, okOutput, OK, pageLimit, pageOutput, readCursor, requireActor, zBool, zId, zIso, zPageInput, zReason } from './shared';
 
 const TAGS = ['billing'];
 const org = { auth: 'session' as const, tenant: 'organization' as const, tags: TAGS };
@@ -667,7 +667,7 @@ export const founderListInvoices = defineAction({
   permission: 'platform.invoice.read',
   audit: 'none',
   ai: 'read',
-  input: z.object({ ...zPageInput, status: zInvoice.shape.status.optional(), organizationId: zId().optional(), overdue: z.coerce.boolean().optional() }),
+  input: z.object({ ...zPageInput, status: zInvoice.shape.status.optional(), organizationId: zId().optional(), overdue: zBool().optional() }),
   output: pageOutput(zInvoice.extend({ organizationId: zId(), organizationName: z.string(), countryCode: z.string() })),
   handler: async (ctx, input) => {
     const limit = pageLimit(input.limit);

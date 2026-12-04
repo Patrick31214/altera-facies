@@ -5,7 +5,7 @@ import { defineAction } from '../actions/define';
 import { AppError } from '../errors';
 import { hashIp } from '../auth/tokens';
 import { slugify } from '../validators/index';
-import { S, iso, isoOrNull, pageLimit, pageOutput, readCursor, zId, zIso, zPageInput, zReason } from './shared';
+import { S, iso, isoOrNull, pageLimit, pageOutput, readCursor, zBool, zId, zIso, zPageInput, zReason } from './shared';
 
 const TAGS = ['founder', 'promotions'];
 const platform = { auth: 'session' as const, tenant: 'none' as const, tags: TAGS };
@@ -369,7 +369,7 @@ export const listPromoLinks = defineAction({
   permission: 'platform.promo.read',
   audit: 'none',
   ai: 'read',
-  input: z.object({ promoCodeId: zId().optional(), includeDeleted: z.coerce.boolean().default(false) }),
+  input: z.object({ promoCodeId: zId().optional(), includeDeleted: zBool().default(false) }),
   output: z.object({ items: z.array(zPromoLink) }),
   handler: async (ctx, input) => ({
     items: await loadLinks(

@@ -8,7 +8,7 @@ import { sha256 } from '../crypto/primitives';
 import { AppError } from '../errors';
 import { L } from '../i18n/index';
 import { effectivePreference, notificationCategories, notificationCategory, notify, TEST_CATEGORY } from '../platform/notifications';
-import { OK, S, iso, isoOrNull, okOutput, pageLimit, readCursor, requireActor, zId, zIso, zPageInput } from './shared';
+import { OK, S, iso, isoOrNull, okOutput, pageLimit, readCursor, requireActor, zBool, zId, zIso, zPageInput } from './shared';
 
 /**
  * The person's notifications (self-service): the in-app inbox, per-category preferences with
@@ -61,7 +61,7 @@ export const listNotifications = defineAction({
   summary: S('Minhas notificações', 'My notifications', 'Mis notificaciones'),
   audit: 'none',
   ai: 'read',
-  input: z.object({ ...zPageInput, unread: z.coerce.boolean().optional() }),
+  input: z.object({ ...zPageInput, unread: zBool().optional() }),
   output: z.object({ items: z.array(zNotification), nextCursor: z.string().nullable(), unreadCount: z.number().int() }),
   handler: async (ctx, input) => {
     const actor = requireActor(ctx);

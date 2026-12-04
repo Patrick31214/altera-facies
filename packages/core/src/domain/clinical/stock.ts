@@ -5,7 +5,7 @@ import { defineAction } from '../../actions/define';
 import type { ActionContext } from '../../actions/types';
 import { AppError } from '../../errors';
 import { clinicChannel, defineRealtimeTopic } from '../../platform/realtime';
-import { S, iso, pageLimit, readCursor, requireActor, zId, zIso, zPageInput, zReason } from '../shared';
+import { S, iso, pageLimit, readCursor, requireActor, zBool, zId, zIso, zPageInput, zReason } from '../shared';
 import { zProductKind, zQty, zStockUnit } from './catalog';
 import { normalizeLotCode } from './crypto';
 import { clinicOf, orgOf } from './shared';
@@ -134,7 +134,7 @@ export const appListLots = defineAction({
   permission: 'stock.lot.read',
   audit: 'none',
   ai: 'read',
-  input: z.object({ clinicId: zId(), ...zPageInput, inStock: z.coerce.boolean().optional(), productKind: zProductKind().optional() }),
+  input: z.object({ clinicId: zId(), ...zPageInput, inStock: zBool().optional(), productKind: zProductKind().optional() }),
   output: z.object({ items: z.array(zAppStockLot), nextCursor: z.string().nullable() }),
   handler: async (ctx, input) => {
     if (input.clinicId !== clinicOf(ctx)) throw new AppError('tenant_invalid', { details: { path: 'clinicId' } });
@@ -167,15 +167,15 @@ export const listLots = defineAction({
   ai: 'read',
   input: z.object({
     ...zPageInput,
-    inStock: z.coerce.boolean().optional(),
+    inStock: zBool().optional(),
     productKind: zProductKind().optional(),
     productId: zId().optional(),
     status: z.enum(['active', 'depleted', 'quarantined', 'recalled', 'discarded']).optional(),
     expiringBefore: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     /** FEFO pickers: only lots that can be used today (active, in stock, not expired), soonest expiry first. */
-    usable: z.coerce.boolean().optional(),
+    usable: zBool().optional(),
     /** Expired lots still in stock (blocked: to be discarded). */
-    expired: z.coerce.boolean().optional(),
+    expired: zBool().optional(),
     locationId: zId().optional(),
     /** Lots whose printed code starts with this (spaces, dashes and case ignored). */
     code: z.string().trim().min(1).max(80).optional(),

@@ -27,7 +27,7 @@ import {
   partialShape,
   readCursor,
   requireActor,
-  zId,
+  zBool, zId,
   zIso,
   zPageInput,
   zReason,
@@ -699,7 +699,7 @@ export const listPatients = defineAction({
       .regex(/^([a-z]{2}\.)?[a-z][a-z0-9_]*$/)
       .optional(),
     country: zCountry().optional(),
-    archived: z.coerce.boolean().optional(),
+    archived: zBool().optional(),
   }),
   output: z.object({ items: z.array(zPatientListItem), nextCursor: z.string().nullable() }),
   handler: async (ctx, input) => {
@@ -1103,7 +1103,7 @@ export const listAlerts = defineAction({
   scope: ownScope,
   audit: 'none',
   ai: 'read',
-  input: z.object({ patientId: zId(), includeInactive: z.coerce.boolean().optional() }),
+  input: z.object({ patientId: zId(), includeInactive: zBool().optional() }),
   output: z.object({ items: z.array(zAlert) }),
   handler: async (ctx, input) => {
     const p = await loadPatient(ctx, input.patientId);

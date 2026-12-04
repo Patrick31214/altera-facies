@@ -5,7 +5,7 @@ import { defineAction } from '../../actions/define';
 import type { ActionContext } from '../../actions/types';
 import { AppError } from '../../errors';
 import { signFileUrl } from '../../platform/signed-urls';
-import { S, iso, pageLimit, readCursor, requireActor, zId, zIso, zPageInput, zReason } from '../shared';
+import { S, iso, pageLimit, readCursor, requireActor, zBool, zId, zIso, zPageInput, zReason } from '../shared';
 import { hasConsent, patientDisplayName } from './patients';
 import { assertPatientAccess, clinicOf, loadPatient, orgOf, ownPatientSql, ownScope, unitScope, wide } from './shared';
 import { clinicTimeZone, localDate } from './stock';
@@ -98,7 +98,7 @@ export const listPhotos = defineAction({
     sessionId: zId().optional(),
     angle: z.enum(PHOTO_ANGLES).optional(),
     /** Photos still being scanned are included (without a usable URL) only when asked. */
-    includeProcessing: z.coerce.boolean().optional(),
+    includeProcessing: zBool().optional(),
     /** `true`: only the archived photos (to restore them). */
     archived: z.enum(['true', 'false']).optional(),
   }),

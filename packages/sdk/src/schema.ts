@@ -15586,7 +15586,7 @@ export interface operations {
         to: string;
         professionalId?: string;
         roomId?: string;
-        includeCancelled?: boolean;
+        includeCancelled?: boolean | ('0' | '1' | 'true' | 'false');
         limit?: number;
         cursor?: string;
       };
@@ -17265,7 +17265,7 @@ export interface operations {
   agendaResourcesGet: {
     parameters: {
       query?: {
-        includeArchived?: boolean;
+        includeArchived?: boolean | ('0' | '1' | 'true' | 'false');
       };
       header?: {
         'X-Org-Id'?: components['parameters']['OrgId'];
@@ -24828,7 +24828,7 @@ export interface operations {
   careProtocolsList: {
     parameters: {
       query?: {
-        includeArchived?: boolean;
+        includeArchived?: boolean | ('0' | '1' | 'true' | 'false');
       };
       header?: {
         'X-Org-Id'?: components['parameters']['OrgId'];
@@ -38792,7 +38792,7 @@ export interface operations {
   messagingQuickRepliesList: {
     parameters: {
       query?: {
-        includeArchived?: boolean;
+        includeArchived?: boolean | ('0' | '1' | 'true' | 'false');
       };
       header?: {
         'X-Org-Id'?: components['parameters']['OrgId'];
@@ -39842,7 +39842,7 @@ export interface operations {
       query?: {
         limit?: number;
         cursor?: string;
-        unread?: boolean;
+        unread?: boolean | ('0' | '1' | 'true' | 'false');
       };
       header?: never;
       path?: never;
@@ -41962,7 +41962,7 @@ export interface operations {
   patientsAlertsList: {
     parameters: {
       query?: {
-        includeInactive?: boolean;
+        includeInactive?: boolean | ('0' | '1' | 'true' | 'false');
       };
       header?: {
         'X-Org-Id'?: components['parameters']['OrgId'];
@@ -42398,7 +42398,7 @@ export interface operations {
         document?: string;
         documentType?: string;
         country?: string;
-        archived?: boolean;
+        archived?: boolean | ('0' | '1' | 'true' | 'false');
       };
       header?: {
         'X-Org-Id'?: components['parameters']['OrgId'];
@@ -43330,7 +43330,7 @@ export interface operations {
         sessionId?: string;
         angle?:
           'front' | 'left_45' | 'right_45' | 'left_profile' | 'right_profile' | 'top' | 'bottom' | 'other';
-        includeProcessing?: boolean;
+        includeProcessing?: boolean | ('0' | '1' | 'true' | 'false');
         archived?: 'true' | 'false';
       };
       header?: {
@@ -44687,7 +44687,7 @@ export interface operations {
   paymentsDisputeList: {
     parameters: {
       query?: {
-        open?: boolean | ('true' | 'false');
+        open?: boolean | ('0' | '1' | 'true' | 'false');
       };
       header?: {
         'X-Org-Id'?: components['parameters']['OrgId'];
@@ -47232,7 +47232,7 @@ export interface operations {
         cursor?: string;
         status?: 'open' | 'paid' | 'void' | 'uncollectible' | 'refunded' | 'partially_refunded';
         organizationId?: string;
-        overdue?: boolean;
+        overdue?: boolean | ('0' | '1' | 'true' | 'false');
       };
       header?: never;
       path?: never;
@@ -51153,7 +51153,7 @@ export interface operations {
     parameters: {
       query?: {
         promoCodeId?: string;
-        includeDeleted?: boolean;
+        includeDeleted?: boolean | ('0' | '1' | 'true' | 'false');
       };
       header?: never;
       path?: never;
@@ -56263,7 +56263,7 @@ export interface operations {
   proceduresList: {
     parameters: {
       query?: {
-        includeInactive?: boolean;
+        includeInactive?: boolean | ('0' | '1' | 'true' | 'false');
       };
       header?: {
         'X-Org-Id'?: components['parameters']['OrgId'];
@@ -57839,7 +57839,7 @@ export interface operations {
           'draft' | 'sent' | 'partially_received' | 'received' | 'closed' | 'cancelled' | 'open' | 'overdue';
         supplierId?: string;
         productId?: string;
-        archived?: boolean;
+        archived?: boolean | ('0' | '1' | 'true' | 'false');
       };
       header?: {
         'X-Org-Id'?: components['parameters']['OrgId'];
@@ -59450,7 +59450,7 @@ export interface operations {
         limit?: number;
         cursor?: string;
         q?: string;
-        archived?: boolean;
+        archived?: boolean | ('0' | '1' | 'true' | 'false');
         productId?: string;
       };
       header?: {
@@ -62227,8 +62227,8 @@ export interface operations {
         cursor?: string;
         queue?: 'lead_contact' | 'demo_follow_up' | 'trial_follow_up' | 'waitlist_invite' | 'custom';
         status?: 'open' | 'done' | 'canceled';
-        mine?: boolean;
-        breached?: boolean;
+        mine?: boolean | ('0' | '1' | 'true' | 'false');
+        breached?: boolean | ('0' | '1' | 'true' | 'false');
       };
       header?: never;
       path?: never;
@@ -63413,7 +63413,7 @@ export interface operations {
   stockLocationsList: {
     parameters: {
       query?: {
-        archived?: boolean;
+        archived?: boolean | ('0' | '1' | 'true' | 'false');
       };
       header?: {
         'X-Org-Id'?: components['parameters']['OrgId'];
@@ -63722,7 +63722,7 @@ export interface operations {
       query?: {
         limit?: number;
         cursor?: string;
-        inStock?: boolean;
+        inStock?: boolean | ('0' | '1' | 'true' | 'false');
         productKind?:
           'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'skinbooster' | 'anesthetic' | 'other';
       };
@@ -63782,14 +63782,14 @@ export interface operations {
       query?: {
         limit?: number;
         cursor?: string;
-        inStock?: boolean;
+        inStock?: boolean | ('0' | '1' | 'true' | 'false');
         productKind?:
           'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'skinbooster' | 'anesthetic' | 'other';
         productId?: string;
         status?: 'active' | 'depleted' | 'quarantined' | 'recalled' | 'discarded';
         expiringBefore?: string;
-        usable?: boolean;
-        expired?: boolean;
+        usable?: boolean | ('0' | '1' | 'true' | 'false');
+        expired?: boolean | ('0' | '1' | 'true' | 'false');
         locationId?: string;
         code?: string;
       };
@@ -64361,7 +64361,7 @@ export interface operations {
       query?: {
         kind?:
           'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'skinbooster' | 'anesthetic' | 'other';
-        includeInactive?: boolean;
+        includeInactive?: boolean | ('0' | '1' | 'true' | 'false');
       };
       header?: {
         'X-Org-Id'?: components['parameters']['OrgId'];
@@ -64732,7 +64732,7 @@ export interface operations {
     parameters: {
       query?: {
         productId?: string;
-        archived?: boolean;
+        archived?: boolean | ('0' | '1' | 'true' | 'false');
       };
       header?: {
         'X-Org-Id'?: components['parameters']['OrgId'];
@@ -66073,7 +66073,7 @@ export interface operations {
   teamRoleList: {
     parameters: {
       query?: {
-        includeDeleted?: boolean;
+        includeDeleted?: boolean | ('0' | '1' | 'true' | 'false');
       };
       header?: {
         'X-Org-Id'?: components['parameters']['OrgId'];

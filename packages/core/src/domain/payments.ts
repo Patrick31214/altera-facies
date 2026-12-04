@@ -23,7 +23,7 @@ import {
   runChargeListeners,
   snapshotAccountPatch,
 } from '../payments/service';
-import { S, iso, isoOrNull, okOutput, OK, pageLimit, pageOutput, readCursor, requireActor, zId, zIso, zPageInput, zReason } from './shared';
+import { S, iso, isoOrNull, okOutput, OK, pageLimit, pageOutput, readCursor, requireActor, zBool, zId, zIso, zPageInput, zReason } from './shared';
 
 const TAGS = ['payments'];
 const org = { auth: 'session' as const, tenant: 'organization' as const, tags: TAGS };
@@ -738,8 +738,7 @@ export const listDisputes = defineAction({
   permission: 'payments.dispute.read',
   audit: 'none',
   ai: 'read',
-  // A boolean, or in a query string only the words true/false (z.coerce.boolean would read "false" as true).
-  input: z.object({ open: z.union([z.boolean(), z.enum(['true', 'false']).transform((v) => v === 'true')]).optional() }),
+  input: z.object({ open: zBool().optional() }),
   output: z.object({ items: z.array(zDispute.extend({ chargeId: zId(), description: z.string(), currency: z.string().nullable() })) }),
   handler: async (ctx, input) => {
     const rows = await ctx.tx

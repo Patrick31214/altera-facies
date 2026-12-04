@@ -25,7 +25,7 @@ import { emailAad, findUserIdByEmail } from '../auth/users';
 import { newOpaqueToken } from '../auth/tokens';
 import { revokeAllSessions } from '../auth/sessions';
 import { normalizeEmail } from '../validators/index';
-import { OK, S, iso, isoOrNull, okOutput, pageLimit, pageOutput, readCursor, requireActor, zId, zIso, zPageInput, zReason } from './shared';
+import { OK, S, iso, isoOrNull, okOutput, pageLimit, pageOutput, readCursor, requireActor, zBool, zId, zIso, zPageInput, zReason } from './shared';
 import {
   assertCanGrant,
   assertClinicsInOrg,
@@ -811,7 +811,7 @@ export const listRoles = defineAction({
   scope: orgOrPlatform,
   audit: 'none',
   ai: 'read',
-  input: z.object({ includeDeleted: z.coerce.boolean().default(false) }),
+  input: z.object({ includeDeleted: zBool().default(false) }),
   output: z.object({ items: z.array(zRole) }),
   handler: async (ctx, input) => {
     const space = spaceOf(ctx);

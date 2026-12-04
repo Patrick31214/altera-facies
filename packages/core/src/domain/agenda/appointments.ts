@@ -5,7 +5,7 @@ import { defineAction } from '../../actions/define';
 import type { ActionContext } from '../../actions/types';
 import { defineProposalEffects } from '../../ai/effects';
 import { AppError } from '../../errors';
-import { iso, isoOrNull, pageLimit, readCursor, requireActor, S, zId, zIso, zPageInput, zReason } from '../shared';
+import { iso, isoOrNull, pageLimit, readCursor, requireActor, S, zBool, zId, zIso, zPageInput, zReason } from '../shared';
 import { sealText } from '../clinical/crypto';
 import { clinicOf, loadPatient, ownScope } from '../clinical/shared';
 import { agendaReach, canOnAppointment, reachCovers, reachFilter, requireOnAppointment } from './access';
@@ -73,7 +73,7 @@ export const listAppointments = defineAction({
     to: zDate(),
     professionalId: zId().optional(),
     roomId: zId().optional(),
-    includeCancelled: z.coerce.boolean().optional(),
+    includeCancelled: zBool().optional(),
     ...zPageInput,
   }),
   output: z.object({ items: z.array(zAppointment), nextCursor: z.string().nullable(), timeZone: z.string(), from: z.string(), to: z.string() }),

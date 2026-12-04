@@ -9,7 +9,7 @@ import { requestStockCheck } from '../clinical/stock';
 import { clinicOf, orgOf, unitScope } from '../clinical/shared';
 import { organizationCurrency } from '../../countries/index';
 import { holdersAt } from '../emergency/people';
-import { OK, S, okOutput, requireActor, zId, zReason } from '../shared';
+import { OK, S, okOutput, requireActor, zBool, zId, zReason } from '../shared';
 import { PURCHASING_PERMISSIONS as P } from './permissions';
 import { DEFAULT_SETTINGS, loadSettings, TAGS } from './shared';
 
@@ -85,7 +85,7 @@ export const listRules = defineAction({
   permission: 'stock.lot.read',
   audit: 'none',
   ai: 'read',
-  input: z.object({ productId: zId().optional(), archived: z.coerce.boolean().optional() }),
+  input: z.object({ productId: zId().optional(), archived: zBool().optional() }),
   output: z.object({ items: z.array(zRule) }),
   handler: async (ctx, input) => {
     const rows = await ctx.tx

@@ -15,7 +15,7 @@ import {
   partialShape,
   readCursor,
   requireActor,
-  zId,
+  zBool, zId,
   zPageInput,
   zReason,
 } from '../shared';
@@ -178,7 +178,7 @@ export const listSuppliers = defineAction({
   input: z.object({
     ...zPageInput,
     q: z.string().trim().max(160).optional(),
-    archived: z.coerce.boolean().optional(),
+    archived: zBool().optional(),
     productId: zId().optional(),
   }),
   output: z.object({

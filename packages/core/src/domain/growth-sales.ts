@@ -43,7 +43,7 @@ import { assertCanGrant, expandRole, insertGrant, rolePermissionList, toGrantSpe
 import { createInvitation } from './team';
 import { createOrganization } from './founder-org';
 import { createSubscription, netMrr } from './founder-subscriptions';
-import { S, iso, isoOrNull, okOutput, OK, pageLimit, pageOutput, readCursor, requireActor, zId, zIso, zPageInput, zReason } from './shared';
+import { S, iso, isoOrNull, okOutput, OK, pageLimit, pageOutput, readCursor, requireActor, zBool, zId, zIso, zPageInput, zReason } from './shared';
 
 const platform = { auth: 'session' as const, tenant: 'none' as const, tags: ['founder', 'sales'] };
 const P = { kind: 'platform' as const };
@@ -1093,7 +1093,7 @@ export const listQueue = defineAction({
   permission: 'sales.lead.work',
   audit: 'none',
   ai: 'read',
-  input: z.object({ ...zPageInput, queue: z.enum(['lead_contact', 'demo_follow_up', 'trial_follow_up', 'waitlist_invite', 'custom']).optional(), status: z.enum(['open', 'done', 'canceled']).default('open'), mine: z.coerce.boolean().optional(), breached: z.coerce.boolean().optional() }),
+  input: z.object({ ...zPageInput, queue: z.enum(['lead_contact', 'demo_follow_up', 'trial_follow_up', 'waitlist_invite', 'custom']).optional(), status: z.enum(['open', 'done', 'canceled']).default('open'), mine: zBool().optional(), breached: zBool().optional() }),
   output: pageOutput(zItem).extend({ summary: z.object({ open: z.number().int(), breached: z.number().int(), dueToday: z.number().int() }) }),
   handler: async (ctx, input) => {
     const me = requireActor(ctx).userId;

@@ -18,7 +18,7 @@ import { L, type Locale } from '../../i18n/index';
 import { notify } from '../../platform/notifications';
 import { ownScope, orgOf, wide, loadPatient } from '../clinical/shared';
 import { queryTerms } from '../clinical/crypto';
-import { OK, S, iso, okOutput, pageLimit, readCursor, requireActor, zId, zIso, zPageInput } from '../shared';
+import { OK, S, iso, okOutput, pageLimit, readCursor, requireActor, zBool, zId, zIso, zPageInput } from '../shared';
 import { draftSuggestion, openProposals, type StoredProposal } from './ai';
 import { GraphClient, whatsAppConfig } from './graph';
 import { ASSIGNED } from './notify';
@@ -1118,7 +1118,7 @@ export const listQuickReplies = defineAction({
   scope: ownScope,
   audit: 'none',
   ai: 'read',
-  input: z.object({ includeArchived: z.coerce.boolean().default(false) }),
+  input: z.object({ includeArchived: zBool().default(false) }),
   output: z.object({ items: z.array(zQuickReply) }),
   handler: async (ctx, input) => {
     const rows = await ctx.tx

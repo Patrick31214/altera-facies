@@ -6,7 +6,7 @@ import type { ActionContext } from '../../actions/types';
 import { AppError } from '../../errors';
 import type { ScopeTarget } from '../../permissions/scope';
 import { orgOf } from '../clinical/shared';
-import { S, iso, zId, zIso } from '../shared';
+import { S, iso, zBool, zId, zIso } from '../shared';
 
 /**
  * Care protocols: what the clinic decided to send after each kind of procedure (day 0
@@ -153,7 +153,7 @@ export const listProtocols = defineAction({
   scope: readScope,
   audit: 'none',
   ai: 'read',
-  input: z.object({ includeArchived: z.coerce.boolean().default(false) }),
+  input: z.object({ includeArchived: zBool().default(false) }),
   output: z.object({ items: z.array(zProtocol) }),
   handler: async (ctx, input) => {
     const rows = await ctx.tx
