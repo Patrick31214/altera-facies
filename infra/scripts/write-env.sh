@@ -118,5 +118,5 @@ env_set SPEECH_CPU_THREADS "$((cpus >= 8 ? 4 : 2))"
 
 [[ -n "$OWNER" ]] && chown "$OWNER:$OWNER" "$ENV_FILE"
 chmod 600 "$ENV_FILE"
-if grep -q REPLACE_ME "$ENV_FILE"; then die "infra/.env ainda tem REPLACE_ME: $(grep 'REPLACE_ME' "$ENV_FILE" | cut -d= -f1 | tr '\n' ' ')"; fi
+if grep -qE '^[A-Za-z_][A-Za-z0-9_]*=.*REPLACE_ME' "$ENV_FILE"; then die "infra/.env ainda tem REPLACE_ME: $(grep -E '^[A-Za-z_][A-Za-z0-9_]*=.*REPLACE_ME' "$ENV_FILE" | cut -d= -f1 | tr '\n' ' ')"; fi
 log "infra/.env pronto ($ROLE; ${ram_mb} MB, ${cpus} vCPU → PostgreSQL shared_buffers $(env_get PG_SHARED_BUFFERS), motor 3D $(env_get FACE_ENGINE_WORKERS) processo(s))"

@@ -49,7 +49,7 @@ flame_installed() {
 
 require_env() {
   [[ -f "$ENV_FILE" ]] || die "infra/.env não existe. Num servidor novo rode infra/scripts/setup.sh (veja docs/deploy.md)."
-  if grep -q 'REPLACE_ME' "$ENV_FILE"; then die "infra/.env ainda tem valores REPLACE_ME"; fi
+  if grep -qE '^[A-Za-z_][A-Za-z0-9_]*=.*REPLACE_ME' "$ENV_FILE"; then die "infra/.env ainda tem valores REPLACE_ME"; fi
   set -a
   # shellcheck disable=SC1090
   source "$ENV_FILE"
