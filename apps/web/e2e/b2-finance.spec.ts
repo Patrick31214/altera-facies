@@ -45,6 +45,10 @@ test('overview: period in the URL, sections by permission and the CSV export', a
   }
   await expect(nav.getByRole('link', { name: 'Visão geral' })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByText('Finance AI', { exact: true })).toBeVisible();
+  // The navigation shows only the modules the role can read: finance reads no patient records.
+  const mainNav = page.getByRole('navigation', { name: 'Navegação principal' });
+  await expect(mainNav.getByRole('link', { name: 'Financeiro' })).toBeVisible();
+  await expect(mainNav.getByRole('link', { name: 'Pacientes' })).toHaveCount(0);
 
   // The period lives in the URL and is carried from one section to another.
   await page.getByRole('combobox', { name: 'Período' }).click();
@@ -196,11 +200,13 @@ test('Smart Pricing: the engine proposes, a person confirms a price with step-up
 });
 
 test('the patient record shows the real finance tab', async ({ page }) => {
-  await signIn(page, DEV.finance);
+  // The finance role reads no patient records (least privilege): the owner opens one.
+  await signIn(page, DEV.owner);
   await useCentro(page);
   await page.goto('/pacientes');
+  // The development seed has patients in Aurora Centro.
   const first = page.getByRole('table').getByRole('link').first();
-  test.skip((await first.count()) === 0, 'needs a patient in the unit');
+  await expect(first).toBeVisible();
   await first.click();
   await page.getByRole('tab', { name: 'Financeiro' }).click();
   await expect(page.getByText('Em breve')).toHaveCount(0);

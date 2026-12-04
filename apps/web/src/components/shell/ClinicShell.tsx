@@ -40,7 +40,7 @@ export function ClinicShell({ icons, children }: { icons: NavIcons; children: Re
           }
         >
           <SideNavSection>
-            {CLINIC_MODULES.map((m) => (
+            {CLINIC_MODULES.filter((m) => !m.anyOf || m.anyOf.some((key) => can(key))).map((m) => (
               <SideNavItem
                 key={m.slug}
                 icon={icons[m.icon]}
