@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { beautyPlans, documents, documentSigningRequests, notifications, paymentCharges, withContext, type Tx } from '@af/db';
+import { beautyPlans, clinics, documents, documentSigningRequests, notifications, paymentCharges, withContext, type Tx } from '@af/db';
 import { applyChargeSnapshot, expireBeautyPlans, PaymentsRouter, registerPatientMessenger, type PatientMessage } from '../src/index';
 import { configureDocuments } from '../src/domain/documents/config';
 import { clinicFixture, type ClinicFixture } from './clinic-fixture';
@@ -52,7 +52,12 @@ const T = () => c.tenant;
 const as = <R>(s: Session, id: string, input: unknown) => call<R>(h, id, input, { session: s, tenant: T() });
 const anon = <R>(id: string, input: unknown) => call<R>(h, id, input);
 const sys = <R>(fn: (tx: Tx) => Promise<R>) => withContext(h.services.db, { scope: 'system' }, fn);
-const day = (offset: number) => new Date(h.services.now().getTime() + offset * 86_400_000).toISOString().slice(0, 10);
+/** The clinic's calendar day `offset` days from now (the service counts validity in the clinic's time zone). */
+let clinicTimeZone = 'UTC';
+const day = (offset: number) => {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: clinicTimeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(h.services.now());
+  return new Date(Date.parse(`${today}T00:00:00Z`) + offset * 86_400_000).toISOString().slice(0, 10);
+};
 const lastPlanToken = () => {
   for (let i = sent.length - 1; i >= 0; i--) {
     const m = /\/plano\/([\w-]{43})/.exec(sent[i]!.text);
@@ -134,6 +139,7 @@ beforeAll(async () => {
   const acc = await call<{ account: { id: string } }>(h, 'payments.account.connect', { provider: 'asaas', email: 'financeiro@aurora.com.br' }, { session: c.owner, tenant: { orgId: c.orgId } });
   await call(h, 'payments.account.refresh', { accountId: acc.account.id }, { session: c.owner, tenant: { orgId: c.orgId } });
   await call(h, 'payments.account.set_default', { accountId: acc.account.id }, { session: c.owner, tenant: { orgId: c.orgId } });
+  clinicTimeZone = await sys(async (tx) => (await tx.select({ tz: clinics.timeZone }).from(clinics).where(eq(clinics.id, c.clinicId)))[0]!.tz);
   toxin = (await as<{ id: string }>(c.owner, 'procedures.create', { name: 'Toxina botulínica', category: 'toxin' })).id;
   patientId = (
     await as<{ id: string }>(c.owner, 'patients.create', {
