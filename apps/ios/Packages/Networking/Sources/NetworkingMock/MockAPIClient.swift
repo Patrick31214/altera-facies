@@ -1,5 +1,6 @@
 import Foundation
 import Core
+import Networking
 
 /// The complete development implementation of `APIClient`. It behaves like the
 /// server contract says: bearer tokens with 15-minute lifetime and rotating,
@@ -484,7 +485,7 @@ public actor MockServer {
 
         case "patients.photos.list":
             let (_, m) = try authenticate(r)
-            try require(.patientsRead, m)
+            try require(.photosRead, m)
             return Page<PatientPhoto>(items: [], nextCursor: nil)
 
         case "patients.media.send":

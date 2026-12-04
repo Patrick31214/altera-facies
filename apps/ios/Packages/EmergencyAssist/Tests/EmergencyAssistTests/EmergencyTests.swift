@@ -2,6 +2,7 @@ import XCTest
 @testable import EmergencyAssist
 import Core
 import Networking
+import NetworkingMock
 
 final class TimelineTests: XCTestCase {
     func header(_ clock: ManualClock) -> IncidentHeader {

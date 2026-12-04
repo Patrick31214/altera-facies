@@ -11,8 +11,12 @@ for pkg in Core Networking DesignSystem Auth FaceScan ARMirror VoiceClinic Emerg
   [ -f "$pkg/Package.swift" ] || continue
   echo "::group::xcodebuild test $pkg"
   rm -rf "$results/$pkg.xcresult"
+  # A package with several products (Networking and NetworkingMock) gets a "<name>-Package"
+  # scheme that holds every test target.
+  scheme="$pkg"
+  if (cd "$pkg" && xcodebuild -list 2>/dev/null | grep -qx "        $pkg-Package"); then scheme="$pkg-Package"; fi
   if ! (cd "$pkg" && set -o pipefail && xcodebuild test \
-      -scheme "$pkg" \
+      -scheme "$scheme" \
       -destination "id=$udid" \
       -resultBundlePath "$results/$pkg.xcresult" \
       -skipPackagePluginValidation \

@@ -2,6 +2,7 @@ import XCTest
 @testable import VoiceClinic
 import Core
 import Networking
+import NetworkingMock
 
 /// Plays a dictation as the on-device recogniser would (growing partials).
 @MainActor

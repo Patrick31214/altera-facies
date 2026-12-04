@@ -21,7 +21,7 @@ let package = Package(
         ),
         .testTarget(
             name: "ARMirrorTests",
-            dependencies: ["ARMirror", "Core", "Networking"],
+            dependencies: ["ARMirror", "Core", "Networking", .product(name: "NetworkingMock", package: "Networking")],
             swiftSettings: [.enableUpcomingFeature("ExistentialAny")]
         ),
     ],

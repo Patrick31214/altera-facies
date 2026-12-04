@@ -21,7 +21,7 @@ let package = Package(
         ),
         .testTarget(
             name: "VoiceClinicTests",
-            dependencies: ["VoiceClinic", "Core", "Networking"],
+            dependencies: ["VoiceClinic", "Core", "Networking", .product(name: "NetworkingMock", package: "Networking")],
             swiftSettings: [.enableUpcomingFeature("ExistentialAny")]
         ),
     ],

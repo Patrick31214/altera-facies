@@ -2,6 +2,7 @@ import XCTest
 @testable import FaceScan
 import Core
 import Networking
+import NetworkingMock
 
 /// A capture source that plays a scripted head sweep (test double for ARKit).
 final class ScriptedCaptureSource: FaceCaptureSource, @unchecked Sendable {

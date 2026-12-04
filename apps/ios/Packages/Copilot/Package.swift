@@ -22,7 +22,7 @@ let package = Package(
         ),
         .testTarget(
             name: "CopilotTests",
-            dependencies: ["Copilot", "Core", "Networking", "VoiceClinic"],
+            dependencies: ["Copilot", "Core", "Networking", "VoiceClinic", .product(name: "NetworkingMock", package: "Networking")],
             swiftSettings: [.enableUpcomingFeature("ExistentialAny")]
         ),
     ],

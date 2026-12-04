@@ -1,5 +1,6 @@
 import Foundation
 import Core
+import Networking
 
 /// DEVELOPMENT SEED for the mock API only. These records exist so the app can be
 /// exercised end-to-end before the real API is connected (build 5B). They are
@@ -20,7 +21,7 @@ public enum DevelopmentSeed {
 
     public static let allMobilePermissions: PermissionSet = PermissionSet([
         .scanCapture, .scanUpload, .consentRecord, .mirrorUse, .mirrorRecord, .mediaSendToPatient, .plannedPointsRead,
-        .recordsDictate, .recordsCreate, .emergencyUse, .stockRead, .copilotUse, .proposalsConfirm, .agendaRead, .patientsRead,
+        .recordsDictate, .recordsCreate, .emergencyUse, .stockRead, .copilotUse, .proposalsConfirm, .agendaRead, .patientsRead, .photosRead, .reconstructionCreate, .reconstructionRead, .explanationVideoUpload,
         "purchasing.orders.create",
     ])
 

@@ -2,6 +2,7 @@ import XCTest
 @testable import Auth
 import Core
 import Networking
+import NetworkingMock
 
 struct FakePasskeys: PasskeyAuthenticating {
     func assertion(for options: PasskeyAssertionOptions) async throws -> PasskeyAssertion {

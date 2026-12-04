@@ -109,7 +109,7 @@ public final class MirrorModel {
             } else {
                 plannedPoints = []
             }
-            if context.permissions.allows(.patientsRead) {
+            if context.permissions.allows(.photosRead) {
                 do { beforePhotos = try await api.send(API.Mirror.StandardPhotos(patientId: session.patient.id)).items } catch { beforePhotos = [] }
             } else {
                 beforePhotos = []
@@ -172,7 +172,7 @@ public final class MirrorModel {
     public var canRecord: Bool { context.permissions.allows(.mirrorRecord) && recorder != nil }
     public var canSend: Bool {
         guard let session = context.session else { return false }
-        return context.permissions.allows(.mediaSendToPatient) && context.permissions.allows(.mirrorRecord)
+        return context.permissions.allowsAll([.mediaSendToPatient, .mirrorRecord, .explanationVideoUpload])
             && session.patient.hasConsent(.explanationVideo, at: clock.now()) && session.patient.hasConsent(.mediaSharing, at: clock.now())
     }
 

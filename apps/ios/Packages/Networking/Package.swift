@@ -7,6 +7,8 @@ let package = Package(
     platforms: [.iOS(.v17), .macOS(.v14)],
     products: [
         .library(name: "Networking", targets: ["Networking"]),
+        // The development API (mock server and seed): Debug builds, previews and tests only.
+        .library(name: "NetworkingMock", targets: ["NetworkingMock"]),
     ],
     dependencies: [
         .package(path: "../Core"),
@@ -17,9 +19,14 @@ let package = Package(
             dependencies: ["Core"],
             swiftSettings: [.enableUpcomingFeature("ExistentialAny")]
         ),
+        .target(
+            name: "NetworkingMock",
+            dependencies: ["Networking", "Core"],
+            swiftSettings: [.enableUpcomingFeature("ExistentialAny")]
+        ),
         .testTarget(
             name: "NetworkingTests",
-            dependencies: ["Networking", "Core"],
+            dependencies: ["Networking", "NetworkingMock", "Core"],
             swiftSettings: [.enableUpcomingFeature("ExistentialAny")]
         ),
     ],

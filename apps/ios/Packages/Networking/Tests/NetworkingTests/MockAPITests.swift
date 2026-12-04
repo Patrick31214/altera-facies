@@ -1,5 +1,6 @@
 import XCTest
 @testable import Networking
+@testable import NetworkingMock
 import Core
 
 final class MockAuthTests: XCTestCase {
@@ -145,7 +146,7 @@ final class MockDomainTests: XCTestCase {
             XCTFail("reception structured a record")
         } catch let e as APIError {
             XCTAssertEqual(e.code, .permissionDenied)
-            XCTAssertEqual(e.details?["permission"]?.stringValue, "records.dictate")
+            XCTAssertEqual(e.details?["permission"]?.stringValue, "voice.dictation.use")
         }
     }
 

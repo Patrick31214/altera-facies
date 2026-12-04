@@ -2,6 +2,7 @@ import XCTest
 @testable import Copilot
 import Core
 import Networking
+import NetworkingMock
 import VoiceClinic
 
 @MainActor

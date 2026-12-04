@@ -21,7 +21,7 @@ let package = Package(
         ),
         .testTarget(
             name: "AuthTests",
-            dependencies: ["Auth", "Core", "Networking"],
+            dependencies: ["Auth", "Core", "Networking", .product(name: "NetworkingMock", package: "Networking")],
             swiftSettings: [.enableUpcomingFeature("ExistentialAny")]
         ),
     ],

@@ -18,22 +18,27 @@ public struct Permission: RawRepresentable, Hashable, Codable, Sendable, Express
         try c.encode(rawValue)
     }
 
-    // Capabilities used by the mobile app.
-    public static let scanCapture: Permission = "scans.capture"
-    public static let scanUpload: Permission = "scans.upload"
-    public static let consentRecord: Permission = "consents.record"
-    public static let mirrorUse: Permission = "ar_mirror.use"
-    public static let mirrorRecord: Permission = "ar_mirror.record_video"
-    public static let mediaSendToPatient: Permission = "patients.media.send"
-    public static let plannedPointsRead: Permission = "treatment_plans.read"
-    public static let recordsDictate: Permission = "records.dictate"
-    public static let recordsCreate: Permission = "records.create"
-    public static let emergencyUse: Permission = "emergency.use"
-    public static let stockRead: Permission = "stock.read"
-    public static let copilotUse: Permission = "copilot.use"
-    public static let proposalsConfirm: Permission = "ai.proposals.confirm"
-    public static let agendaRead: Permission = "agenda.read"
-    public static let patientsRead: Permission = "patients.read"
+    // Capabilities used by the mobile app: the server's permission keys (packages/core permission
+    // catalog), as `GET /me` lists them per clinic.
+    public static let scanCapture: Permission = "face3d.scan.capture"
+    public static let scanUpload: Permission = "files.scan_package.upload"
+    public static let reconstructionCreate: Permission = "face3d.reconstruction.create"
+    public static let reconstructionRead: Permission = "face3d.reconstruction.read"
+    public static let consentRecord: Permission = "patients.consent.record"
+    public static let mirrorUse: Permission = "face3d.ar_mirror.use"
+    public static let mirrorRecord: Permission = "face3d.ar_mirror.record"
+    public static let explanationVideoUpload: Permission = "files.explanation_video.upload"
+    public static let mediaSendToPatient: Permission = "messaging.media.send"
+    public static let plannedPointsRead: Permission = "face3d.map.read"
+    public static let recordsDictate: Permission = "voice.dictation.use"
+    public static let recordsCreate: Permission = "clinical.record.write"
+    public static let emergencyUse: Permission = "emergency.assist.use"
+    public static let stockRead: Permission = "stock.lot.read"
+    public static let copilotUse: Permission = "copilot.conversation.use"
+    public static let proposalsConfirm: Permission = "ai.proposal.read"
+    public static let agendaRead: Permission = "clinical.session.read"
+    public static let patientsRead: Permission = "patients.patient.read"
+    public static let photosRead: Permission = "patients.photo.read"
 }
 
 /// The permissions granted in a clinic. Wildcards are never inferred on the

@@ -144,7 +144,9 @@ final class ClinicalModelTests: XCTestCase {
         XCTAssertTrue(set.allows(.scanCapture))
         XCTAssertFalse(set.allows(.scanUpload))
         XCTAssertFalse(PermissionSet.none.allows(.scanCapture))
+        // Only exact server keys count: no wildcard or prefix is ever inferred.
+        XCTAssertFalse(PermissionSet(["face3d.*"]).allows(.scanCapture))
         let data = try JSONCoding.makeEncoder().encode(PermissionSet([.scanUpload, .scanCapture]))
-        XCTAssertEqual(String(data: data, encoding: .utf8), #"["scans.capture","scans.upload"]"#)
+        XCTAssertEqual(String(data: data, encoding: .utf8), #"["face3d.scan.capture","files.scan_package.upload"]"#)
     }
 }

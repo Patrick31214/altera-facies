@@ -21,7 +21,7 @@ let package = Package(
         ),
         .testTarget(
             name: "FaceScanTests",
-            dependencies: ["FaceScan", "Core", "Networking"],
+            dependencies: ["FaceScan", "Core", "Networking", .product(name: "NetworkingMock", package: "Networking")],
             swiftSettings: [.enableUpcomingFeature("ExistentialAny")]
         ),
     ],

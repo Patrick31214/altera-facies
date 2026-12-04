@@ -21,7 +21,7 @@ let package = Package(
         ),
         .testTarget(
             name: "EmergencyAssistTests",
-            dependencies: ["EmergencyAssist", "Core", "Networking"],
+            dependencies: ["EmergencyAssist", "Core", "Networking", .product(name: "NetworkingMock", package: "Networking")],
             swiftSettings: [.enableUpcomingFeature("ExistentialAny")]
         ),
     ],

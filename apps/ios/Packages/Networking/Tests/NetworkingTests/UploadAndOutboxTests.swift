@@ -1,5 +1,6 @@
 import XCTest
 @testable import Networking
+@testable import NetworkingMock
 import Core
 
 final class UploadServiceTests: XCTestCase {
