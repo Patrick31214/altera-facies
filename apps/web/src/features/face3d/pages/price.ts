@@ -25,7 +25,9 @@ export function priceInForce(error: unknown): PriceState | null {
   if (!e || e.code !== 'price_changed' || !e.details || !('current' in e.details)) return null;
   const current = e.details.current;
   if (current === null) return readyPrice(null);
-  return isMoney(current) ? readyPrice({ amountCents: current.amountCents, currency: current.currency }) : null;
+  return isMoney(current)
+    ? readyPrice({ amountCents: current.amountCents, currency: current.currency })
+    : null;
 }
 
 /** What a paid request sends as the confirmed price, or undefined when no price is known (do not send). */

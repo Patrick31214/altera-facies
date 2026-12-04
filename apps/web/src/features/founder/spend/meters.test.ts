@@ -21,7 +21,11 @@ describe('Spend screen meters', () => {
   });
 
   it('uses the same label as the core registry', () => {
-    for (const [locale, field] of [['pt-BR', 'pt-BR'], ['en', 'en'], ['es', 'es']] as const) {
+    for (const [locale, field] of [
+      ['pt-BR', 'pt-BR'],
+      ['en', 'en'],
+      ['es', 'es'],
+    ] as const) {
       const t = translator(locale);
       for (const m of METERS) expect(meterLabel(t, m.key), `${locale} ${m.key}`).toBe(m.label[field]);
     }

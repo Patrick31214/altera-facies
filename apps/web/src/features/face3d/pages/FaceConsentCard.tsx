@@ -23,7 +23,13 @@ export interface FaceConsentCardProps {
  * and the professional's tap records it as a `face_capture` consent with this text's version. The server refuses
  * every analysis without it; this card is where that refusal is resolved, right where the person is.
  */
-export function FaceConsentCard({ patientId, sessionId, canRecord, onRecorded, className }: FaceConsentCardProps) {
+export function FaceConsentCard({
+  patientId,
+  sessionId,
+  canRecord,
+  onRecorded,
+  className,
+}: FaceConsentCardProps) {
   const { t } = useApp();
   const { call } = useApi();
   const titleId = useId();
@@ -34,7 +40,9 @@ export function FaceConsentCard({ patientId, sessionId, canRecord, onRecorded, c
     setBusy(true);
     setError(null);
     try {
-      await recordConsents(call, patientId, ['face_capture'], sessionId, { face_capture: FACE_ANALYSIS_TEXT_VERSION });
+      await recordConsents(call, patientId, ['face_capture'], sessionId, {
+        face_capture: FACE_ANALYSIS_TEXT_VERSION,
+      });
       onRecorded();
     } catch (e) {
       setError(e);
@@ -52,7 +60,12 @@ export function FaceConsentCard({ patientId, sessionId, canRecord, onRecorded, c
       <p className="f3p-muted">{t('face3dPages.consent.faceAnalysis.rights')}</p>
       {canRecord ? (
         <div className="f3p-aside__actions">
-          <Button variant="nacre" loading={busy} leadingIcon={<Icon icon={ShieldCheck} />} onClick={() => void accept()}>
+          <Button
+            variant="nacre"
+            loading={busy}
+            leadingIcon={<Icon icon={ShieldCheck} />}
+            onClick={() => void accept()}
+          >
             {t('face3dPages.consent.faceAnalysis.accept')}
           </Button>
         </div>
