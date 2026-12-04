@@ -12,7 +12,7 @@ import { ActionError, useFmt } from '../shared';
 import { useBenefit } from '../PlanStatusPill';
 import { CopyField } from '../CopyField';
 import type { Plan, PromoCode, PromoLink } from '../types';
-import { plansHref } from './PlanEditor';
+import { plansHref } from './planNav';
 
 /** CÓDIGOS E LINKS PROMOCIONAIS (screen 15, right column). */
 export function CodesCard({ codes, links, newCodeHref }: { codes: readonly PromoCode[]; links: readonly PromoLink[]; newCodeHref: string }) {

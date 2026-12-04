@@ -8,17 +8,20 @@ import { ClinicTopActions } from '@/components/shell/ClinicShell';
 import { FaceAiView } from '@/features/face-ai/FaceAiView';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
+import { lazyView } from '@/lib/lazy';
 import { useUrlParam } from '../studio/urlState';
 import { ActionError } from './ActionError';
 import type { ApiFaceAi } from './apiTypes';
 import { treatmentRegionLabel } from './choices';
 import { hasValidConsent, type ConsentRow } from './consents';
-import { FaceConsentCard } from './FaceConsentCard';
 import { confirmedPrice, priceInForce, priceText, type PriceState } from './price';
 import { photoOf, proposalsOf, reportOf, viewState } from './faceAiData';
 import { PlanDraftSheet, UrlSheetGate } from './lazySheets';
 import { useFace3dEvents } from './useFace3dEvents';
 import './pages.css';
+
+/* Shown only while the face consent is missing: its code loads when it is needed. */
+const FaceConsentCard = lazyView(() => import('./FaceConsentCard').then((m) => m.FaceConsentCard));
 
 export interface FaceAiPageProps {
   readonly patientId: string;

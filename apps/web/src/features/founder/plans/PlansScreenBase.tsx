@@ -2,7 +2,7 @@ import { EmptyState, TopBar } from '@af/ui';
 import { FounderTopActions } from '@/components/shell/FounderShell';
 import { load, serverApi } from '@/lib/api/server';
 import { getT } from '@/lib/locale';
-import type { PlansViewKey } from './PlanEditor';
+import type { PlansViewKey } from './planNav';
 import type { ComponentType } from 'react';
 import type { PlansViewProps } from './PlansView';
 

@@ -6,15 +6,10 @@ import Link from 'next/link';
 import { ClinicTopActions } from '@/components/shell/ClinicShell';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
-import { AlertsTab } from './AlertsTab';
+import { lazyView } from '@/lib/lazy';
 import { HyaluronidaseCard } from './HyaluronidaseCard';
 import { useLoaded, useStockUrl } from './hooks';
-import { LotsTab } from './LotsTab';
-import { OrdersTab } from './OrdersTab';
 import { OverviewTab } from './OverviewTab';
-import { ProductsTab } from './ProductsTab';
-import { SuggestionsTab } from './SuggestionsTab';
-import { SuppliersTab } from './SuppliersTab';
 import {
   HREF,
   OVERVIEW_FILTERS,
@@ -25,6 +20,14 @@ import {
   type StockTab,
 } from './types';
 import './stock.css';
+
+/* Only the open tab's code is loaded: the overview is the default, the others arrive as their own chunks. */
+const AlertsTab = lazyView(() => import('./AlertsTab').then((m) => m.AlertsTab));
+const LotsTab = lazyView(() => import('./LotsTab').then((m) => m.LotsTab));
+const OrdersTab = lazyView(() => import('./OrdersTab').then((m) => m.OrdersTab));
+const ProductsTab = lazyView(() => import('./ProductsTab').then((m) => m.ProductsTab));
+const SuggestionsTab = lazyView(() => import('./SuggestionsTab').then((m) => m.SuggestionsTab));
+const SuppliersTab = lazyView(() => import('./SuppliersTab').then((m) => m.SuppliersTab));
 
 /** Which permission each tab needs (the server enforces; tabs only hide). */
 const TAB_PERMISSION: Record<StockTab, string> = {

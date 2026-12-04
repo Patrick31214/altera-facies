@@ -1,4 +1,4 @@
-import type { PlansViewKey } from './PlanEditor';
+import type { PlansViewKey } from './planNav';
 import { renderPlansScreen } from './PlansScreenBase';
 import { PlansView } from './PlansView';
 

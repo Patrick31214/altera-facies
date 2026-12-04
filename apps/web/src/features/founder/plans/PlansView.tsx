@@ -9,9 +9,13 @@ import { useApp } from '@/lib/app-context';
 import { useFmt } from '../shared';
 import { PlanStatusPill } from '../PlanStatusPill';
 import type { Plan, PromoCode, PromoLink, UsageMeter } from '../types';
-import { PlanEditor, plansHref, usePendingRefresh, type PlansViewKey } from './PlanEditor';
+import { lazyView } from '@/lib/lazy';
+import { plansHref, usePendingRefresh, type PlansViewKey } from './planNav';
 import { CodesCard, PromoPlansCard, ReferralCard } from './PlansSideDeferred';
 import '../founder.css';
+
+/* The plan editor: server-rendered, its code hydrates as its own chunk (first-load budget). */
+const PlanEditor = lazyView(() => import('./PlanEditor').then((m) => m.PlanEditor));
 
 export interface PlansViewProps {
   view: PlansViewKey;
