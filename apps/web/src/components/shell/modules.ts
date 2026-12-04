@@ -41,6 +41,7 @@ export const FOUNDER_COMING_SOON = new Map<string, MessageKey>([
 export const CLINIC_NAV_ICONS: readonly string[] = [
   ...CLINIC_MODULES.map((m) => m.icon),
   'ClipboardText',
+  'ShieldCheck',
   'Key',
   'Question',
   'GearSix',

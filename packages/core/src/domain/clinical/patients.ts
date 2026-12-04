@@ -1236,6 +1236,117 @@ export const updateAlert = defineAction({
 });
 
 // ── Consents ───────────────────────────────────────────────────────────────────────────
+/**
+ * Records a consent with its evidence (who, when, from where) and audits it. Shared by the staff
+ * action (`consents.record`) and the patient's own grants in the portal (method `portal`).
+ */
+export async function insertConsentRow(
+  ctx: ActionContext,
+  p: { id: string; organizationId: string },
+  v: {
+    clinicId: string | null;
+    purpose: string;
+    textVersion: string;
+    method: 'attested' | 'signed' | 'portal';
+    sessionId?: string | null;
+    documentId?: string | null;
+    recordedBy: string | null;
+    evidence?: Record<string, unknown>;
+  },
+) {
+  if (!PURPOSES.has(v.purpose)) throw new AppError('validation_failed', { details: { fields: { purpose: 'unknown_purpose' } } });
+  const id = newId();
+  const [row] = await ctx.tx
+    .insert(patientConsents)
+    .values({
+      id,
+      patientId: p.id,
+      organizationId: p.organizationId,
+      clinicId: v.clinicId,
+      purpose: v.purpose,
+      textVersion: v.textVersion,
+      method: v.method,
+      sessionId: v.sessionId ?? null,
+      documentId: v.documentId ?? null,
+      grantedAt: ctx.services.now(),
+      recordedBy: v.recordedBy,
+      evidence: {
+        ip: ctx.request.ip,
+        userAgent: ctx.request.userAgent,
+        deviceUuid: ctx.request.deviceUuid,
+        requestId: ctx.request.requestId,
+        ...(v.evidence ?? {}),
+      },
+    })
+    .returning();
+  await ctx.audit({
+    action: 'consents.record',
+    targetType: 'patient_consent',
+    targetId: id,
+    after: { patientId: p.id, purpose: v.purpose, textVersion: v.textVersion, method: v.method },
+  });
+  return row!;
+}
+
+/**
+ * Records the revocation of an active consent (the row stays: when it was granted and when it
+ * ended). Shared by the staff action (`consents.revoke`) and the patient's revocation in the
+ * portal, whose evidence (IP, device, portal account) is kept with the consent.
+ */
+export async function revokeConsentRow(
+  ctx: ActionContext,
+  patientId: string,
+  consentId: string,
+  v: { reason: string; revokedBy: string | null; evidence?: Record<string, unknown> },
+) {
+  const [current] = await ctx.tx
+    .select()
+    .from(patientConsents)
+    .where(
+      and(
+        eq(patientConsents.id, consentId),
+        eq(patientConsents.patientId, patientId),
+        isNull(patientConsents.revokedAt),
+        isNull(patientConsents.deletedAt),
+      ),
+    )
+    .for('update');
+  if (!current) throw new AppError('not_found', { details: { resource: 'consent' } });
+  const now = ctx.services.now();
+  const [row] = await ctx.tx
+    .update(patientConsents)
+    .set({
+      revokedAt: now,
+      revokedBy: v.revokedBy,
+      revocationReason: v.reason,
+      ...(v.evidence
+        ? {
+            evidence: {
+              ...current.evidence,
+              revocation: {
+                ip: ctx.request.ip,
+                userAgent: ctx.request.userAgent,
+                deviceUuid: ctx.request.deviceUuid,
+                requestId: ctx.request.requestId,
+                ...v.evidence,
+              },
+            },
+          }
+        : {}),
+    })
+    .where(eq(patientConsents.id, current.id))
+    .returning();
+  await ctx.audit({
+    action: 'consents.revoke',
+    targetType: 'patient_consent',
+    targetId: current.id,
+    reason: v.reason,
+    before: { revokedAt: null },
+    after: { patientId, purpose: current.purpose, revokedAt: iso(now), via: v.evidence ? 'portal' : 'staff' },
+  });
+  return row!;
+}
+
 export const recordConsent = defineAction({
   ...base,
   id: 'consents.record',
@@ -1262,41 +1373,16 @@ export const recordConsent = defineAction({
   handler: async (ctx, input) => {
     const actor = requireActor(ctx);
     const p = await loadPatient(ctx, input.patientId);
-    const id = newId();
-    const [row] = await ctx.tx
-      .insert(patientConsents)
-      .values({
-        id,
-        patientId: p.id,
-        organizationId: p.organizationId,
-        clinicId: ctx.tenant.clinicId,
-        purpose: input.purpose,
-        textVersion: input.textVersion,
-        method: input.method,
-        sessionId: input.sessionId ?? null,
-        documentId: input.documentId ?? null,
-        grantedAt: ctx.services.now(),
-        recordedBy: actor.userId,
-        evidence: {
-          ip: ctx.request.ip,
-          userAgent: ctx.request.userAgent,
-          deviceUuid: ctx.request.deviceUuid,
-          requestId: ctx.request.requestId,
-        },
-      })
-      .returning();
-    await ctx.audit({
-      action: 'consents.record',
-      targetType: 'patient_consent',
-      targetId: id,
-      after: {
-        patientId: p.id,
-        purpose: input.purpose,
-        textVersion: input.textVersion,
-        method: input.method,
-      },
+    const row = await insertConsentRow(ctx, p, {
+      clinicId: ctx.tenant.clinicId,
+      purpose: input.purpose,
+      textVersion: input.textVersion,
+      method: input.method,
+      sessionId: input.sessionId ?? null,
+      documentId: input.documentId ?? null,
+      recordedBy: actor.userId,
     });
-    return consentOut(row!);
+    return consentOut(row);
   },
 });
 
@@ -1344,20 +1430,7 @@ export const revokeConsent = defineAction({
   handler: async (ctx, input) => {
     const actor = requireActor(ctx);
     const p = await loadPatient(ctx, input.patientId);
-    const [row] = await ctx.tx
-      .update(patientConsents)
-      .set({ revokedAt: ctx.services.now(), revokedBy: actor.userId, revocationReason: input.reason })
-      .where(
-        and(
-          eq(patientConsents.id, input.consentId),
-          eq(patientConsents.patientId, p.id),
-          isNull(patientConsents.revokedAt),
-          isNull(patientConsents.deletedAt),
-        ),
-      )
-      .returning();
-    if (!row) throw new AppError('not_found', { details: { resource: 'consent' } });
-    return consentOut(row);
+    return consentOut(await revokeConsentRow(ctx, p.id, input.consentId, { reason: input.reason, revokedBy: actor.userId }));
   },
 });
 

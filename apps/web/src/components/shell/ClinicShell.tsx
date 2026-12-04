@@ -54,6 +54,10 @@ export function ClinicShell({ icons, children }: { icons: NavIcons; children: Re
             {can('documents.template.read') && (
               <SideNavItem icon={icons.ClipboardText} label={t('documents.nav.templates')} href="/documentos/modelos" active={active('/documentos')} />
             )}
+            {/* Build 2 · LGPD: privacy requests queue, data protection officer and Passport link rules */}
+            {(can('lgpd.request.read') || can('lgpd.settings.manage') || can('passport.settings.manage')) && (
+              <SideNavItem icon={icons.ShieldCheck} label={t('lgpd.nav')} href="/privacidade" active={active('/privacidade')} />
+            )}
             {can('team.member.read') && (
               <SideNavItem icon={icons.UsersThree} label={t('shell.nav.team')} href="/equipe" active={active('/equipe')} />
             )}

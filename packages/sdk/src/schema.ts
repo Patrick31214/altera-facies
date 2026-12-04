@@ -4816,6 +4816,330 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/lgpd/requests/{requestId}/export/download': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Baixar a cópia dos dados do paciente
+     * @description Download the patient’s data copy
+     */
+    post: operations['lgpdExportsDownload'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/privacy/attachments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Anexar documento ao pedido
+     * @description Attach a document to the request
+     */
+    post: operations['lgpdPortalAttachmentsUpload'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/privacy/consents/{consentId}/revoke': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Revogar um consentimento
+     * @description Withdraw a consent
+     */
+    post: operations['lgpdPortalConsentsRevoke'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/privacy/requests/{requestId}/export/download': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Baixar a cópia dos meus dados
+     * @description Download the copy of my data
+     */
+    post: operations['lgpdPortalExportsDownload'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/privacy/requests/{requestId}/export/code': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Receber o código para baixar meus dados
+     * @description Get the code to download my data
+     */
+    post: operations['lgpdPortalExportsRequestCode'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/privacy': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Privacidade e meus dados
+     * @description Privacy and my data
+     */
+    get: operations['lgpdPortalGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/privacy/requests/{requestId}/cancel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Cancelar meu pedido
+     * @description Cancel my request
+     */
+    post: operations['lgpdPortalRequestsCancel'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/privacy/requests': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Fazer um pedido sobre meus dados
+     * @description Make a request about my data
+     */
+    post: operations['lgpdPortalRequestsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/lgpd/requests/{requestId}/accept': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Atender pedido de privacidade
+     * @description Fulfil a privacy request
+     */
+    post: operations['lgpdRequestsAccept'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/lgpd/requests/{requestId}/assign': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Atribuir pedido de privacidade
+     * @description Assign a privacy request
+     */
+    post: operations['lgpdRequestsAssign'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/lgpd/requests/{requestId}/assignees': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Quem pode decidir o pedido de privacidade
+     * @description Who can decide the privacy request
+     */
+    get: operations['lgpdRequestsAssignees'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/lgpd/requests': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Registrar pedido de privacidade do paciente
+     * @description Register a patient’s privacy request
+     */
+    post: operations['lgpdRequestsCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/lgpd/requests/{requestId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Pedido de privacidade
+     * @description Privacy request
+     */
+    get: operations['lgpdRequestsGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/lgpd/requests': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Pedidos de privacidade (LGPD)
+     * @description Privacy requests (LGPD)
+     */
+    get: operations['lgpdRequestsList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/lgpd/requests/{requestId}/reject': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Recusar pedido de privacidade com base legal
+     * @description Reject a privacy request with its legal basis
+     */
+    post: operations['lgpdRequestsReject'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/lgpd/settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Encarregado de dados e regras de privacidade
+     * @description Data protection officer and privacy rules
+     */
+    get: operations['lgpdSettingsGet'];
+    /**
+     * Alterar encarregado de dados e regras de privacidade
+     * @description Change the data protection officer and privacy rules
+     */
+    put: operations['lgpdSettingsUpdate'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/marketing/ai-drafts': {
     parameters: {
       query?: never;
@@ -6617,6 +6941,238 @@ export interface paths {
      * @description My tax data and Pix key
      */
     put: operations['partnerPortalUpdateTax'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/passport': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Beauty Passport do paciente
+     * @description The patient’s Beauty Passport
+     */
+    get: operations['passportGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/patients/{patientId}/passport/links': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Links de compartilhamento do Passport
+     * @description Passport share links
+     */
+    get: operations['passportLinksList'];
+    put?: never;
+    /**
+     * Criar link do Passport em nome do paciente
+     * @description Create a Passport link on the patient’s behalf
+     */
+    post: operations['passportLinksCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/passport/links/{linkId}/revoke': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Revogar link do Passport
+     * @description Revoke a Passport link
+     */
+    post: operations['passportLinksRevoke'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/passport/links/{linkId}/views': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Quem abriu o link do Passport
+     * @description Who opened the Passport link
+     */
+    get: operations['passportLinksViews'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/passport': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Meu Beauty Passport
+     * @description My Beauty Passport
+     */
+    get: operations['passportPortalGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/passport/links': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Meus links do Passport
+     * @description My Passport links
+     */
+    get: operations['passportPortalLinksList'];
+    put?: never;
+    /**
+     * Compartilhar meu Passport
+     * @description Share my Passport
+     */
+    post: operations['passportPortalLinksCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/passport/links/{linkId}/revoke': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Revogar um link do meu Passport
+     * @description Revoke a link to my Passport
+     */
+    post: operations['passportPortalLinksRevoke'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/passport/links/{linkId}/views': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Quem abriu meu Passport
+     * @description Who opened my Passport
+     */
+    get: operations['passportPortalLinksViews'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/passport/{token}/open': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Abrir o Passport compartilhado
+     * @description Open the shared Passport
+     */
+    post: operations['passportPublicOpen'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/passport/{token}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Link do Passport: clínica, validade e situação
+     * @description Passport link: clinic, validity and status
+     */
+    get: operations['passportPublicPreview'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/passport/settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Regras dos links do Passport
+     * @description Passport link rules
+     */
+    get: operations['passportSettingsGet'];
+    /**
+     * Alterar as regras dos links do Passport
+     * @description Change the Passport link rules
+     */
+    put: operations['passportSettingsUpdate'];
     post?: never;
     delete?: never;
     options?: never;
@@ -30788,6 +31344,1210 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  lgpdExportsDownload: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        requestId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+            fileName: string;
+            byteSize: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  lgpdPortalAttachmentsUpload: {
+    parameters: {
+      query?: never;
+      header?: {
+        'content-type'?: string;
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/octet-stream': string;
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            attachmentId: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  lgpdPortalConsentsRevoke: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+        consentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            consent: {
+              /** Format: uuid */
+              id: string;
+              purpose: string;
+              label: string;
+              textVersion: string;
+              /** @enum {string} */
+              method: 'attested' | 'signed' | 'portal';
+              /** Format: date-time */
+              grantedAt: string;
+              revokedAt: string | null;
+              revocable: boolean;
+            };
+            passportLinksRevoked: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  lgpdPortalExportsDownload: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+        requestId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          challengeId: string;
+          code: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+            fileName: string;
+            byteSize: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  lgpdPortalExportsRequestCode: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+        requestId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            challengeId: string;
+            /** @enum {string} */
+            channel: 'email' | 'whatsapp';
+            hint: string;
+            /** Format: date-time */
+            expiresAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  lgpdPortalGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            controller: string;
+            dpo: {
+              name: string | null;
+              email: string | null;
+              phone: string | null;
+              notes: string | null;
+            };
+            privacyPolicyUrl: string | null;
+            responseDays: number;
+            exportTtlDays: number;
+            consents: {
+              /** Format: uuid */
+              id: string;
+              purpose: string;
+              label: string;
+              textVersion: string;
+              /** @enum {string} */
+              method: 'attested' | 'signed' | 'portal';
+              /** Format: date-time */
+              grantedAt: string;
+              revokedAt: string | null;
+              revocable: boolean;
+            }[];
+            requests: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'export' | 'correction' | 'deletion';
+              /** @enum {string} */
+              status: 'open' | 'in_review' | 'completed' | 'rejected' | 'cancelled';
+              /** @enum {string} */
+              deadline: 'done' | 'on_time' | 'due_soon' | 'overdue';
+              /** @enum {string} */
+              source: 'portal' | 'staff';
+              section:
+                ('identity' | 'contact' | 'address' | 'anamnesis' | 'clinical_record' | 'other') | null;
+              details: string | null;
+              hasAttachment: boolean;
+              /** Format: date-time */
+              dueAt: string;
+              /** Format: date-time */
+              createdAt: string;
+              assignedTo: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              decidedAt: string | null;
+              decision: string | null;
+              legalBasis:
+                | (
+                    | 'legal_retention'
+                    | 'regular_exercise_of_rights'
+                    | 'health_protection'
+                    | 'consent_withdrawn'
+                    | 'not_applicable'
+                    | 'other'
+                  )
+                | null;
+              appliedFields: string[];
+              export: {
+                /** @enum {string} */
+                status: 'queued' | 'building' | 'ready' | 'failed' | 'expired';
+                readyAt: string | null;
+                expiresAt: string | null;
+                byteSize: number | null;
+                fileCount: number | null;
+                contents: {
+                  [key: string]: number;
+                };
+                downloads: number;
+                lastDownloadedAt: string | null;
+              } | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  lgpdPortalRequestsCancel: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+        requestId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'export' | 'correction' | 'deletion';
+            /** @enum {string} */
+            status: 'open' | 'in_review' | 'completed' | 'rejected' | 'cancelled';
+            /** @enum {string} */
+            deadline: 'done' | 'on_time' | 'due_soon' | 'overdue';
+            /** @enum {string} */
+            source: 'portal' | 'staff';
+            section: ('identity' | 'contact' | 'address' | 'anamnesis' | 'clinical_record' | 'other') | null;
+            details: string | null;
+            hasAttachment: boolean;
+            /** Format: date-time */
+            dueAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            assignedTo: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            decidedAt: string | null;
+            decision: string | null;
+            legalBasis:
+              | (
+                  | 'legal_retention'
+                  | 'regular_exercise_of_rights'
+                  | 'health_protection'
+                  | 'consent_withdrawn'
+                  | 'not_applicable'
+                  | 'other'
+                )
+              | null;
+            appliedFields: string[];
+            export: {
+              /** @enum {string} */
+              status: 'queued' | 'building' | 'ready' | 'failed' | 'expired';
+              readyAt: string | null;
+              expiresAt: string | null;
+              byteSize: number | null;
+              fileCount: number | null;
+              contents: {
+                [key: string]: number;
+              };
+              downloads: number;
+              lastDownloadedAt: string | null;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  lgpdPortalRequestsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          kind: 'export' | 'correction' | 'deletion';
+          section?: ('identity' | 'contact' | 'address' | 'anamnesis' | 'clinical_record' | 'other') | null;
+          details?: string | null;
+          attachmentId?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'export' | 'correction' | 'deletion';
+            /** @enum {string} */
+            status: 'open' | 'in_review' | 'completed' | 'rejected' | 'cancelled';
+            /** @enum {string} */
+            deadline: 'done' | 'on_time' | 'due_soon' | 'overdue';
+            /** @enum {string} */
+            source: 'portal' | 'staff';
+            section: ('identity' | 'contact' | 'address' | 'anamnesis' | 'clinical_record' | 'other') | null;
+            details: string | null;
+            hasAttachment: boolean;
+            /** Format: date-time */
+            dueAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            assignedTo: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            decidedAt: string | null;
+            decision: string | null;
+            legalBasis:
+              | (
+                  | 'legal_retention'
+                  | 'regular_exercise_of_rights'
+                  | 'health_protection'
+                  | 'consent_withdrawn'
+                  | 'not_applicable'
+                  | 'other'
+                )
+              | null;
+            appliedFields: string[];
+            export: {
+              /** @enum {string} */
+              status: 'queued' | 'building' | 'ready' | 'failed' | 'expired';
+              readyAt: string | null;
+              expiresAt: string | null;
+              byteSize: number | null;
+              fileCount: number | null;
+              contents: {
+                [key: string]: number;
+              };
+              downloads: number;
+              lastDownloadedAt: string | null;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  lgpdRequestsAccept: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        requestId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          response: string;
+          changes?: {
+            patient?: {
+              fullName?: string;
+              birthDate?: string | null;
+              socialName?: string | null;
+              sex?: ('female' | 'male' | 'intersex' | 'unknown') | null;
+              gender?: string | null;
+              occupation?: string | null;
+              address?: {
+                line1?: string | null;
+                line2?: string | null;
+                district?: string | null;
+                city?: string | null;
+                region?: string | null;
+                postalCode?: string | null;
+                sortingCode?: string | null;
+                country: string;
+              } | null;
+              emergencyContact?: {
+                name: string;
+                relation?: string | null;
+                phone: string;
+              } | null;
+              notes?: string | null;
+            };
+            addContacts?: {
+              /** @enum {string} */
+              kind: 'phone' | 'email';
+              value: string;
+              label?: string | null;
+              /** @default false */
+              isPrimary?: boolean;
+              /** @default false */
+              whatsapp?: boolean;
+            }[];
+            removeContactIds?: string[];
+          };
+          /** @enum {string} */
+          legalBasis?:
+            | 'legal_retention'
+            | 'regular_exercise_of_rights'
+            | 'health_protection'
+            | 'consent_withdrawn'
+            | 'not_applicable'
+            | 'other';
+          deletion?: {
+            revokeConsents: boolean;
+            archivePatient: boolean;
+          };
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'export' | 'correction' | 'deletion';
+            /** @enum {string} */
+            status: 'open' | 'in_review' | 'completed' | 'rejected' | 'cancelled';
+            /** @enum {string} */
+            deadline: 'done' | 'on_time' | 'due_soon' | 'overdue';
+            /** @enum {string} */
+            source: 'portal' | 'staff';
+            section: ('identity' | 'contact' | 'address' | 'anamnesis' | 'clinical_record' | 'other') | null;
+            details: string | null;
+            hasAttachment: boolean;
+            /** Format: date-time */
+            dueAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            assignedTo: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            decidedAt: string | null;
+            decision: string | null;
+            legalBasis:
+              | (
+                  | 'legal_retention'
+                  | 'regular_exercise_of_rights'
+                  | 'health_protection'
+                  | 'consent_withdrawn'
+                  | 'not_applicable'
+                  | 'other'
+                )
+              | null;
+            appliedFields: string[];
+            export: {
+              /** @enum {string} */
+              status: 'queued' | 'building' | 'ready' | 'failed' | 'expired';
+              readyAt: string | null;
+              expiresAt: string | null;
+              byteSize: number | null;
+              fileCount: number | null;
+              contents: {
+                [key: string]: number;
+              };
+              downloads: number;
+              lastDownloadedAt: string | null;
+            } | null;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              recordNumber: number;
+              archived: boolean;
+            };
+            clinicId: string | null;
+            requestedBy: string | null;
+            staffReason: string | null;
+            escalationLevel: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  lgpdRequestsAssign: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        requestId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          userId: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'export' | 'correction' | 'deletion';
+            /** @enum {string} */
+            status: 'open' | 'in_review' | 'completed' | 'rejected' | 'cancelled';
+            /** @enum {string} */
+            deadline: 'done' | 'on_time' | 'due_soon' | 'overdue';
+            /** @enum {string} */
+            source: 'portal' | 'staff';
+            section: ('identity' | 'contact' | 'address' | 'anamnesis' | 'clinical_record' | 'other') | null;
+            details: string | null;
+            hasAttachment: boolean;
+            /** Format: date-time */
+            dueAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            assignedTo: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            decidedAt: string | null;
+            decision: string | null;
+            legalBasis:
+              | (
+                  | 'legal_retention'
+                  | 'regular_exercise_of_rights'
+                  | 'health_protection'
+                  | 'consent_withdrawn'
+                  | 'not_applicable'
+                  | 'other'
+                )
+              | null;
+            appliedFields: string[];
+            export: {
+              /** @enum {string} */
+              status: 'queued' | 'building' | 'ready' | 'failed' | 'expired';
+              readyAt: string | null;
+              expiresAt: string | null;
+              byteSize: number | null;
+              fileCount: number | null;
+              contents: {
+                [key: string]: number;
+              };
+              downloads: number;
+              lastDownloadedAt: string | null;
+            } | null;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              recordNumber: number;
+              archived: boolean;
+            };
+            clinicId: string | null;
+            requestedBy: string | null;
+            staffReason: string | null;
+            escalationLevel: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  lgpdRequestsAssignees: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        requestId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  lgpdRequestsCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          kind: 'export' | 'correction' | 'deletion';
+          section?: ('identity' | 'contact' | 'address' | 'anamnesis' | 'clinical_record' | 'other') | null;
+          details?: string | null;
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'export' | 'correction' | 'deletion';
+            /** @enum {string} */
+            status: 'open' | 'in_review' | 'completed' | 'rejected' | 'cancelled';
+            /** @enum {string} */
+            deadline: 'done' | 'on_time' | 'due_soon' | 'overdue';
+            /** @enum {string} */
+            source: 'portal' | 'staff';
+            section: ('identity' | 'contact' | 'address' | 'anamnesis' | 'clinical_record' | 'other') | null;
+            details: string | null;
+            hasAttachment: boolean;
+            /** Format: date-time */
+            dueAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            assignedTo: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            decidedAt: string | null;
+            decision: string | null;
+            legalBasis:
+              | (
+                  | 'legal_retention'
+                  | 'regular_exercise_of_rights'
+                  | 'health_protection'
+                  | 'consent_withdrawn'
+                  | 'not_applicable'
+                  | 'other'
+                )
+              | null;
+            appliedFields: string[];
+            export: {
+              /** @enum {string} */
+              status: 'queued' | 'building' | 'ready' | 'failed' | 'expired';
+              readyAt: string | null;
+              expiresAt: string | null;
+              byteSize: number | null;
+              fileCount: number | null;
+              contents: {
+                [key: string]: number;
+              };
+              downloads: number;
+              lastDownloadedAt: string | null;
+            } | null;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              recordNumber: number;
+              archived: boolean;
+            };
+            clinicId: string | null;
+            requestedBy: string | null;
+            staffReason: string | null;
+            escalationLevel: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  lgpdRequestsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        requestId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            request: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'export' | 'correction' | 'deletion';
+              /** @enum {string} */
+              status: 'open' | 'in_review' | 'completed' | 'rejected' | 'cancelled';
+              /** @enum {string} */
+              deadline: 'done' | 'on_time' | 'due_soon' | 'overdue';
+              /** @enum {string} */
+              source: 'portal' | 'staff';
+              section:
+                ('identity' | 'contact' | 'address' | 'anamnesis' | 'clinical_record' | 'other') | null;
+              details: string | null;
+              hasAttachment: boolean;
+              /** Format: date-time */
+              dueAt: string;
+              /** Format: date-time */
+              createdAt: string;
+              assignedTo: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              decidedAt: string | null;
+              decision: string | null;
+              legalBasis:
+                | (
+                    | 'legal_retention'
+                    | 'regular_exercise_of_rights'
+                    | 'health_protection'
+                    | 'consent_withdrawn'
+                    | 'not_applicable'
+                    | 'other'
+                  )
+                | null;
+              appliedFields: string[];
+              export: {
+                /** @enum {string} */
+                status: 'queued' | 'building' | 'ready' | 'failed' | 'expired';
+                readyAt: string | null;
+                expiresAt: string | null;
+                byteSize: number | null;
+                fileCount: number | null;
+                contents: {
+                  [key: string]: number;
+                };
+                downloads: number;
+                lastDownloadedAt: string | null;
+              } | null;
+              patient: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                recordNumber: number;
+                archived: boolean;
+              };
+              clinicId: string | null;
+              requestedBy: string | null;
+              staffReason: string | null;
+              escalationLevel: number;
+            };
+            attachmentUrl: string | null;
+            current: {
+              fullName: string;
+              socialName: string | null;
+              birthDate: string | null;
+              address: {
+                [key: string]: unknown;
+              } | null;
+              contacts: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                kind: 'phone' | 'email';
+                value: string | null;
+                isPrimary: boolean;
+              }[];
+            } | null;
+            applied: {
+              before: {
+                [key: string]: unknown;
+              };
+              after: {
+                [key: string]: unknown;
+              };
+            } | null;
+            canDecide: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  lgpdRequestsList: {
+    parameters: {
+      query?: {
+        status?: 'open' | 'closed' | 'all';
+        kind?: 'export' | 'correction' | 'deletion';
+        assigned?: 'me' | 'nobody' | 'anyone';
+        overdue?: boolean;
+        patientId?: string;
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              kind: 'export' | 'correction' | 'deletion';
+              /** @enum {string} */
+              status: 'open' | 'in_review' | 'completed' | 'rejected' | 'cancelled';
+              /** @enum {string} */
+              deadline: 'done' | 'on_time' | 'due_soon' | 'overdue';
+              /** @enum {string} */
+              source: 'portal' | 'staff';
+              section:
+                ('identity' | 'contact' | 'address' | 'anamnesis' | 'clinical_record' | 'other') | null;
+              details: string | null;
+              hasAttachment: boolean;
+              /** Format: date-time */
+              dueAt: string;
+              /** Format: date-time */
+              createdAt: string;
+              assignedTo: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              decidedAt: string | null;
+              decision: string | null;
+              legalBasis:
+                | (
+                    | 'legal_retention'
+                    | 'regular_exercise_of_rights'
+                    | 'health_protection'
+                    | 'consent_withdrawn'
+                    | 'not_applicable'
+                    | 'other'
+                  )
+                | null;
+              appliedFields: string[];
+              export: {
+                /** @enum {string} */
+                status: 'queued' | 'building' | 'ready' | 'failed' | 'expired';
+                readyAt: string | null;
+                expiresAt: string | null;
+                byteSize: number | null;
+                fileCount: number | null;
+                contents: {
+                  [key: string]: number;
+                };
+                downloads: number;
+                lastDownloadedAt: string | null;
+              } | null;
+              patient: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                recordNumber: number;
+                archived: boolean;
+              };
+              clinicId: string | null;
+              requestedBy: string | null;
+              staffReason: string | null;
+              escalationLevel: number;
+            }[];
+            nextCursor: string | null;
+            counts: {
+              open: number;
+              overdue: number;
+              mine: number;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  lgpdRequestsReject: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        requestId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          response: string;
+          /** @enum {string} */
+          legalBasis:
+            | 'legal_retention'
+            | 'regular_exercise_of_rights'
+            | 'health_protection'
+            | 'consent_withdrawn'
+            | 'not_applicable'
+            | 'other';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: 'export' | 'correction' | 'deletion';
+            /** @enum {string} */
+            status: 'open' | 'in_review' | 'completed' | 'rejected' | 'cancelled';
+            /** @enum {string} */
+            deadline: 'done' | 'on_time' | 'due_soon' | 'overdue';
+            /** @enum {string} */
+            source: 'portal' | 'staff';
+            section: ('identity' | 'contact' | 'address' | 'anamnesis' | 'clinical_record' | 'other') | null;
+            details: string | null;
+            hasAttachment: boolean;
+            /** Format: date-time */
+            dueAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            assignedTo: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            decidedAt: string | null;
+            decision: string | null;
+            legalBasis:
+              | (
+                  | 'legal_retention'
+                  | 'regular_exercise_of_rights'
+                  | 'health_protection'
+                  | 'consent_withdrawn'
+                  | 'not_applicable'
+                  | 'other'
+                )
+              | null;
+            appliedFields: string[];
+            export: {
+              /** @enum {string} */
+              status: 'queued' | 'building' | 'ready' | 'failed' | 'expired';
+              readyAt: string | null;
+              expiresAt: string | null;
+              byteSize: number | null;
+              fileCount: number | null;
+              contents: {
+                [key: string]: number;
+              };
+              downloads: number;
+              lastDownloadedAt: string | null;
+            } | null;
+            patient: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              recordNumber: number;
+              archived: boolean;
+            };
+            clinicId: string | null;
+            requestedBy: string | null;
+            staffReason: string | null;
+            escalationLevel: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  lgpdSettingsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            dpoName: string | null;
+            dpoEmail: string | null;
+            dpoPhone: string | null;
+            dpoNotes: string | null;
+            privacyPolicyUrl: string | null;
+            responseDays: number;
+            exportTtlDays: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  lgpdSettingsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          dpoName?: string | null;
+          dpoEmail?: string | null;
+          dpoPhone?: string | null;
+          dpoNotes?: string | null;
+          privacyPolicyUrl?: string | null;
+          responseDays: number;
+          exportTtlDays: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            dpoName: string | null;
+            dpoEmail: string | null;
+            dpoPhone: string | null;
+            dpoNotes: string | null;
+            privacyPolicyUrl: string | null;
+            responseDays: number;
+            exportTtlDays: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   marketingAiDraftCreate: {
     parameters: {
       query?: never;
@@ -36910,6 +38670,988 @@ export interface operations {
               status: string;
               payoutsEnabled: boolean;
             } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  passportGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            passport: {
+              /** Format: date-time */
+              generatedAt: string;
+              sections: ('procedures' | 'products' | 'alerts' | 'photos')[];
+              patient: {
+                displayName: string;
+                passportCode: string;
+              };
+              organization: {
+                name: string;
+              };
+              summary: {
+                sessions: number;
+                lastSessionAt: string | null;
+                nextReturnOn: string | null;
+                lots: number;
+              };
+              entries:
+                | {
+                    /** Format: uuid */
+                    id: string;
+                    sessionNumber: number | null;
+                    /** Format: date-time */
+                    date: string;
+                    clinicName: string;
+                    professionalName: string | null;
+                    procedure: string | null;
+                    signed: boolean;
+                    areas: {
+                      regionId: string;
+                      label: string;
+                      /** @enum {string} */
+                      side: 'left' | 'right' | 'bilateral' | 'midline';
+                    }[];
+                    applications: {
+                      /** @enum {string} */
+                      productKind:
+                        | 'toxin'
+                        | 'filler'
+                        | 'biostimulator'
+                        | 'hyaluronidase'
+                        | 'skinbooster'
+                        | 'anesthetic'
+                        | 'other';
+                      productName: string | null;
+                      brand: string | null;
+                      lotCode: string | null;
+                      expiresOn: string | null;
+                      quantity: number;
+                      /** @enum {string} */
+                      unit: 'U' | 'ml' | 'vial';
+                      regionId: string;
+                      regionLabel: string;
+                      /** @enum {string} */
+                      side: 'left' | 'right' | 'bilateral' | 'midline';
+                      depth: string | null;
+                      technique: string | null;
+                    }[];
+                  }[]
+                | null;
+              products:
+                | {
+                    /** @enum {string} */
+                    productKind:
+                      | 'toxin'
+                      | 'filler'
+                      | 'biostimulator'
+                      | 'hyaluronidase'
+                      | 'skinbooster'
+                      | 'anesthetic'
+                      | 'other';
+                    productName: string | null;
+                    brand: string | null;
+                    lotCode: string | null;
+                    expiresOn: string | null;
+                    /** Format: date-time */
+                    lastUsedAt: string;
+                    uses: number;
+                    total: {
+                      value: number;
+                      /** @enum {string} */
+                      unit: 'U' | 'ml' | 'vial';
+                    };
+                  }[]
+                | null;
+              alerts:
+                | {
+                    /** @enum {string} */
+                    kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+                    /** @enum {string} */
+                    severity: 'low' | 'moderate' | 'high' | 'critical';
+                    description: string;
+                  }[]
+                | null;
+              photos:
+                | {
+                    /** Format: uuid */
+                    id: string;
+                    /** Format: date-time */
+                    takenAt: string;
+                    angle: string;
+                    url: string;
+                    thumbnailUrl: string | null;
+                    width: number | null;
+                    height: number | null;
+                  }[]
+                | null;
+            };
+            settings: {
+              patientLinksEnabled: boolean;
+              maxLinkHours: number;
+              defaultLinkHours: number;
+            };
+            sharingConsent: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  passportLinksList: {
+    parameters: {
+      query?: {
+        status?: 'active' | 'all';
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'active' | 'expired' | 'revoked';
+              sections: ('procedures' | 'products' | 'alerts' | 'photos')[];
+              /** Format: date-time */
+              expiresAt: string;
+              recipientLabel: string | null;
+              hasAccessCode: boolean;
+              /** Format: date-time */
+              createdAt: string;
+              /** @enum {string} */
+              createdVia: 'portal' | 'staff';
+              createdByName: string | null;
+              creationReason: string | null;
+              revokedAt: string | null;
+              revokedVia: ('portal' | 'staff' | 'consent') | null;
+              revocationReason: string | null;
+              viewCount: number;
+              lastViewedAt: string | null;
+              recentViews: {
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                viewedAt: string;
+                device: string;
+                viewer: string;
+              }[];
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  passportLinksCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          sections: ('procedures' | 'products' | 'alerts' | 'photos')[];
+          hours: number;
+          recipientLabel?: string | null;
+          accessCode?: string | null;
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            link: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'active' | 'expired' | 'revoked';
+              sections: ('procedures' | 'products' | 'alerts' | 'photos')[];
+              /** Format: date-time */
+              expiresAt: string;
+              recipientLabel: string | null;
+              hasAccessCode: boolean;
+              /** Format: date-time */
+              createdAt: string;
+              /** @enum {string} */
+              createdVia: 'portal' | 'staff';
+              createdByName: string | null;
+              creationReason: string | null;
+              revokedAt: string | null;
+              revokedVia: ('portal' | 'staff' | 'consent') | null;
+              revocationReason: string | null;
+              viewCount: number;
+              lastViewedAt: string | null;
+              recentViews: {
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                viewedAt: string;
+                device: string;
+                viewer: string;
+              }[];
+            };
+            url: string;
+            qrSvg: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  passportLinksRevoke: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        linkId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: 'active' | 'expired' | 'revoked';
+            sections: ('procedures' | 'products' | 'alerts' | 'photos')[];
+            /** Format: date-time */
+            expiresAt: string;
+            recipientLabel: string | null;
+            hasAccessCode: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** @enum {string} */
+            createdVia: 'portal' | 'staff';
+            createdByName: string | null;
+            creationReason: string | null;
+            revokedAt: string | null;
+            revokedVia: ('portal' | 'staff' | 'consent') | null;
+            revocationReason: string | null;
+            viewCount: number;
+            lastViewedAt: string | null;
+            recentViews: {
+              /** Format: uuid */
+              id: string;
+              /** Format: date-time */
+              viewedAt: string;
+              device: string;
+              viewer: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  passportLinksViews: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        linkId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: date-time */
+              viewedAt: string;
+              device: string;
+              viewer: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  passportPortalGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            passport: {
+              /** Format: date-time */
+              generatedAt: string;
+              sections: ('procedures' | 'products' | 'alerts' | 'photos')[];
+              patient: {
+                displayName: string;
+                passportCode: string;
+              };
+              organization: {
+                name: string;
+              };
+              summary: {
+                sessions: number;
+                lastSessionAt: string | null;
+                nextReturnOn: string | null;
+                lots: number;
+              };
+              entries:
+                | {
+                    /** Format: uuid */
+                    id: string;
+                    sessionNumber: number | null;
+                    /** Format: date-time */
+                    date: string;
+                    clinicName: string;
+                    professionalName: string | null;
+                    procedure: string | null;
+                    signed: boolean;
+                    areas: {
+                      regionId: string;
+                      label: string;
+                      /** @enum {string} */
+                      side: 'left' | 'right' | 'bilateral' | 'midline';
+                    }[];
+                    applications: {
+                      /** @enum {string} */
+                      productKind:
+                        | 'toxin'
+                        | 'filler'
+                        | 'biostimulator'
+                        | 'hyaluronidase'
+                        | 'skinbooster'
+                        | 'anesthetic'
+                        | 'other';
+                      productName: string | null;
+                      brand: string | null;
+                      lotCode: string | null;
+                      expiresOn: string | null;
+                      quantity: number;
+                      /** @enum {string} */
+                      unit: 'U' | 'ml' | 'vial';
+                      regionId: string;
+                      regionLabel: string;
+                      /** @enum {string} */
+                      side: 'left' | 'right' | 'bilateral' | 'midline';
+                      depth: string | null;
+                      technique: string | null;
+                    }[];
+                  }[]
+                | null;
+              products:
+                | {
+                    /** @enum {string} */
+                    productKind:
+                      | 'toxin'
+                      | 'filler'
+                      | 'biostimulator'
+                      | 'hyaluronidase'
+                      | 'skinbooster'
+                      | 'anesthetic'
+                      | 'other';
+                    productName: string | null;
+                    brand: string | null;
+                    lotCode: string | null;
+                    expiresOn: string | null;
+                    /** Format: date-time */
+                    lastUsedAt: string;
+                    uses: number;
+                    total: {
+                      value: number;
+                      /** @enum {string} */
+                      unit: 'U' | 'ml' | 'vial';
+                    };
+                  }[]
+                | null;
+              alerts:
+                | {
+                    /** @enum {string} */
+                    kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+                    /** @enum {string} */
+                    severity: 'low' | 'moderate' | 'high' | 'critical';
+                    description: string;
+                  }[]
+                | null;
+              photos:
+                | {
+                    /** Format: uuid */
+                    id: string;
+                    /** Format: date-time */
+                    takenAt: string;
+                    angle: string;
+                    url: string;
+                    thumbnailUrl: string | null;
+                    width: number | null;
+                    height: number | null;
+                  }[]
+                | null;
+            };
+            settings: {
+              patientLinksEnabled: boolean;
+              maxLinkHours: number;
+              defaultLinkHours: number;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  passportPortalLinksList: {
+    parameters: {
+      query?: {
+        status?: 'active' | 'all';
+        limit?: number;
+        cursor?: string;
+      };
+      header?: never;
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'active' | 'expired' | 'revoked';
+              sections: ('procedures' | 'products' | 'alerts' | 'photos')[];
+              /** Format: date-time */
+              expiresAt: string;
+              recipientLabel: string | null;
+              hasAccessCode: boolean;
+              /** Format: date-time */
+              createdAt: string;
+              /** @enum {string} */
+              createdVia: 'portal' | 'staff';
+              createdByName: string | null;
+              creationReason: string | null;
+              revokedAt: string | null;
+              revokedVia: ('portal' | 'staff' | 'consent') | null;
+              revocationReason: string | null;
+              viewCount: number;
+              lastViewedAt: string | null;
+              recentViews: {
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                viewedAt: string;
+                device: string;
+                viewer: string;
+              }[];
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  passportPortalLinksCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          sections: ('procedures' | 'products' | 'alerts' | 'photos')[];
+          hours: number;
+          recipientLabel?: string | null;
+          accessCode?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            link: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              status: 'active' | 'expired' | 'revoked';
+              sections: ('procedures' | 'products' | 'alerts' | 'photos')[];
+              /** Format: date-time */
+              expiresAt: string;
+              recipientLabel: string | null;
+              hasAccessCode: boolean;
+              /** Format: date-time */
+              createdAt: string;
+              /** @enum {string} */
+              createdVia: 'portal' | 'staff';
+              createdByName: string | null;
+              creationReason: string | null;
+              revokedAt: string | null;
+              revokedVia: ('portal' | 'staff' | 'consent') | null;
+              revocationReason: string | null;
+              viewCount: number;
+              lastViewedAt: string | null;
+              recentViews: {
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                viewedAt: string;
+                device: string;
+                viewer: string;
+              }[];
+            };
+            url: string;
+            qrSvg: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  passportPortalLinksRevoke: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+        linkId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: 'active' | 'expired' | 'revoked';
+            sections: ('procedures' | 'products' | 'alerts' | 'photos')[];
+            /** Format: date-time */
+            expiresAt: string;
+            recipientLabel: string | null;
+            hasAccessCode: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** @enum {string} */
+            createdVia: 'portal' | 'staff';
+            createdByName: string | null;
+            creationReason: string | null;
+            revokedAt: string | null;
+            revokedVia: ('portal' | 'staff' | 'consent') | null;
+            revocationReason: string | null;
+            viewCount: number;
+            lastViewedAt: string | null;
+            recentViews: {
+              /** Format: uuid */
+              id: string;
+              /** Format: date-time */
+              viewedAt: string;
+              device: string;
+              viewer: string;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  passportPortalLinksViews: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+      };
+      header?: never;
+      path: {
+        patientId: string;
+        linkId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: date-time */
+              viewedAt: string;
+              device: string;
+              viewer: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  passportPublicOpen: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          code?: string | null;
+          locale?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            preview: {
+              /** @enum {string} */
+              status: 'active' | 'expired' | 'revoked';
+              organizationName: string;
+              clinicName: string;
+              timeZone: string;
+              /** Format: date-time */
+              expiresAt: string;
+              sections: ('procedures' | 'products' | 'alerts' | 'photos')[];
+              recipientLabel: string | null;
+              requiresCode: boolean;
+              codeLockedUntil: string | null;
+            };
+            passport: {
+              /** Format: date-time */
+              generatedAt: string;
+              sections: ('procedures' | 'products' | 'alerts' | 'photos')[];
+              patient: {
+                displayName: string;
+                passportCode: string;
+              };
+              organization: {
+                name: string;
+              };
+              summary: {
+                sessions: number;
+                lastSessionAt: string | null;
+                nextReturnOn: string | null;
+                lots: number;
+              };
+              entries:
+                | {
+                    /** Format: uuid */
+                    id: string;
+                    sessionNumber: number | null;
+                    /** Format: date-time */
+                    date: string;
+                    clinicName: string;
+                    professionalName: string | null;
+                    procedure: string | null;
+                    signed: boolean;
+                    areas: {
+                      regionId: string;
+                      label: string;
+                      /** @enum {string} */
+                      side: 'left' | 'right' | 'bilateral' | 'midline';
+                    }[];
+                    applications: {
+                      /** @enum {string} */
+                      productKind:
+                        | 'toxin'
+                        | 'filler'
+                        | 'biostimulator'
+                        | 'hyaluronidase'
+                        | 'skinbooster'
+                        | 'anesthetic'
+                        | 'other';
+                      productName: string | null;
+                      brand: string | null;
+                      lotCode: string | null;
+                      expiresOn: string | null;
+                      quantity: number;
+                      /** @enum {string} */
+                      unit: 'U' | 'ml' | 'vial';
+                      regionId: string;
+                      regionLabel: string;
+                      /** @enum {string} */
+                      side: 'left' | 'right' | 'bilateral' | 'midline';
+                      depth: string | null;
+                      technique: string | null;
+                    }[];
+                  }[]
+                | null;
+              products:
+                | {
+                    /** @enum {string} */
+                    productKind:
+                      | 'toxin'
+                      | 'filler'
+                      | 'biostimulator'
+                      | 'hyaluronidase'
+                      | 'skinbooster'
+                      | 'anesthetic'
+                      | 'other';
+                    productName: string | null;
+                    brand: string | null;
+                    lotCode: string | null;
+                    expiresOn: string | null;
+                    /** Format: date-time */
+                    lastUsedAt: string;
+                    uses: number;
+                    total: {
+                      value: number;
+                      /** @enum {string} */
+                      unit: 'U' | 'ml' | 'vial';
+                    };
+                  }[]
+                | null;
+              alerts:
+                | {
+                    /** @enum {string} */
+                    kind: 'allergy' | 'contraindication' | 'condition' | 'medication';
+                    /** @enum {string} */
+                    severity: 'low' | 'moderate' | 'high' | 'critical';
+                    description: string;
+                  }[]
+                | null;
+              photos:
+                | {
+                    /** Format: uuid */
+                    id: string;
+                    /** Format: date-time */
+                    takenAt: string;
+                    angle: string;
+                    url: string;
+                    thumbnailUrl: string | null;
+                    width: number | null;
+                    height: number | null;
+                  }[]
+                | null;
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  passportPublicPreview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            status: 'active' | 'expired' | 'revoked';
+            organizationName: string;
+            clinicName: string;
+            timeZone: string;
+            /** Format: date-time */
+            expiresAt: string;
+            sections: ('procedures' | 'products' | 'alerts' | 'photos')[];
+            recipientLabel: string | null;
+            requiresCode: boolean;
+            codeLockedUntil: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  passportSettingsGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            patientLinksEnabled: boolean;
+            maxLinkHours: number;
+            defaultLinkHours: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  passportSettingsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          patientLinksEnabled: boolean;
+          maxLinkHours: number;
+          defaultLinkHours: number;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            patientLinksEnabled: boolean;
+            maxLinkHours: number;
+            defaultLinkHours: number;
           };
         };
       };

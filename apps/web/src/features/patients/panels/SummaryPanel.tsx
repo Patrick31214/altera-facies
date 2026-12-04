@@ -2,12 +2,16 @@
 
 import { Button, Card, EmptyState, Pill, Timeline } from '@af/ui';
 import { useApp } from '@/lib/app-context';
+import { lazyView } from '@/lib/lazy';
 import { useFmt } from '../../founder/shared';
 // Build 2: the patient portal (invite, revoke)
 import { PortalAccessCard } from '../../portal/PortalAccessCard';
 import type { PanelProps } from '../PatientRecord';
 import { patientHref } from '../types';
 import { sessionItems } from './sessionItems';
+
+// Build 2: privacy requests (LGPD) on the record, in the LGPD module's own chunk.
+const PatientPrivacyCard = lazyView(() => import('../../lgpd/PatientPrivacyCard').then((m) => m.PatientPrivacyCard));
 
 const SEVERITY_TONE = { low: 'line', moderate: 'warn', high: 'err', critical: 'err' } as const;
 
@@ -111,6 +115,7 @@ export function SummaryPanel({ patient, anamnesis, sessions }: PanelProps) {
         )}
       </Card>
       <PortalAccessCard patientId={patient.id} archived={patient.archived} />
+      {can('lgpd.request.read') && <PatientPrivacyCard patientId={patient.id} archived={patient.archived} />}
     </div>
   );
 }

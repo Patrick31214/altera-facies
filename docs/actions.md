@@ -547,6 +547,21 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `help.tour.get` | `GET /v1/help/tour` | `help.article.read` | session | none |  | never | none |  | Estado do tour guiado da ajuda |
 | `help.tour.update` | `POST /v1/help/tour` | `help.article.read` | session | none |  | never | mutation |  | Avançar, pular, retomar ou concluir o tour guiado |
 
+## lgpd
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `lgpd.exports.download` | `POST /v1/lgpd/requests/{requestId}/export/download` | `lgpd.export.download` | session | organization | yes | never | mutation |  | Baixar a cópia dos dados do paciente |
+| `lgpd.requests.accept` | `POST /v1/lgpd/requests/{requestId}/accept` | `lgpd.request.decide` | session | organization | yes | never | mutation |  | Atender pedido de privacidade |
+| `lgpd.requests.assign` | `POST /v1/lgpd/requests/{requestId}/assign` | `lgpd.request.decide` | session | organization | yes | propose | mutation |  | Atribuir pedido de privacidade |
+| `lgpd.requests.assignees` | `GET /v1/lgpd/requests/{requestId}/assignees` | `lgpd.request.decide` | session | organization | yes | read | none |  | Quem pode decidir o pedido de privacidade |
+| `lgpd.requests.create` | `POST /v1/patients/{patientId}/lgpd/requests` | `lgpd.request.create` | session | organization |  | propose | mutation |  | Registrar pedido de privacidade do paciente |
+| `lgpd.requests.get` | `GET /v1/lgpd/requests/{requestId}` | `lgpd.request.read` | session | organization |  | read | read |  | Pedido de privacidade |
+| `lgpd.requests.list` | `GET /v1/lgpd/requests` | `lgpd.request.read` | session | organization |  | read | none |  | Pedidos de privacidade (LGPD) |
+| `lgpd.requests.reject` | `POST /v1/lgpd/requests/{requestId}/reject` | `lgpd.request.decide` | session | organization | yes | never | mutation |  | Recusar pedido de privacidade com base legal |
+| `lgpd.settings.get` | `GET /v1/lgpd/settings` | `lgpd.request.read` | session | organization |  | read | none |  | Encarregado de dados e regras de privacidade |
+| `lgpd.settings.update` | `PUT /v1/lgpd/settings` | `lgpd.settings.manage` | session | organization |  | propose | mutation |  | Alterar encarregado de dados e regras de privacidade |
+
 ## marketing
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
@@ -671,6 +686,18 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `partner.portal.request_payout` | `POST /v1/partner/payouts` | `partner.portal.use` | session | none |  | never | mutation |  | Pedir o repasse do meu saldo disponível |
 | `partner.portal.update_tax` | `PUT /v1/partner/tax` | `partner.portal.use` | session | none | yes | never | mutation |  | Meus dados fiscais e chave Pix |
 
+## passport
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `passport.get` | `GET /v1/patients/{patientId}/passport` | `passport.passport.read` | session | organization |  | read | read |  | Beauty Passport do paciente |
+| `passport.links.create` | `POST /v1/patients/{patientId}/passport/links` | `passport.link.create` | session | organization |  | never | mutation |  | Criar link do Passport em nome do paciente |
+| `passport.links.list` | `GET /v1/patients/{patientId}/passport/links` | `passport.link.read` | session | organization |  | read | none |  | Links de compartilhamento do Passport |
+| `passport.links.revoke` | `POST /v1/passport/links/{linkId}/revoke` | `passport.link.revoke` | session | organization |  | propose | mutation |  | Revogar link do Passport |
+| `passport.links.views` | `GET /v1/passport/links/{linkId}/views` | `passport.link.read` | session | organization |  | read | none |  | Quem abriu o link do Passport |
+| `passport.settings.get` | `GET /v1/passport/settings` | `passport.settings.manage` | session | organization |  | read | none |  | Regras dos links do Passport |
+| `passport.settings.update` | `PUT /v1/passport/settings` | `passport.settings.manage` | session | organization |  | propose | mutation |  | Alterar as regras dos links do Passport |
+
 ## patients
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
@@ -735,10 +762,22 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `care.portal.photo` | `POST /v1/portal/patients/{patientId}/care/{planId}/photos` | `care.portal.use` | patient | none |  | never | mutation |  | Enviar foto ao acompanhamento |
 | `care.portal.plans` | `GET /v1/portal/patients/{patientId}/care` | `care.portal.use` | patient | none |  | never | read |  | Meu acompanhamento pós-procedimento |
 | `care.portal.reply` | `POST /v1/portal/patients/{patientId}/care/{planId}/replies` | `care.portal.use` | patient | none |  | never | mutation |  | Responder ao acompanhamento |
+| `lgpd.portal.attachments.upload` | `POST /v1/portal/patients/{patientId}/privacy/attachments` | `lgpd.portal.self` | patient | none |  | never | mutation |  | Anexar documento ao pedido |
+| `lgpd.portal.consents.revoke` | `POST /v1/portal/patients/{patientId}/privacy/consents/{consentId}/revoke` | `lgpd.portal.self` | patient | none |  | never | mutation |  | Revogar um consentimento |
+| `lgpd.portal.exports.download` | `POST /v1/portal/patients/{patientId}/privacy/requests/{requestId}/export/download` | `lgpd.portal.self` | patient | none |  | never | mutation |  | Baixar a cópia dos meus dados |
+| `lgpd.portal.exports.request_code` | `POST /v1/portal/patients/{patientId}/privacy/requests/{requestId}/export/code` | `lgpd.portal.self` | patient | none |  | never | mutation |  | Receber o código para baixar meus dados |
+| `lgpd.portal.get` | `GET /v1/portal/patients/{patientId}/privacy` | `lgpd.portal.self` | patient | none |  | never | read |  | Privacidade e meus dados |
+| `lgpd.portal.requests.cancel` | `POST /v1/portal/patients/{patientId}/privacy/requests/{requestId}/cancel` | `lgpd.portal.self` | patient | none |  | never | mutation |  | Cancelar meu pedido |
+| `lgpd.portal.requests.create` | `POST /v1/portal/patients/{patientId}/privacy/requests` | `lgpd.portal.self` | patient | none |  | never | mutation |  | Fazer um pedido sobre meus dados |
 | `marketing.portal.preferences` | `GET /v1/portal/patients/{patientId}/marketing` | `marketing.portal.preference` | patient | none |  | never | none |  | Minhas preferências de comunicação |
 | `marketing.portal.set_preference` | `PUT /v1/portal/patients/{patientId}/marketing/{channel}` | `marketing.portal.preference` | patient | none |  | never | mutation |  | Aceitar ou recusar comunicações de marketing |
 | `messaging.portal.messages` | `GET /v1/portal/patients/{patientId}/messages` | `messaging.portal.use` | patient | none |  | never | read |  | Minhas mensagens com a clínica |
 | `messaging.portal.send` | `POST /v1/portal/patients/{patientId}/messages` | `messaging.portal.use` | patient | none |  | never | mutation |  | Escrever para a clínica |
+| `passport.portal.get` | `GET /v1/portal/patients/{patientId}/passport` | `passport.portal.share` | patient | none |  | never | read |  | Meu Beauty Passport |
+| `passport.portal.links.create` | `POST /v1/portal/patients/{patientId}/passport/links` | `passport.portal.share` | patient | none |  | never | mutation |  | Compartilhar meu Passport |
+| `passport.portal.links.list` | `GET /v1/portal/patients/{patientId}/passport/links` | `passport.portal.share` | patient | none |  | never | none |  | Meus links do Passport |
+| `passport.portal.links.revoke` | `POST /v1/portal/patients/{patientId}/passport/links/{linkId}/revoke` | `passport.portal.share` | patient | none |  | never | mutation |  | Revogar um link do meu Passport |
+| `passport.portal.links.views` | `GET /v1/portal/patients/{patientId}/passport/links/{linkId}/views` | `passport.portal.share` | patient | none |  | never | none |  | Quem abriu meu Passport |
 | `portal.access.get` | `GET /v1/patients/{patientId}/portal` | `portal.access.read` | session | organization |  | read | none |  | Acesso do paciente ao portal |
 | `portal.access.invite` | `POST /v1/patients/{patientId}/portal/invite` | `portal.access.invite` | session | organization |  | propose | mutation |  | Convidar o paciente para o portal |
 | `portal.access.revoke` | `POST /v1/patients/{patientId}/portal/revoke` | `portal.access.revoke` | session | organization | yes | propose | mutation |  | Revogar o acesso do paciente ao portal |
@@ -782,6 +821,8 @@ Every capability is one action, defined once in packages/core with Zod input/out
 |---|---|---|---|---|---|---|---|---|---|
 | `marketing.unsubscribe.confirm` | `POST /v1/public/marketing/unsubscribe/{token}` | — | public | none |  | never | mutation |  | Deixar de receber e-mails de marketing |
 | `marketing.unsubscribe.preview` | `GET /v1/public/marketing/unsubscribe/{token}` | — | public | none |  | never | none |  | Página para deixar de receber e-mails de marketing |
+| `passport.public.open` | `POST /v1/public/passport/{token}/open` | — | public | none |  | never | none |  | Abrir o Passport compartilhado |
+| `passport.public.preview` | `GET /v1/public/passport/{token}` | — | public | none |  | never | none |  | Link do Passport: clínica, validade e situação |
 | `promo.link.open` | `POST /v1/public/promo-links/{slug}/open` | — | public | none |  | never | none |  | Abrir um link promocional |
 | `public.analytics.collect` | `POST /v1/public/analytics` | — | public | none |  | never | none |  | Eventos anônimos da página de pré-lançamento (sem cookies) |
 | `public.country.list` | `GET /v1/public/countries` | — | public | none |  | never | none |  | Países e onde a plataforma já está disponível |

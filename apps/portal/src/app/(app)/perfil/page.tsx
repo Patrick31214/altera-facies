@@ -1,4 +1,4 @@
-import { Avatar, Card, ComingSoon, Icon } from '@af/ui';
+import { Avatar, Card, Icon } from '@af/ui';
 import { CaretRight, ChatCircleText, EnvelopeSimple, ShieldCheck } from '@af/ui/icons';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -70,22 +70,17 @@ export default async function ProfilePage() {
 
       <Card padding="md" title={t('profile.privacy')} icon={<Icon icon={ShieldCheck} />}>
         <p className="muted small">{t('profile.privacyHint')}</p>
-        {privacy.length > 0 ? (
-          <ul className="portal-list">
-            {privacy.map((s) => (
-              <li key={s.id}>
-                <Link href={s.href} className="portal-tile">
-                  <Icon icon={SECTION_ICONS[s.icon]} size={20} />
-                  <span className="portal-tile__title">{t(s.label)}</span>
-                  <Icon icon={CaretRight} size={16} />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          // The self-service (export, correction, consent history) is another module's engine.
-          <ComingSoon variant="inline" />
-        )}
+        <ul className="portal-list">
+          {privacy.map((s) => (
+            <li key={s.id}>
+              <Link href={s.href} className="portal-tile">
+                <Icon icon={SECTION_ICONS[s.icon]} size={20} />
+                <span className="portal-tile__title">{t(s.label)}</span>
+                <Icon icon={CaretRight} size={16} />
+              </Link>
+            </li>
+          ))}
+        </ul>
       </Card>
 
       <AccountActions />
