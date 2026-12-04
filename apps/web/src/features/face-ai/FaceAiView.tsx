@@ -38,6 +38,8 @@ export interface FaceAiViewProps {
   readonly state: 'ready' | 'running' | 'empty' | 'failed';
   readonly canAnalyse: boolean;
   readonly onAnalyse?: () => void;
+  /** The price of one analysis, shown under the button before the tap (law 15). */
+  readonly analyseCost?: string;
   readonly canBuildPlan: boolean;
   readonly onBuildPlan?: (tier: FaceAiProposal['tier']) => void;
   readonly building?: boolean;
@@ -84,9 +86,12 @@ export function FaceAiView(props: FaceAiViewProps) {
               description={state === 'running' ? t('faceAi.runningBody') : t('faceAi.emptyBody')}
               action={
                 props.canAnalyse && props.onAnalyse && state !== 'running' ? (
-                  <Button onClick={props.onAnalyse} leadingIcon={<Icon icon={Sparkle} />}>
-                    {t('faceAi.analyse')}
-                  </Button>
+                  <span className="face-ai__analyse">
+                    <Button onClick={props.onAnalyse} leadingIcon={<Icon icon={Sparkle} />}>
+                      {t('faceAi.analyse')}
+                    </Button>
+                    {props.analyseCost && <span className="face-ai__cost">{props.analyseCost}</span>}
+                  </span>
                 ) : undefined
               }
             />

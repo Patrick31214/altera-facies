@@ -11,7 +11,9 @@ import { useApp } from '@/lib/app-context';
 import { money } from '@/features/founder/format';
 import { apiUploadTransport, uploadBlob, type UploadSession } from '../upload';
 import { ActionError } from './ActionError';
-import { missingConsents, recordConsents, type ConsentPurpose, type ConsentRow } from './consents';
+import { hasValidConsent, missingConsents, recordConsents, type ConsentPurpose, type ConsentRow } from './consents';
+import { FaceConsentCard } from './FaceConsentCard';
+import { confirmedPrice, priceInForce, priceText as describePrice, readyPrice, UNKNOWN_PRICE, type PriceState } from './price';
 import { gateFromChecks, photosReady, reconstructionPhotos, VIEW_PHOTO } from './photoFlow';
 import { reconstructionActive, stageKey } from './studioData';
 import { useFace3dEvents } from './useFace3dEvents';
@@ -84,23 +86,29 @@ export function PhotosFlow(props: PhotosFlowProps) {
   const { t, locale } = useApp();
   const { call } = useApi();
   const transport = useMemo(() => apiUploadTransport(call), [call]);
-  // Costs are shown before anyone taps (law 15): the clinic's current unit price of each paid step.
-  type UnitPrice = { amountCents: number; currency: string } | null;
-  const [prices, setPrices] = useState<{ check: UnitPrice; generate: UnitPrice }>({ check: null, generate: null });
-  useEffect(() => {
+  // Costs are shown before anyone taps (law 15): the clinic's current unit price of each paid step. A paid button
+  // works only with its price on screen, and sends that price: the server refuses it if the price changed.
+  const [prices, setPrices] = useState<{ check: PriceState; generate: PriceState }>({ check: UNKNOWN_PRICE, generate: UNKNOWN_PRICE });
+  const loadPrices = useCallback(() => {
     if (can.photoCheck)
       void call((api) => api.GET('/face-ai/photo-checks/price')).then(
-        (r) => setPrices((p) => ({ ...p, check: r.unitPrice })),
+        (r) => setPrices((p) => ({ ...p, check: readyPrice(r.unitPrice) })),
         () => undefined,
       );
     if (mode === 'reconstruction' && can.reconstructionCreate)
       void call((api) => api.GET('/face3d/reconstructions/price')).then(
-        (r) => setPrices((p) => ({ ...p, generate: r.unitPrice })),
+        (r) => setPrices((p) => ({ ...p, generate: readyPrice(r.unitPrice) })),
         () => undefined,
       );
   }, [call, can.photoCheck, can.reconstructionCreate, mode]);
-  const priceText = (price: UnitPrice, withPrice: 'face3dPages.photos.checkCostAmount' | 'face3dPages.photos.generateCostAmount', without: 'face3dPages.photos.checkCost' | 'face3dPages.photos.generateCost') =>
-    price ? t(withPrice, { amount: money(price.amountCents, locale, price.currency) }) : t(without);
+  useEffect(loadPrices, [loadPrices]);
+  const priceText = (price: PriceState, withPrice: 'face3dPages.photos.checkCostAmount' | 'face3dPages.photos.generateCostAmount', without: 'face3dPages.photos.checkCost' | 'face3dPages.photos.generateCost') =>
+    describePrice(price, (p) => money(p.amountCents, locale, p.currency), {
+      amount: (amount) => t(withPrice, { amount }),
+      generic: t(without),
+      unknown: `${t(without)} · ${t('face3dPages.price.unknown')}`,
+    });
+  const [askFaceConsent, setAskFaceConsent] = useState(false);
   const [phase, setPhase] = useState<Phase>({ kind: 'capture' });
   const [gate, setGate] = useState<ServerGateResult[] | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -257,12 +265,21 @@ export function PhotosFlow(props: PhotosFlowProps) {
 
   // ------------------------------------------------------------------ Photo AI (explicit, costs)
   const check = async () => {
+    const price = confirmedPrice(prices.check);
+    if (price === undefined) return;
+    // The check finds the face's landmarks (biometric data): the face consent first (the 3D flow asked it already).
+    if (consents !== null && !hasValidConsent(consents, 'face_capture')) {
+      setAskFaceConsent(true);
+      return;
+    }
     const signal = fresh();
     setError(null);
     setPhase({ kind: 'checking' });
     try {
       const photoIds = Object.values(ids);
-      const ref = await call((api) => api.POST('/patients/{patientId}/photo-checks', { params: { path: { patientId } }, body: { photoIds } }));
+      const ref = await call((api) =>
+        api.POST('/patients/{patientId}/photo-checks', { params: { path: { patientId } }, body: { photoIds, confirmedPrice: price } }),
+      );
       for (;;) {
         const r = await call((api) =>
           api.GET('/patients/{patientId}/photo-checks', { params: { path: { patientId }, query: { analysisId: ref.id } } }),
@@ -276,6 +293,9 @@ export function PhotosFlow(props: PhotosFlowProps) {
         await sleep(CHECK_POLL_MS, signal);
       }
     } catch (e) {
+      const inForce = priceInForce(e);
+      if (inForce) setPrices((p) => ({ ...p, check: inForce }));
+      if ((e as { code?: unknown } | null)?.code === 'consent_required') setAskFaceConsent(true);
       setError(e);
     } finally {
       setPhase((p) => (p.kind === 'checking' ? { kind: 'ready' } : p));
@@ -297,7 +317,8 @@ export function PhotosFlow(props: PhotosFlowProps) {
 
   const generate = async () => {
     const photos = reconstructionPhotos(ids);
-    if (!photos) return;
+    const price = confirmedPrice(prices.generate);
+    if (!photos || price === undefined) return;
     const signal = fresh();
     setError(null);
     setPhase({ kind: 'generating' });
@@ -305,13 +326,15 @@ export function PhotosFlow(props: PhotosFlowProps) {
       const r = await call((api) =>
         api.POST('/patients/{patientId}/reconstructions', {
           params: { path: { patientId } },
-          body: { photos, ...(sessionId ? { sessionId } : {}) },
+          body: { photos, ...(sessionId ? { sessionId } : {}), confirmedPrice: price },
         }),
       );
       watched.current = r.id;
       setPhase({ kind: 'processing', id: r.id, state: r.state, stage: r.stage, progress: r.progress, cancelRequested: false });
       await follow(r.id, signal);
     } catch (e) {
+      const inForce = priceInForce(e);
+      if (inForce) setPrices((p) => ({ ...p, generate: inForce }));
       setError(e);
       setPhase((p) => (p.kind === 'generating' ? { kind: 'ready' } : p));
     }
@@ -363,11 +386,34 @@ export function PhotosFlow(props: PhotosFlowProps) {
             <>
               {can.photoCheck && (
                 <div className="f3p-aside__actions">
-                  <Button variant="ghost" loading={phase.kind === 'checking'} leadingIcon={<Icon icon={ShieldCheck} />} onClick={() => void check()}>
+                  <Button
+                    variant="ghost"
+                    loading={phase.kind === 'checking'}
+                    disabled={prices.check.kind === 'unknown'}
+                    leadingIcon={<Icon icon={ShieldCheck} />}
+                    onClick={() => void check()}
+                  >
                     {gate ? t('face3dPages.photos.checkAgain') : t('face3dPages.photos.check')}
                   </Button>
                   <span className="f3p-cost">{priceText(prices.check, 'face3dPages.photos.checkCostAmount', 'face3dPages.photos.checkCost')}</span>
+                  {prices.check.kind === 'unknown' && (
+                    <Button size="sm" variant="quiet" onClick={loadPrices}>
+                      {t('face3dPages.price.retry')}
+                    </Button>
+                  )}
                 </div>
+              )}
+              {askFaceConsent && consents !== null && !hasValidConsent(consents, 'face_capture') && (
+                <FaceConsentCard
+                  patientId={patientId}
+                  sessionId={sessionId}
+                  canRecord={can.consentRecord}
+                  onRecorded={() => {
+                    setConsents((prev) => [...(prev ?? []), { purpose: 'face_capture', grantedAt: new Date().toISOString(), revokedAt: null }]);
+                    setAskFaceConsent(false);
+                    setError(null);
+                  }}
+                />
               )}
               {gate && (
                 <p className="f3p-muted" role="status">
@@ -384,14 +430,21 @@ export function PhotosFlow(props: PhotosFlowProps) {
                 <Button
                   variant="nacre"
                   loading={phase.kind === 'generating'}
-                  disabled={phase.kind === 'checking' || !ids.front}
+                  disabled={phase.kind === 'checking' || !ids.front || prices.generate.kind === 'unknown'}
                   leadingIcon={<Icon icon={Cube} />}
                   onClick={() => void generate()}
                 >
                   {failedViews.length > 0 ? t('face3dPages.photos.generateAnyway') : t('face3dPages.photos.generate')}
                 </Button>
               </div>
-              <p className="f3p-cost">{priceText(prices.generate, 'face3dPages.photos.generateCostAmount', 'face3dPages.photos.generateCost')}</p>
+              <p className="f3p-cost">
+                {priceText(prices.generate, 'face3dPages.photos.generateCostAmount', 'face3dPages.photos.generateCost')}
+                {prices.generate.kind === 'unknown' && (
+                  <Button size="sm" variant="quiet" onClick={loadPrices}>
+                    {t('face3dPages.price.retry')}
+                  </Button>
+                )}
+              </p>
             </div>
           )}
 
