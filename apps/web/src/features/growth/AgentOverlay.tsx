@@ -8,6 +8,7 @@ import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
 import { ActionError, WithOverlay, fieldError, useFmt } from '../founder/shared';
 import { ReasonModal } from '../founder/ReasonModal';
+import { AgentMoneyCards } from './AgentPayouts';
 import type { Agent, Hierarchy, Performance } from '../founder/types';
 import './growth.css';
 
@@ -333,7 +334,8 @@ function AgentExtras({
                   <span className="muted small">
                     {t('growth.agents.accrued', { amount: fmt.money(c.accruedCents, c.currency) })}
                   </span>
-                  {manage && c.availableCents > 0 && (
+                  {manage && c.availableCents > 0 && agent.payoutMethod === 'none' && <span className="muted small">{t('growth.payouts.method.none')}</span>}
+                  {manage && c.availableCents > 0 && agent.payoutMethod !== 'none' && (
                     <span className="growth-toolbar__end">
                       <Button size="sm" variant="ghost" onClick={() => setPayout(c.currency)}>
                         {t('growth.agents.payout')}
@@ -346,6 +348,8 @@ function AgentExtras({
           </ul>
         )}
       </Card>
+
+      <AgentMoneyCards agent={agent} />
 
       {manage && (
         <Card eyebrow={t('growth.agents.target')} variant="flat" padding="none">

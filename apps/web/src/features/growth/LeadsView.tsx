@@ -13,7 +13,7 @@ import {
   TextInput,
   TopBar,
 } from '@af/ui';
-import { Plus } from '@af/ui/icons';
+import { Plus, UploadSimple, Wallet } from '@af/ui/icons';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -69,6 +69,16 @@ export function LeadsView({
         subtitle={t('growth.leads.subtitle')}
         actions={
           <div className="topbar-actions">
+            {can('sales.payout.manage_own', { kind: 'platform' }) && (
+              <Button variant="ghost" href="/founder/agentes/meus-ganhos" leadingIcon={<Icon icon={Wallet} />}>
+                {t('growth.payouts.mine')}
+              </Button>
+            )}
+            {manage && (
+              <Button variant="ghost" href={`/founder/agentes/leads/importar${qs ? `?${qs}` : ''}`} leadingIcon={<Icon icon={UploadSimple} />}>
+                {t('growth.import.cta')}
+              </Button>
+            )}
             <Button
               href={`/founder/agentes/leads/novo${qs ? `?${qs}` : ''}`}
               leadingIcon={<Icon icon={Plus} />}
