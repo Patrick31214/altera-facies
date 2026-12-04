@@ -52,7 +52,9 @@ jobs:
       - name: Swift version
         run: swift --version
       - name: The development API is Debug-only (sources and configurations)
-        run: python3 scripts/check-development-sources.py
+        run: |
+          command -v python3 >/dev/null || { apt-get update -q >/dev/null && apt-get install -y -q --no-install-recommends python3-minimal >/dev/null; }
+          python3 scripts/check-development-sources.py
       - name: Package logic tests
         run: ./scripts/test-linux.sh
 

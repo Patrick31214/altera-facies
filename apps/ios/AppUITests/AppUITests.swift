@@ -154,6 +154,69 @@ final class AppUITests: XCTestCase {
         XCTAssertTrue(issues.isEmpty, "accessibility audit: \(issues.joined(separator: " || "))")
     }
 
+    /// VoiceOver descriptions, touch targets and Dynamic Type on every main screen, not only Today:
+    /// sign-in, the session sheet, Emergency Assist, Voice Clinic and Copilot.
+    @MainActor
+    func testEveryMainScreenPassesTheAccessibilityAudit() throws {
+        guard #available(iOS 17.0, *) else { return }
+        var issues: [String] = []
+
+        let signIn = launch()
+        XCTAssertTrue(signIn.textFields["auth-email"].waitForExistence(timeout: 10))
+        try audit(signIn, "sign-in", into: &issues)
+        signIn.terminate()
+
+        let app = launch(["-ui-signed-in"])
+        let helena = app.buttons["session-Helena Duarte"]
+        XCTAssertTrue(helena.waitForExistence(timeout: 15))
+        helena.tap()
+        XCTAssertTrue(app.buttons["action-scan"].waitForExistence(timeout: 10))
+        try audit(app, "session", into: &issues)
+        app.buttons["action-voice"].tap()
+        XCTAssertTrue(app.buttons["voice-mic"].waitForExistence(timeout: 10))
+        try audit(app, "voice-clinic", into: &issues)
+        app.terminate()
+
+        let emergency = launch(["-ui-signed-in"])
+        let open = emergency.buttons["open-emergency"]
+        XCTAssertTrue(open.waitForExistence(timeout: 15))
+        open.tap()
+        XCTAssertTrue(emergency.buttons["emergency-call"].waitForExistence(timeout: 10))
+        try audit(emergency, "emergency", into: &issues)
+        emergency.terminate()
+
+        let copilot = launch(["-ui-signed-in"])
+        XCTAssertTrue(copilot.buttons["session-Helena Duarte"].waitForExistence(timeout: 15))
+        if copilot.tabBars.firstMatch.exists {
+            copilot.tabBars.buttons["Copilot"].tap()
+        } else {
+            let row = copilot.descendants(matching: .any).matching(identifier: "sidebar-copilot")
+            XCTAssertTrue(row.firstMatch.waitForExistence(timeout: 10))
+            (row.allElementsBoundByIndex.first(where: { $0.isHittable }) ?? row.firstMatch).tap()
+        }
+        XCTAssertTrue(copilot.descendants(matching: .any).matching(identifier: "copilot-input").firstMatch.waitForExistence(timeout: 10))
+        try audit(copilot, "copilot", into: &issues)
+
+        XCTAssertTrue(issues.isEmpty, "accessibility audit: \(issues.joined(separator: " || "))")
+    }
+
+    @available(iOS 17.0, *)
+    @MainActor
+    private func audit(_ app: XCUIApplication, _ screen: String, into issues: inout [String]) throws {
+        let tabBar = app.tabBars.firstMatch
+        let tabBarFrame = tabBar.exists ? tabBar.frame : .null
+        var found: [String] = []
+        try app.performAccessibilityAudit(for: [.dynamicType, .sufficientElementDescription, .hitRegion]) { issue in
+            // System tab bar items show the Large Content Viewer instead of growing (outside the app's control).
+            if let element = issue.element, element.elementType == .tabBar || (!tabBarFrame.isNull && tabBarFrame.contains(element.frame)) {
+                return true
+            }
+            found.append("\(screen): \(Self.describe(issue))")
+            return true
+        }
+        issues += found
+    }
+
     @MainActor
     func testEveryTextStylePassesTheDynamicTypeAudit() throws {
         guard #available(iOS 17.0, *) else { return }
