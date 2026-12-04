@@ -17,7 +17,8 @@ type Patient = { id: string; recordNumber: number; displayName: string; fullName
 type Lot = { id: string; code: string; remaining: { value: number; unit: string }; packages: number; expiresAt: string; status: string; expired: boolean };
 type Record = { id: string; recordId: string; status: string; applications: { lotCode: string | null; quantity: number; unit: string; regionId: string }[]; amendments: unknown[]; contentHash: string | null };
 
-const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+/** A date `offset` days from today, in the clinic’s time zone (lot expiry is checked against the local date). */
+const day = (offset: number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(Date.now() + offset * 86_400_000));
 const uuid = () => crypto.randomUUID();
 
 beforeAll(async () => {

@@ -30,7 +30,8 @@ async function useCentro(page: Page) {
   ]);
 }
 
-const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+/** A date `offset` days from today in the dev clinics’ time zone (expiry is checked against the local date). */
+const day = (offset: number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(Date.now() + offset * 86_400_000));
 /** The date fields are typed as dd/mm/aaaa (pt-BR). */
 const typed = (offset: number) => day(offset).split('-').reverse().join('/');
 const lotCode = `E2E-${unique()}`.toUpperCase();
