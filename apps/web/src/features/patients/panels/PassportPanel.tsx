@@ -1,11 +1,12 @@
 'use client';
 
-import { EmptyState, Pill } from '@af/ui';
-import { useApp } from '@/lib/app-context';
+import { lazyView } from '@/lib/lazy';
 import type { PanelProps } from '../PatientRecord';
 
-/** Passport tab: its engine arrives with its module (law 14: "Em breve" only until then). */
-export function PassportPanel(_: PanelProps) {
-  const { t } = useApp();
-  return <EmptyState size="compact" icon={<Pill size="sm">{t('common.comingSoon')}</Pill>} title={t('patients.tab.passaporte')} description={t('patients.passport.soon')} />;
+// The Beauty Passport module (its own chunk).
+const PatientPassport = lazyView(() => import('../../passport/PatientPassport').then((m) => m.PatientPassport));
+
+/** Passport tab: the history with lots, the alerts and the share links (Beauty Passport module). */
+export function PassportPanel({ patient }: PanelProps) {
+  return <PatientPassport patientId={patient.id} archived={patient.archived} />;
 }
