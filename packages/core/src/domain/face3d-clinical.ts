@@ -11,7 +11,6 @@ import {
   type patients,
   storedObjects,
   treatmentSessions,
-  usagePrices,
   withContext,
   type ReconstructionInput,
   type Tx,
@@ -20,6 +19,8 @@ import { beautyEvolution, parseRegions, readHeadGlb, type RegionMap } from '@af/
 import { defineAction } from '../actions/define';
 import type { ActionContext, Services } from '../actions/types';
 import { AppError } from '../errors';
+import { currentUsagePrice } from '../spend/guard';
+import { usageAmount } from '../money/index';
 import { requireEntitlement, resolveEntitlements } from '../entitlements/resolve';
 import { setReconstructionLinkResolver } from '../face3d/events';
 import { PlatformObjectStore } from '../face3d/platform-store';
@@ -62,10 +63,21 @@ export async function requireFaceConsent(ctx: ActionContext, patientId: string):
   if (!(await hasConsent(ctx, orgId, patientId, FACE_CAPTURE_CONSENT, ctx.services.now()))) {
     throw new AppError('consent_required', { details: { purpose: FACE_CAPTURE_CONSENT, patientId } });
   }
+  // The consent in force now (granted, not revoked), the newest one when there are several.
+  const now = ctx.services.now();
   const [c] = await ctx.tx
     .select({ id: patientConsents.id })
     .from(patientConsents)
-    .where(and(eq(patientConsents.patientId, patientId), eq(patientConsents.purpose, FACE_CAPTURE_CONSENT), isNull(patientConsents.deletedAt)))
+    .where(
+      and(
+        eq(patientConsents.organizationId, orgId),
+        eq(patientConsents.patientId, patientId),
+        eq(patientConsents.purpose, FACE_CAPTURE_CONSENT),
+        isNull(patientConsents.deletedAt),
+        sql`${patientConsents.grantedAt} <= ${now}`,
+        sql`(${patientConsents.revokedAt} is null or ${patientConsents.revokedAt} > ${now})`,
+      ),
+    )
     .orderBy(desc(patientConsents.grantedAt))
     .limit(1);
   return c!.id;
@@ -85,19 +97,30 @@ export async function requireReconstructionAllowance(ctx: ActionContext): Promis
   if (Number(used.rows[0]?.n ?? 0) >= limit) throw new AppError('spend_limit_reached', { details: { entitlement: 'limit.reconstructions_3d_month', limit } });
 }
 
-/** What one unit of a meter costs the clinic now (the Founder's usage price), or null when no price is set. */
-export async function meterUnitPrice(tx: Tx, meter: string): Promise<{ amountCents: number; currency: string } | null> {
-  const [p] = await tx
-    .select()
-    .from(usagePrices)
-    .where(and(eq(usagePrices.meterKey, meter), isNull(usagePrices.effectiveUntil), isNull(usagePrices.deletedAt)))
-    .limit(1);
-  return p ? { amountCents: Math.round(p.unitPriceCents / Math.max(1, p.perQuantity)), currency: p.currency } : null;
+/**
+ * What one unit of a meter costs the clinic now, or null when no price is set: the Founder's usage price for the
+ * organisation's country (else the default), rounded exactly as the spend ledger charges one unit.
+ */
+export async function meterUnitPrice(tx: Tx, meter: string, orgId: string | null): Promise<{ amountCents: number; currency: string } | null> {
+  const p = await currentUsagePrice(tx, meter, orgId);
+  return p ? { amountCents: usageAmount(1, p.unitPriceCents, p.perQuantity), currency: p.currency } : null;
 }
 
-const estimatedCost = (tx: Tx) => meterUnitPrice(tx, 'face3d.reconstruction');
+const estimatedCost = (ctx: ActionContext) => meterUnitPrice(ctx.tx, 'face3d.reconstruction', ctx.tenant.orgId);
 
 export const zUnitPrice = z.object({ amountCents: z.number().int(), currency: z.string() }).nullable();
+
+/**
+ * The price the person saw next to the button when they tapped it (null: "no price set", the run is not charged).
+ * A paid run is refused with `price_changed` when the price in force differs, so nobody is charged an amount they
+ * did not see (law 15). The error carries the price in force for the screen to show.
+ */
+export const zConfirmedPrice = z.object({ amountCents: z.number().int().min(0), currency: z.string().length(3) }).nullable();
+
+export function assertConfirmedPrice(confirmed: z.infer<typeof zConfirmedPrice>, current: { amountCents: number; currency: string } | null): void {
+  const same = confirmed === null ? current === null : current !== null && current.amountCents === confirmed.amountCents && current.currency === confirmed.currency;
+  if (!same) throw new AppError('price_changed', { details: { confirmed, current } });
+}
 
 /** The price shown next to "Gerar 3D estimado" before anyone taps it (law 15: costs are visible). */
 export const reconstructionPrice = defineAction({
@@ -112,7 +135,7 @@ export const reconstructionPrice = defineAction({
   ai: 'read',
   input: z.object({}),
   output: z.object({ unitPrice: zUnitPrice }),
-  handler: async (ctx) => ({ unitPrice: await estimatedCost(ctx.tx) }),
+  handler: async (ctx) => ({ unitPrice: await estimatedCost(ctx) }),
 });
 
 async function sessionOfPatient(ctx: ActionContext, sessionId: string, patientId: string) {
@@ -163,12 +186,15 @@ export const createFromPhotos = defineAction({
     patientId: zId(),
     photos: z.object({ front: zId(), left: zId().optional(), right: zId().optional() }),
     sessionId: zId().optional(),
+    /** The unit price shown next to "Gerar 3D estimado" (`face3d.reconstruction.price`). */
+    confirmedPrice: zConfirmedPrice,
   }),
   output: zReconstruction,
   handler: async (ctx, input) => {
     const patient = await patientFor(ctx, input.patientId, 'face3d.reconstruction.create');
     const consentId = await requireFaceConsent(ctx, patient.id);
     await requireReconstructionAllowance(ctx);
+    assertConfirmedPrice(input.confirmedPrice, await estimatedCost(ctx));
     if (input.sessionId) await sessionOfPatient(ctx, input.sessionId, patient.id);
     const wanted = Object.entries(input.photos).filter((e): e is [string, string] => typeof e[1] === 'string');
     const rows = await ctx.tx
@@ -215,13 +241,21 @@ export const processScan = defineAction({
   ai: 'never',
   spend: { meter: 'face3d.reconstruction' },
   successStatus: 202,
-  input: z.object({ scanId: zId(), sessionId: zId().optional() }),
+  input: z.object({
+    scanId: zId(),
+    sessionId: zId().optional(),
+    /**
+     * The unit price the client showed before the tap (`scans.price`). Optional: the iPhone app's request has no
+     * body (contracts §8); when it is sent, a paid run is refused with `price_changed` if the price changed.
+     */
+    confirmedPrice: zConfirmedPrice.optional(),
+  }),
   output: zScanJob,
   handler: async (ctx, input) => {
     const scan = await readyObject(ctx, input.scanId, 'scan_package');
     if (!scan.patientId) throw new AppError('validation_failed', { details: { fields: { scanId: 'no_patient' } } });
     const patient = await patientFor(ctx, scan.patientId, 'face3d.reconstruction.create');
-    const cost = await estimatedCost(ctx.tx);
+    const cost = await estimatedCost(ctx);
     // One reconstruction per scan: a repeated tap answers the existing job.
     const [existing] = await ctx.tx
       .select()
@@ -231,6 +265,7 @@ export const processScan = defineAction({
     if (existing) return { jobId: existing.id, scanId: scan.id, state: scanJobState(existing.state), estimatedCost: cost };
     const consentId = await requireFaceConsent(ctx, patient.id);
     await requireReconstructionAllowance(ctx);
+    if (input.confirmedPrice !== undefined) assertConfirmedPrice(input.confirmedPrice, cost);
     const sessionId = input.sessionId ?? (typeof scan.metadata.sessionId === 'string' ? scan.metadata.sessionId : null);
     if (sessionId) await sessionOfPatient(ctx, sessionId, patient.id);
     const row = await insertReconstruction(ctx, {
@@ -244,6 +279,39 @@ export const processScan = defineAction({
     });
     await ctx.audit({ action: 'scans.process', targetType: 'face_reconstruction', targetId: row.id, after: { patientId: patient.id, scanId: scan.id } });
     return { jobId: row.id, scanId: scan.id, state: 'queued' as const, estimatedCost: cost };
+  },
+});
+
+/**
+ * What processing this scan costs, before the tap (law 15): the unit price in force, or nothing when the scan is
+ * already processed or processing (a repeated tap answers the existing job and charges nothing).
+ */
+export const scanPrice = defineAction({
+  ...unit,
+  id: 'scans.price',
+  method: 'GET',
+  path: '/scans/{scanId}/price',
+  summary: S('Quanto custa processar este escaneamento', 'What processing this scan costs', 'Cuánto cuesta procesar este escaneo'),
+  permission: 'face3d.reconstruction.create',
+  scope: ownTarget,
+  audit: 'none',
+  ai: 'read',
+  input: z.object({ scanId: zId() }),
+  output: z.object({
+    unitPrice: zUnitPrice,
+    /** The job of this scan when one is queued, processing or done: tapping again costs nothing. */
+    existingJob: z.object({ jobId: zId(), state: z.enum(['queued', 'processing', 'done', 'failed']) }).nullable(),
+  }),
+  handler: async (ctx, input) => {
+    const scan = await readyObject(ctx, input.scanId, 'scan_package');
+    if (!scan.patientId) throw new AppError('validation_failed', { details: { fields: { scanId: 'no_patient' } } });
+    await patientFor(ctx, scan.patientId, 'face3d.reconstruction.create');
+    const [existing] = await ctx.tx
+      .select({ id: faceReconstructions.id, state: faceReconstructions.state })
+      .from(faceReconstructions)
+      .where(and(eq(faceReconstructions.scanObjectId, scan.id), isNull(faceReconstructions.deletedAt), sql`${faceReconstructions.state} not in ('failed', 'cancelled')`))
+      .limit(1);
+    return { unitPrice: await estimatedCost(ctx), existingJob: existing ? { jobId: existing.id, state: scanJobState(existing.state) } : null };
   },
 });
 
@@ -412,6 +480,7 @@ export const evolution = defineAction({
   }),
   handler: async (ctx, input) => {
     const patient = await patientFor(ctx, input.patientId, 'face3d.evolution.read');
+    await requireEntitlement(ctx.tx, ctx.tenant.orgId as string, 'module.studio_3d');
     if (input.baselineId === input.compareId) throw new AppError('validation_failed', { details: { fields: { compareId: 'same_as_baseline' } } });
     const recons = await ctx.tx.select().from(faceReconstructions).where(inArray(faceReconstructions.id, [input.baselineId, input.compareId]));
     for (const id of [input.baselineId, input.compareId]) {
@@ -476,5 +545,5 @@ setReconstructionLinkResolver(async (services, reconstructionId, organizationId)
   return r?.patientId ? `/estudio-3d/${r.patientId}?rosto=${r.source}&reconstrucao=${reconstructionId}` : `/estudio-3d?reconstrucao=${reconstructionId}`;
 });
 
-export const face3dClinicalActions = [reconstructionPrice, createFromPhotos, processScan, listPatientReconstructions, patientStudio, evolution];
+export const face3dClinicalActions = [reconstructionPrice, createFromPhotos, scanPrice, processScan, listPatientReconstructions, patientStudio, evolution];
 

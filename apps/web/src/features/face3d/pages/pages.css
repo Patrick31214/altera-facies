@@ -255,6 +255,32 @@
   margin: 0 0 14px;
 }
 
+/* Consent before a face analysis, shown where the paid action is. */
+.f3p-consent {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.f3p-consent p {
+  margin: 0;
+}
+
+/* Prices of the paid actions, before the tap (law 15). */
+.f3p-costs {
+  display: grid;
+  gap: 2px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--af-text-muted);
+  font-size: var(--af-fs-2xs);
+}
+
+.f3p-costs__retry {
+  margin-left: 6px;
+}
+
 .f3p-plan-total {
   display: flex;
   justify-content: space-between;

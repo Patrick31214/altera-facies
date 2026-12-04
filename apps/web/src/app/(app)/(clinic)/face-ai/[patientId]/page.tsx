@@ -26,12 +26,15 @@ export default async function PatientFaceAiPage({ params }: PageProps<'/face-ai/
       data={d.faceAi}
       inputs={d.inputs}
       currency={d.currency}
+      prices={d.prices}
+      consents={d.consents}
       can={{
         analyse: can.faceAiCreate,
         explain: can.faceAiRead,
         photos: can.photoCreate,
         plan: can.planWrite,
         studio: can.reconstructionRead,
+        consentRecord: can.consentRecord,
       }}
     />
   );

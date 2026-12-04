@@ -5,7 +5,7 @@
  */
 
 /** Must equal the exact `@mediapipe/tasks-vision` version in apps/web/package.json (a unit test checks it). */
-export const MEDIAPIPE_VERSION = '1.2.3';
+export const MEDIAPIPE_VERSION = '1.3.0';
 
 /** SHA-256 of `face_landmarker.task` (Apache-2.0), pinned like in the face engine; verified on both sides. */
 export const FACE_LANDMARKER_SHA256 = '64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff';

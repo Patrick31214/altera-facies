@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { newId, patients, withContext, type Db } from '@af/db';
+import { newId, patientConsents, patients, withContext, type Db } from '@af/db';
 import {
   FaceEngineClient,
   signRequest,
@@ -283,4 +283,14 @@ export async function insertPatient(db: Db, organizationId: string): Promise<str
     tx.insert(patients).values({ id, organizationId, recordNumber: 900_000 + ++patientSeq, subjectRef: `test${id.replace(/-/g, '')}`, fullNameCiphertext: 'ct' }),
   );
   return id;
+}
+
+/** A minimal patient row with the consent for face capture every patient reconstruction records (0310). */
+export async function insertPatientWithFaceConsent(db: Db, organizationId: string): Promise<{ patientId: string; consentId: string }> {
+  const patientId = await insertPatient(db, organizationId);
+  const consentId = newId();
+  await withContext(db, { scope: 'system' }, (tx) =>
+    tx.insert(patientConsents).values({ id: consentId, patientId, organizationId, purpose: 'face_capture', textVersion: 'test', method: 'attested' }),
+  );
+  return { patientId, consentId };
 }

@@ -17,6 +17,7 @@ import type {
 } from './apiTypes';
 import type { ConsentRow } from './consents';
 import { faceAiPhotos } from './photoFlow';
+import { readyPrice, UNKNOWN_PRICE, type PriceState } from './price';
 import { defaultSessionId } from './studioData';
 
 /** Server loaders of the 3D pages (server components; reads only, mutations go through the browser client). */
@@ -255,18 +256,26 @@ export interface FaceAiData {
   readonly patientName: string;
   readonly inputs: { photos: NonNullable<ReturnType<typeof faceAiPhotos>>; reconstructionId: string | null } | null;
   readonly currency: string;
+  /** Shown before the taps (law 15): one analysis, and the most the AI explanation of the analysis can cost. */
+  readonly prices: { readonly analysis: PriceState; readonly explain: PriceState };
+  /** The patient's consents (null when they cannot be read: the server checks and the page asks on refusal). */
+  readonly consents: ConsentRow[] | null;
 }
 
-/** Face AI of one patient: the analysis, the inputs of a new one, and the organisation's currency for prices. */
+/** Face AI of one patient: the analysis, the inputs of a new one, the prices and the organisation's currency. */
 export async function loadFaceAi(patientId: string, can: Face3dCan): Promise<Loaded<FaceAiData>> {
   const api = await serverApi();
   const faceAi = await attempt(api.GET('/patients/{patientId}/face-ai', { params: { path: { patientId } } }));
   if (!faceAi.ok) return faceAi;
-  const [patient, photos, reconstructions, org] = await Promise.all([
+  const analysisId = faceAi.data.analysis?.state === 'succeeded' ? faceAi.data.analysis.id : null;
+  const [patient, photos, reconstructions, org, analysisPrice, explainPrice, consents] = await Promise.all([
     can.patientRead ? attempt(api.GET('/patients/{patientId}', { params: { path: { patientId } } })) : null,
     can.photoRead ? attempt(api.GET('/patients/{patientId}/photos', { params: { path: { patientId }, query: { kind: 'standardized', limit: 100 } } })) : null,
     can.reconstructionRead ? attempt(api.GET('/patients/{patientId}/reconstructions', { params: { path: { patientId } } })) : null,
     attempt(api.GET('/org')),
+    can.faceAiCreate ? attempt(api.GET('/face-ai/analyses/price')) : null,
+    analysisId && can.faceAiRead ? attempt(api.GET('/face-ai/analyses/{analysisId}/explain/price', { params: { path: { analysisId } } })) : null,
+    can.consentRead ? attempt(api.GET('/patients/{patientId}/consents', { params: { path: { patientId } } })) : null,
   ]);
   const p = patient ? data(patient) : null;
   const chosen = faceAiPhotos(photos ? (data(photos)?.items ?? []) : []);
@@ -280,6 +289,11 @@ export async function loadFaceAi(patientId: string, can: Face3dCan): Promise<Loa
       patientName: p ? (p.socialName ?? p.displayName) : '',
       inputs: chosen ? { photos: chosen, reconstructionId: head?.id ?? null } : null,
       currency: org.ok ? org.data.currency : 'BRL',
+      prices: {
+        analysis: analysisPrice?.ok ? readyPrice(analysisPrice.data.unitPrice) : UNKNOWN_PRICE,
+        explain: explainPrice?.ok ? readyPrice(explainPrice.data.maxCost) : UNKNOWN_PRICE,
+      },
+      consents: consents ? (data(consents)?.items.map((c) => ({ purpose: c.purpose, grantedAt: c.grantedAt, revokedAt: c.revokedAt })) ?? null) : null,
     },
   };
 }

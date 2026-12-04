@@ -9,6 +9,7 @@ import type { AnyAction } from '../actions/types';
 import { aadFor } from '../crypto/fields';
 import { AppError, isAppError } from '../errors';
 import { permissionDefinition } from '../permissions/catalog';
+import { currentUsagePrice, type UsagePrice } from '../spend/guard';
 import { userChannel } from '../platform/realtime';
 import type { AiUsage } from './model';
 import { minimise, Pseudonymiser } from './minimise';
@@ -154,6 +155,33 @@ const ENGINE_RULES = [
   'Simulations are always "simulação ilustrativa"; anatomy content is estimated and educational. You do not diagnose or prescribe.',
   'Answer in the language of the person (default Brazilian Portuguese), briefly and precisely.',
 ].join('\n');
+
+/** Tokens the API adds around a request (roles, message and system framing): a generous fixed allowance. */
+const FRAMING_TOKENS = 64;
+
+/**
+ * The most a single-round request without tools and without history can cost (law 15: the price is shown before
+ * the tap), in the organisation's usage prices. A token always covers at least one byte of text, so the input is
+ * at most its UTF-8 bytes plus the framing allowance, billed at the dearest of the input, cache-write and
+ * cache-read prices; the output is at most `maxTokens`. Each ledger entry is rounded on its own (≤ ½ cent each,
+ * four meters), hence the 2 cents. Null when none of the AI meters has a price (the call is then not charged).
+ */
+export async function maxSingleAiRunCost(
+  tx: Tx,
+  orgId: string | null,
+  request: { readonly systemPrompt: string; readonly context?: string; readonly userText: string; readonly maxTokens: number },
+): Promise<{ amountCents: number; currency: string } | null> {
+  const prices = await Promise.all(Object.values(AI_METERS).map((m) => currentUsagePrice(tx, m, orgId)));
+  const [input, output, cacheRead, cacheWrite] = prices;
+  if (prices.every((p) => p === null)) return null;
+  const bytes = (s: string) => Buffer.byteLength(s, 'utf8');
+  const inputTokens =
+    bytes(`${ENGINE_RULES}\n\n${request.systemPrompt}`) + (request.context ? bytes(`<context>\n${request.context}\n</context>`) : 0) + bytes(request.userText) + FRAMING_TOKENS;
+  const perToken = (p: UsagePrice | null | undefined) => (p ? p.unitPriceCents / p.perQuantity : 0);
+  const exact = inputTokens * Math.max(perToken(input), perToken(cacheRead), perToken(cacheWrite)) + request.maxTokens * perToken(output);
+  const currency = prices.find((p) => p !== null)!.currency;
+  return { amountCents: Math.ceil(exact) + 2, currency };
+}
 
 /** Runs one AI request (see the module comment). Throws AppError('spend_paused' | 'spend_limit_reached' | 'ai_unavailable'). */
 export async function runAi(opts: AiRunOptions): Promise<AiRunResult> {

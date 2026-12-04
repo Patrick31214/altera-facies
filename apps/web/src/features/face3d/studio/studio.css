@@ -1304,3 +1304,66 @@ a.studio-checklist:focus-visible {
     animation: none;
   }
 }
+
+/* ------------------------------------------------------------------ measurements */
+
+.studio-measure__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.studio-measure__group + .studio-measure__group {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--af-glass-border);
+}
+
+.studio-measure__title {
+  margin: 0 0 6px;
+  font-size: var(--af-fs-sm);
+  font-weight: 600;
+}
+
+.studio-measure__rows {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 6px;
+}
+
+.studio-measure__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 24px;
+}
+
+.studio-measure__row dt {
+  font-size: var(--af-fs-xs);
+  color: var(--af-text-muted);
+}
+
+.studio-measure__row dd {
+  display: grid;
+  justify-items: end;
+  margin: 0;
+  text-align: right;
+}
+
+.studio-measure__value {
+  font-size: var(--af-fs-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.studio-measure__hint {
+  font-size: var(--af-fs-2xs);
+  color: var(--af-text-muted);
+}
+
+.studio-measure__trust {
+  margin-top: 10px;
+}

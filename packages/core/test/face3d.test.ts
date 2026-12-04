@@ -3,7 +3,7 @@ import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { facePacks, faceReconstructions, newId, withContext } from '@af/db';
 import { runPackInstall, runReconstruction, writeZip, type Face3dServices } from '../src/index';
-import { face3dFakes, insertPatient, type Face3dFakes } from './face3d-fakes';
+import { face3dFakes, insertPatientWithFaceConsent, type Face3dFakes } from './face3d-fakes';
 import { auditCount, call, createHarness, expectCode, makeFounder, signIn, stepUp, STRONG_PASSWORD, type Harness, type Session } from './harness';
 
 /** Build 3B · 3D faces: engine control, licensed packs, built-in heads, reconstructions (integration, PostgreSQL 17). */
@@ -33,9 +33,9 @@ async function recon(org: string, clinic: string, requestedBy: string, source: '
   const front = new Uint8Array([1, 2, 3]);
   const ref = await f.storage.put({ organizationId: org, purpose: 'face3d_result', name: 'in/front.jpg', contentType: 'image/jpeg', bytes: front, sha256: sha(front) });
   const id = newId();
-  const patientId = await insertPatient(h.services.db, org);
+  const { patientId, consentId } = await insertPatientWithFaceConsent(h.services.db, org);
   await withContext(h.services.db, { scope: 'system' }, (tx) =>
-    tx.insert(faceReconstructions).values({ id, organizationId: org, clinicId: clinic, patientId, source, requestedBy, inputs: [{ role: source === 'patient_scan' ? 'scan' : 'front', objectId: ref, sha256: sha(front), byteSize: 3 }] }),
+    tx.insert(faceReconstructions).values({ id, organizationId: org, clinicId: clinic, patientId, consentId, source, requestedBy, inputs: [{ role: source === 'patient_scan' ? 'scan' : 'front', objectId: ref, sha256: sha(front), byteSize: 3 }] }),
   );
   return id;
 }

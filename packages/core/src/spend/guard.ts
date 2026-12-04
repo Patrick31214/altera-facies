@@ -33,6 +33,30 @@ export interface LedgerEntry {
   readonly duplicate: boolean;
 }
 
+export interface UsagePrice {
+  readonly id: string;
+  readonly unitPriceCents: number;
+  readonly unitCostCents: number;
+  readonly perQuantity: number;
+  readonly currency: string;
+}
+
+/**
+ * The usage price in force now for `meter` and the organisation (its country's price first, then the default):
+ * exactly the price `SpendGuard.record` charges, so what a screen shows before a tap is what the ledger records.
+ */
+export async function currentUsagePrice(tx: Tx, meter: string, orgId: string | null): Promise<UsagePrice | null> {
+  const price = await tx.execute<{ id: string; unit_price_cents: number; unit_cost_cents: number; per_quantity: number; currency: string }>(sql`
+    select id, unit_price_cents, unit_cost_cents, per_quantity, currency from usage_prices
+    where meter_key = ${meter} and deleted_at is null
+      and effective_from <= now() and (effective_until is null or effective_until > now())
+      -- Build 4: the organization's country price first, then the default price.
+      and (country_code is null or country_code = (select country_code from organizations where id = ${orgId}::uuid))
+    order by (country_code is not null) desc, effective_from desc limit 1`);
+  const p = price.rows[0];
+  return p ? { id: p.id, unitPriceCents: Number(p.unit_price_cents), unitCostCents: Number(p.unit_cost_cents), perQuantity: Number(p.per_quantity), currency: p.currency } : null;
+}
+
 interface LimitRow extends Record<string, unknown> {
   id: string;
   scope_type: 'platform' | 'organization';
@@ -116,16 +140,9 @@ export class SpendGuard {
       return { id: row?.id ?? '', amountCents: Number(row?.amount_cents ?? 0), costCents: Number(row?.cost_cents ?? 0), duplicate: true };
     }
     const ledgerId = key.rows[0]!.ledger_id;
-    const price = await tx.execute<{ id: string; unit_price_cents: number; unit_cost_cents: number; per_quantity: number; currency: string }>(sql`
-      select id, unit_price_cents, unit_cost_cents, per_quantity, currency from usage_prices
-      where meter_key = ${usage.meter} and deleted_at is null
-        and effective_from <= now() and (effective_until is null or effective_until > now())
-        -- Build 4: the organization's country price first, then the default price.
-        and (country_code is null or country_code = (select country_code from organizations where id = ${usage.orgId}::uuid))
-      order by (country_code is not null) desc, effective_from desc limit 1`);
-    const p = price.rows[0];
-    const amount = p ? usageAmount(usage.quantity, Number(p.unit_price_cents), Number(p.per_quantity)) : 0;
-    const cost = p ? usageAmount(usage.quantity, Number(p.unit_cost_cents), Number(p.per_quantity)) : 0;
+    const p = await currentUsagePrice(tx, usage.meter, usage.orgId);
+    const amount = p ? usageAmount(usage.quantity, p.unitPriceCents, p.perQuantity) : 0;
+    const cost = p ? usageAmount(usage.quantity, p.unitCostCents, p.perQuantity) : 0;
     await tx.execute(sql`
       insert into spend_ledger (id, occurred_at, organization_id, clinic_id, meter_key, quantity, amount_cents, cost_cents,
         currency, usage_price_id, source_type, source_id, idempotency_key, actor_user_id, note)

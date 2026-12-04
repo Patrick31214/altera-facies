@@ -22,6 +22,7 @@ const GUIDED: Readonly<Record<string, MessageKey>> = {
   invalid_state: 'face3dPages.error.invalid_state',
   ai_unavailable: 'face3dPages.error.ai_unavailable',
   rate_limited: 'face3dPages.error.rate_limited',
+  price_changed: 'face3dPages.error.price_changed',
 };
 
 /** The catalog key that explains an error, or null to show the API's own (localised) message. */

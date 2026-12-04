@@ -35,13 +35,25 @@ export function missingConsents(rows: readonly ConsentRow[] | null | undefined, 
 
 type Call = <T>(fn: (api: ApiClient) => Promise<{ data?: T; error?: unknown; response: Response }>) => Promise<T>;
 
-/** Records the patient's consent for each purpose (after they agreed on screen). */
-export async function recordConsents(call: Call, patientId: string, purposes: readonly ConsentPurpose[], sessionId: string | null): Promise<void> {
+/**
+ * Version of the text shown before Face AI / Photo AI analyse the face (`face3dPages.consent.faceAnalysis.*`):
+ * recorded as a `face_capture` consent, the purpose the server requires for every face analysis.
+ */
+export const FACE_ANALYSIS_TEXT_VERSION = 'web.face_analysis.2026-12';
+
+/** Records the patient's consent for each purpose (after they agreed on screen to the text of `textVersion`). */
+export async function recordConsents(
+  call: Call,
+  patientId: string,
+  purposes: readonly ConsentPurpose[],
+  sessionId: string | null,
+  textVersion: Partial<Record<ConsentPurpose, string>> = CONSENT_TEXT_VERSION,
+): Promise<void> {
   for (const purpose of purposes) {
     await call((api) =>
       api.POST('/patients/{patientId}/consents', {
         params: { path: { patientId } },
-        body: { purpose, textVersion: CONSENT_TEXT_VERSION[purpose], method: 'attested', ...(sessionId ? { sessionId } : {}) },
+        body: { purpose, textVersion: textVersion[purpose] ?? CONSENT_TEXT_VERSION[purpose], method: 'attested', ...(sessionId ? { sessionId } : {}) },
       }),
     );
   }

@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RouteSheet } from '@/components/overlay/RouteOverlay';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
+import { confirmedPrice, priceInForce, priceText, readyPrice, UNKNOWN_PRICE, type PriceState } from '../face3d/pages/price';
 import { useFmt } from '../founder/shared';
 import type { PatientSession } from '../patients/types';
 import { sessionFailure } from '../sessions/errors';
@@ -185,10 +186,26 @@ function PairView({ patientId, pair, view }: { patientId: string; pair: CompareP
   }, [view]);
 
   const ids = [pair.before?.id, pair.after?.id].filter((x): x is string => !!x);
+  // Photo AI costs: its price is on screen before the tap and sent with it (the server refuses a stale one).
+  const mayCheck = can('face_ai.photo.check');
+  const [price, setPrice] = useState<PriceState>(UNKNOWN_PRICE);
+  const loadPrice = useCallback(() => {
+    void call((api) => api.GET('/face-ai/photo-checks/price')).then(
+      (r) => live.current && setPrice(readyPrice(r.unitPrice)),
+      () => undefined,
+    );
+  }, [call]);
+  useEffect(() => {
+    if (mayCheck) loadPrice();
+  }, [mayCheck, loadPrice]);
   const align = useCallback(async () => {
+    const confirmed = confirmedPrice(price);
+    if (confirmed === undefined) return;
     setAligned({ state: 'running' });
     try {
-      const ref = await call((api) => api.POST('/patients/{patientId}/photo-checks', { params: { path: { patientId } }, body: { photoIds: ids } }));
+      const ref = await call((api) =>
+        api.POST('/patients/{patientId}/photo-checks', { params: { path: { patientId } }, body: { photoIds: ids, confirmedPrice: confirmed } }),
+      );
       const read = () => call((api) => api.GET('/patients/{patientId}/photo-checks', { params: { path: { patientId }, query: { analysisId: ref.id } } }));
       const finished = (state: string | undefined) => state === 'succeeded' || state === 'failed';
       let r = await read();
@@ -200,9 +217,13 @@ function PairView({ patientId, pair, view }: { patientId: string; pair: CompareP
       if (r.analysis?.state === 'succeeded') setAligned({ state: 'done', checks: r.checks });
       else setAligned({ state: 'failed', message: t('photos.compare.alignFailed') });
     } catch (e) {
-      if (live.current) setAligned({ state: 'failed', message: sessionFailure(t, e) ?? t('photos.compare.alignFailed') });
+      const inForce = priceInForce(e);
+      if (inForce && live.current) setPrice(inForce);
+      const code = (e as { code?: unknown } | null)?.code;
+      const guided = code === 'price_changed' ? t('face3dPages.error.price_changed') : code === 'consent_required' ? t('face3dPages.error.consent_required') : null;
+      if (live.current) setAligned({ state: 'failed', message: guided ?? sessionFailure(t, e) ?? t('photos.compare.alignFailed') });
     }
-  }, [call, ids, patientId, t]);
+  }, [call, ids, patientId, price, t]);
 
   const checkOf = (id: string | undefined) => (aligned.state === 'done' && id ? (aligned.checks.find((c) => c.photoId === id) ?? null) : null);
   const image = (p: Photo | null, side: 'before' | 'after') => {
@@ -243,12 +264,30 @@ function PairView({ patientId, pair, view }: { patientId: string; pair: CompareP
         </div>
       )}
 
-      {can('face_ai.photo.check') && ids.length > 0 && (
+      {mayCheck && ids.length > 0 && (
         <div className="photo-compare__ai">
-          <Button size="sm" variant="nacre" leadingIcon={<Icon icon={MagicWand} />} loading={aligned.state === 'running'} onClick={() => void align()}>
+          <Button
+            size="sm"
+            variant="nacre"
+            leadingIcon={<Icon icon={MagicWand} />}
+            loading={aligned.state === 'running'}
+            disabled={price.kind === 'unknown'}
+            onClick={() => void align()}
+          >
             {aligned.state === 'done' ? t('photos.compare.alignAgain') : t('photos.compare.align')}
           </Button>
-          <span className="muted small">{t('photos.compare.alignCost')}</span>
+          <span className="muted small">
+            {priceText(price, (p) => fmt.money(p.amountCents, p.currency), {
+              amount: (amount) => t('face3dPages.photos.checkCostAmount', { amount }),
+              generic: t('photos.compare.alignCost'),
+              unknown: `${t('photos.compare.alignCost')} ${t('face3dPages.price.unknown')}`,
+            })}
+          </span>
+          {price.kind === 'unknown' && (
+            <Button size="sm" variant="quiet" onClick={loadPrice}>
+              {t('face3dPages.price.retry')}
+            </Button>
+          )}
           {aligned.state === 'failed' && <p className="af-error-text">{aligned.message}</p>}
           {aligned.state === 'done' && (
             <ul className="photo-compare__checks">

@@ -41,7 +41,7 @@ service's own code.
 | uvicorn | BSD-3-Clause | numba | BSD-2-Clause |
 | python-multipart | Apache-2.0 | llvmlite | BSD-2-Clause AND Apache-2.0 WITH LLVM-exception |
 | pydantic, pydantic-core, pydantic-settings | MIT | scikit-image | BSD-3-Clause |
-| mediapipe 1.2.3 | Apache-2.0 | opencv-contrib-python | Apache-2.0 |
+| mediapipe 1.3.0 | Apache-2.0 | opencv-contrib-python | Apache-2.0 |
 | certifi | MPL-2.0 (unmodified, used as a library) | absl-py, flatbuffers | Apache-2.0 |
 | sounddevice (dependency of mediapipe; never used) | MIT | | |
 | matplotlib (dependency of mediapipe) | PSF-based matplotlib licence (permissive) | contourpy, cycler, kiwisolver, fonttools, pyparsing | BSD / MIT |

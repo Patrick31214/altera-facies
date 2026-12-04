@@ -48,6 +48,7 @@ const StructurePopover = clientOnly(() => import('./StructurePopover').then((m) 
 const EvolutionPanel = clientOnly(() => import('./ModePanels').then((m) => m.EvolutionPanel));
 const SimulationPanel = clientOnly(() => import('./ModePanels').then((m) => m.SimulationPanel));
 const ArPanel = clientOnly(() => import('./ModePanels').then((m) => m.ArPanel));
+const MeasurementsPanel = clientOnly(() => import('./MeasurementsPanel').then((m) => m.MeasurementsPanel));
 
 /** URL parameters of the Studio's overlays (law 11). */
 const PARAM_POINT = 'ponto';
@@ -561,6 +562,7 @@ export function FaceStudio(props: FaceStudioProps) {
         onWireframeChange={setWireframe}
       />
       <OriginCard source={source} />
+      {head?.measurementsUrl && <MeasurementsPanel key={head.reconstructionId} head={head} />}
       {showNotice && <EstimatedNotice />}
     </>
   );

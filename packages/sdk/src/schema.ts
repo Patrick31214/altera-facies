@@ -4036,6 +4036,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/face-ai/analyses/{analysisId}/explain/price': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Quanto pode custar explicar a análise com IA
+     * @description The most explaining the analysis with AI can cost
+     */
+    get: operations['faceAiAnalysisExplainPrice'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/patients/{patientId}/face-ai': {
     parameters: {
       query?: never;
@@ -4048,6 +4068,26 @@ export interface paths {
      * @description The patient’s Face AI: analysis and proposals
      */
     get: operations['faceAiAnalysisLatest'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/face-ai/analyses/price': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Quanto custa uma análise da Face AI
+     * @description What a Face AI analysis costs
+     */
+    get: operations['faceAiAnalysisPrice'];
     put?: never;
     post?: never;
     delete?: never;
@@ -12832,6 +12872,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/scans/{scanId}/price': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Quanto custa processar este escaneamento
+     * @description What processing this scan costs
+     */
+    get: operations['scansPrice'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/scans/{scanId}/process': {
     parameters: {
       query?: never;
@@ -14396,6 +14456,7 @@ export interface components {
           | 'face_pack_state'
           | 'reconstruction_state'
           | 'builtin_not_installed'
+          | 'price_changed'
           | 'signature_not_configured';
         message: string;
         details: {
@@ -29635,6 +29696,10 @@ export interface operations {
             /** Format: uuid */
             squint?: string;
           };
+          confirmedPrice: {
+            amountCents: number;
+            currency: string;
+          } | null;
         };
       };
     };
@@ -29677,7 +29742,12 @@ export interface operations {
     };
     requestBody: {
       content: {
-        'application/json': Record<string, never>;
+        'application/json': {
+          confirmedMaxCost: {
+            amountCents: number;
+            currency: string;
+          } | null;
+        };
       };
     };
     responses: {
@@ -29693,6 +29763,37 @@ export interface operations {
               amountCents: number;
               currency: string;
             };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  faceAiAnalysisExplainPrice: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        analysisId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            maxCost: {
+              amountCents: number;
+              currency: string;
+            } | null;
           };
         };
       };
@@ -29776,6 +29877,35 @@ export interface operations {
             }[];
             explanation: string | null;
             basisLabel: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  faceAiAnalysisPrice: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            unitPrice: {
+              amountCents: number;
+              currency: string;
+            } | null;
           };
         };
       };
@@ -29867,6 +29997,10 @@ export interface operations {
       content: {
         'application/json': {
           photoIds: string[];
+          confirmedPrice: {
+            amountCents: number;
+            currency: string;
+          } | null;
         };
       };
     };
@@ -30276,6 +30410,10 @@ export interface operations {
           };
           /** Format: uuid */
           sessionId?: string;
+          confirmedPrice: {
+            amountCents: number;
+            currency: string;
+          } | null;
         };
       };
     };
@@ -61762,6 +61900,43 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  scansPrice: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        scanId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            unitPrice: {
+              amountCents: number;
+              currency: string;
+            } | null;
+            existingJob: {
+              /** Format: uuid */
+              jobId: string;
+              /** @enum {string} */
+              state: 'queued' | 'processing' | 'done' | 'failed';
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   scansProcess: {
     parameters: {
       query?: never;
@@ -61780,6 +61955,10 @@ export interface operations {
         'application/json': {
           /** Format: uuid */
           sessionId?: string;
+          confirmedPrice?: {
+            amountCents: number;
+            currency: string;
+          } | null;
         };
       };
     };
