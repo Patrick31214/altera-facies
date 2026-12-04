@@ -151,11 +151,26 @@ Every capability is one action, defined once in packages/core with Zod input/out
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
 |---|---|---|---|---|---|---|---|---|---|
+| `beauty_plans.archive` | `POST /v1/beauty-plans/{planId}/archive` | `plans.plan.archive` | session | organization |  | propose | mutation |  | Arquivar Beauty Plan (pode ser restaurado) |
 | `beauty_plans.by_patient` | `GET /v1/patients/{patientId}/beauty-plans` | `plans.plan.read` | session | organization |  | read | none |  | Beauty Plans do paciente |
 | `beauty_plans.cancel` | `POST /v1/beauty-plans/{planId}/cancel` | `plans.plan.write` | session | organization |  | propose | mutation |  | Cancelar Beauty Plan |
+| `beauty_plans.charge` | `POST /v1/beauty-plans/{planId}/charges` | `plans.plan.charge` | session | organization |  | propose | mutation |  | Gerar os links de pagamento do Beauty Plan aceito (opção escolhida pelo paciente) |
 | `beauty_plans.create` | `POST /v1/beauty-plans` | `plans.plan.write` | session | clinic |  | propose | mutation |  | Criar Beauty Plan (rascunho) |
+| `beauty_plans.for_session` | `GET /v1/sessions/{sessionId}/beauty-plan-steps` | `plans.plan.read` | session | organization |  | read | none |  | Etapas de Beauty Plan vinculadas à sessão |
 | `beauty_plans.get` | `GET /v1/beauty-plans/{planId}` | `plans.plan.read` | session | organization |  | read | none |  | Beauty Plan |
-| `beauty_plans.update` | `PUT /v1/beauty-plans/{planId}` | `plans.plan.write` | session | organization |  | propose | mutation |  | Editar Beauty Plan (rascunho) |
+| `beauty_plans.list` | `GET /v1/beauty-plans` | `plans.plan.read` | session | organization |  | read | none |  | Beauty Plans da clínica (por status) |
+| `beauty_plans.overview` | `GET /v1/beauty-plans/{planId}/overview` | `plans.plan.read` | session | organization |  | read | none |  | Linha do tempo, versões, pagamentos e progresso do Beauty Plan |
+| `beauty_plans.preview` | `GET /v1/beauty-plans/{planId}/preview` | `plans.plan.read` | session | organization |  | read | none |  | Pré-visualizar o Beauty Plan como o paciente vê |
+| `beauty_plans.restore` | `POST /v1/beauty-plans/{planId}/restore` | `plans.plan.archive` | session | organization |  | propose | mutation |  | Restaurar Beauty Plan arquivado |
+| `beauty_plans.send` | `POST /v1/beauty-plans/{planId}/send` | `plans.plan.send` | session | organization |  | propose | mutation |  | Enviar o Beauty Plan ao paciente (ou reenviar a versão atual por outro canal) |
+| `beauty_plans.settings.get` | `GET /v1/beauty-plans/settings` | `plans.plan.read` | session | organization |  | read | none |  | Apresentação e condições de pagamento dos Beauty Plans |
+| `beauty_plans.settings.update` | `PUT /v1/beauty-plans/settings` | `plans.settings.manage` | session | organization |  | propose | mutation |  | Configurar a apresentação e as condições de pagamento |
+| `beauty_plans.steps.link_session` | `POST /v1/beauty-plans/{planId}/steps/{itemId}/sessions` | `plans.plan.progress` | session | organization |  | propose | mutation |  | Vincular uma sessão a uma etapa do Beauty Plan |
+| `beauty_plans.steps.unlink_session` | `POST /v1/beauty-plans/{planId}/steps/{itemId}/sessions/{sessionId}/unlink` | `plans.plan.progress` | session | organization |  | propose | mutation |  | Desvincular uma sessão de uma etapa do Beauty Plan |
+| `beauty_plans.update` | `PUT /v1/beauty-plans/{planId}` | `plans.plan.write` | session | organization |  | propose | mutation |  | Editar Beauty Plan (um plano já enviado vira uma nova versão) |
+| `public.beauty_plan.pay` | `POST /v1/public/beauty-plans/{token}/pay` | — | public | none |  | never | none |  | Escolher a forma de pagamento e gerar o pagamento (link do paciente) |
+| `public.beauty_plan.read` | `POST /v1/public/beauty-plans/{token}/read` | — | public | none |  | never | none |  | Ler o Beauty Plan (link do paciente, após o código) |
+| `public.beauty_plan.status` | `GET /v1/public/beauty-plans/{token}` | — | public | none |  | never | none |  | Situação do Beauty Plan e pagamento (link do paciente) |
 
 ## billing
 
@@ -743,8 +758,15 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `portal.access.invite` | `POST /v1/patients/{patientId}/portal/invite` | `portal.access.invite` | session | organization |  | propose | mutation |  | Convidar o paciente para o portal |
 | `portal.access.revoke` | `POST /v1/patients/{patientId}/portal/revoke` | `portal.access.revoke` | session | organization | yes | propose | mutation |  | Revogar o acesso do paciente ao portal |
 | `portal.appointments.history` | `GET /v1/portal/patients/{patientId}/appointments/history` | `portal.self.use` | patient | none |  | never | read |  | Minhas consultas anteriores |
+| `portal.beauty_plans.get` | `GET /v1/portal/patients/{patientId}/beauty-plans/{planId}` | `portal.self.use` | patient | none |  | never | read |  | Meu plano |
+| `portal.beauty_plans.list` | `GET /v1/portal/beauty-plans` | `portal.self.use` | patient | none |  | never | read |  | Meus planos (todas as clínicas) |
+| `portal.beauty_plans.pay` | `POST /v1/portal/patients/{patientId}/beauty-plans/{planId}/pay` | `portal.self.use` | patient | none |  | never | mutation |  | Pagar meu plano (escolher a forma de pagamento) |
+| `portal.beauty_plans.sign_start` | `POST /v1/portal/patients/{patientId}/beauty-plans/{planId}/sign` | `portal.self.use` | patient | none |  | never | mutation |  | Aprovar e assinar meu plano (abre a assinatura com código) |
 | `portal.devices.list` | `GET /v1/portal/devices` | `portal.self.use` | patient | none |  | never | none |  | Aparelhos conectados |
 | `portal.devices.revoke` | `POST /v1/portal/devices/{sessionId}/revoke` | `portal.self.use` | patient | none |  | never | mutation |  | Desconectar um aparelho |
+| `portal.documents.download` | `POST /v1/portal/patients/{patientId}/documents/{documentId}/download` | `portal.self.use` | patient | none |  | never | read |  | Baixar meu documento (PDF) |
+| `portal.documents.list` | `GET /v1/portal/documents` | `portal.self.use` | patient | none |  | never | read |  | Meus documentos (todas as clínicas) |
+| `portal.documents.sign_start` | `POST /v1/portal/patients/{patientId}/documents/{documentId}/sign` | `portal.self.use` | patient | none |  | never | mutation |  | Assinar um documento pelo portal (abre o pedido de assinatura) |
 | `portal.home` | `GET /v1/portal/patients/{patientId}/home` | `portal.self.use` | patient | none |  | never | read |  | Início do portal |
 | `portal.invitation.get` | `GET /v1/portal/invitations/{token}` | — | public | none |  | never | none |  | Ver o convite para o portal |
 | `portal.invitation.request_code` | `POST /v1/portal/invitations/{token}/code` | — | public | none |  | never | none |  | Receber o código para aceitar o convite |
@@ -757,6 +779,8 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `portal.passkeys.options` | `POST /v1/portal/passkeys/options` | `portal.self.use` | patient | none |  | never | none |  | Opções para criar uma passkey |
 | `portal.passkeys.register` | `POST /v1/portal/passkeys` | `portal.self.use` | patient | none |  | never | mutation |  | Criar uma passkey neste aparelho |
 | `portal.passkeys.remove` | `POST /v1/portal/passkeys/{passkeyId}/remove` | `portal.self.use` | patient | none |  | never | mutation |  | Remover uma passkey |
+| `portal.payments.list` | `GET /v1/portal/payments` | `portal.self.use` | patient | none |  | never | read |  | Meus pagamentos (todas as clínicas) |
+| `portal.payments.receipt` | `POST /v1/portal/patients/{patientId}/payments/{chargeId}/receipt` | `portal.self.use` | patient | none |  | never | read |  | Recibo de um pagamento (PDF) |
 | `portal.photos.list` | `GET /v1/portal/patients/{patientId}/photos` | `portal.self.use` | patient | none |  | never | read |  | Minha evolução: fotos |
 | `portal.photos.restore` | `POST /v1/patients/{patientId}/portal/photos/{photoId}/restore` | `portal.photo.share` | session | organization |  | propose | mutation |  | Voltar a mostrar a foto no portal |
 | `portal.photos.share` | `POST /v1/patients/{patientId}/portal/photos/share` | `portal.photo.share` | session | organization |  | propose | mutation |  | Mostrar fotos ao paciente no portal |

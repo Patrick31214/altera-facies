@@ -2048,6 +2048,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/beauty-plans/{planId}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Arquivar Beauty Plan (pode ser restaurado)
+     * @description Archive a Beauty Plan (can be restored)
+     */
+    post: operations['beautyPlansArchive'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/patients/{patientId}/beauty-plans': {
     parameters: {
       query?: never;
@@ -2088,7 +2108,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/beauty-plans': {
+  '/beauty-plans/{planId}/charges': {
     parameters: {
       query?: never;
       header?: never;
@@ -2098,10 +2118,54 @@ export interface paths {
     get?: never;
     put?: never;
     /**
+     * Gerar os links de pagamento do Beauty Plan aceito (opção escolhida pelo paciente)
+     * @description Create the payment links of an accepted Beauty Plan (the option the patient chose)
+     */
+    post: operations['beautyPlansCharge'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/beauty-plans': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Beauty Plans da clínica (por status)
+     * @description The clinic’s Beauty Plans (by status)
+     */
+    get: operations['beautyPlansList'];
+    put?: never;
+    /**
      * Criar Beauty Plan (rascunho)
      * @description Create a Beauty Plan (draft)
      */
     post: operations['beautyPlansCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/sessions/{sessionId}/beauty-plan-steps': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Etapas de Beauty Plan vinculadas à sessão
+     * @description Beauty Plan steps linked to the session
+     */
+    get: operations['beautyPlansForSession'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -2121,11 +2185,155 @@ export interface paths {
      */
     get: operations['beautyPlansGet'];
     /**
-     * Editar Beauty Plan (rascunho)
-     * @description Edit a Beauty Plan (draft)
+     * Editar Beauty Plan (um plano já enviado vira uma nova versão)
+     * @description Edit a Beauty Plan (a plan already sent becomes a new version)
      */
     put: operations['beautyPlansUpdate'];
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/beauty-plans/{planId}/overview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Linha do tempo, versões, pagamentos e progresso do Beauty Plan
+     * @description Beauty Plan timeline, versions, payments and progress
+     */
+    get: operations['beautyPlansOverview'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/beauty-plans/{planId}/preview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Pré-visualizar o Beauty Plan como o paciente vê
+     * @description Preview the Beauty Plan as the patient sees it
+     */
+    get: operations['beautyPlansPreview'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/beauty-plans/{planId}/restore': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restaurar Beauty Plan arquivado
+     * @description Restore an archived Beauty Plan
+     */
+    post: operations['beautyPlansRestore'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/beauty-plans/{planId}/send': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Enviar o Beauty Plan ao paciente (ou reenviar a versão atual por outro canal)
+     * @description Send the Beauty Plan to the patient (or send the current version again by another channel)
+     */
+    post: operations['beautyPlansSend'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/beauty-plans/settings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Apresentação e condições de pagamento dos Beauty Plans
+     * @description Beauty Plans’ presentation and payment terms
+     */
+    get: operations['beautyPlansSettingsGet'];
+    /**
+     * Configurar a apresentação e as condições de pagamento
+     * @description Configure the presentation and payment terms
+     */
+    put: operations['beautyPlansSettingsUpdate'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/beauty-plans/{planId}/steps/{itemId}/sessions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Vincular uma sessão a uma etapa do Beauty Plan
+     * @description Link a session to a Beauty Plan step
+     */
+    post: operations['beautyPlansStepsLinkSession'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/beauty-plans/{planId}/steps/{itemId}/sessions/{sessionId}/unlink': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Desvincular uma sessão de uma etapa do Beauty Plan
+     * @description Unlink a session from a Beauty Plan step
+     */
+    post: operations['beautyPlansStepsUnlinkSession'];
     delete?: never;
     options?: never;
     head?: never;
@@ -9852,6 +10060,86 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/portal/patients/{patientId}/beauty-plans/{planId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Meu plano
+     * @description My plan
+     */
+    get: operations['portalBeautyPlansGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/beauty-plans': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Meus planos (todas as clínicas)
+     * @description My plans (every clinic)
+     */
+    get: operations['portalBeautyPlansList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/beauty-plans/{planId}/pay': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Pagar meu plano (escolher a forma de pagamento)
+     * @description Pay my plan (choose how to pay)
+     */
+    post: operations['portalBeautyPlansPay'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/beauty-plans/{planId}/sign': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Aprovar e assinar meu plano (abre a assinatura com código)
+     * @description Approve and sign my plan (opens signing with a code)
+     */
+    post: operations['portalBeautyPlansSignStart'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/portal/devices': {
     parameters: {
       query?: never;
@@ -9886,6 +10174,66 @@ export interface paths {
      * @description Sign out a device
      */
     post: operations['portalDevicesRevoke'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/documents/{documentId}/download': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Baixar meu documento (PDF)
+     * @description Download my document (PDF)
+     */
+    post: operations['portalDocumentsDownload'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/documents': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Meus documentos (todas as clínicas)
+     * @description My documents (every clinic)
+     */
+    get: operations['portalDocumentsList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/documents/{documentId}/sign': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Assinar um documento pelo portal (abre o pedido de assinatura)
+     * @description Sign a document in the portal (opens the signing request)
+     */
+    post: operations['portalDocumentsSignStart'];
     delete?: never;
     options?: never;
     head?: never;
@@ -10094,6 +10442,46 @@ export interface paths {
      * @description Remove a passkey
      */
     post: operations['portalPasskeysRemove'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/payments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Meus pagamentos (todas as clínicas)
+     * @description My payments (every clinic)
+     */
+    get: operations['portalPaymentsList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/portal/patients/{patientId}/payments/{chargeId}/receipt': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Recibo de um pagamento (PDF)
+     * @description A payment’s receipt (PDF)
+     */
+    post: operations['portalPaymentsReceipt'];
     delete?: never;
     options?: never;
     head?: never;
@@ -10522,6 +10910,66 @@ export interface paths {
      * @description Anonymous pre-launch page events (no cookies)
      */
     post: operations['publicAnalyticsCollect'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/beauty-plans/{token}/pay': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Escolher a forma de pagamento e gerar o pagamento (link do paciente)
+     * @description Choose how to pay and create the payment (patient link)
+     */
+    post: operations['publicBeautyPlanPay'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/beauty-plans/{token}/read': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Ler o Beauty Plan (link do paciente, após o código)
+     * @description Read the Beauty Plan (patient link, after the code)
+     */
+    post: operations['publicBeautyPlanRead'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/beauty-plans/{token}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Situação do Beauty Plan e pagamento (link do paciente)
+     * @description Beauty Plan and payment status (patient link)
+     */
+    get: operations['publicBeautyPlanStatus'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -19307,9 +19755,148 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  beautyPlansArchive: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        planId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            patientId: string;
+            /** Format: uuid */
+            clinicId: string;
+            /** Format: uuid */
+            professionalId: string;
+            /** @enum {string} */
+            status:
+              | 'draft'
+              | 'sent'
+              | 'viewed'
+              | 'accepted'
+              | 'in_progress'
+              | 'completed'
+              | 'declined'
+              | 'expired'
+              | 'cancelled';
+            title: string;
+            intro: string | null;
+            goals: {
+              title: string;
+              description: string | null;
+            }[];
+            considerations: string | null;
+            closingNote: string | null;
+            items: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              title: string;
+              description: string | null;
+              procedureId: string | null;
+              productKind:
+                | (
+                    | 'toxin'
+                    | 'filler'
+                    | 'biostimulator'
+                    | 'hyaluronidase'
+                    | 'skinbooster'
+                    | 'anesthetic'
+                    | 'other'
+                  )
+                | null;
+              regionIds: string[];
+              quantity: number | null;
+              unit: ('U' | 'ml' | 'vial') | null;
+              plannedFor: string | null;
+              sessions: number;
+              price: {
+                amountCents: number;
+                currency: string;
+              };
+            }[];
+            total: {
+              amountCents: number;
+              currency: string;
+            };
+            discount: {
+              amountCents: number;
+              currency: string;
+            };
+            investment: {
+              amountCents: number;
+              currency: string;
+            };
+            validUntil: string | null;
+            version: number;
+            payment: {
+              methods: ('pix' | 'boleto' | 'card')[];
+              maxInstallments: number;
+              cashDiscountBps: number;
+              allowPerStep: boolean;
+              option: ('cash' | 'card' | 'per_step') | null;
+              /** @enum {string} */
+              status: 'none' | 'pending' | 'partially_paid' | 'paid' | 'partially_refunded' | 'refunded';
+              target: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              paid: {
+                amountCents: number;
+                currency: string;
+              };
+              refunded: {
+                amountCents: number;
+                currency: string;
+              };
+            };
+            faceAnalysisId: string | null;
+            sentChannel: ('whatsapp' | 'email' | 'portal') | null;
+            acceptedVersion: number | null;
+            sentAt: string | null;
+            viewedAt: string | null;
+            decidedAt: string | null;
+            acceptedAt: string | null;
+            startedAt: string | null;
+            completedAt: string | null;
+            archived: boolean;
+            deletionReason: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   beautyPlansByPatient: {
     parameters: {
       query?: {
+        archived?: 'true' | 'false';
         limit?: number;
         cursor?: string;
       };
@@ -19340,7 +19927,16 @@ export interface operations {
               /** Format: uuid */
               professionalId: string;
               /** @enum {string} */
-              status: 'draft' | 'sent' | 'viewed' | 'accepted' | 'declined' | 'expired' | 'cancelled';
+              status:
+                | 'draft'
+                | 'sent'
+                | 'viewed'
+                | 'accepted'
+                | 'in_progress'
+                | 'completed'
+                | 'declined'
+                | 'expired'
+                | 'cancelled';
               title: string;
               intro: string | null;
               goals: {
@@ -19391,9 +19987,38 @@ export interface operations {
               };
               validUntil: string | null;
               version: number;
+              payment: {
+                methods: ('pix' | 'boleto' | 'card')[];
+                maxInstallments: number;
+                cashDiscountBps: number;
+                allowPerStep: boolean;
+                option: ('cash' | 'card' | 'per_step') | null;
+                /** @enum {string} */
+                status: 'none' | 'pending' | 'partially_paid' | 'paid' | 'partially_refunded' | 'refunded';
+                target: {
+                  amountCents: number;
+                  currency: string;
+                } | null;
+                paid: {
+                  amountCents: number;
+                  currency: string;
+                };
+                refunded: {
+                  amountCents: number;
+                  currency: string;
+                };
+              };
+              faceAnalysisId: string | null;
+              sentChannel: ('whatsapp' | 'email' | 'portal') | null;
+              acceptedVersion: number | null;
               sentAt: string | null;
               viewedAt: string | null;
               decidedAt: string | null;
+              acceptedAt: string | null;
+              startedAt: string | null;
+              completedAt: string | null;
+              archived: boolean;
+              deletionReason: string | null;
               /** Format: date-time */
               createdAt: string;
               /** Format: date-time */
@@ -19442,7 +20067,16 @@ export interface operations {
             /** Format: uuid */
             professionalId: string;
             /** @enum {string} */
-            status: 'draft' | 'sent' | 'viewed' | 'accepted' | 'declined' | 'expired' | 'cancelled';
+            status:
+              | 'draft'
+              | 'sent'
+              | 'viewed'
+              | 'accepted'
+              | 'in_progress'
+              | 'completed'
+              | 'declined'
+              | 'expired'
+              | 'cancelled';
             title: string;
             intro: string | null;
             goals: {
@@ -19493,13 +20127,291 @@ export interface operations {
             };
             validUntil: string | null;
             version: number;
+            payment: {
+              methods: ('pix' | 'boleto' | 'card')[];
+              maxInstallments: number;
+              cashDiscountBps: number;
+              allowPerStep: boolean;
+              option: ('cash' | 'card' | 'per_step') | null;
+              /** @enum {string} */
+              status: 'none' | 'pending' | 'partially_paid' | 'paid' | 'partially_refunded' | 'refunded';
+              target: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              paid: {
+                amountCents: number;
+                currency: string;
+              };
+              refunded: {
+                amountCents: number;
+                currency: string;
+              };
+            };
+            faceAnalysisId: string | null;
+            sentChannel: ('whatsapp' | 'email' | 'portal') | null;
+            acceptedVersion: number | null;
             sentAt: string | null;
             viewedAt: string | null;
             decidedAt: string | null;
+            acceptedAt: string | null;
+            startedAt: string | null;
+            completedAt: string | null;
+            archived: boolean;
+            deletionReason: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  beautyPlansCharge: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        planId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          option: 'cash' | 'card' | 'per_step';
+          installments?: number | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            plan: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              patientId: string;
+              /** Format: uuid */
+              clinicId: string;
+              /** Format: uuid */
+              professionalId: string;
+              /** @enum {string} */
+              status:
+                | 'draft'
+                | 'sent'
+                | 'viewed'
+                | 'accepted'
+                | 'in_progress'
+                | 'completed'
+                | 'declined'
+                | 'expired'
+                | 'cancelled';
+              title: string;
+              intro: string | null;
+              goals: {
+                title: string;
+                description: string | null;
+              }[];
+              considerations: string | null;
+              closingNote: string | null;
+              items: {
+                /** Format: uuid */
+                id: string;
+                position: number;
+                title: string;
+                description: string | null;
+                procedureId: string | null;
+                productKind:
+                  | (
+                      | 'toxin'
+                      | 'filler'
+                      | 'biostimulator'
+                      | 'hyaluronidase'
+                      | 'skinbooster'
+                      | 'anesthetic'
+                      | 'other'
+                    )
+                  | null;
+                regionIds: string[];
+                quantity: number | null;
+                unit: ('U' | 'ml' | 'vial') | null;
+                plannedFor: string | null;
+                sessions: number;
+                price: {
+                  amountCents: number;
+                  currency: string;
+                };
+              }[];
+              total: {
+                amountCents: number;
+                currency: string;
+              };
+              discount: {
+                amountCents: number;
+                currency: string;
+              };
+              investment: {
+                amountCents: number;
+                currency: string;
+              };
+              validUntil: string | null;
+              version: number;
+              payment: {
+                methods: ('pix' | 'boleto' | 'card')[];
+                maxInstallments: number;
+                cashDiscountBps: number;
+                allowPerStep: boolean;
+                option: ('cash' | 'card' | 'per_step') | null;
+                /** @enum {string} */
+                status: 'none' | 'pending' | 'partially_paid' | 'paid' | 'partially_refunded' | 'refunded';
+                target: {
+                  amountCents: number;
+                  currency: string;
+                } | null;
+                paid: {
+                  amountCents: number;
+                  currency: string;
+                };
+                refunded: {
+                  amountCents: number;
+                  currency: string;
+                };
+              };
+              faceAnalysisId: string | null;
+              sentChannel: ('whatsapp' | 'email' | 'portal') | null;
+              acceptedVersion: number | null;
+              sentAt: string | null;
+              viewedAt: string | null;
+              decidedAt: string | null;
+              acceptedAt: string | null;
+              startedAt: string | null;
+              completedAt: string | null;
+              archived: boolean;
+              deletionReason: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+            };
+            charges: {
+              /** Format: uuid */
+              id: string;
+              description: string;
+              amount: {
+                amountCents: number;
+                currency: string;
+              };
+              /** @enum {string} */
+              status:
+                | 'open'
+                | 'processing'
+                | 'paid'
+                | 'partially_refunded'
+                | 'refunded'
+                | 'expired'
+                | 'canceled'
+                | 'disputed';
+              lastAttemptFailed: boolean;
+              payUrl: string | null;
+              stepId: string | null;
+              option: ('cash' | 'card' | 'per_step') | null;
+              /** Format: date-time */
+              expiresAt: string;
+              paidAt: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  beautyPlansList: {
+    parameters: {
+      query?: {
+        status?:
+          | 'draft'
+          | 'sent'
+          | 'viewed'
+          | 'accepted'
+          | 'in_progress'
+          | 'completed'
+          | 'declined'
+          | 'expired'
+          | 'cancelled';
+        archived?: 'true' | 'false';
+        clinicId?: string;
+        limit?: number;
+        cursor?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              patientId: string;
+              patientName: string;
+              /** Format: uuid */
+              clinicId: string;
+              title: string;
+              /** @enum {string} */
+              status:
+                | 'draft'
+                | 'sent'
+                | 'viewed'
+                | 'accepted'
+                | 'in_progress'
+                | 'completed'
+                | 'declined'
+                | 'expired'
+                | 'cancelled';
+              /** @enum {string} */
+              paymentStatus:
+                'none' | 'pending' | 'partially_paid' | 'paid' | 'partially_refunded' | 'refunded';
+              investment: {
+                amountCents: number;
+                currency: string;
+              };
+              paid: {
+                amountCents: number;
+                currency: string;
+              };
+              version: number;
+              validUntil: string | null;
+              sentAt: string | null;
+              /** Format: date-time */
+              updatedAt: string;
+              archived: boolean;
+            }[];
+            nextCursor: string | null;
+            counts: {
+              [key: string]: number;
+            };
           };
         };
       };
@@ -19533,6 +20445,7 @@ export interface operations {
           closingNote?: string | null;
           /** @default [] */
           items?: {
+            id?: string | null;
             title: string;
             description?: string | null;
             procedureId?: string | null;
@@ -19559,6 +20472,13 @@ export interface operations {
           /** @default 0 */
           discountCents?: number;
           validUntil?: string | null;
+          payment?: {
+            methods: ('pix' | 'boleto' | 'card')[];
+            maxInstallments: number;
+            cashDiscountBps: number;
+            allowPerStep: boolean;
+          };
+          faceAnalysisId?: string | null;
         };
       };
     };
@@ -19579,7 +20499,16 @@ export interface operations {
             /** Format: uuid */
             professionalId: string;
             /** @enum {string} */
-            status: 'draft' | 'sent' | 'viewed' | 'accepted' | 'declined' | 'expired' | 'cancelled';
+            status:
+              | 'draft'
+              | 'sent'
+              | 'viewed'
+              | 'accepted'
+              | 'in_progress'
+              | 'completed'
+              | 'declined'
+              | 'expired'
+              | 'cancelled';
             title: string;
             intro: string | null;
             goals: {
@@ -19630,13 +20559,76 @@ export interface operations {
             };
             validUntil: string | null;
             version: number;
+            payment: {
+              methods: ('pix' | 'boleto' | 'card')[];
+              maxInstallments: number;
+              cashDiscountBps: number;
+              allowPerStep: boolean;
+              option: ('cash' | 'card' | 'per_step') | null;
+              /** @enum {string} */
+              status: 'none' | 'pending' | 'partially_paid' | 'paid' | 'partially_refunded' | 'refunded';
+              target: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              paid: {
+                amountCents: number;
+                currency: string;
+              };
+              refunded: {
+                amountCents: number;
+                currency: string;
+              };
+            };
+            faceAnalysisId: string | null;
+            sentChannel: ('whatsapp' | 'email' | 'portal') | null;
+            acceptedVersion: number | null;
             sentAt: string | null;
             viewedAt: string | null;
             decidedAt: string | null;
+            acceptedAt: string | null;
+            startedAt: string | null;
+            completedAt: string | null;
+            archived: boolean;
+            deletionReason: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  beautyPlansForSession: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        sessionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              planId: string;
+              planTitle: string;
+              /** Format: uuid */
+              itemId: string;
+              stepTitle: string;
+            }[];
           };
         };
       };
@@ -19672,7 +20664,16 @@ export interface operations {
             /** Format: uuid */
             professionalId: string;
             /** @enum {string} */
-            status: 'draft' | 'sent' | 'viewed' | 'accepted' | 'declined' | 'expired' | 'cancelled';
+            status:
+              | 'draft'
+              | 'sent'
+              | 'viewed'
+              | 'accepted'
+              | 'in_progress'
+              | 'completed'
+              | 'declined'
+              | 'expired'
+              | 'cancelled';
             title: string;
             intro: string | null;
             goals: {
@@ -19723,9 +20724,38 @@ export interface operations {
             };
             validUntil: string | null;
             version: number;
+            payment: {
+              methods: ('pix' | 'boleto' | 'card')[];
+              maxInstallments: number;
+              cashDiscountBps: number;
+              allowPerStep: boolean;
+              option: ('cash' | 'card' | 'per_step') | null;
+              /** @enum {string} */
+              status: 'none' | 'pending' | 'partially_paid' | 'paid' | 'partially_refunded' | 'refunded';
+              target: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              paid: {
+                amountCents: number;
+                currency: string;
+              };
+              refunded: {
+                amountCents: number;
+                currency: string;
+              };
+            };
+            faceAnalysisId: string | null;
+            sentChannel: ('whatsapp' | 'email' | 'portal') | null;
+            acceptedVersion: number | null;
             sentAt: string | null;
             viewedAt: string | null;
             decidedAt: string | null;
+            acceptedAt: string | null;
+            startedAt: string | null;
+            completedAt: string | null;
+            archived: boolean;
+            deletionReason: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -19762,6 +20792,7 @@ export interface operations {
           closingNote?: string | null;
           /** @default [] */
           items?: {
+            id?: string | null;
             title: string;
             description?: string | null;
             procedureId?: string | null;
@@ -19788,6 +20819,12 @@ export interface operations {
           /** @default 0 */
           discountCents?: number;
           validUntil?: string | null;
+          payment?: {
+            methods: ('pix' | 'boleto' | 'card')[];
+            maxInstallments: number;
+            cashDiscountBps: number;
+            allowPerStep: boolean;
+          };
         };
       };
     };
@@ -19808,7 +20845,16 @@ export interface operations {
             /** Format: uuid */
             professionalId: string;
             /** @enum {string} */
-            status: 'draft' | 'sent' | 'viewed' | 'accepted' | 'declined' | 'expired' | 'cancelled';
+            status:
+              | 'draft'
+              | 'sent'
+              | 'viewed'
+              | 'accepted'
+              | 'in_progress'
+              | 'completed'
+              | 'declined'
+              | 'expired'
+              | 'cancelled';
             title: string;
             intro: string | null;
             goals: {
@@ -19859,9 +20905,988 @@ export interface operations {
             };
             validUntil: string | null;
             version: number;
+            payment: {
+              methods: ('pix' | 'boleto' | 'card')[];
+              maxInstallments: number;
+              cashDiscountBps: number;
+              allowPerStep: boolean;
+              option: ('cash' | 'card' | 'per_step') | null;
+              /** @enum {string} */
+              status: 'none' | 'pending' | 'partially_paid' | 'paid' | 'partially_refunded' | 'refunded';
+              target: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              paid: {
+                amountCents: number;
+                currency: string;
+              };
+              refunded: {
+                amountCents: number;
+                currency: string;
+              };
+            };
+            faceAnalysisId: string | null;
+            sentChannel: ('whatsapp' | 'email' | 'portal') | null;
+            acceptedVersion: number | null;
             sentAt: string | null;
             viewedAt: string | null;
             decidedAt: string | null;
+            acceptedAt: string | null;
+            startedAt: string | null;
+            completedAt: string | null;
+            archived: boolean;
+            deletionReason: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  beautyPlansOverview: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        planId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            events: {
+              /** Format: uuid */
+              id: string;
+              version: number;
+              kind: string;
+              /** @enum {string} */
+              actorType: 'user' | 'patient' | 'system';
+              actorName: string | null;
+              data: {
+                [key: string]: unknown;
+              };
+              /** Format: date-time */
+              at: string;
+            }[];
+            versions: {
+              number: number;
+              /** Format: date-time */
+              sentAt: string;
+              sentByName: string | null;
+              acceptedAt: string | null;
+              supersededAt: string | null;
+              supersededReason: string | null;
+              /** Format: uuid */
+              documentId: string;
+              investment: {
+                amountCents: number;
+                currency: string;
+              };
+            }[];
+            charges: {
+              /** Format: uuid */
+              id: string;
+              description: string;
+              amount: {
+                amountCents: number;
+                currency: string;
+              };
+              /** @enum {string} */
+              status:
+                | 'open'
+                | 'processing'
+                | 'paid'
+                | 'partially_refunded'
+                | 'refunded'
+                | 'expired'
+                | 'canceled'
+                | 'disputed';
+              lastAttemptFailed: boolean;
+              payUrl: string | null;
+              stepId: string | null;
+              option: ('cash' | 'card' | 'per_step') | null;
+              /** Format: date-time */
+              expiresAt: string;
+              paidAt: string | null;
+              refunded: {
+                amountCents: number;
+                currency: string;
+              };
+              installments: number | null;
+              method: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            progress: {
+              /** Format: uuid */
+              stepId: string;
+              sessionsDone: number;
+              sessions: {
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                startsAt: string;
+                status: string;
+              }[];
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  beautyPlansPreview: {
+    parameters: {
+      query?: {
+        version?: number;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        planId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            planId: string;
+            /** Format: uuid */
+            patientId: string;
+            version: number;
+            /** @enum {string} */
+            status:
+              | 'draft'
+              | 'sent'
+              | 'viewed'
+              | 'accepted'
+              | 'in_progress'
+              | 'completed'
+              | 'declined'
+              | 'expired'
+              | 'cancelled';
+            underRevision: boolean;
+            branding: {
+              clinicName: string;
+              logoUrl: string | null;
+              accentColor: string | null;
+            };
+            patientFirstName: string;
+            professionalName: string;
+            title: string;
+            intro: string | null;
+            goals: {
+              title: string;
+              description: string | null;
+            }[];
+            steps: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              title: string;
+              description: string | null;
+              procedureName: string | null;
+              regions: {
+                id: string;
+                label: string;
+              }[];
+              plannedFor: string | null;
+              sessions: number;
+              sessionsDone: number;
+              price: {
+                amountCents: number;
+                currency: string;
+              };
+            }[];
+            regions: {
+              id: string;
+              label: string;
+            }[];
+            considerations: string | null;
+            closingNote: string | null;
+            total: {
+              amountCents: number;
+              currency: string;
+            };
+            discount: {
+              amountCents: number;
+              currency: string;
+            };
+            investment: {
+              amountCents: number;
+              currency: string;
+            };
+            validUntil: string | null;
+            expired: boolean;
+            options: {
+              methods: ('pix' | 'boleto' | 'card')[];
+              cash: {
+                price: {
+                  amountCents: number;
+                  currency: string;
+                };
+                discountBps: number;
+                methods: ('pix' | 'boleto')[];
+              } | null;
+              card: {
+                maxInstallments: number;
+                installment: {
+                  amountCents: number;
+                  currency: string;
+                };
+                firstInstallment: {
+                  amountCents: number;
+                  currency: string;
+                };
+              } | null;
+              perStep:
+                | {
+                    /** Format: uuid */
+                    stepId: string;
+                    title: string;
+                    amount: {
+                      amountCents: number;
+                      currency: string;
+                    };
+                  }[]
+                | null;
+            };
+            acceptance: {
+              accepted: boolean;
+              acceptedAt: string | null;
+              acceptedVersion: number | null;
+              canAccept: boolean;
+            };
+            payment: {
+              /** @enum {string} */
+              status: 'none' | 'pending' | 'partially_paid' | 'paid' | 'partially_refunded' | 'refunded';
+              option: ('cash' | 'card' | 'per_step') | null;
+              target: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              paid: {
+                amountCents: number;
+                currency: string;
+              };
+              refunded: {
+                amountCents: number;
+                currency: string;
+              };
+              credit: {
+                amountCents: number;
+                currency: string;
+              };
+              canPay: boolean;
+              charges: {
+                /** Format: uuid */
+                id: string;
+                description: string;
+                amount: {
+                  amountCents: number;
+                  currency: string;
+                };
+                /** @enum {string} */
+                status:
+                  | 'open'
+                  | 'processing'
+                  | 'paid'
+                  | 'partially_refunded'
+                  | 'refunded'
+                  | 'expired'
+                  | 'canceled'
+                  | 'disputed';
+                lastAttemptFailed: boolean;
+                payUrl: string | null;
+                stepId: string | null;
+                option: ('cash' | 'card' | 'per_step') | null;
+                /** Format: date-time */
+                expiresAt: string;
+                paidAt: string | null;
+              }[];
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  beautyPlansRestore: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        planId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            patientId: string;
+            /** Format: uuid */
+            clinicId: string;
+            /** Format: uuid */
+            professionalId: string;
+            /** @enum {string} */
+            status:
+              | 'draft'
+              | 'sent'
+              | 'viewed'
+              | 'accepted'
+              | 'in_progress'
+              | 'completed'
+              | 'declined'
+              | 'expired'
+              | 'cancelled';
+            title: string;
+            intro: string | null;
+            goals: {
+              title: string;
+              description: string | null;
+            }[];
+            considerations: string | null;
+            closingNote: string | null;
+            items: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              title: string;
+              description: string | null;
+              procedureId: string | null;
+              productKind:
+                | (
+                    | 'toxin'
+                    | 'filler'
+                    | 'biostimulator'
+                    | 'hyaluronidase'
+                    | 'skinbooster'
+                    | 'anesthetic'
+                    | 'other'
+                  )
+                | null;
+              regionIds: string[];
+              quantity: number | null;
+              unit: ('U' | 'ml' | 'vial') | null;
+              plannedFor: string | null;
+              sessions: number;
+              price: {
+                amountCents: number;
+                currency: string;
+              };
+            }[];
+            total: {
+              amountCents: number;
+              currency: string;
+            };
+            discount: {
+              amountCents: number;
+              currency: string;
+            };
+            investment: {
+              amountCents: number;
+              currency: string;
+            };
+            validUntil: string | null;
+            version: number;
+            payment: {
+              methods: ('pix' | 'boleto' | 'card')[];
+              maxInstallments: number;
+              cashDiscountBps: number;
+              allowPerStep: boolean;
+              option: ('cash' | 'card' | 'per_step') | null;
+              /** @enum {string} */
+              status: 'none' | 'pending' | 'partially_paid' | 'paid' | 'partially_refunded' | 'refunded';
+              target: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              paid: {
+                amountCents: number;
+                currency: string;
+              };
+              refunded: {
+                amountCents: number;
+                currency: string;
+              };
+            };
+            faceAnalysisId: string | null;
+            sentChannel: ('whatsapp' | 'email' | 'portal') | null;
+            acceptedVersion: number | null;
+            sentAt: string | null;
+            viewedAt: string | null;
+            decidedAt: string | null;
+            acceptedAt: string | null;
+            startedAt: string | null;
+            completedAt: string | null;
+            archived: boolean;
+            deletionReason: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  beautyPlansSend: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        planId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          channel: 'whatsapp' | 'email' | 'portal';
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            plan: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              patientId: string;
+              /** Format: uuid */
+              clinicId: string;
+              /** Format: uuid */
+              professionalId: string;
+              /** @enum {string} */
+              status:
+                | 'draft'
+                | 'sent'
+                | 'viewed'
+                | 'accepted'
+                | 'in_progress'
+                | 'completed'
+                | 'declined'
+                | 'expired'
+                | 'cancelled';
+              title: string;
+              intro: string | null;
+              goals: {
+                title: string;
+                description: string | null;
+              }[];
+              considerations: string | null;
+              closingNote: string | null;
+              items: {
+                /** Format: uuid */
+                id: string;
+                position: number;
+                title: string;
+                description: string | null;
+                procedureId: string | null;
+                productKind:
+                  | (
+                      | 'toxin'
+                      | 'filler'
+                      | 'biostimulator'
+                      | 'hyaluronidase'
+                      | 'skinbooster'
+                      | 'anesthetic'
+                      | 'other'
+                    )
+                  | null;
+                regionIds: string[];
+                quantity: number | null;
+                unit: ('U' | 'ml' | 'vial') | null;
+                plannedFor: string | null;
+                sessions: number;
+                price: {
+                  amountCents: number;
+                  currency: string;
+                };
+              }[];
+              total: {
+                amountCents: number;
+                currency: string;
+              };
+              discount: {
+                amountCents: number;
+                currency: string;
+              };
+              investment: {
+                amountCents: number;
+                currency: string;
+              };
+              validUntil: string | null;
+              version: number;
+              payment: {
+                methods: ('pix' | 'boleto' | 'card')[];
+                maxInstallments: number;
+                cashDiscountBps: number;
+                allowPerStep: boolean;
+                option: ('cash' | 'card' | 'per_step') | null;
+                /** @enum {string} */
+                status: 'none' | 'pending' | 'partially_paid' | 'paid' | 'partially_refunded' | 'refunded';
+                target: {
+                  amountCents: number;
+                  currency: string;
+                } | null;
+                paid: {
+                  amountCents: number;
+                  currency: string;
+                };
+                refunded: {
+                  amountCents: number;
+                  currency: string;
+                };
+              };
+              faceAnalysisId: string | null;
+              sentChannel: ('whatsapp' | 'email' | 'portal') | null;
+              acceptedVersion: number | null;
+              sentAt: string | null;
+              viewedAt: string | null;
+              decidedAt: string | null;
+              acceptedAt: string | null;
+              startedAt: string | null;
+              completedAt: string | null;
+              archived: boolean;
+              deletionReason: string | null;
+              /** Format: date-time */
+              createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
+            };
+            /** @enum {string} */
+            delivery: 'whatsapp' | 'email' | 'portal';
+            version: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  beautyPlansSettingsGet: {
+    parameters: {
+      query?: {
+        clinicId?: string;
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            clinicId: string | null;
+            saved: boolean;
+            branding: {
+              clinicName: string;
+              logoUrl: string | null;
+              accentColor: string | null;
+            };
+            logoObjectId: string | null;
+            accentColor: string | null;
+            defaultValidityDays: number;
+            paymentMethods: ('pix' | 'boleto' | 'card')[];
+            maxInstallments: number;
+            cashDiscountBps: number;
+            allowPerStep: boolean;
+            closingNote: string | null;
+            country: {
+              maxInstallments: number;
+              currency: string;
+              paymentMethods: string[];
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  beautyPlansSettingsUpdate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          clinicId?: string | null;
+          logoObjectId?: string | null;
+          accentColor?: string | null;
+          defaultValidityDays: number;
+          paymentMethods: ('pix' | 'boleto' | 'card')[];
+          maxInstallments: number;
+          cashDiscountBps: number;
+          allowPerStep: boolean;
+          closingNote?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            clinicId: string | null;
+            saved: boolean;
+            branding: {
+              clinicName: string;
+              logoUrl: string | null;
+              accentColor: string | null;
+            };
+            logoObjectId: string | null;
+            accentColor: string | null;
+            defaultValidityDays: number;
+            paymentMethods: ('pix' | 'boleto' | 'card')[];
+            maxInstallments: number;
+            cashDiscountBps: number;
+            allowPerStep: boolean;
+            closingNote: string | null;
+            country: {
+              maxInstallments: number;
+              currency: string;
+              paymentMethods: string[];
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  beautyPlansStepsLinkSession: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        planId: string;
+        itemId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          sessionId: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            patientId: string;
+            /** Format: uuid */
+            clinicId: string;
+            /** Format: uuid */
+            professionalId: string;
+            /** @enum {string} */
+            status:
+              | 'draft'
+              | 'sent'
+              | 'viewed'
+              | 'accepted'
+              | 'in_progress'
+              | 'completed'
+              | 'declined'
+              | 'expired'
+              | 'cancelled';
+            title: string;
+            intro: string | null;
+            goals: {
+              title: string;
+              description: string | null;
+            }[];
+            considerations: string | null;
+            closingNote: string | null;
+            items: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              title: string;
+              description: string | null;
+              procedureId: string | null;
+              productKind:
+                | (
+                    | 'toxin'
+                    | 'filler'
+                    | 'biostimulator'
+                    | 'hyaluronidase'
+                    | 'skinbooster'
+                    | 'anesthetic'
+                    | 'other'
+                  )
+                | null;
+              regionIds: string[];
+              quantity: number | null;
+              unit: ('U' | 'ml' | 'vial') | null;
+              plannedFor: string | null;
+              sessions: number;
+              price: {
+                amountCents: number;
+                currency: string;
+              };
+            }[];
+            total: {
+              amountCents: number;
+              currency: string;
+            };
+            discount: {
+              amountCents: number;
+              currency: string;
+            };
+            investment: {
+              amountCents: number;
+              currency: string;
+            };
+            validUntil: string | null;
+            version: number;
+            payment: {
+              methods: ('pix' | 'boleto' | 'card')[];
+              maxInstallments: number;
+              cashDiscountBps: number;
+              allowPerStep: boolean;
+              option: ('cash' | 'card' | 'per_step') | null;
+              /** @enum {string} */
+              status: 'none' | 'pending' | 'partially_paid' | 'paid' | 'partially_refunded' | 'refunded';
+              target: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              paid: {
+                amountCents: number;
+                currency: string;
+              };
+              refunded: {
+                amountCents: number;
+                currency: string;
+              };
+            };
+            faceAnalysisId: string | null;
+            sentChannel: ('whatsapp' | 'email' | 'portal') | null;
+            acceptedVersion: number | null;
+            sentAt: string | null;
+            viewedAt: string | null;
+            decidedAt: string | null;
+            acceptedAt: string | null;
+            startedAt: string | null;
+            completedAt: string | null;
+            archived: boolean;
+            deletionReason: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  beautyPlansStepsUnlinkSession: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        planId: string;
+        itemId: string;
+        sessionId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            patientId: string;
+            /** Format: uuid */
+            clinicId: string;
+            /** Format: uuid */
+            professionalId: string;
+            /** @enum {string} */
+            status:
+              | 'draft'
+              | 'sent'
+              | 'viewed'
+              | 'accepted'
+              | 'in_progress'
+              | 'completed'
+              | 'declined'
+              | 'expired'
+              | 'cancelled';
+            title: string;
+            intro: string | null;
+            goals: {
+              title: string;
+              description: string | null;
+            }[];
+            considerations: string | null;
+            closingNote: string | null;
+            items: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              title: string;
+              description: string | null;
+              procedureId: string | null;
+              productKind:
+                | (
+                    | 'toxin'
+                    | 'filler'
+                    | 'biostimulator'
+                    | 'hyaluronidase'
+                    | 'skinbooster'
+                    | 'anesthetic'
+                    | 'other'
+                  )
+                | null;
+              regionIds: string[];
+              quantity: number | null;
+              unit: ('U' | 'ml' | 'vial') | null;
+              plannedFor: string | null;
+              sessions: number;
+              price: {
+                amountCents: number;
+                currency: string;
+              };
+            }[];
+            total: {
+              amountCents: number;
+              currency: string;
+            };
+            discount: {
+              amountCents: number;
+              currency: string;
+            };
+            investment: {
+              amountCents: number;
+              currency: string;
+            };
+            validUntil: string | null;
+            version: number;
+            payment: {
+              methods: ('pix' | 'boleto' | 'card')[];
+              maxInstallments: number;
+              cashDiscountBps: number;
+              allowPerStep: boolean;
+              option: ('cash' | 'card' | 'per_step') | null;
+              /** @enum {string} */
+              status: 'none' | 'pending' | 'partially_paid' | 'paid' | 'partially_refunded' | 'refunded';
+              target: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              paid: {
+                amountCents: number;
+                currency: string;
+              };
+              refunded: {
+                amountCents: number;
+                currency: string;
+              };
+            };
+            faceAnalysisId: string | null;
+            sentChannel: ('whatsapp' | 'email' | 'portal') | null;
+            acceptedVersion: number | null;
+            sentAt: string | null;
+            viewedAt: string | null;
+            decidedAt: string | null;
+            acceptedAt: string | null;
+            startedAt: string | null;
+            completedAt: string | null;
+            archived: boolean;
+            deletionReason: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -22313,7 +24338,7 @@ export interface operations {
               /** Format: uuid */
               id: string;
               /** @enum {string} */
-              channel: 'whatsapp' | 'email';
+              channel: 'whatsapp' | 'email' | 'portal';
               /** Format: date-time */
               expiresAt: string;
               openedAt: string | null;
@@ -22396,7 +24421,7 @@ export interface operations {
               /** Format: uuid */
               id: string;
               /** @enum {string} */
-              channel: 'whatsapp' | 'email';
+              channel: 'whatsapp' | 'email' | 'portal';
               /** @enum {string} */
               status: 'pending' | 'signed' | 'cancelled' | 'expired' | 'locked';
               /** Format: date-time */
@@ -22606,7 +24631,7 @@ export interface operations {
                 /** Format: uuid */
                 id: string;
                 /** @enum {string} */
-                channel: 'whatsapp' | 'email';
+                channel: 'whatsapp' | 'email' | 'portal';
                 /** Format: date-time */
                 expiresAt: string;
                 openedAt: string | null;
@@ -22673,7 +24698,7 @@ export interface operations {
               /** Format: uuid */
               id: string;
               /** @enum {string} */
-              channel: 'whatsapp' | 'email';
+              channel: 'whatsapp' | 'email' | 'portal';
               /** Format: date-time */
               expiresAt: string;
               openedAt: string | null;
@@ -22756,7 +24781,7 @@ export interface operations {
               /** Format: uuid */
               id: string;
               /** @enum {string} */
-              channel: 'whatsapp' | 'email';
+              channel: 'whatsapp' | 'email' | 'portal';
               /** @enum {string} */
               status: 'pending' | 'signed' | 'cancelled' | 'expired' | 'locked';
               /** Format: date-time */
@@ -22949,7 +24974,7 @@ export interface operations {
               /** Format: uuid */
               id: string;
               /** @enum {string} */
-              channel: 'whatsapp' | 'email';
+              channel: 'whatsapp' | 'email' | 'portal';
               /** Format: date-time */
               expiresAt: string;
               openedAt: string | null;
@@ -23032,7 +25057,7 @@ export interface operations {
               /** Format: uuid */
               id: string;
               /** @enum {string} */
-              channel: 'whatsapp' | 'email';
+              channel: 'whatsapp' | 'email' | 'portal';
               /** @enum {string} */
               status: 'pending' | 'signed' | 'cancelled' | 'expired' | 'locked';
               /** Format: date-time */
@@ -23179,7 +25204,7 @@ export interface operations {
               /** Format: uuid */
               id: string;
               /** @enum {string} */
-              channel: 'whatsapp' | 'email';
+              channel: 'whatsapp' | 'email' | 'portal';
               /** @enum {string} */
               status: 'pending' | 'signed' | 'cancelled' | 'expired' | 'locked';
               /** Format: date-time */
@@ -23230,7 +25255,7 @@ export interface operations {
                 /** Format: uuid */
                 id: string;
                 /** @enum {string} */
-                channel: 'whatsapp' | 'email';
+                channel: 'whatsapp' | 'email' | 'portal';
                 /** Format: date-time */
                 expiresAt: string;
                 openedAt: string | null;
@@ -23313,7 +25338,7 @@ export interface operations {
                 /** Format: uuid */
                 id: string;
                 /** @enum {string} */
-                channel: 'whatsapp' | 'email';
+                channel: 'whatsapp' | 'email' | 'portal';
                 /** @enum {string} */
                 status: 'pending' | 'signed' | 'cancelled' | 'expired' | 'locked';
                 /** Format: date-time */
@@ -48636,6 +50661,337 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  portalBeautyPlansGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        patientId: string;
+        planId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            planId: string;
+            /** Format: uuid */
+            patientId: string;
+            version: number;
+            /** @enum {string} */
+            status:
+              | 'draft'
+              | 'sent'
+              | 'viewed'
+              | 'accepted'
+              | 'in_progress'
+              | 'completed'
+              | 'declined'
+              | 'expired'
+              | 'cancelled';
+            underRevision: boolean;
+            branding: {
+              clinicName: string;
+              logoUrl: string | null;
+              accentColor: string | null;
+            };
+            patientFirstName: string;
+            professionalName: string;
+            title: string;
+            intro: string | null;
+            goals: {
+              title: string;
+              description: string | null;
+            }[];
+            steps: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              title: string;
+              description: string | null;
+              procedureName: string | null;
+              regions: {
+                id: string;
+                label: string;
+              }[];
+              plannedFor: string | null;
+              sessions: number;
+              sessionsDone: number;
+              price: {
+                amountCents: number;
+                currency: string;
+              };
+            }[];
+            regions: {
+              id: string;
+              label: string;
+            }[];
+            considerations: string | null;
+            closingNote: string | null;
+            total: {
+              amountCents: number;
+              currency: string;
+            };
+            discount: {
+              amountCents: number;
+              currency: string;
+            };
+            investment: {
+              amountCents: number;
+              currency: string;
+            };
+            validUntil: string | null;
+            expired: boolean;
+            options: {
+              methods: ('pix' | 'boleto' | 'card')[];
+              cash: {
+                price: {
+                  amountCents: number;
+                  currency: string;
+                };
+                discountBps: number;
+                methods: ('pix' | 'boleto')[];
+              } | null;
+              card: {
+                maxInstallments: number;
+                installment: {
+                  amountCents: number;
+                  currency: string;
+                };
+                firstInstallment: {
+                  amountCents: number;
+                  currency: string;
+                };
+              } | null;
+              perStep:
+                | {
+                    /** Format: uuid */
+                    stepId: string;
+                    title: string;
+                    amount: {
+                      amountCents: number;
+                      currency: string;
+                    };
+                  }[]
+                | null;
+            };
+            acceptance: {
+              accepted: boolean;
+              acceptedAt: string | null;
+              acceptedVersion: number | null;
+              canAccept: boolean;
+            };
+            payment: {
+              /** @enum {string} */
+              status: 'none' | 'pending' | 'partially_paid' | 'paid' | 'partially_refunded' | 'refunded';
+              option: ('cash' | 'card' | 'per_step') | null;
+              target: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              paid: {
+                amountCents: number;
+                currency: string;
+              };
+              refunded: {
+                amountCents: number;
+                currency: string;
+              };
+              credit: {
+                amountCents: number;
+                currency: string;
+              };
+              canPay: boolean;
+              charges: {
+                /** Format: uuid */
+                id: string;
+                description: string;
+                amount: {
+                  amountCents: number;
+                  currency: string;
+                };
+                /** @enum {string} */
+                status:
+                  | 'open'
+                  | 'processing'
+                  | 'paid'
+                  | 'partially_refunded'
+                  | 'refunded'
+                  | 'expired'
+                  | 'canceled'
+                  | 'disputed';
+                lastAttemptFailed: boolean;
+                payUrl: string | null;
+                stepId: string | null;
+                option: ('cash' | 'card' | 'per_step') | null;
+                /** Format: date-time */
+                expiresAt: string;
+                paidAt: string | null;
+              }[];
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalBeautyPlansList: {
+    parameters: {
+      query?: {
+        patientId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              planId: string;
+              /** Format: uuid */
+              patientId: string;
+              clinicName: string;
+              title: string;
+              /** @enum {string} */
+              status:
+                | 'draft'
+                | 'sent'
+                | 'viewed'
+                | 'accepted'
+                | 'in_progress'
+                | 'completed'
+                | 'declined'
+                | 'expired'
+                | 'cancelled';
+              version: number;
+              underRevision: boolean;
+              investment: {
+                amountCents: number;
+                currency: string;
+              };
+              validUntil: string | null;
+              /** @enum {string} */
+              paymentStatus:
+                'none' | 'pending' | 'partially_paid' | 'paid' | 'partially_refunded' | 'refunded';
+              awaitingAcceptance: boolean;
+              sentAt: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalBeautyPlansPay: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+        planId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          option: 'cash' | 'card' | 'per_step';
+          installments?: number | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            charges: {
+              /** Format: uuid */
+              id: string;
+              description: string;
+              amount: {
+                amountCents: number;
+                currency: string;
+              };
+              /** @enum {string} */
+              status:
+                | 'open'
+                | 'processing'
+                | 'paid'
+                | 'partially_refunded'
+                | 'refunded'
+                | 'expired'
+                | 'canceled'
+                | 'disputed';
+              lastAttemptFailed: boolean;
+              payUrl: string | null;
+              stepId: string | null;
+              option: ('cash' | 'card' | 'per_step') | null;
+              /** Format: date-time */
+              expiresAt: string;
+              paidAt: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalBeautyPlansSignStart: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+        planId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            token: string;
+            /** Format: date-time */
+            expiresAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   portalDevicesList: {
     parameters: {
       query?: never;
@@ -48696,6 +51052,130 @@ export interface operations {
           'application/json': {
             /** @constant */
             ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalDocumentsDownload: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+        documentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+            fileName: string;
+            signed: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalDocumentsList: {
+    parameters: {
+      query?: {
+        patientId?: string;
+        awaiting?: 'true' | 'false';
+        limit?: number;
+        cursor?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              patientId: string;
+              clinicName: string;
+              title: string;
+              /** @enum {string} */
+              kind:
+                | 'consent'
+                | 'image_use'
+                | 'treatment'
+                | 'post_care'
+                | 'contract'
+                | 'other'
+                | 'clinical_record';
+              /** @enum {string} */
+              status: 'issued' | 'partially_signed' | 'signed';
+              awaitingSignature: boolean;
+              patientSignedAt: string | null;
+              /** Format: date-time */
+              issuedAt: string;
+              pageCount: number;
+              linkExpiresAt: string | null;
+            }[];
+            nextCursor: string | null;
+            awaitingCount: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalDocumentsSignStart: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+        documentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            token: string;
+            /** Format: date-time */
+            expiresAt: string;
           };
         };
       };
@@ -49158,6 +51638,109 @@ export interface operations {
           'application/json': {
             /** @constant */
             ok: true;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalPaymentsList: {
+    parameters: {
+      query?: {
+        patientId?: string;
+        limit?: number;
+        cursor?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              /** Format: uuid */
+              patientId: string;
+              clinicName: string;
+              description: string;
+              amount: {
+                amountCents: number;
+                currency: string;
+              };
+              refunded: {
+                amountCents: number;
+                currency: string;
+              };
+              /** @enum {string} */
+              status:
+                | 'open'
+                | 'processing'
+                | 'paid'
+                | 'partially_refunded'
+                | 'refunded'
+                | 'expired'
+                | 'canceled'
+                | 'disputed';
+              lastAttemptFailed: boolean;
+              method: string | null;
+              installments: number | null;
+              maxInstallments: number;
+              payUrl: string | null;
+              receiptAvailable: boolean;
+              sourceType: string | null;
+              sourceId: string | null;
+              /** Format: date-time */
+              expiresAt: string;
+              paidAt: string | null;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            nextCursor: string | null;
+            openCount: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  portalPaymentsReceipt: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        patientId: string;
+        chargeId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+            fileName: string;
+            sha256: string;
           };
         };
       };
@@ -50089,6 +52672,450 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicBeautyPlanPay: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @enum {string} */
+          option: 'cash' | 'card' | 'per_step';
+          installments?: number | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            linkStatus: 'pending' | 'signed' | 'cancelled' | 'expired' | 'locked';
+            /** @enum {string} */
+            planStatus:
+              | 'draft'
+              | 'sent'
+              | 'viewed'
+              | 'accepted'
+              | 'in_progress'
+              | 'completed'
+              | 'declined'
+              | 'expired'
+              | 'cancelled';
+            branding: {
+              clinicName: string;
+              logoUrl: string | null;
+              accentColor: string | null;
+            };
+            patientFirstName: string;
+            version: number;
+            accepted: boolean;
+            acceptedAt: string | null;
+            pay: {
+              investment: {
+                amountCents: number;
+                currency: string;
+              };
+              options: {
+                cash: {
+                  price: {
+                    amountCents: number;
+                    currency: string;
+                  };
+                  methods: ('pix' | 'boleto')[];
+                } | null;
+                card: {
+                  maxInstallments: number;
+                  installment: {
+                    amountCents: number;
+                    currency: string;
+                  };
+                  firstInstallment: {
+                    amountCents: number;
+                    currency: string;
+                  };
+                } | null;
+                perStep:
+                  | {
+                      position: number;
+                      amount: {
+                        amountCents: number;
+                        currency: string;
+                      };
+                    }[]
+                  | null;
+              };
+              /** @enum {string} */
+              status: 'none' | 'pending' | 'partially_paid' | 'paid' | 'partially_refunded' | 'refunded';
+              option: ('cash' | 'card' | 'per_step') | null;
+              target: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              paid: {
+                amountCents: number;
+                currency: string;
+              };
+              refunded: {
+                amountCents: number;
+                currency: string;
+              };
+              canPay: boolean;
+              charges: {
+                /** Format: uuid */
+                id: string;
+                description: string;
+                amount: {
+                  amountCents: number;
+                  currency: string;
+                };
+                /** @enum {string} */
+                status:
+                  | 'open'
+                  | 'processing'
+                  | 'paid'
+                  | 'partially_refunded'
+                  | 'refunded'
+                  | 'expired'
+                  | 'canceled'
+                  | 'disputed';
+                lastAttemptFailed: boolean;
+                payUrl: string | null;
+                stepId: string | null;
+                option: ('cash' | 'card' | 'per_step') | null;
+                /** Format: date-time */
+                expiresAt: string;
+                paidAt: string | null;
+              }[];
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicBeautyPlanRead: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          accessKey: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            planId: string;
+            /** Format: uuid */
+            patientId: string;
+            version: number;
+            /** @enum {string} */
+            status:
+              | 'draft'
+              | 'sent'
+              | 'viewed'
+              | 'accepted'
+              | 'in_progress'
+              | 'completed'
+              | 'declined'
+              | 'expired'
+              | 'cancelled';
+            underRevision: boolean;
+            branding: {
+              clinicName: string;
+              logoUrl: string | null;
+              accentColor: string | null;
+            };
+            patientFirstName: string;
+            professionalName: string;
+            title: string;
+            intro: string | null;
+            goals: {
+              title: string;
+              description: string | null;
+            }[];
+            steps: {
+              /** Format: uuid */
+              id: string;
+              position: number;
+              title: string;
+              description: string | null;
+              procedureName: string | null;
+              regions: {
+                id: string;
+                label: string;
+              }[];
+              plannedFor: string | null;
+              sessions: number;
+              sessionsDone: number;
+              price: {
+                amountCents: number;
+                currency: string;
+              };
+            }[];
+            regions: {
+              id: string;
+              label: string;
+            }[];
+            considerations: string | null;
+            closingNote: string | null;
+            total: {
+              amountCents: number;
+              currency: string;
+            };
+            discount: {
+              amountCents: number;
+              currency: string;
+            };
+            investment: {
+              amountCents: number;
+              currency: string;
+            };
+            validUntil: string | null;
+            expired: boolean;
+            options: {
+              methods: ('pix' | 'boleto' | 'card')[];
+              cash: {
+                price: {
+                  amountCents: number;
+                  currency: string;
+                };
+                discountBps: number;
+                methods: ('pix' | 'boleto')[];
+              } | null;
+              card: {
+                maxInstallments: number;
+                installment: {
+                  amountCents: number;
+                  currency: string;
+                };
+                firstInstallment: {
+                  amountCents: number;
+                  currency: string;
+                };
+              } | null;
+              perStep:
+                | {
+                    /** Format: uuid */
+                    stepId: string;
+                    title: string;
+                    amount: {
+                      amountCents: number;
+                      currency: string;
+                    };
+                  }[]
+                | null;
+            };
+            acceptance: {
+              accepted: boolean;
+              acceptedAt: string | null;
+              acceptedVersion: number | null;
+              canAccept: boolean;
+            };
+            payment: {
+              /** @enum {string} */
+              status: 'none' | 'pending' | 'partially_paid' | 'paid' | 'partially_refunded' | 'refunded';
+              option: ('cash' | 'card' | 'per_step') | null;
+              target: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              paid: {
+                amountCents: number;
+                currency: string;
+              };
+              refunded: {
+                amountCents: number;
+                currency: string;
+              };
+              credit: {
+                amountCents: number;
+                currency: string;
+              };
+              canPay: boolean;
+              charges: {
+                /** Format: uuid */
+                id: string;
+                description: string;
+                amount: {
+                  amountCents: number;
+                  currency: string;
+                };
+                /** @enum {string} */
+                status:
+                  | 'open'
+                  | 'processing'
+                  | 'paid'
+                  | 'partially_refunded'
+                  | 'refunded'
+                  | 'expired'
+                  | 'canceled'
+                  | 'disputed';
+                lastAttemptFailed: boolean;
+                payUrl: string | null;
+                stepId: string | null;
+                option: ('cash' | 'card' | 'per_step') | null;
+                /** Format: date-time */
+                expiresAt: string;
+                paidAt: string | null;
+              }[];
+            };
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  publicBeautyPlanStatus: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            linkStatus: 'pending' | 'signed' | 'cancelled' | 'expired' | 'locked';
+            /** @enum {string} */
+            planStatus:
+              | 'draft'
+              | 'sent'
+              | 'viewed'
+              | 'accepted'
+              | 'in_progress'
+              | 'completed'
+              | 'declined'
+              | 'expired'
+              | 'cancelled';
+            branding: {
+              clinicName: string;
+              logoUrl: string | null;
+              accentColor: string | null;
+            };
+            patientFirstName: string;
+            version: number;
+            accepted: boolean;
+            acceptedAt: string | null;
+            pay: {
+              investment: {
+                amountCents: number;
+                currency: string;
+              };
+              options: {
+                cash: {
+                  price: {
+                    amountCents: number;
+                    currency: string;
+                  };
+                  methods: ('pix' | 'boleto')[];
+                } | null;
+                card: {
+                  maxInstallments: number;
+                  installment: {
+                    amountCents: number;
+                    currency: string;
+                  };
+                  firstInstallment: {
+                    amountCents: number;
+                    currency: string;
+                  };
+                } | null;
+                perStep:
+                  | {
+                      position: number;
+                      amount: {
+                        amountCents: number;
+                        currency: string;
+                      };
+                    }[]
+                  | null;
+              };
+              /** @enum {string} */
+              status: 'none' | 'pending' | 'partially_paid' | 'paid' | 'partially_refunded' | 'refunded';
+              option: ('cash' | 'card' | 'per_step') | null;
+              target: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              paid: {
+                amountCents: number;
+                currency: string;
+              };
+              refunded: {
+                amountCents: number;
+                currency: string;
+              };
+              canPay: boolean;
+              charges: {
+                /** Format: uuid */
+                id: string;
+                description: string;
+                amount: {
+                  amountCents: number;
+                  currency: string;
+                };
+                /** @enum {string} */
+                status:
+                  | 'open'
+                  | 'processing'
+                  | 'paid'
+                  | 'partially_refunded'
+                  | 'refunded'
+                  | 'expired'
+                  | 'canceled'
+                  | 'disputed';
+                lastAttemptFailed: boolean;
+                payUrl: string | null;
+                stepId: string | null;
+                option: ('cash' | 'card' | 'per_step') | null;
+                /** Format: date-time */
+                expiresAt: string;
+                paidAt: string | null;
+              }[];
+            } | null;
+          };
+        };
       };
       default: components['responses']['Error'];
     };

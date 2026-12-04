@@ -200,6 +200,11 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 |---|---|---|---|---|
 | `plans.plan.read` | Ver Beauty Plans | platform, organization, unit (clinic), own records |  |  |
 | `plans.plan.write` | Criar e editar Beauty Plans | platform, organization, unit (clinic), own records |  |  |
+| `plans.plan.send` | Enviar Beauty Plans ao paciente (WhatsApp, e-mail ou portal) | platform, organization, unit (clinic), own records |  |  |
+| `plans.plan.archive` | Arquivar e restaurar Beauty Plans (fica registrado) | platform, organization, unit (clinic) |  |  |
+| `plans.plan.charge` | Gerar e cancelar links de pagamento de Beauty Plans | platform, organization, unit (clinic), own records |  |  |
+| `plans.plan.progress` | Vincular sessões às etapas do Beauty Plan | platform, organization, unit (clinic), own records |  |  |
+| `plans.settings.manage` | Configurar a apresentação e as condições de pagamento dos Beauty Plans | platform, organization, unit (clinic) |  |  |
 
 ## agenda
 
@@ -515,6 +520,11 @@ Acesso completo à organização e a todas as unidades.
 - `documents.signature.request` — organization
 - `documents.signature.professional` — organization
 - `documents.evidence.read` — organization
+- `plans.plan.send` — organization
+- `plans.plan.archive` — organization
+- `plans.plan.charge` — organization
+- `plans.plan.progress` — organization
+- `plans.settings.manage` — organization
 - `finance.revenue.read` — organization
 - `finance.cost.read` — organization
 - `finance.cashflow.read` — organization
@@ -667,6 +677,11 @@ Equipe e permissões da própria unidade.
 - `documents.document.archive` — unit (clinic)
 - `documents.signature.request` — unit (clinic)
 - `documents.evidence.read` — unit (clinic)
+- `plans.plan.send` — unit (clinic)
+- `plans.plan.archive` — unit (clinic)
+- `plans.plan.charge` — unit (clinic)
+- `plans.plan.progress` — unit (clinic)
+- `plans.settings.manage` — unit (clinic)
 - `finance.revenue.read` — unit (clinic)
 - `finance.cost.read` — unit (clinic)
 - `finance.cashflow.read` — unit (clinic)
@@ -793,6 +808,9 @@ Dentistas, médicos, biomédicos e outros profissionais.
 - `documents.signature.request` — unit (clinic)
 - `documents.signature.professional` — own records
 - `documents.evidence.read` — own records
+- `plans.plan.send` — unit (clinic)
+- `plans.plan.progress` — unit (clinic)
+- `plans.plan.charge` — own records
 - `finance.patient.read` — own records
 - `marketing.insight.read` — unit (clinic)
 - `marketing.preference.read` — unit (clinic)
@@ -858,6 +876,9 @@ Atendimento, agenda e mensagens da unidade.
 - `documents.document.read` — unit (clinic)
 - `documents.document.issue` — unit (clinic)
 - `documents.signature.request` — unit (clinic)
+- `plans.plan.send` — unit (clinic)
+- `plans.plan.charge` — unit (clinic)
+- `plans.plan.progress` — unit (clinic)
 - `finance.receivable.read` — unit (clinic)
 - `finance.patient.read` — unit (clinic)
 - `marketing.insight.read` — unit (clinic)
@@ -894,6 +915,7 @@ Assinatura, consumo e gastos da organização.
 - `stock.lot.read` — organization
 - `plans.plan.read` — organization
 - `briefing.daily.read` — organization
+- `plans.plan.charge` — organization
 - `finance.revenue.read` — organization
 - `finance.cost.read` — organization
 - `finance.cashflow.read` — organization
@@ -1022,6 +1044,11 @@ Opera clínicas, planos e a equipe da plataforma.
 - `documents.signature.request` — platform
 - `documents.signature.professional` — platform
 - `documents.evidence.read` — platform
+- `plans.plan.send` — platform
+- `plans.plan.archive` — platform
+- `plans.plan.charge` — platform
+- `plans.plan.progress` — platform
+- `plans.settings.manage` — platform
 - `finance.revenue.read` — platform
 - `finance.cost.read` — platform
 - `finance.cashflow.read` — platform
