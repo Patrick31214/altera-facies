@@ -12,6 +12,7 @@ import {
   csrfTokenFor,
   executeAction,
   isAppError,
+  explainFaceEngineError,
   negotiateLocale,
   resolveTenant,
   t,
@@ -213,6 +214,8 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
       req.log.error({ err: error }, 'unhandled error');
       appError = new AppError('internal_error');
     }
+    // Build 6A · "not configured" because the licensed model file is missing: say exactly that, with the status link.
+    appError = explainFaceEngineError(appError, opts.services.face3d);
     if (appError.status >= 500) req.log.error({ err: error, code: appError.code }, 'request failed');
     if (appError.code === 'rate_limited') reply.header('retry-after', String(Number(appError.details.retryAfterSeconds ?? 60)));
     return reply.status(appError.status).send(errorBody(appError, req.locale, req.id));

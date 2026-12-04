@@ -1,4 +1,4 @@
-import { FaceEngineClient, type Face3dServices } from '@af/core';
+import { FaceEngineClient, faceEngineMissingFiles, type Face3dServices } from '@af/core';
 import { face3dAnalysisRun, face3dEngineSync, face3dPackInstall, face3dReconstructionRun, type JobQueues } from '@af/jobs';
 import type { WorkerEnv } from './env';
 import type { JobRuntime } from './framework';
@@ -6,12 +6,15 @@ import { analysisRunHandler, engineSyncHandler, packInstallHandler, reconstructi
 
 /** Build 3B · the worker side of the 3D modules: engine client, storage adapter, producers, events and jobs. */
 export function createFace3dServices(env: WorkerEnv, queues: JobQueues): Face3dServices {
+  // Build 6A · the engine is not started until its licensed file is installed: say what is missing instead.
+  const missing = faceEngineMissingFiles(env);
   const engine =
-    env.FACE_ENGINE_URL && env.FACE_ENGINE_HMAC_KEY
+    !missing.length && env.FACE_ENGINE_URL && env.FACE_ENGINE_HMAC_KEY
       ? new FaceEngineClient({ baseUrl: env.FACE_ENGINE_URL, hmacKey: env.FACE_ENGINE_HMAC_KEY, timeoutMs: env.FACE_ENGINE_TIMEOUT_MS })
       : null;
   return {
     engine,
+    ...(missing.length ? { missing } : {}),
     // Storage, realtime and notifications: the platform's (Build 2), resolved from the services.
     urlTtlSeconds: env.FACE3D_URL_TTL_SECONDS,
     jobs: {

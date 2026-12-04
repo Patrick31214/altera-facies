@@ -104,3 +104,5 @@ export * from './face3d/analysis';
 export { PlatformObjectStore, concatParts, FACE3D_PACK_KIND, FACE3D_RESULT_KIND } from './face3d/platform-store';
 export { platformFace3dEvents, face3dEvents, setReconstructionLinkResolver, FACE3D_TOPIC, FACE3D_READY_CATEGORY } from './face3d/events';
 export { runAnalysis } from './face3d/analysis-run';
+// Build 6A · the engine waiting for its licensed file
+export { FLAME_MODEL_FILE, FACE_ENGINE_STATUS_PATH, faceEngineMissingFiles, faceEngineModelMissing, explainFaceEngineError } from './face3d/missing';

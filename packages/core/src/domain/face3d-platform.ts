@@ -73,6 +73,8 @@ export const engineStatus = defineAction({
       },
     };
     const engine = ctx.services.face3d?.engine;
+    // Build 6A · not started because a licensed file is missing: say exactly that.
+    if (!engine && ctx.services.face3d?.missing?.length) return { configured: false, reachable: false, errorCode: 'face_engine_model_missing', intakePaused: null, queue: null, version: null, model: null, limits: null, ...base };
     if (!engine) return { configured: false, reachable: false, errorCode: 'face_engine_not_configured', intakePaused: null, queue: null, version: null, model: null, limits: null, ...base };
     try {
       const info = await engine.info();

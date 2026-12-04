@@ -50,6 +50,8 @@ export interface Face3dJobs {
 export interface Face3dServices {
   /** null when FACE_ENGINE_URL / FACE_ENGINE_HMAC_KEY are not configured (actions answer face_engine_not_configured). */
   readonly engine: FaceEngineClient | null;
+  /** Build 6A · files the engine waits for (engine null, not started); actions answer face_engine_model_missing. */
+  readonly missing?: readonly string[];
   /** Defaults to the platform's object storage (PlatformObjectStore); null = unavailable (face_storage_unavailable). */
   readonly storage?: Face3dObjectStore | null;
   readonly jobs: Face3dJobs;

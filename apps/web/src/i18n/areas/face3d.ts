@@ -8,6 +8,10 @@ export const ptBR = {
   'face3d.founder.nav': 'Motor 3D',
   'face3d.engine.title': 'Motor 3D',
   'face3d.engine.notConfigured': 'Não configurado',
+  // Build 6A · the engine waits for its licensed file
+  'face3d.engine.modelMissing': 'Aguardando o modelo licenciado',
+  'face3d.engine.missing': 'O que falta',
+  'face3d.engine.missingFile': 'O arquivo {file} (FLAME 2023 Open, licença CC-BY-4.0) não está instalado neste servidor. Sem ele o motor 3D não é iniciado e os pedidos de 3D explicam isso; todo o resto funciona. Baixe "FLAME 2023 Open" em flame.is.tue.mpg.de e, no servidor, rode: infra/scripts/install-flame.sh <arquivo .zip>',
   'face3d.engine.unreachable': 'Fora do ar',
   'face3d.engine.paused': 'Novos pedidos pausados',
   'face3d.engine.running': 'Funcionando',
@@ -167,6 +171,10 @@ export const en: Translations<typeof ptBR> = {
   'face3d.founder.nav': '3D engine',
   'face3d.engine.title': '3D engine',
   'face3d.engine.notConfigured': 'Not configured',
+  // Build 6A · the engine waits for its licensed file
+  'face3d.engine.modelMissing': 'Waiting for the licensed model',
+  'face3d.engine.missing': 'What is missing',
+  'face3d.engine.missingFile': 'The file {file} (FLAME 2023 Open, CC-BY-4.0 licence) is not installed on this server. Without it the 3D engine is not started and 3D requests explain why; everything else works. Download "FLAME 2023 Open" from flame.is.tue.mpg.de and, on the server, run: infra/scripts/install-flame.sh <zip file>',
   'face3d.engine.unreachable': 'Unreachable',
   'face3d.engine.paused': 'New requests paused',
   'face3d.engine.running': 'Running',
@@ -326,6 +334,10 @@ export const es: Translations<typeof ptBR> = {
   'face3d.founder.nav': 'Motor 3D',
   'face3d.engine.title': 'Motor 3D',
   'face3d.engine.notConfigured': 'No configurado',
+  // Build 6A · the engine waits for its licensed file
+  'face3d.engine.modelMissing': 'Esperando el modelo con licencia',
+  'face3d.engine.missing': 'Lo que falta',
+  'face3d.engine.missingFile': 'El archivo {file} (FLAME 2023 Open, licencia CC-BY-4.0) no está instalado en este servidor. Sin él el motor 3D no se inicia y los pedidos de 3D lo explican; todo lo demás funciona. Descargue "FLAME 2023 Open" en flame.is.tue.mpg.de y, en el servidor, ejecute: infra/scripts/install-flame.sh <archivo .zip>',
   'face3d.engine.unreachable': 'Fuera de línea',
   'face3d.engine.paused': 'Nuevos pedidos pausados',
   'face3d.engine.running': 'Funcionando',

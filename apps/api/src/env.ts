@@ -58,6 +58,8 @@ export const apiEnvSchema = z.object({
   FACE_ENGINE_HMAC_KEY: z.string().min(32).optional(),
   FACE_ENGINE_TIMEOUT_MS: envInt(30_000),
   FACE3D_URL_TTL_SECONDS: envInt(600),
+  // Build 6A · empty in production = the licensed FLAME file is not installed (the engine is not started).
+  FACE_ENGINE_FLAME_MODEL_SHA256: z.string().optional(),
 });
 
 export type ApiEnv = z.infer<typeof apiEnvSchema>;

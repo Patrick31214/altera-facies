@@ -83,6 +83,8 @@ export const ERROR_CODES = {
   // ── Build 3B · 3D faces ──
   face_engine_not_configured: 503,
   face_engine_unavailable: 503,
+  // Build 6A · the engine waits for a licensed file (face3d/missing.ts)
+  face_engine_model_missing: 503,
   face_storage_unavailable: 503,
   face_pack_invalid: 409,
   face_pack_licence: 422,

@@ -61,7 +61,11 @@ function EngineCard({ engine }: { engine: EngineStatus }) {
   const [dialog, setDialog] = useState<'pause' | 'resume' | 'stop' | null>(null);
   const manage = can('platform.face_engine.manage', { kind: 'platform' });
   const paused = engine.intakePaused === true;
-  const state: { tone: PillTone; key: MessageKey } = !engine.configured
+  // Build 6A · not started because the licensed model file is missing (named below).
+  const modelMissing = engine.errorCode === 'face_engine_model_missing';
+  const state: { tone: PillTone; key: MessageKey } = modelMissing
+    ? { tone: 'warn', key: 'face3d.engine.modelMissing' }
+    : !engine.configured
     ? { tone: 'warn', key: 'face3d.engine.notConfigured' }
     : !engine.reachable
       ? { tone: 'err', key: 'face3d.engine.unreachable' }
@@ -87,6 +91,12 @@ function EngineCard({ engine }: { engine: EngineStatus }) {
       actions={<Pill tone={state.tone}>{t(state.key)}</Pill>}
     >
       <dl className="face3d-facts">
+        {modelMissing && (
+          <div id="motor-falta">
+            <dt>{t('face3d.engine.missing')}</dt>
+            <dd>{t('face3d.engine.missingFile', { file: 'flame2023_Open.pkl' })}</dd>
+          </div>
+        )}
         <div>
           <dt>{t('face3d.engine.active')}</dt>
           <dd>{t('face3d.engine.activeValue', { queued: engine.active.queued, running: engine.active.running, storing: engine.active.storing })}</dd>
