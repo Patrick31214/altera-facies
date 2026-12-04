@@ -98,9 +98,10 @@ final class LiveAppModelTests: XCTestCase {
         let model = try await makeSignedInModel()
         model.openNotificationLink("/emergencia/intercorrencias/0193a5f2-0000-7000-8000-00000000e001")
         XCTAssertEqual(model.fullScreen?.route, .emergency(session: nil, incident: IncidentID(rawValue: "0193a5f2-0000-7000-8000-00000000e001")))
-        model.openNotificationLink("/estudio-3d/0193a5f2-0000-7000-8000-000000000101?rosto=f1&reconstrucao=r-77")
+        // Reconstruction ids are UUIDs (anything else is refused and the link opens nothing).
+        model.openNotificationLink("/estudio-3d/0193a5f2-0000-7000-8000-000000000101?rosto=f1&reconstrucao=0193a5f2-0000-7000-8000-0000000003d7")
         XCTAssertNil(model.fullScreen)
-        XCTAssertEqual(model.sheet?.route, .reconstruction(id: "r-77"))
+        XCTAssertEqual(model.sheet?.route, .reconstruction(id: "0193a5f2-0000-7000-8000-0000000003d7"))
         model.openNotificationLink("/conta/notificacoes")
         XCTAssertEqual(model.sheet?.route, .notificationSettings)
         model.openNotificationLink("/notificacoes")
