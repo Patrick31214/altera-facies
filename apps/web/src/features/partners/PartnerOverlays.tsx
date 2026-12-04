@@ -54,7 +54,7 @@ export function PayoutTable({ rows, hrefOf, nextCursor, onLoadMore, loadingMore,
       loadingMore={loadingMore}
       empty={<EmptyState size="compact" title={t('partners.detail.noPayouts')} />}
       columns={[
-        ...(showPartner ? [{ key: 'partner', header: t('partners.payouts.col.partner'), cell: (p: Payout) => <strong>{p.partnerName ?? '—'}</strong> }] : []),
+        ...(showPartner ? [{ key: 'partner', header: t('partners.payouts.col.partner'), cell: (p: Payout) => <strong>{p.partnerName ?? p.agentName ?? '—'}</strong> }] : []),
         { key: 'when', header: t('partners.payouts.col.requested'), cell: (p) => fmt.date(p.requestedAt) },
         { key: 'dest', header: t('partners.payouts.col.destination'), hideOnMobile: true, cell: (p) => p.destinationHint ?? p.provider },
         { key: 'status', header: t('partners.col.status'), cell: (p) => <PayoutPill status={p.status} /> },
