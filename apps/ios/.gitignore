@@ -12,3 +12,4 @@ Packages/*/Package.resolved
 *.xcresult
 xcuserdata/
 .DS_Store
+__pycache__/
