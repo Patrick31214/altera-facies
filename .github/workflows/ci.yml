@@ -245,8 +245,6 @@ jobs:
           echo "::error::The stack (API, worker, web) did not become ready within 2 minutes"
           tail -n 100 .tmp/api.log .tmp/worker.log .tmp/web.log
           exit 1
-      - run: pnpm --filter @af/web exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
       # ── Build 4: the public pre-marketing site (apps/site) against the same stack ──
       - name: Build and start the public site
         env:
@@ -263,10 +261,6 @@ jobs:
           echo "::error::The public site did not become ready within 1 minute"
           tail -n 100 .tmp/site.log
           exit 1
-      - name: End-to-end tests of the public site
-        run: pnpm --filter @af/site test:e2e
-        env:
-          PLAYWRIGHT_SITE_URL: http://localhost:3001
       # ── Build 2: the patient portal (apps/portal) against the same stack ──
       - name: Build and start the patient portal
         run: |
@@ -281,6 +275,12 @@ jobs:
           echo "::error::The patient portal did not become ready within 1 minute"
           tail -n 100 .tmp/portal.log
           exit 1
+      - run: pnpm --filter @af/web exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - name: End-to-end tests of the public site
+        run: pnpm --filter @af/site test:e2e
+        env:
+          PLAYWRIGHT_SITE_URL: http://localhost:3001
       - name: End-to-end tests of the patient portal
         run: pnpm test:e2e:portal
         env:

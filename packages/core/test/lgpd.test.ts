@@ -143,7 +143,8 @@ describe('data export', () => {
     const stored = [...h.storage.objects.entries()].find(([k]) => k.includes(exportId))!;
     expect(stored[0]).toBe(`lgpd-exports/${c.orgId}/${exportId}.zip.enc`);
     expect(stored[1].body.includes(Buffer.from('Helena'))).toBe(false);
-    expect(stored[1].body.includes(Buffer.from('PK'))).toBe(false);
+    // Not a readable ZIP: no local-file header anywhere. (Two random ciphertext bytes can spell "PK".)
+    expect(stored[1].body.includes(Buffer.from([0x50, 0x4b, 0x03, 0x04]))).toBe(false);
     const view = await asPatient<{ requests: Req[] }>(h, helenaClient, 'lgpd.portal.get', { patientId: helena.patientId });
     const done = view.requests.find((x) => x.id === requestId)!;
     expect(done).toMatchObject({ status: 'completed', export: { status: 'ready', downloads: 0 } });
