@@ -91,7 +91,7 @@ test('the Founder creates a temporary access link for an agent, limited in hours
   await expect(sheet.getByText(`Envie o link para ${name}. O acesso termina em ${dateTime(created.accessExpiresAt)}.`)).toBeVisible();
 
   await sheet.locator('.growth-actions').getByRole('button', { name: 'Fechar' }).click();
-  await expect(founder.getByText('Alterações salvas', { exact: true })).toBeVisible();
+  await expect(founder.getByText('Alterações salvas', { exact: true }).first()).toBeVisible();
   await expect(founder).toHaveURL(/\/founder\/agentes$/);
 });
 
@@ -134,7 +134,7 @@ test('the Founder ends the access with a reason and the agent loses it at once',
   const confirm = founder.getByRole('alertdialog').filter({ has: founder.getByRole('heading', { name: 'Encerrar agora' }) });
   await confirm.getByLabel(/^Motivo/).fill('Teste de ponta a ponta: o trabalho terminou.');
   await confirm.getByRole('button', { name: 'Encerrar agora' }).click();
-  await expect(founder.getByText('Alterações salvas', { exact: true })).toBeVisible();
+  await expect(founder.getByText('Alterações salvas', { exact: true }).first()).toBeVisible();
   await expect(sheet.getByRole('listitem').filter({ hasText: name })).toContainText('encerrado');
   await expect(sheet.getByRole('listitem').filter({ hasText: name }).getByRole('button', { name: 'Encerrar agora' })).toHaveCount(0);
   expect((await access()).status).toBe('revoked');

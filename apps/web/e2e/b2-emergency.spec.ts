@@ -67,7 +67,7 @@ test('runs a protocol offline and syncs the incident when back online', async ({
   await expect(stock.getByText(/HY-2025-17/).first()).toBeVisible();
   await stock.getByLabel('Quantidade').fill('1');
   await stock.getByRole('button', { name: 'Registrar dose' }).click();
-  await expect(page.getByText('Dose registrada com o horário.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Dose registrada com o horário.', { exact: true }).first()).toBeVisible();
   await stock.getByRole('button', { name: 'Estoque conferido' }).click();
 
   await expect(page.getByText(/registro\(s\) aguardando conexão/)).toBeVisible();

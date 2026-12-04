@@ -76,7 +76,7 @@ test('answers an open dispute with the evidence; saving closes the sheet and con
   await sheet.getByRole('textbox', { name: 'Evidências' }).fill('Procedimento realizado em 12/11 no consultório; termo de consentimento assinado e fotos do antes e depois.');
   await expect(send).toBeEnabled();
   await send.click();
-  await expect(page.getByText('Alterações salvas', { exact: true })).toBeVisible();
+  await expect(page.getByText('Alterações salvas', { exact: true }).first()).toBeVisible();
   await expect(page).toHaveURL(/\/financeiro\/recebimentos(#disputas)?$/);
   const after = (await disputes()).items.find((d) => d.id === pending!.id)!;
   expect(after.status).toBe('under_review');

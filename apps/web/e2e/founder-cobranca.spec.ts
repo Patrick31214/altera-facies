@@ -55,7 +55,7 @@ test('creates a country rule in a sheet with its own URL; saving closes it and c
   await sheet.getByRole('textbox', { name: 'Carência' }).fill('5');
   await sheet.getByRole('textbox', { name: 'Cancelar após suspensão' }).fill('40');
   await sheet.getByRole('button', { name: 'Salvar' }).click();
-  await expect(page.getByText('Alterações salvas', { exact: true })).toBeVisible();
+  await expect(page.getByText('Alterações salvas', { exact: true }).first()).toBeVisible();
   await expect(page).toHaveURL(/\/founder\/cobranca\?aba=regras$/);
   const row = rulesRow(page);
   await expect(row).toHaveCount(1);
@@ -72,7 +72,7 @@ test('edits the country rule', async () => {
   await sheet.getByRole('textbox', { name: 'Carência' }).fill('8');
   await sheet.getByRole('switch', { name: 'Reativar ao pagar' }).click();
   await sheet.getByRole('button', { name: 'Salvar' }).click();
-  await expect(page.getByText('Alterações salvas', { exact: true })).toBeVisible();
+  await expect(page.getByText('Alterações salvas', { exact: true }).first()).toBeVisible();
   await expect(page).toHaveURL(/\/founder\/cobranca\?aba=regras$/);
   await expect(rulesRow(page).getByText('8 dias')).toBeVisible();
 });
@@ -87,7 +87,7 @@ test('sends the country back to the default rules, only with a reason', async ()
   await expect(go).toBeDisabled();
   await confirm.getByRole('textbox', { name: 'Motivo' }).fill('o país segue a régua padrão');
   await go.click();
-  await expect(page.getByText('Alterações salvas', { exact: true })).toBeVisible();
+  await expect(page.getByText('Alterações salvas', { exact: true }).first()).toBeVisible();
   await expect(page).toHaveURL(/\/founder\/cobranca\?aba=regras$/);
   await expect(rulesRow(page)).toHaveCount(0);
   // Reachable by its URL again only as "no rule": the list no longer has it.

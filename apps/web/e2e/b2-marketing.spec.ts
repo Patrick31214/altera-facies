@@ -52,7 +52,7 @@ test('saves the marketing settings in their sheet and returns to the page', asyn
   await expect(sheet).toBeVisible();
   await sheet.getByLabel('Mensagens por minuto').fill('20');
   await sheet.getByRole('button', { name: 'Salvar' }).click();
-  await expect(page.getByText('Alterações salvas', { exact: true })).toBeVisible();
+  await expect(page.getByText('Alterações salvas', { exact: true }).first()).toBeVisible();
   await expect(page).toHaveURL(/\/marketing$/);
 });
 
@@ -71,7 +71,7 @@ test('builds an audience with a live count, over the audiences list', async ({ p
   await expect(count).toContainText(/\d+ pacientes/);
   await expect(count).toContainText(/no WhatsApp/);
   await sheet.getByRole('button', { name: 'Criar público' }).click();
-  await expect(page.getByText('Público criado', { exact: true })).toBeVisible();
+  await expect(page.getByText('Público criado', { exact: true }).first()).toBeVisible();
   await expect(page).toHaveURL(/\/marketing\/publicos$/);
   await expect(page.getByRole('link', { name: new RegExp(audience) })).toBeVisible();
 });
@@ -98,7 +98,7 @@ test('drafts an e-mail campaign over the list: saving sends nothing, then it is 
   );
   await expect(sheet.getByText(/Nada é enviado ao salvar/)).toBeVisible();
   await sheet.getByRole('button', { name: 'Salvar rascunho' }).click();
-  await expect(page.getByText('Rascunho salvo', { exact: true })).toBeVisible();
+  await expect(page.getByText('Rascunho salvo', { exact: true }).first()).toBeVisible();
   await expect(page).toHaveURL(/\/marketing\/campanhas\/[0-9a-f-]{36}$/);
   campaignUrl = new URL(page.url()).pathname;
 

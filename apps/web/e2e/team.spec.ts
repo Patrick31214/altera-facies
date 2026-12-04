@@ -64,7 +64,7 @@ test.describe('Equipe e permissões', () => {
     const link = sheet.getByTestId('team-invite-link');
     await expect(link).toHaveValue(/\/convite\/[\w-]+$/);
     await page.getByRole('button', { name: 'Concluir' }).click();
-    await expect(page.getByText('Alterações salvas', { exact: true })).toBeVisible();
+    await expect(page.getByText('Alterações salvas', { exact: true }).first()).toBeVisible();
     await expect(page).toHaveURL(/\/equipe$/);
 
     await page.getByRole('tab', { name: /Convites/ }).click();

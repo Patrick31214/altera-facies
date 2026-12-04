@@ -69,7 +69,7 @@ test('the Passaporte tab shows the history and a staff link is created over the 
 
   // Closing returns to the record's Passaporte tab, with the new link and its creator.
   await expect(page).toHaveURL(new RegExp(`/pacientes/${patientId}\\?aba=passaporte`));
-  await expect(page.getByText('Link criado', { exact: true })).toBeVisible();
+  await expect(page.getByText('Link criado', { exact: true }).first()).toBeVisible();
   await expect(page.getByText('Dr. Paulo, cirurgião')).toBeVisible();
   await expect(page.getByText(/Criado por /)).toBeVisible();
   await expect(page.getByText('Aberturas: 0')).toBeVisible();

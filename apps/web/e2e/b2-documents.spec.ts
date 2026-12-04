@@ -154,7 +154,7 @@ test('issues a document from the record and sends it for signature by e-mail', a
   }
   await doc.getByRole('radio', { name: /E-mail/ }).click();
   await doc.getByRole('button', { name: 'Enviar para assinatura' }).click();
-  await expect(page.getByText('Link enviado por E-mail', { exact: true })).toBeVisible();
+  await expect(page.getByText('Link enviado por E-mail', { exact: true }).first()).toBeVisible();
   await expect(doc.getByText('Pendente')).toBeVisible();
 
   // Closing the document returns to the record's Documents tab, where it waits for the patient.
