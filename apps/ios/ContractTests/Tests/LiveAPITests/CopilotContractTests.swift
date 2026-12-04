@@ -39,7 +39,9 @@ final class CopilotContractTests: XCTestCase {
         let model = CopilotModel(api: device.api, recognizer: nil, permissions: m.permissions, locale: "pt-BR",
                                  streaming: RealtimeCopilotStreaming(userId: user, realtime: realtime))
         XCTAssertTrue(model.canUse)
-        await model.send("Crie um novo local de estoque: a geladeira de apoio.")
+        // A new name on every run: the stack may already hold the places earlier runs created.
+        let place = "geladeira de apoio \(Hex.random(bytes: 3))"
+        await model.send("Crie um novo local de estoque: \(place).")
         XCTAssertNil(model.errorMessage)
         let answer = try XCTUnwrap(model.messages.last)
         XCTAssertEqual(answer.role, .assistant)
@@ -64,6 +66,10 @@ final class CopilotContractTests: XCTestCase {
         XCTAssertNil(model.pendingDecision)
         let decided = try XCTUnwrap(model.messages.last?.proposals.first { $0.id == proposal.id })
         XCTAssertEqual(decided.status, .executed, "the location was created (error: \(decided.errorCode ?? "-"))")
+        // A second confirmation (another tap, another key) is refused: the decision is final, the place exists once.
+        await XCTAssertAPIError("proposal_not_pending") {
+            try await device.api.send(API.Proposals.Confirm(id: proposal.id), options: RequestOptions(idempotencyKey: UUID().uuidString.lowercased()))
+        }
         await realtime.stop()
     }
 }

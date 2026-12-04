@@ -185,8 +185,10 @@ if [ "$FACE_ENGINE" = dev ]; then
 fi
 
 # ── The API and the worker (the bundles just built) ──
+# The test devices sign in many times a minute from one address: the global and per-route limits
+# are raised as in the end-to-end CI (production refuses a multiplier other than 1).
 start api "$root/apps/api" API_PORT="$API_PORT" API_HOST=127.0.0.1 WEBAUTHN_RP_ID=localhost \
-  WEBAUTHN_ORIGINS=http://localhost:3000 COOKIE_SECURE=false RATE_LIMIT_PER_MINUTE=6000 node dist/main.js
+  WEBAUTHN_ORIGINS=http://localhost:3000 COOKIE_SECURE=false RATE_LIMIT_PER_MINUTE=6000 RATE_LIMIT_ROUTE_MULTIPLIER=50 node dist/main.js
 start worker "$root/apps/worker" WORKER_HEALTH_PORT="$WORKER_HEALTH_PORT" MAIL_TRANSPORT=log MAIL_FROM=no-reply@localhost node dist/main.js
 
 wait_http api "http://127.0.0.1:$API_PORT/health" 90

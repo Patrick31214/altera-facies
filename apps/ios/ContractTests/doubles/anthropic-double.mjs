@@ -64,8 +64,12 @@ function reply(body) {
   if (answeredTool) {
     return { stop: 'end_turn', blocks: [{ type: 'text', text: 'Pronto: a proposta está esperando a sua confirmação. Nada foi feito ainda.' }] };
   }
-  const question = textOf(content).toLowerCase();
+  const asked = textOf(content);
+  const question = asked.toLowerCase();
   if (tools.includes('stock__locations__create') && /(local|geladeira|location|ubicaci)/.test(question)) {
+    // The name the person gave after a colon ("…: Geladeira de apoio 3"), so every run proposes a new place.
+    const named = /:\s*([^.\n]{2,80})/.exec(asked)?.[1]?.trim();
+    const name = named ? named.charAt(0).toUpperCase() + named.slice(1) : 'Geladeira de apoio';
     return {
       stop: 'tool_use',
       blocks: [
@@ -73,7 +77,7 @@ function reply(body) {
         {
           type: 'tool_use',
           name: 'stock__locations__create',
-          input: { input: { name: 'Geladeira de apoio', refrigerated: true }, rationale: 'Você pediu um local refrigerado para os frascos abertos.' },
+          input: { input: { name, refrigerated: true }, rationale: 'Você pediu um local refrigerado para os frascos abertos.' },
         },
       ],
     };
