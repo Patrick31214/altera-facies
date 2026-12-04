@@ -519,7 +519,8 @@ describe('Daily Briefing', () => {
     const past = await call<{ id: string }>(h, 'sessions.create', { patientId: patients.eva, professionalId: pro.userId, startsAt: new Date(Date.now() - 3 * 86_400_000).toISOString() }, { session: pro, tenant: c.tenant });
     await call(h, 'sessions.status', { sessionId: past.id, status: 'in_progress' }, { session: pro, tenant: c.tenant });
     await call(h, 'records.create', { sessionId: past.id, transcript: 'Avaliação.', applications: [], intercurrences: [], unparsedFragments: [], warnings: [] }, { session: pro, tenant: c.tenant });
-    const today = localDay(0);
+    // The harness clock may have moved forward in earlier tests: "today" is the clinic's day on that clock.
+    const today = localParts(h.services.now(), SP).date;
     const ownerView = await call<{ date: string; items: { source: string; kind: string; severity: string; href: string }[]; sources: { key: string; failed: boolean }[] }>(h, 'briefing.daily', { clinicId: c.clinicId }, { session: c.owner, tenant: c.tenant });
     expect(ownerView.date).toBe(today);
     expect(ownerView.sources.map((s) => s.key)).toEqual(expect.arrayContaining(['agenda', 'clinical']));

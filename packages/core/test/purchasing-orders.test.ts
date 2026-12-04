@@ -66,8 +66,9 @@ type Order = {
   }[];
 };
 
+/** A date `offset` days from the harness clock, in the clinic's time zone (stock dates are local days). */
 const day = (offset: number) =>
-  new Date(h.services.now().getTime() + offset * 86_400_000).toISOString().slice(0, 10);
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(h.services.now().getTime() + offset * 86_400_000));
 const as = (s: Session) => ({ session: s, tenant: c.tenant });
 const sys = <T extends Record<string, unknown>>(q: ReturnType<typeof sql>) =>
   withContext(h.services.db, { scope: 'system' }, (tx) => tx.execute<T>(q)).then((r) => r.rows);

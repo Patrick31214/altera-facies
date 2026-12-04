@@ -36,7 +36,7 @@ const procedureName = `Bioestimulador e2e ${unique()}`;
 
 test('overview: period in the URL, sections by permission and the CSV export', async ({ page }) => {
   await signIn(page, DEV.finance);
-  const { orgId } = await useCentro(page);
+  const { orgId, clinicId } = await useCentro(page);
   await page.goto('/financeiro');
   await expect(page.getByRole('heading', { name: 'Financeiro', level: 1 })).toBeVisible();
   const nav = page.getByRole('navigation', { name: 'Seções do financeiro' });
@@ -54,13 +54,18 @@ test('overview: period in the URL, sections by permission and the CSV export', a
   await expect(page).toHaveURL(/\/financeiro\/receitas\?periodo=30d/);
   await expect(nav.getByRole('link', { name: 'Receitas' })).toHaveAttribute('aria-current', 'page');
 
-  // The export is a plain link with the tenant in the query; the server streams a CSV.
+  // The export is a plain link with the tenant in the query; it exports what is on screen: the
+  // selected unit, or every unit once the organization-wide role switches to all units.
   const link = page.getByRole('link', { name: 'Exportar CSV' });
+  const unitHref = (await link.getAttribute('href'))!;
+  expect(unitHref).toContain('/v1/finance/export.csv?kind=revenue');
+  expect(unitHref).toContain(`org=${orgId}`);
+  expect(unitHref).toContain(`clinic=${clinicId}`);
+  expect(unitHref).not.toContain('allUnits=');
+  await page.getByRole('radiogroup', { name: 'Unidades' }).getByRole('radio', { name: 'Todas as unidades' }).click();
+  await expect(page).toHaveURL(/unidades=todas/);
+  await expect(link).toHaveAttribute('href', /allUnits=true/);
   const href = (await link.getAttribute('href'))!;
-  expect(href).toContain('/v1/finance/export.csv?kind=revenue');
-  expect(href).toContain(`org=${orgId}`);
-  // The finance role works across the organization: its export covers every unit (no unit in the link).
-  expect(href).not.toContain('clinic=');
   const csv = await page.request.get(href);
   expect(csv.status()).toBe(200);
   expect(csv.headers()['content-type']).toContain('text/csv');
