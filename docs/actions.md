@@ -290,7 +290,9 @@ Every capability is one action, defined once in packages/core with Zod input/out
 |---|---|---|---|---|---|---|---|---|---|
 | `face_ai.analysis.create` | `POST /v1/patients/{patientId}/face-ai/analyses` | `face_ai.analysis.create` | session | clinic |  | propose | mutation | face_ai.analysis | Analisar proporções, assimetrias e rugas dinâmicas (Face AI) |
 | `face_ai.analysis.explain` | `POST /v1/face-ai/analyses/{analysisId}/explain` | `face_ai.analysis.read` | session | clinic |  | never | mutation | ai.tokens.output | Explicar a análise da Face AI com IA (gera custo) |
+| `face_ai.analysis.explain_price` | `GET /v1/face-ai/analyses/{analysisId}/explain/price` | `face_ai.analysis.read` | session | clinic |  | read | none |  | Quanto pode custar explicar a análise com IA |
 | `face_ai.analysis.latest` | `GET /v1/patients/{patientId}/face-ai` | `face_ai.analysis.read` | session | clinic |  | read | read |  | Face AI do paciente: análise e propostas |
+| `face_ai.analysis.price` | `GET /v1/face-ai/analyses/price` | `face_ai.analysis.create` | session | clinic |  | read | none |  | Quanto custa uma análise da Face AI |
 | `face_ai.photo.check` | `POST /v1/patients/{patientId}/photo-checks` | `face_ai.photo.check` | session | clinic |  | propose | mutation | face_ai.analysis | Verificar e alinhar fotos padronizadas (Photo AI) |
 | `face_ai.photo.check_price` | `GET /v1/face-ai/photo-checks/price` | `face_ai.photo.check` | session | clinic |  | read | none |  | Quanto custa a verificação de fotos (Photo AI) |
 | `face_ai.photo.checks` | `GET /v1/patients/{patientId}/photo-checks` | `face_ai.photo.check` | session | clinic |  | read | read |  | Resultado da verificação das fotos (Photo AI) |
@@ -314,6 +316,7 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `face3d.reconstruction.price` | `GET /v1/face3d/reconstructions/price` | `face3d.reconstruction.create` | session | clinic |  | read | none |  | Quanto custa gerar um 3D estimado |
 | `face3d.reconstruction.restore` | `POST /v1/face3d/reconstructions/{reconstructionId}/restore` | `face3d.reconstruction.delete` | session | clinic | yes | propose | mutation |  | Restaurar um rosto 3D excluído |
 | `face3d.studio.patient` | `GET /v1/patients/{patientId}/studio` | `face3d.reconstruction.read` | session | clinic |  | never | read |  | Estúdio 3D do paciente |
+| `scans.price` | `GET /v1/scans/{scanId}/price` | `face3d.reconstruction.create` | session | clinic |  | read | none |  | Quanto custa processar este escaneamento |
 | `scans.process` | `POST /v1/scans/{scanId}/process` | `face3d.reconstruction.create` | session | clinic |  | never | mutation | face3d.reconstruction | Processar um escaneamento TrueDepth (gera custo) |
 | `treatment_plans.points.create` | `POST /v1/sessions/{sessionId}/planned-points` | `face3d.map.manage` | session | clinic |  | propose | mutation |  | Planejar um ponto no rosto 3D |
 | `treatment_plans.points.list` | `GET /v1/sessions/{sessionId}/planned-points` | `face3d.map.read` | session | clinic |  | read | read |  | Pontos planejados da sessão (Smart Face Map) |

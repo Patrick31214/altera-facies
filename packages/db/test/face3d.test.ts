@@ -1,13 +1,13 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { withContext } from '../src/client';
+import { withContext, type Tx } from '../src/client';
 import { dbErrorCode } from '../src/errors';
 import { newId } from '../src/ids';
-import { clinics, faceReconstructions, faceResultFiles, facePacks, organizations, patients, users } from '../src/schema/index';
+import { clinics, faceAnalyses, faceReconstructions, faceResultFiles, facePacks, organizations, patientConsents, patients, users } from '../src/schema/index';
 import { createDatabase } from '../src/client';
 import { cloneTestDatabase } from './clone';
 
-/** Build 3B · row-level security and integrity of the 3D face tables (migration 0300). */
+/** Build 3B · row-level security and integrity of the 3D face tables (migrations 0300, 0302 and 0310). */
 // Its own clone of the migrated template: the organizations created here stay out of the other test files.
 const database = createDatabase({ url: (await cloneTestDatabase('face3d')).appUrl, max: 4, applicationName: 'af-test-face3d' });
 const { db } = database;
@@ -24,6 +24,8 @@ const builtin = newId();
 const sha = 'a'.repeat(64);
 const patientA = newId();
 const patientB = newId();
+const consentA = newId();
+const consentB = newId();
 
 beforeAll(async () => {
   await withContext(db, { scope: 'system' }, async (tx) => {
@@ -40,9 +42,13 @@ beforeAll(async () => {
       { id: patientA, organizationId: orgA, recordNumber: 1, subjectRef: `subjA${patientA.replace(/-/g, '')}`, fullNameCiphertext: 'ct' },
       { id: patientB, organizationId: orgB, recordNumber: 1, subjectRef: `subjB${patientB.replace(/-/g, '')}`, fullNameCiphertext: 'ct' },
     ]);
+    await tx.insert(patientConsents).values([
+      { id: consentA, patientId: patientA, organizationId: orgA, purpose: 'face_capture', textVersion: 'test', method: 'attested' },
+      { id: consentB, patientId: patientB, organizationId: orgB, purpose: 'face_capture', textVersion: 'test', method: 'attested' },
+    ]);
     await tx.insert(faceReconstructions).values([
-      { id: reconA, organizationId: orgA, clinicId: clinicA, patientId: patientA, source: 'patient_photos', requestedBy: user },
-      { id: reconB, organizationId: orgB, clinicId: clinicB, patientId: patientB, source: 'patient_scan', requestedBy: user },
+      { id: reconA, organizationId: orgA, clinicId: clinicA, patientId: patientA, consentId: consentA, source: 'patient_photos', requestedBy: user },
+      { id: reconB, organizationId: orgB, clinicId: clinicB, patientId: patientB, consentId: consentB, source: 'patient_scan', requestedBy: user },
       { id: builtin, organizationId: null, clinicId: null, source: 'model_female', state: 'succeeded', fidelity: 'reference' },
     ]);
     await tx.insert(faceResultFiles).values([
@@ -79,12 +85,12 @@ describe('face3d tables', () => {
   it('refuses rows in another organization and patient rows without a clinic', async () => {
     await expect(
       withContext(db, { scope: 'tenant', userId: user, orgId: orgA }, (tx) =>
-        tx.insert(faceReconstructions).values({ id: newId(), organizationId: orgB, clinicId: clinicB, patientId: patientB, source: 'patient_photos' }),
+        tx.insert(faceReconstructions).values({ id: newId(), organizationId: orgB, clinicId: clinicB, patientId: patientB, consentId: consentB, source: 'patient_photos' }),
       ),
     ).rejects.toSatisfy((e: unknown) => dbErrorCode(e) === 'insufficient_privilege');
     await expect(
       withContext(db, { scope: 'system' }, (tx) =>
-        tx.insert(faceReconstructions).values({ id: newId(), organizationId: orgA, clinicId: null, patientId: patientA, source: 'patient_photos' }),
+        tx.insert(faceReconstructions).values({ id: newId(), organizationId: orgA, clinicId: null, patientId: patientA, consentId: consentA, source: 'patient_photos' }),
       ),
     ).rejects.toSatisfy((e: unknown) => dbErrorCode(e) === 'check_violation');
     await expect(
@@ -118,5 +124,27 @@ describe('face3d tables', () => {
         tx.insert(facePacks).values({ id: newId(), kind: 'builtin_head', target: 'model_male', sha256: sha, byteSize: 1, storageRef: 'q', status: 'installed', commercialUse: true }),
       ),
     ).rejects.toSatisfy((e: unknown) => dbErrorCode(e) === 'unique_violation');
+  });
+
+  it('stores no face processing of a patient without the consent it relied on (0310)', async () => {
+    const isCheck = (e: unknown) => dbErrorCode(e) === 'check_violation';
+    const system = <T>(fn: (tx: Tx) => Promise<T>) => withContext(db, { scope: 'system' }, fn);
+    // Reconstructions of patients and Face AI / Photo AI analyses.
+    await expect(system((tx) => tx.insert(faceReconstructions).values({ id: newId(), organizationId: orgA, clinicId: clinicA, patientId: patientA, source: 'patient_photos' }))).rejects.toSatisfy(isCheck);
+    await expect(system((tx) => tx.insert(faceAnalyses).values({ id: newId(), organizationId: orgA, clinicId: clinicA, patientId: patientA, kind: 'face_ai' }))).rejects.toSatisfy(isCheck);
+    const analysis = newId();
+    await system((tx) => tx.insert(faceAnalyses).values({ id: analysis, organizationId: orgA, clinicId: clinicA, patientId: patientA, consentId: consentA, kind: 'photo_check' }));
+    // The legacy mark is for rows created before the rule only: never on a new row, never added later.
+    await expect(
+      system((tx) => tx.insert(faceAnalyses).values({ id: newId(), organizationId: orgA, clinicId: clinicA, patientId: patientA, kind: 'face_ai', consentLegacy: true })),
+    ).rejects.toSatisfy(isCheck);
+    await expect(
+      system((tx) => tx.insert(faceReconstructions).values({ id: newId(), organizationId: orgA, clinicId: clinicA, patientId: patientA, source: 'patient_scan', consentLegacy: true })),
+    ).rejects.toSatisfy(isCheck);
+    await expect(system((tx) => tx.update(faceAnalyses).set({ consentLegacy: true, consentId: null }).where(eq(faceAnalyses.id, analysis)))).rejects.toSatisfy(isCheck);
+    await expect(system((tx) => tx.update(faceReconstructions).set({ consentLegacy: true }).where(eq(faceReconstructions.id, reconA)))).rejects.toSatisfy(isCheck);
+    // Built-in heads are not about a patient and need none.
+    const [head] = await system((tx) => tx.select({ consentId: faceReconstructions.consentId, legacy: faceReconstructions.consentLegacy }).from(faceReconstructions).where(eq(faceReconstructions.id, builtin)));
+    expect(head).toEqual({ consentId: null, legacy: false });
   });
 });

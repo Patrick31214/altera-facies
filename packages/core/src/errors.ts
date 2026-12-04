@@ -89,6 +89,8 @@ export const ERROR_CODES = {
   face_pack_state: 409,
   reconstruction_state: 409,
   builtin_not_installed: 409,
+  /** The price the person confirmed is no longer the price in force: show the new one and ask again (law 15). */
+  price_changed: 409,
   // ── Build 2 · documents and e-signature ──
   signature_not_configured: 503,
 } as const;

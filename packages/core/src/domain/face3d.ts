@@ -27,6 +27,7 @@ registerMessages({
   'errors.face_pack_licence': L('A licença do pacote precisa permitir uso comercial.', 'The pack licence must allow commercial use.', 'La licencia del paquete debe permitir uso comercial.'),
   'errors.face_pack_state': L('O pacote não está no estado necessário para esta ação.', 'The pack is not in the state this action needs.', 'El paquete no está en el estado necesario para esta acción.'),
   'errors.reconstruction_state': L('O rosto 3D não está no estado necessário para esta ação.', 'The 3D face is not in the state this action needs.', 'El rostro 3D no está en el estado necesario para esta acción.'),
+  'errors.price_changed': L('O preço mudou desde que você o viu. Confira o novo valor e confirme de novo.', 'The price changed since you saw it. Check the new amount and confirm again.', 'El precio cambió desde que lo vio. Revise el nuevo valor y confirme de nuevo.'),
   'errors.builtin_not_installed': L('O modelo 3D de referência ainda não foi instalado.', 'The reference 3D model is not installed yet.', 'El modelo 3D de referencia aún no está instalado.'),
 });
 

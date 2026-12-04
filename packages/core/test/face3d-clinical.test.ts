@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { facePlannedPoints, newId, patientPhotos, storedObjects, withContext } from '@af/db';
+import { faceAnalyses, facePlannedPoints, faceReconstructions, newId, patientPhotos, storedObjects, withContext } from '@af/db';
 import { PlatformObjectStore, runAnalysis, runReconstruction, type Face3dServices } from '../src/index';
 import { clinicFixture, type ClinicFixture } from './clinic-fixture';
 import { face3dFakes, type Face3dFakes } from './face3d-fakes';
@@ -22,6 +22,8 @@ let patientId: string;
 let sessionId: string;
 let photoFront: string;
 let photoFrown: string;
+let subscriptionId: string;
+const BRL = (amountCents: number) => ({ amountCents, currency: 'BRL' });
 const sha = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
 const HEAD = new Uint8Array(readFileSync(join(import.meta.dirname, '../../../apps/web/e2e/fixtures/face3d/synthetic_head.glb')));
 const fast = { sleep: () => Promise.resolve(), pollMs: 1000 };
@@ -76,7 +78,7 @@ beforeAll(async () => {
     },
     { session: c.founder },
   );
-  await call(h, 'platform.subscription.create', { organizationId: c.orgId, planId: plan.id, billingCycle: 'monthly' }, { session: c.founder });
+  subscriptionId = (await call<{ id: string }>(h, 'platform.subscription.create', { organizationId: c.orgId, planId: plan.id, billingCycle: 'monthly' }, { session: c.founder })).id;
   pro = await c.member('professional', 'rafael@clinic3d.com', 'Dr. Rafael');
   patientId = (await call<{ id: string }>(h, 'patients.create', { fullName: 'Helena Duarte', responsibleProfessionalId: pro.userId }, { session: pro, tenant: c.tenant })).id;
   sessionId = (await call<{ id: string }>(h, 'sessions.create', { patientId, startsAt: new Date().toISOString(), procedureSummary: 'Toxina e preenchimento' }, { session: pro, tenant: c.tenant })).id;
@@ -87,10 +89,12 @@ afterAll(() => h.close());
 
 describe('3D from photos and scans', () => {
   it('needs the patient’s consent for 3D face capture, then queues the metered reconstruction', async () => {
-    await expectCode(call(h, 'face3d.reconstruction.create_from_photos', { patientId, photos: { front: photoFront } }, { session: pro, tenant: c.tenant }), 'consent_required');
+    await expectCode(call(h, 'face3d.reconstruction.create_from_photos', { patientId, photos: { front: photoFront }, confirmedPrice: null }, { session: pro, tenant: c.tenant }), 'consent_required');
     await call(h, 'consents.record', { patientId, purpose: 'face_capture', textVersion: '2026-11' }, { session: pro, tenant: c.tenant });
     const left = await storedPhoto('left_45');
-    const r = await call<Recon>(h, 'face3d.reconstruction.create_from_photos', { patientId, photos: { front: photoFront, left }, sessionId }, { session: pro, tenant: c.tenant });
+    // No price is set yet: the person saw "no price" and confirmed that; a price they did not see is refused.
+    await expectCode(call(h, 'face3d.reconstruction.create_from_photos', { patientId, photos: { front: photoFront, left }, sessionId, confirmedPrice: BRL(1500) }, { session: pro, tenant: c.tenant }), 'price_changed');
+    const r = await call<Recon>(h, 'face3d.reconstruction.create_from_photos', { patientId, photos: { front: photoFront, left }, sessionId, confirmedPrice: null }, { session: pro, tenant: c.tenant });
     expect(r).toMatchObject({ state: 'queued', source: 'patient_photos' });
     expect(f.enqueued.at(-1)).toEqual({ kind: 'reconstruction', id: r.id });
     await expect(runReconstruction(h.services, r.id, fast)).resolves.toEqual({ state: 'succeeded' });
@@ -99,7 +103,10 @@ describe('3D from photos and scans', () => {
     const n = await withContext(h.services.db, { scope: 'system' }, (tx) => tx.execute<{ link: string }>(sql`select link from notifications where user_id = ${pro.userId} and category = 'face3d.reconstruction_finished'`));
     expect(n.rows[0]!.link).toBe(`/estudio-3d/${patientId}?rosto=patient_photos&reconstrucao=${r.id}`);
     // Someone else's patient photo is refused.
-    await expectCode(call(h, 'face3d.reconstruction.create_from_photos', { patientId, photos: { front: newId() } }, { session: pro, tenant: c.tenant }), 'not_found');
+    await expectCode(call(h, 'face3d.reconstruction.create_from_photos', { patientId, photos: { front: newId() }, confirmedPrice: null }, { session: pro, tenant: c.tenant }), 'not_found');
+    // The reconstruction keeps the consent it relied on.
+    const [rec] = await withContext(h.services.db, { scope: 'system' }, (tx) => tx.select({ consentId: faceReconstructions.consentId }).from(faceReconstructions).where(eq(faceReconstructions.id, r.id)));
+    expect(rec!.consentId).toBeTruthy();
   });
 
   it('processes an iPhone TrueDepth scan exactly as the app calls it, once per scan', async () => {
@@ -110,18 +117,26 @@ describe('3D from photos and scans', () => {
     await call(h, 'platform.usage_price.set', { meterKey: 'face_ai.analysis', unitPriceCents: 900, perQuantity: 3 }, { session: c.founder });
     expect(await call(h, 'face_ai.photo.check_price', {}, { session: pro, tenant: c.tenant })).toMatchObject({ unitPrice: { amountCents: 300, currency: 'BRL' } });
     const scanId = await storedScan();
+    // The price of processing this scan is known before the tap (law 15).
+    expect(await call(h, 'scans.price', { scanId }, { session: pro, tenant: c.tenant })).toMatchObject({ unitPrice: BRL(1500), existingJob: null });
+    // A client that sends the price it showed is refused when the price changed; the iPhone app sends none.
+    await expectCode(call(h, 'scans.process', { scanId, confirmedPrice: BRL(1200) }, { session: pro, tenant: c.tenant }), 'price_changed');
     const first = await call<{ jobId: string; scanId: string; state: string; estimatedCost: { amountCents: number; currency: string } }>(h, 'scans.process', { scanId }, { session: pro, tenant: c.tenant });
     expect(first).toMatchObject({ scanId, state: 'queued', estimatedCost: { amountCents: 1500, currency: 'BRL' } });
     const again = await call<{ jobId: string }>(h, 'scans.process', { scanId }, { session: pro, tenant: c.tenant });
     expect(again.jobId).toBe(first.jobId);
+    // Tapping again costs nothing: the price endpoint says so.
+    expect(await call(h, 'scans.price', { scanId }, { session: pro, tenant: c.tenant })).toMatchObject({ unitPrice: BRL(1500), existingJob: { jobId: first.jobId, state: 'queued' } });
+    await expectCode(call(h, 'scans.price', { scanId: newId() }, { session: pro, tenant: c.tenant }), 'not_found');
     await runReconstruction(h.services, first.jobId, fast);
     expect((await call<{ state: string }>(h, 'scans.process', { scanId }, { session: pro, tenant: c.tenant })).state).toBe('done');
     await expectCode(call(h, 'scans.process', { scanId: newId() }, { session: pro, tenant: c.tenant }), 'not_found');
   });
 
   it('stops at the plan’s monthly allowance of reconstructions', async () => {
-    await call<Recon>(h, 'face3d.reconstruction.create_from_photos', { patientId, photos: { front: photoFront } }, { session: pro, tenant: c.tenant });
-    await expectCode(call(h, 'face3d.reconstruction.create_from_photos', { patientId, photos: { front: photoFront } }, { session: pro, tenant: c.tenant }), 'spend_limit_reached');
+    await expectCode(call(h, 'face3d.reconstruction.create_from_photos', { patientId, photos: { front: photoFront }, confirmedPrice: null }, { session: pro, tenant: c.tenant }), 'price_changed');
+    await call<Recon>(h, 'face3d.reconstruction.create_from_photos', { patientId, photos: { front: photoFront }, confirmedPrice: BRL(1500) }, { session: pro, tenant: c.tenant });
+    await expectCode(call(h, 'face3d.reconstruction.create_from_photos', { patientId, photos: { front: photoFront }, confirmedPrice: BRL(1500) }, { session: pro, tenant: c.tenant }), 'spend_limit_reached');
   });
 
   it('gives the Studio the patient, the face sources with their heads and the sessions', async () => {
@@ -149,6 +164,16 @@ describe('3D from photos and scans', () => {
     const cached = await withContext(h.services.db, { scope: 'system' }, (tx) => tx.execute<{ n: number }>(sql`select count(*)::int as n from face_comparisons where patient_id = ${patientId}`));
     expect(cached.rows[0]!.n).toBe(1);
     await expectCode(call(h, 'face3d.evolution.compare', { patientId, baselineId: done[0]!.id, compareId: done[0]!.id }, { session: pro, tenant: c.tenant }), 'validation_failed');
+    // Beauty Evolution is part of the 3D Studio: without the module in the plan it is refused, like the Studio.
+    await call(h, 'platform.subscription.set_overrides', { subscriptionId, overrides: [{ key: 'module.studio_3d', enabled: false, reason: 'teste' }] }, { session: c.founder });
+    try {
+      const denied = await call(h, 'face3d.evolution.compare', { patientId, baselineId: done[1]!.id, compareId: done[0]!.id }, { session: pro, tenant: c.tenant }).catch((e: unknown) => e);
+      expect(denied).toMatchObject({ code: 'permission_denied', details: { entitlement: 'module.studio_3d' } });
+      await expectCode(call(h, 'face3d.studio.patient', { patientId }, { session: pro, tenant: c.tenant }), 'permission_denied');
+    } finally {
+      await call(h, 'platform.subscription.set_overrides', { subscriptionId, overrides: [] }, { session: c.founder });
+    }
+    await call(h, 'face3d.evolution.compare', { patientId, baselineId: done[1]!.id, compareId: done[0]!.id }, { session: pro, tenant: c.tenant });
   });
 });
 
@@ -229,7 +254,16 @@ describe('Face AI and Photo AI', () => {
   it('analyses on the engine, metered, and returns the report, the photo and the nested proposals', async () => {
     const list = await call<{ items: Recon[] }>(h, 'face3d.reconstruction.by_patient', { patientId }, { session: pro, tenant: c.tenant });
     const scan = list.items.find((r) => r.source === 'patient_scan' && r.state === 'succeeded')!;
-    const a = await call<{ id: string; state: string }>(h, 'face_ai.analysis.create', { patientId, reconstructionId: scan.id, photos: { front: photoFront, frown: photoFrown } }, { session: pro, tenant: c.tenant });
+    // The price is shown before "Analisar"; a run with another price than the one in force is refused.
+    expect(await call(h, 'face_ai.analysis.price', {}, { session: pro, tenant: c.tenant })).toMatchObject({ unitPrice: BRL(300) });
+    const input = { patientId, reconstructionId: scan.id, photos: { front: photoFront, frown: photoFrown } };
+    const stale = await call(h, 'face_ai.analysis.create', { ...input, confirmedPrice: BRL(250) }, { session: pro, tenant: c.tenant }).catch((e: unknown) => e);
+    expect(stale).toMatchObject({ code: 'price_changed', details: { confirmed: BRL(250), current: BRL(300) } });
+    await expectCode(call(h, 'face_ai.analysis.create', { ...input, confirmedPrice: null }, { session: pro, tenant: c.tenant }), 'price_changed');
+    await expectCode(call(h, 'face_ai.analysis.create', { ...input, confirmedPrice: { amountCents: 300, currency: 'USD' } }, { session: pro, tenant: c.tenant }), 'price_changed');
+    const a = await call<{ id: string; state: string }>(h, 'face_ai.analysis.create', { ...input, confirmedPrice: BRL(300) }, { session: pro, tenant: c.tenant });
+    const [row] = await withContext(h.services.db, { scope: 'system' }, (tx) => tx.select({ consentId: faceAnalyses.consentId }).from(faceAnalyses).where(eq(faceAnalyses.id, a.id)));
+    expect(row!.consentId).toBeTruthy();
     expect(a.state).toBe('queued');
     expect((await call<FaceAi>(h, 'face_ai.analysis.latest', { patientId }, { session: pro, tenant: c.tenant })).report).toBeNull();
     await expect(runAnalysis(h.services, a.id)).resolves.toEqual({ state: 'succeeded' });
@@ -245,8 +279,21 @@ describe('Face AI and Photo AI', () => {
 
   it('explains with the AI only on request, without identifiers, and prepares the plan draft for the professional', async () => {
     const got = await call<FaceAi & { analysis: { id: string } }>(h, 'face_ai.analysis.latest', { patientId }, { session: pro, tenant: c.tenant });
+    // Without AI prices the explanation is not charged; once they are set, the most it can cost is shown first.
+    expect(await call(h, 'face_ai.analysis.explain_price', { analysisId: got.analysis.id }, { session: pro, tenant: c.tenant })).toMatchObject({ maxCost: null });
+    await call(h, 'platform.usage_price.set', { meterKey: 'ai.tokens.input', unitPriceCents: 1500, perQuantity: 1_000_000 }, { session: c.founder });
+    await call(h, 'platform.usage_price.set', { meterKey: 'ai.tokens.cache_write', unitPriceCents: 1900, perQuantity: 1_000_000 }, { session: c.founder });
+    await call(h, 'platform.usage_price.set', { meterKey: 'ai.tokens.output', unitPriceCents: 7500, perQuantity: 1_000_000 }, { session: c.founder });
+    const { maxCost } = await call<{ maxCost: { amountCents: number; currency: string } }>(h, 'face_ai.analysis.explain_price', { analysisId: got.analysis.id }, { session: pro, tenant: c.tenant });
+    expect(maxCost.currency).toBe('BRL');
+    expect(maxCost.amountCents).toBeGreaterThanOrEqual(8); // 700 output tokens at R$ 75/M ≈ 5,25 cents, plus the input
+    await expectCode(call(h, 'face_ai.analysis.explain', { analysisId: got.analysis.id, confirmedMaxCost: null }, { session: pro, tenant: c.tenant }), 'price_changed');
+    const asked = h.ai.requests.length;
     h.ai.push(() => ({ content: [{ type: 'text', text: 'O terço inferior está um pouco maior que os outros dois.', citations: null }] }));
-    const ex = await call<{ explanation: string }>(h, 'face_ai.analysis.explain', { analysisId: got.analysis.id }, { session: pro, tenant: c.tenant });
+    const ex = await call<{ explanation: string; cost: { amountCents: number } }>(h, 'face_ai.analysis.explain', { analysisId: got.analysis.id, confirmedMaxCost: maxCost }, { session: pro, tenant: c.tenant });
+    // The refused attempt never reached the model; the charge stays within the confirmed maximum.
+    expect(h.ai.requests.length).toBe(asked + 1);
+    expect(ex.cost.amountCents).toBeLessThanOrEqual(maxCost.amountCents);
     expect(ex.explanation).toContain('terço inferior');
     const sent = JSON.stringify(h.ai.requests.at(-1)!.messages);
     expect(sent).not.toContain('Helena');
@@ -262,10 +309,37 @@ describe('Face AI and Photo AI', () => {
 
   it('checks standardized photos and their alignment (Photo AI)', async () => {
     const left = await storedPhoto('left_45');
-    const run = await call<{ id: string }>(h, 'face_ai.photo.check', { patientId, photoIds: [photoFront, left] }, { session: pro, tenant: c.tenant });
+    expect(await call(h, 'face_ai.photo.check_price', {}, { session: pro, tenant: c.tenant })).toMatchObject({ unitPrice: BRL(300) });
+    await expectCode(call(h, 'face_ai.photo.check', { patientId, photoIds: [photoFront, left], confirmedPrice: BRL(299) }, { session: pro, tenant: c.tenant }), 'price_changed');
+    const run = await call<{ id: string }>(h, 'face_ai.photo.check', { patientId, photoIds: [photoFront, left], confirmedPrice: BRL(300) }, { session: pro, tenant: c.tenant });
     await runAnalysis(h.services, run.id);
     const checks = await call<{ checks: { photoId: string; view: string; passed: boolean; alignment: { matrix: number[] } }[] }>(h, 'face_ai.photo.checks', { patientId }, { session: pro, tenant: c.tenant });
     expect(checks.checks.map((x) => x.view)).toEqual(['front', 'left']);
     expect(checks.checks[0]!.alignment.matrix).toHaveLength(6);
+  });
+
+  it('refuses Face AI and Photo AI without the patient’s consent for face capture, and after it is revoked', async () => {
+    const other = (await call<{ id: string }>(h, 'patients.create', { fullName: 'Carla Souza', responsibleProfessionalId: pro.userId }, { session: pro, tenant: c.tenant })).id;
+    const saved = patientId;
+    patientId = other;
+    try {
+      const front = await storedPhoto('front');
+      const before = await withContext(h.services.db, { scope: 'system' }, (tx) => tx.execute<{ n: number }>(sql`select count(*)::int as n from face_analyses where patient_id = ${other}`));
+      await expectCode(call(h, 'face_ai.analysis.create', { patientId: other, photos: { front }, confirmedPrice: BRL(300) }, { session: pro, tenant: c.tenant }), 'consent_required');
+      await expectCode(call(h, 'face_ai.photo.check', { patientId: other, photoIds: [front], confirmedPrice: BRL(300) }, { session: pro, tenant: c.tenant }), 'consent_required');
+      // A consent for photos only is not a consent for face analysis.
+      await call(h, 'consents.record', { patientId: other, purpose: 'photo_capture', textVersion: '2026-11' }, { session: pro, tenant: c.tenant });
+      await expectCode(call(h, 'face_ai.photo.check', { patientId: other, photoIds: [front], confirmedPrice: BRL(300) }, { session: pro, tenant: c.tenant }), 'consent_required');
+      const consent = await call<{ id: string }>(h, 'consents.record', { patientId: other, purpose: 'face_capture', textVersion: '2026-11' }, { session: pro, tenant: c.tenant });
+      const ok = await call<{ id: string }>(h, 'face_ai.photo.check', { patientId: other, photoIds: [front], confirmedPrice: BRL(300) }, { session: pro, tenant: c.tenant });
+      const [row] = await withContext(h.services.db, { scope: 'system' }, (tx) => tx.select({ consentId: faceAnalyses.consentId }).from(faceAnalyses).where(eq(faceAnalyses.id, ok.id)));
+      expect(row!.consentId).toBe(consent.id);
+      await call(h, 'consents.revoke', { patientId: other, consentId: consent.id, reason: 'Paciente revogou o consentimento' }, { session: c.owner, tenant: c.tenant });
+      await expectCode(call(h, 'face_ai.analysis.create', { patientId: other, photos: { front }, confirmedPrice: BRL(300) }, { session: pro, tenant: c.tenant }), 'consent_required');
+      const after = await withContext(h.services.db, { scope: 'system' }, (tx) => tx.execute<{ n: number }>(sql`select count(*)::int as n from face_analyses where patient_id = ${other}`));
+      expect(after.rows[0]!.n).toBe(before.rows[0]!.n + 1);
+    } finally {
+      patientId = saved;
+    }
   });
 });

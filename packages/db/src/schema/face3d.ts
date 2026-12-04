@@ -39,8 +39,11 @@ export const faceReconstructions = pgTable('face_reconstructions', {
   // 0302 · clinical links
   patientId: uuid('patient_id'),
   sessionId: uuid('session_id'),
+  /** Required for patient reconstructions (0310); null only on rows marked `consentLegacy`. */
   consentId: uuid('consent_id'),
   scanObjectId: uuid('scan_object_id'),
+  /** Created before the consent rule (0310) without a consent in force; never set by the application. */
+  consentLegacy: boolean('consent_legacy').notNull().default(false),
 });
 
 export const faceResultFiles = pgTable('face_result_files', {
@@ -127,6 +130,10 @@ export const faceAnalyses = pgTable('face_analyses', {
   requestedBy: uuid('requested_by'),
   spendLedgerId: uuid('spend_ledger_id'),
   finishedAt: tstz('finished_at'),
+  /** The face-capture consent the analysis relied on (0310); null only on rows marked `consentLegacy`. */
+  consentId: uuid('consent_id'),
+  /** Created before the consent rule (0310) without a consent in force; never set by the application. */
+  consentLegacy: boolean('consent_legacy').notNull().default(false),
 });
 
 export const faceComparisons = pgTable('face_comparisons', {

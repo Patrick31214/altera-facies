@@ -4,7 +4,7 @@ import { faceAnalyses, faceReconstructions, newId, patientPhotos, storedObjects 
 import { defineAction } from '../actions/define';
 import type { ActionContext } from '../actions/types';
 import type { ActionRegistry } from '../actions/registry';
-import { runAi } from '../ai/engine';
+import { maxSingleAiRunCost, runAi } from '../ai/engine';
 import { AppError } from '../errors';
 import { requireEntitlement } from '../entitlements/resolve';
 import { L, localizedText, type LocalizedText } from '../i18n/index';
@@ -12,7 +12,7 @@ import { signFileUrl } from '../platform/signed-urls';
 import type { Candidate } from '../face3d/analysis';
 import type { FaceAiDocument, PhotoCheck } from '../face3d/analysis-run';
 import { openJson, openText, sealText } from './clinical/crypto';
-import { meterUnitPrice, patientFor, zUnitPrice } from './face3d-clinical';
+import { assertConfirmedPrice, meterUnitPrice, patientFor, requireFaceConsent, zConfirmedPrice, zUnitPrice } from './face3d-clinical';
 import { S, iso, isoOrNull, requireActor, zId, zIso } from './shared';
 
 /**
@@ -50,6 +50,9 @@ async function photosOfPatient(ctx: ActionContext, patientId: string, ids: strin
   return rows;
 }
 
+const METER_ANALYSIS = 'face_ai.analysis';
+const analysisPrice = (ctx: ActionContext) => meterUnitPrice(ctx.tx, METER_ANALYSIS, ctx.tenant.orgId);
+
 const zAnalysisState = z.enum(['queued', 'running', 'succeeded', 'failed']);
 const zAnalysisRef = z.object({ id: zId(), kind: z.enum(['face_ai', 'photo_check']), state: zAnalysisState, errorCode: z.string().nullable(), createdAt: zIso(), finishedAt: zIso().nullable() });
 
@@ -70,12 +73,16 @@ export const createFaceAnalysis = defineAction({
     patientId: zId(),
     reconstructionId: zId().optional(),
     photos: z.object({ front: zId(), frown: zId().optional(), raise_brows: zId().optional(), smile: zId().optional(), squint: zId().optional() }),
+    /** The unit price shown next to "Analisar" (`face_ai.analysis.price`). */
+    confirmedPrice: zConfirmedPrice,
   }),
   output: zAnalysisRef,
   handler: async (ctx, input) => {
     const actor = requireActor(ctx);
     const patient = await patientFor(ctx, input.patientId, 'face_ai.analysis.create');
     await requireEntitlement(ctx.tx, ctx.tenant.orgId as string, 'module.face_ai');
+    // Landmarks of the face are biometric data (LGPD): the patient's consent for face capture comes first.
+    const consentId = await requireFaceConsent(ctx, patient.id);
     const photoIds = Object.fromEntries(Object.entries(input.photos).filter((e): e is [string, string] => typeof e[1] === 'string'));
     await photosOfPatient(ctx, patient.id, Object.values(photoIds));
     if (input.reconstructionId) {
@@ -83,7 +90,8 @@ export const createFaceAnalysis = defineAction({
       if (!r || r.patientId !== patient.id || r.deletedAt) throw new AppError('not_found', { details: { resource: 'reconstruction' } });
       if (r.state !== 'succeeded') throw new AppError('reconstruction_state', { details: { state: r.state } });
     }
-    return enqueueAnalysis(ctx, { kind: 'face_ai', patientId: patient.id, photoIds, reconstructionId: input.reconstructionId ?? null, requestedBy: actor.userId });
+    assertConfirmedPrice(input.confirmedPrice, await analysisPrice(ctx));
+    return enqueueAnalysis(ctx, { kind: 'face_ai', patientId: patient.id, consentId, photoIds, reconstructionId: input.reconstructionId ?? null, requestedBy: actor.userId });
   },
 });
 
@@ -99,26 +107,34 @@ export const createPhotoCheck = defineAction({
   ai: 'propose',
   spend: { meter: 'face_ai.analysis' },
   successStatus: 202,
-  input: z.object({ patientId: zId(), photoIds: z.array(zId()).min(1).max(8) }),
+  input: z.object({
+    patientId: zId(),
+    photoIds: z.array(zId()).min(1).max(8),
+    /** The unit price shown next to "Verificar" (`face_ai.photo.check_price`). */
+    confirmedPrice: zConfirmedPrice,
+  }),
   output: zAnalysisRef,
   handler: async (ctx, input) => {
     const actor = requireActor(ctx);
     const patient = await patientFor(ctx, input.patientId, 'face_ai.photo.check');
     await requireEntitlement(ctx.tx, ctx.tenant.orgId as string, 'module.photo_ai');
+    // The check finds the face's landmarks (biometric data, LGPD): consent for face capture first.
+    const consentId = await requireFaceConsent(ctx, patient.id);
     const ids = [...new Set(input.photoIds)];
     await photosOfPatient(ctx, patient.id, ids);
-    return enqueueAnalysis(ctx, { kind: 'photo_check', patientId: patient.id, photoIds: Object.fromEntries(ids.map((id, i) => [`p${i}`, id])), reconstructionId: null, requestedBy: actor.userId });
+    assertConfirmedPrice(input.confirmedPrice, await analysisPrice(ctx));
+    return enqueueAnalysis(ctx, { kind: 'photo_check', patientId: patient.id, consentId, photoIds: Object.fromEntries(ids.map((id, i) => [`p${i}`, id])), reconstructionId: null, requestedBy: actor.userId });
   },
 });
 
-async function enqueueAnalysis(ctx: ActionContext, v: { kind: 'face_ai' | 'photo_check'; patientId: string; photoIds: Record<string, string>; reconstructionId: string | null; requestedBy: string }) {
+async function enqueueAnalysis(ctx: ActionContext, v: { kind: 'face_ai' | 'photo_check'; patientId: string; consentId: string; photoIds: Record<string, string>; reconstructionId: string | null; requestedBy: string }) {
   const face3d = ctx.services.face3d;
   if (!face3d?.engine) throw new AppError('face_engine_not_configured');
   const id = newId();
   const orgId = ctx.tenant.orgId as string;
   const [row] = await ctx.tx
     .insert(faceAnalyses)
-    .values({ id, organizationId: orgId, clinicId: ctx.tenant.clinicId as string, patientId: v.patientId, kind: v.kind, reconstructionId: v.reconstructionId, photoIds: v.photoIds, requestedBy: v.requestedBy })
+    .values({ id, organizationId: orgId, clinicId: ctx.tenant.clinicId as string, patientId: v.patientId, consentId: v.consentId, kind: v.kind, reconstructionId: v.reconstructionId, photoIds: v.photoIds, requestedBy: v.requestedBy })
     .returning();
   ctx.afterCommit(() => face3d.jobs.analysisRun({ analysisId: id, organizationId: orgId }));
   await ctx.audit({ action: `face_ai.${v.kind === 'face_ai' ? 'analysis' : 'photo_check'}.create`, targetType: 'face_analysis', targetId: id, after: { patientId: v.patientId, photos: Object.keys(v.photoIds).length } });
@@ -252,6 +268,36 @@ const EXPLAIN_SYSTEM = [
   'Write at most 6 short sentences, in the requested language.',
 ].join('\n');
 
+/** Exactly what is sent to the model for an explanation: only measurements and findings (no names, photos, ids). */
+function explainRequest(doc: FaceAiDocument, locale: string) {
+  const { analysis } = doc;
+  const facts = { basis: analysis.basis, thirds: analysis.thirds, symmetryIndex: analysis.symmetryIndex, brow: analysis.brow, lips: analysis.lips, nasolabialAngle: analysis.nasolabialAngle, wrinkles: analysis.wrinkles, findings: analysis.findings, candidates: analysis.candidates };
+  return { userText: `Explique esta análise facial (${locale}).\n${JSON.stringify(facts)}`, systemPrompt: EXPLAIN_SYSTEM, context: `language: ${locale}`, maxTokens: EXPLAIN_MAX_TOKENS };
+}
+const EXPLAIN_MAX_TOKENS = 700;
+
+/** The most an AI explanation of this analysis can cost, shown before the tap (law 15). */
+export const explainFaceAnalysisPrice = defineAction({
+  ...unit,
+  id: 'face_ai.analysis.explain_price',
+  method: 'GET',
+  path: '/face-ai/analyses/{analysisId}/explain/price',
+  summary: S('Quanto pode custar explicar a análise com IA', 'The most explaining the analysis with AI can cost', 'Cuánto puede costar explicar el análisis con IA'),
+  permission: 'face_ai.analysis.read',
+  scope: ownTarget,
+  audit: 'none',
+  ai: 'read',
+  input: z.object({ analysisId: zId() }),
+  output: z.object({
+    /** Upper bound of the charge (the AI is billed by tokens; the real charge is usually lower). Null: no AI price set. */
+    maxCost: zUnitPrice,
+  }),
+  handler: async (ctx, input) => {
+    const { doc } = await loadDoneAnalysis(ctx, input.analysisId, 'face_ai.analysis.read');
+    return { maxCost: await maxSingleAiRunCost(ctx.tx, ctx.tenant.orgId, explainRequest(doc, ctx.locale)) };
+  },
+});
+
 export const explainFaceAnalysis = defineAction({
   ...unit,
   id: 'face_ai.analysis.explain',
@@ -264,26 +310,30 @@ export const explainFaceAnalysis = defineAction({
   ai: 'never',
   spend: { meter: 'ai.tokens.output' },
   successStatus: 200,
-  input: z.object({ analysisId: zId() }),
+  input: z.object({
+    analysisId: zId(),
+    /** The maximum cost shown next to "Explicar com IA" (`face_ai.analysis.explain_price`). */
+    confirmedMaxCost: zConfirmedPrice,
+  }),
   output: z.object({ explanation: z.string(), cost: z.object({ amountCents: z.number().int(), currency: z.string() }) }),
   handler: async (ctx, input) => {
     if (!registryRef) throw new Error('Face AI needs the registry (bindFaceAiRegistry)');
     const actor = requireActor(ctx);
     const { row, doc } = await loadDoneAnalysis(ctx, input.analysisId, 'face_ai.analysis.read');
     // Only the measurements and findings go to the model: no names, photos or identifiers.
-    const { analysis } = doc;
-    const facts = { basis: analysis.basis, thirds: analysis.thirds, symmetryIndex: analysis.symmetryIndex, brow: analysis.brow, lips: analysis.lips, nasolabialAngle: analysis.nasolabialAngle, wrinkles: analysis.wrinkles, findings: analysis.findings, candidates: analysis.candidates };
+    const request = explainRequest(doc, ctx.locale);
+    assertConfirmedPrice(input.confirmedMaxCost, await maxSingleAiRunCost(ctx.tx, ctx.tenant.orgId, request));
     const result = await runAi({
       base: { services: ctx.services, actor, tenant: ctx.tenant, request: ctx.request, locale: ctx.locale },
       registry: registryRef,
       purpose: 'face_ai_explain',
-      userText: `Explique esta análise facial (${ctx.locale}).\n${JSON.stringify(facts)}`,
-      systemPrompt: EXPLAIN_SYSTEM,
-      context: `language: ${ctx.locale}`,
+      userText: request.userText,
+      systemPrompt: request.systemPrompt,
+      context: request.context,
       toolFilter: () => false,
       allowProposals: false,
       maxRounds: 1,
-      maxTokens: 700,
+      maxTokens: request.maxTokens,
       effort: 'low',
     });
     const text = (result.text ?? '').trim();
@@ -395,7 +445,23 @@ export const photoCheckPrice = defineAction({
   ai: 'read',
   input: z.object({}),
   output: z.object({ unitPrice: zUnitPrice }),
-  handler: async (ctx) => ({ unitPrice: await meterUnitPrice(ctx.tx, 'face_ai.analysis') }),
+  handler: async (ctx) => ({ unitPrice: await analysisPrice(ctx) }),
 });
 
-export const faceAiActions = [photoCheckPrice, createFaceAnalysis, createPhotoCheck, getFaceAi, getPhotoChecks, explainFaceAnalysis, faceAiPlanDraft];
+/** The price shown next to "Analisar" before anyone taps it (law 15: costs are visible). */
+export const faceAnalysisPrice = defineAction({
+  ...unit,
+  id: 'face_ai.analysis.price',
+  method: 'GET',
+  path: '/face-ai/analyses/price',
+  summary: S('Quanto custa uma análise da Face AI', 'What a Face AI analysis costs', 'Cuánto cuesta un análisis de la Face AI'),
+  permission: 'face_ai.analysis.create',
+  scope: ownTarget,
+  audit: 'none',
+  ai: 'read',
+  input: z.object({}),
+  output: z.object({ unitPrice: zUnitPrice }),
+  handler: async (ctx) => ({ unitPrice: await analysisPrice(ctx) }),
+});
+
+export const faceAiActions = [photoCheckPrice, faceAnalysisPrice, createFaceAnalysis, createPhotoCheck, getFaceAi, getPhotoChecks, explainFaceAnalysisPrice, explainFaceAnalysis, faceAiPlanDraft];
