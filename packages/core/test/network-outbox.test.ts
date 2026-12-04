@@ -24,7 +24,7 @@ const note = (key: string, extra: Partial<NetworkNotification> = {}): NetworkNot
   ...extra,
 });
 const outbox = () => sys((tx) => tx.execute<{ notification_id: string; dispatched_at: Date | null; attempts: number }>(sql`select notification_id, dispatched_at, attempts from network_notification_outbox order by created_at, id`)).then((r) => r.rows);
-const delivers = () => h.services.jobs.jobs.filter((j) => j.name === DELIVER_JOB);
+const delivers = () => h.jobs.jobs.filter((j) => j.name === DELIVER_JOB);
 
 beforeAll(async () => {
   h = await createHarness('network_outbox');
@@ -34,22 +34,22 @@ afterAll(() => h.close());
 
 describe('network notifications outside an action', () => {
   it('are written with an outbox row and dispatched only after the transaction committed', async () => {
-    h.services.jobs.jobs.length = 0;
-    h.services.realtime.published.length = 0;
+    h.jobs.jobs.length = 0;
+    h.realtime.published.length = 0;
     await sys((tx) => notifyNetwork(tx, h.services, note('a')));
     const rows = await outbox();
     expect(rows).toHaveLength(1);
     expect(rows[0]!.dispatched_at).toBeNull();
     // Nothing announced yet: only the nudge for the dispatch job.
     expect(delivers()).toHaveLength(0);
-    expect(h.services.realtime.published).toHaveLength(0);
-    const nudge = h.services.jobs.jobs.find((j) => j.name === NETWORK_NOTIFICATIONS_DISPATCH_JOB)!;
+    expect(h.realtime.published).toHaveLength(0);
+    const nudge = h.jobs.jobs.find((j) => j.name === NETWORK_NOTIFICATIONS_DISPATCH_JOB)!;
     expect(nudge).toMatchObject({ delayMs: 5_000 });
     expect((nudge.data as { runAt: string }).runAt).toMatch(/^nudge:\d+$/);
 
     expect(await dispatchNetworkOutbox(h.services)).toEqual({ dispatched: 1 });
     expect(delivers()).toEqual([expect.objectContaining({ data: { notificationId: rows[0]!.notification_id, channel: 'all' } })]);
-    expect(h.services.realtime.published).toEqual([expect.objectContaining({ channel: `user:${userId}`, event: expect.objectContaining({ type: 'notification.created' }) })]);
+    expect(h.realtime.published).toEqual([expect.objectContaining({ channel: `user:${userId}`, event: expect.objectContaining({ type: 'notification.created' }) })]);
     expect((await outbox())[0]).toMatchObject({ attempts: 1 });
     expect((await outbox())[0]!.dispatched_at).not.toBeNull();
     // Already dispatched: never twice.
@@ -76,24 +76,24 @@ describe('network notifications outside an action', () => {
     await sys((tx) => notifyNetwork(tx, h.services, note('a')));
     expect(await outbox()).toHaveLength(before);
     const hooks: (() => Promise<void>)[] = [];
-    h.services.jobs.jobs.length = 0;
+    h.jobs.jobs.length = 0;
     await sys((tx) => notifyNetwork(tx, h.services, note('in-action', { afterCommit: (fn) => hooks.push(fn) })));
     expect(await outbox()).toHaveLength(before);
     expect(hooks).toHaveLength(1);
     expect(delivers()).toHaveLength(0);
     for (const fn of hooks) await fn();
     expect(delivers()).toHaveLength(1);
-    expect(h.services.jobs.jobs.some((j) => j.name === NETWORK_NOTIFICATIONS_DISPATCH_JOB)).toBe(false);
+    expect(h.jobs.jobs.some((j) => j.name === NETWORK_NOTIFICATIONS_DISPATCH_JOB)).toBe(false);
   });
 
   it('a queue outage never fails the caller; the scheduled run dispatches in batches, oldest first', async () => {
-    const enqueue = h.services.jobs.enqueue.bind(h.services.jobs);
-    Object.assign(h.services.jobs, { enqueue: () => Promise.reject(new Error('redis down')) });
+    const enqueue = h.jobs.enqueue.bind(h.jobs);
+    Object.assign(h.jobs, { enqueue: () => Promise.reject(new Error('redis down')) });
     try {
       await sys((tx) => notifyNetwork(tx, h.services, note('b')));
       await sys((tx) => notifyNetwork(tx, h.services, note('c')));
     } finally {
-      Object.assign(h.services.jobs, { enqueue });
+      Object.assign(h.jobs, { enqueue });
     }
     expect((await outbox()).filter((r) => r.dispatched_at === null)).toHaveLength(2);
     expect(await dispatchNetworkOutbox(h.services, 1)).toEqual({ dispatched: 1 });
@@ -106,7 +106,7 @@ describe('network notifications outside an action', () => {
 
   it('an outbox row whose inbox row is gone is only marked done', async () => {
     await sys((tx) => tx.execute(sql`insert into network_notification_outbox (notification_id, user_id) values (af_uuidv7(), ${userId})`));
-    h.services.jobs.jobs.length = 0;
+    h.jobs.jobs.length = 0;
     expect(await dispatchNetworkOutbox(h.services)).toEqual({ dispatched: 1 });
     expect(delivers()).toHaveLength(0);
   });

@@ -427,7 +427,7 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `platform.organization.get` | `GET /v1/founder/organizations/{organizationId}` | `platform.organization.read` | session | none |  | read | none |  | Ver uma clínica assinante |
 | `platform.organization.list` | `GET /v1/founder/organizations` | `platform.organization.read` | session | none |  | read | none |  | Listar clínicas assinantes |
 | `platform.organization.set_status` | `POST /v1/founder/organizations/{organizationId}/status` | `platform.organization.manage` | session | none |  | propose | mutation |  | Suspender ou reativar uma organização |
-| `platform.overview.get` | `GET /v1/founder/overview` | `platform.overview.read` | session | none |  | read | none |  | Visão geral da plataforma |
+| `platform.overview.get` | `GET /v1/founder/overview` | `platform.overview.read` | session | none |  | read | none |  | Visão geral da plataforma (de todos os países ou de um país) |
 | `platform.overview.network` | `GET /v1/founder/overview/network` | `platform.overview.read` | session | none |  | read | none |  | Visão geral: receita por país e moeda, testes, conversão, cancelamento, parceiros, repasses, suporte e lista de espera |
 | `platform.partner.create` | `POST /v1/founder/partners` | `platform.partner.manage` | session | none |  | propose | mutation |  | Cadastrar um afiliado ou parceiro, com link e convite |
 | `platform.partner.delete` | `POST /v1/founder/partners/{partnerId}/delete` | `platform.partner.manage` | session | none |  | propose | mutation |  | Excluir um afiliado ou parceiro (recuperável) |
@@ -447,8 +447,8 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `platform.payment.reconcile` | `POST /v1/founder/payments/reconcile` | `platform.payment.manage` | session | none | yes | never | mutation |  | Conciliar agora as cobranças abertas com os provedores |
 | `platform.payout.approve` | `POST /v1/founder/payouts/{payoutId}/approve` | `platform.payout.approve` | session | none | yes | never | mutation |  | Aprovar e enviar um repasse |
 | `platform.payout.create` | `POST /v1/founder/partners/{partnerId}/payouts` | `platform.payout.approve` | session | none | yes | propose | mutation |  | Preparar um repasse do saldo disponível |
-| `platform.payout.get` | `GET /v1/founder/payouts/{payoutId}` | `platform.payout.read` | session | none |  | read | none |  | Um repasse a afiliado ou parceiro |
-| `platform.payout.list` | `GET /v1/founder/payouts` | `platform.payout.read` | session | none |  | read | none |  | Repasses a afiliados e parceiros |
+| `platform.payout.get` | `GET /v1/founder/payouts/{payoutId}` | `platform.payout.read` | session | none |  | read | none |  | Um repasse a afiliado, parceiro ou agente |
+| `platform.payout.list` | `GET /v1/founder/payouts` | `platform.payout.read` | session | none |  | read | none |  | Repasses a afiliados, parceiros e agentes |
 | `platform.payout.reject` | `POST /v1/founder/payouts/{payoutId}/reject` | `platform.payout.approve` | session | none | yes | never | mutation |  | Recusar um repasse (o valor volta ao saldo) |
 | `platform.plan.archive` | `POST /v1/founder/plans/{planId}/archive` | `platform.plan.manage` | session | none |  | propose | mutation |  | Arquivar um plano |
 | `platform.plan.create` | `POST /v1/founder/plans` | `platform.plan.manage` | session | none |  | propose | mutation |  | Criar um plano |
@@ -514,7 +514,12 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `sales.agent.hierarchy` | `GET /v1/founder/agents/hierarchy` | `platform.agent.read` | session | none |  | read | none |  | Equipe da plataforma: hierarquia, funções, permissões e 2FA |
 | `sales.agent.list` | `GET /v1/founder/agents` | `platform.agent.read` | session | none |  | read | none |  | Agentes de vendas e trabalhadores, com demo, MRR trazido e comissão |
 | `sales.agent.me` | `GET /v1/founder/agents/me` | `sales.lead.work` | session | none |  | read | none |  | Meu perfil de agente, metas e comissões |
+| `sales.agent.payout_account_connect_own` | `POST /v1/founder/agents/me/payout-account` | `sales.payout.manage_own` | session | none | yes | never | mutation |  | Conectar minha conta Stripe para receber repasses no exterior |
 | `sales.agent.payout_create` | `POST /v1/founder/agents/{agentId}/payouts` | `platform.agent.manage` | session | none | yes | propose | mutation |  | Gerar o repasse das comissões disponíveis de um agente (para aprovação) |
+| `sales.agent.payout_details_get` | `GET /v1/founder/agents/{agentId}/payout-details` | `platform.agent_payout.manage` | session | none |  | read | read |  | Dados de repasse, saldos e repasses de um agente |
+| `sales.agent.payout_details_me` | `GET /v1/founder/agents/me/payouts` | `sales.payout.manage_own` | session | none |  | read | none |  | Meus ganhos, repasses e dados de repasse |
+| `sales.agent.payout_details_set` | `PUT /v1/founder/agents/{agentId}/payout-details` | `platform.agent_payout.manage` | session | none | yes | never | mutation |  | Cadastrar os dados fiscais e a chave Pix de um agente |
+| `sales.agent.payout_details_set_own` | `PUT /v1/founder/agents/me/payout-details` | `sales.payout.manage_own` | session | none | yes | never | mutation |  | Cadastrar meus dados fiscais e minha chave Pix para repasses |
 | `sales.agent.upsert` | `PUT /v1/founder/agents/{userId}` | `platform.agent.manage` | session | none | yes | propose | mutation |  | Cadastrar ou editar um agente (região, comissão, gestor) |
 | `sales.commission.adjust` | `POST /v1/founder/agents/{agentId}/commissions/adjust` | `platform.agent.manage` | session | none | yes | propose | mutation |  | Ajustar a comissão de um agente (crédito ou débito, com motivo) |
 | `sales.lead.add_activity` | `POST /v1/founder/leads/{leadId}/activities` | `sales.lead.work` | session | none |  | propose | mutation |  | Registrar uma atividade no lead (ligação, nota, reunião) |

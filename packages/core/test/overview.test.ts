@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { newId, withContext } from '@af/db';
+import { SPEND_TIME_ZONE } from '../src/spend/guard';
 import { STRONG_PASSWORD, call, createHarness, expectCode, makeFounder, makeUser, signIn, type Harness, type Session } from './harness';
 
 /** Build 4 — the Founder overview (screen 19): per-currency revenue, never summed across currencies. */
@@ -86,6 +87,51 @@ describe('Founder overview (screen 19)', () => {
     expect(pt.mrr.map((m) => m.currency)).toEqual(['EUR']);
     expect(pt.churn.canceled30d).toBe(0);
     await expectCode(call(h, 'platform.overview.network', { country: 'XX' }, { session: founder }), 'validation_failed');
+  });
+
+  it('the classic overview tiles honour the country too (clinics, people, subscriptions, churn, revenue, spend, activity)', async () => {
+    type Classic = {
+      organizations: number; newOrganizations30d: number; clinics: number; users: number; activeSubscriptions: number; trialingSubscriptions: number;
+      mrrCents: number; churn30dBp: number | null; mrrHistory: { mrrCents: number }[]; planMix: { subscriptions: number }[];
+      spend: { todayCostCents: number; monthCostCents: number; monthAmountCents: number; dayLimitCents: number | null };
+      whatsapp: { monthCostCents: number; monthChargedCents: number; monthMessages: number };
+      recentActivity: { organizationId: string | null }[];
+    };
+    // Spend this month: Lisbon's own counters, and the platform total (which also holds Brazil's).
+    const day = sql`(now() at time zone ${SPEND_TIME_ZONE})::date`;
+    const month = sql`date_trunc('month', now() at time zone ${SPEND_TIME_ZONE})::date`;
+    const lisboa = orgs.lisboa!.orgId;
+    await exec(sql`insert into spend_counters (scope_key, organization_id, meter_key, period, period_start, amount_cents, cost_cents, quantity) values
+      (${lisboa}, ${lisboa}, '*', 'day', ${day}, 90, 70, 1),
+      (${lisboa}, ${lisboa}, '*', 'month', ${month}, 900, 700, 10),
+      (${lisboa}, ${lisboa}, 'whatsapp.message', 'month', ${month}, 300, 200, 4),
+      ('platform', null, '*', 'day', ${day}, 190, 170, 3),
+      ('platform', null, '*', 'month', ${month}, 2_900, 2_000, 30),
+      ('platform', null, 'whatsapp.message', 'month', ${month}, 800, 500, 9)`);
+    const all = await call<Classic>(h, 'platform.overview.get', {}, { session: founder });
+    expect(all).toMatchObject({ organizations: 4, newOrganizations30d: 4, clinics: 4, activeSubscriptions: 3, trialingSubscriptions: 0 });
+    expect(all.spend).toMatchObject({ todayCostCents: 170, monthCostCents: 2_000, monthAmountCents: 2_900 });
+    expect(all.whatsapp).toEqual({ monthCostCents: 500, monthChargedCents: 800, monthMessages: 9 });
+
+    const pt = await call<Classic>(h, 'platform.overview.get', { country: 'PT' }, { session: founder });
+    expect(pt).toMatchObject({ organizations: 1, newOrganizations30d: 1, clinics: 1, users: 1, activeSubscriptions: 1, trialingSubscriptions: 0, mrrCents: 4_900, churn30dBp: 0 });
+    expect(pt.mrrHistory.at(-1)!.mrrCents).toBe(4_900);
+    expect(pt.planMix).toEqual([expect.objectContaining({ subscriptions: 1, mrrCents: 4_900 })]);
+    expect(pt.spend).toMatchObject({ todayCostCents: 70, monthCostCents: 700, monthAmountCents: 900 });
+    expect(pt.whatsapp).toEqual({ monthCostCents: 200, monthChargedCents: 300, monthMessages: 4 });
+    expect(pt.recentActivity.every((a) => a.organizationId === lisboa)).toBe(true);
+
+    const br = await call<Classic>(h, 'platform.overview.get', { country: 'BR' }, { session: founder });
+    // Aurora and the converted trial are live; Bella canceled this month (one of two paying a month ago).
+    expect(br).toMatchObject({ organizations: 3, clinics: 3, users: 3, activeSubscriptions: 2, trialingSubscriptions: 0, mrrCents: 59_800, churn30dBp: 5_000 });
+    expect(br.spend).toMatchObject({ todayCostCents: 0, monthCostCents: 0 });
+    expect(br.recentActivity.length).toBeGreaterThan(0);
+    expect(br.recentActivity.some((a) => a.organizationId === lisboa)).toBe(false);
+
+    const none = await call<Classic>(h, 'platform.overview.get', { country: 'AR' }, { session: founder });
+    expect(none).toMatchObject({ organizations: 0, clinics: 0, users: 0, activeSubscriptions: 0, mrrCents: 0, churn30dBp: null });
+    expect(none.mrrHistory.every((m) => m.mrrCents === 0)).toBe(true);
+    await expectCode(call(h, 'platform.overview.get', { country: 'XX' }, { session: founder }), 'validation_failed');
   });
 
   it('shows payouts due, support load and the waitlist', async () => {

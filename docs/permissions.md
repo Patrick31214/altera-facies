@@ -106,6 +106,7 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 | `platform.agent.manage` | Gerenciar agentes, metas e acessos temporários | platform | yes |  |
 | `platform.lead.read` | Ver todos os leads e o funil | platform |  |  |
 | `platform.lead.manage` | Atribuir, importar e editar qualquer lead | platform |  |  |
+| `platform.agent_payout.manage` | Gerenciar os dados de repasse dos agentes (dados fiscais e chave Pix) | platform | yes |  |
 | `platform.queue.read` | Ver filas de trabalho e SLAs | platform |  |  |
 | `platform.queue.manage` | Configurar filas de trabalho e SLAs | platform |  |  |
 | `platform.ticket.read` | Ver a fila de atendimento | platform |  |  |
@@ -395,6 +396,7 @@ Whoever grants can only grant permissions they hold, within scopes they hold, an
 | Key | Description (pt-BR) | Allowed scopes | Step-up | Self-service |
 |---|---|---|---|---|
 | `sales.lead.work` | Trabalhar os próprios leads (demos, testes, conversões) | platform |  |  |
+| `sales.payout.manage_own` | Cadastrar os próprios dados de repasse (dados fiscais, Pix, conta Stripe) e ver os próprios repasses | platform | yes |  |
 
 ## support
 
@@ -1184,6 +1186,8 @@ Opera clínicas, planos e a equipe da plataforma.
 - `platform.lead.read` — platform
 - `platform.lead.manage` — platform
 - `sales.lead.work` — platform
+- `sales.payout.manage_own` — platform
+- `platform.agent_payout.manage` — platform
 - `platform.queue.read` — platform
 - `platform.queue.manage` — platform
 - `support.ticket.read` — platform

@@ -1,4 +1,4 @@
-import { and, eq, isNull, sql } from 'drizzle-orm';
+import { and, eq, isNull, sql, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import {
   clinics,
@@ -31,11 +31,16 @@ interface MonthRow extends Record<string, unknown> {
   mrr_cents: number;
 }
 
+/** A subscription belongs to its own country, else its clinic's (older rows may not carry one). */
+const subCountryIs = (country: string | null, alias = 's'): SQL =>
+  country ? sql`and coalesce(${sql.raw(alias)}.country_code, (select oc.country_code from organizations oc where oc.id = ${sql.raw(alias)}.organization_id)) = ${country}` : sql``;
+
 /**
  * MRR at the end of each of the last 12 months: subscriptions live at that instant, past
  * their trial, at their monthly-equivalent net price. One query over indexed columns.
  */
-const mrrSql = (at: Date) => sql`
+
+const mrrSql = (at: Date, country: string | null = null) => sql`
   with months as (
     select (date_trunc('month', ${at}::timestamptz) - make_interval(months => g))::date as month_start
     from generate_series(0, 11) g
@@ -56,6 +61,7 @@ const mrrSql = (at: Date) => sql`
    and s.started_at < least(m.month_start + interval '1 month', ${at}::timestamptz)
    and (s.ended_at is null or s.ended_at >= least(m.month_start + interval '1 month', ${at}::timestamptz))
    and (s.trial_ends_at is null or s.trial_ends_at <= least(m.month_start + interval '1 month', ${at}::timestamptz))
+   ${subCountryIs(country)}
   group by m.month_start
   order by m.month_start`;
 
@@ -64,12 +70,13 @@ export const overview = defineAction({
   id: 'platform.overview.get',
   method: 'GET',
   path: '/founder/overview',
-  summary: S('Visão geral da plataforma', 'Platform overview', 'Visión general de la plataforma'),
+  summary: S('Visão geral da plataforma (de todos os países ou de um país)', 'Platform overview (every country or one country)', 'Visión general de la plataforma (de todos los países o de un país)'),
   tags: ['founder'],
   permission: 'platform.overview.read',
   audit: 'none',
   ai: 'read',
-  input: z.object({}),
+  /** With a country, every figure is that country's: clinics, people, subscriptions, revenue, spend, WhatsApp and activity (limits and the kill switch stay platform-wide). */
+  input: z.object({ country: zCountryCode().optional() }),
   output: z.object({
     organizations: z.number().int(),
     newOrganizations30d: z.number().int(),
@@ -95,21 +102,29 @@ export const overview = defineAction({
     whatsapp: z.object({ monthCostCents: z.number().int(), monthChargedCents: z.number().int(), monthMessages: z.number().int() }),
     recentActivity: z.array(z.object({ id: zId(), occurredAt: zIso(), action: z.string(), actorName: z.string().nullable(), organizationName: z.string().nullable(), organizationId: zId().nullable(), targetType: z.string().nullable(), targetId: z.string().nullable(), outcome: z.string() })),
   }),
-  handler: async (ctx) => {
+  handler: async (ctx, input) => {
     const { tx } = ctx;
+    const country = input.country ?? null;
+    const orgIn: SQL = country ? sql`and o.country_code = ${country}` : sql``;
+    const subIn = subCountryIs(country);
     const counts = await tx.execute<Record<string, number>>(sql`
       select
-        (select count(*)::int from organizations where deleted_at is null) as organizations,
-        (select count(*)::int from organizations where deleted_at is null and created_at > now() - interval '30 days') as new_orgs,
-        (select count(*)::int from clinics where deleted_at is null) as clinics,
-        (select count(*)::int from users where deleted_at is null and status = 'active') as users,
-        (select count(*)::int from subscriptions where deleted_at is null and status in ('active', 'past_due')) as active_subs,
-        (select count(*)::int from subscriptions where deleted_at is null and status = 'trialing') as trialing_subs,
-        (select count(*)::int from subscriptions where deleted_at is null and canceled_at > now() - interval '30 days') as canceled_30d,
-        (select count(*)::int from subscriptions where deleted_at is null and started_at <= now() - interval '30 days'
-           and (ended_at is null or ended_at > now() - interval '30 days') and status <> 'trialing') as base_30d`);
+        (select count(*)::int from organizations o where o.deleted_at is null ${orgIn}) as organizations,
+        (select count(*)::int from organizations o where o.deleted_at is null and o.created_at > now() - interval '30 days' ${orgIn}) as new_orgs,
+        (select count(*)::int from clinics c join organizations o on o.id = c.organization_id where c.deleted_at is null ${orgIn}) as clinics,
+        ${
+          country
+            ? sql`(select count(distinct m.user_id)::int from memberships m join organizations o on o.id = m.organization_id join users u on u.id = m.user_id
+                 where m.deleted_at is null and u.deleted_at is null and u.status = 'active' ${orgIn})`
+            : sql`(select count(*)::int from users where deleted_at is null and status = 'active')`
+        } as users,
+        (select count(*)::int from subscriptions s where s.deleted_at is null and s.status in ('active', 'past_due') ${subIn}) as active_subs,
+        (select count(*)::int from subscriptions s where s.deleted_at is null and s.status = 'trialing' ${subIn}) as trialing_subs,
+        (select count(*)::int from subscriptions s where s.deleted_at is null and s.canceled_at > now() - interval '30 days' ${subIn}) as canceled_30d,
+        (select count(*)::int from subscriptions s where s.deleted_at is null and s.started_at <= now() - interval '30 days'
+           and (s.ended_at is null or s.ended_at > now() - interval '30 days') and s.status <> 'trialing' ${subIn}) as base_30d`);
     const c = counts.rows[0] ?? {};
-    const history = await tx.execute<MonthRow>(mrrSql(ctx.services.now()));
+    const history = await tx.execute<MonthRow>(mrrSql(ctx.services.now(), country));
     const mrrHistory = history.rows.map((r) => ({ month: r.month, mrrCents: Number(r.mrr_cents) }));
     const live = await tx.execute<{
       plan_id: string; plan_name: string; unit_price_cents: number; billing_cycle: 'monthly' | 'annual'; status: 'active' | 'past_due' | 'trialing' | 'paused' | 'canceled';
@@ -118,7 +133,7 @@ export const overview = defineAction({
       select s.plan_id, p.name as plan_name, s.unit_price_cents, s.billing_cycle, s.status, s.discount_kind, s.discount_percent_bp,
              s.discount_amount_cents, s.discount_cycles_remaining
       from subscriptions s join plans p on p.id = s.plan_id
-      where s.deleted_at is null and s.status in ('active', 'past_due')`);
+      where s.deleted_at is null and s.status in ('active', 'past_due') ${subIn}`);
     const mix = new Map<string, { planId: string; planName: string; mrrCents: number; subscriptions: number }>();
     let mrr = 0;
     for (const s of live.rows) {
@@ -139,20 +154,20 @@ export const overview = defineAction({
     }
     const prev = mrrHistory[mrrHistory.length - 2]?.mrrCents ?? 0;
     const activeSubs = Number(c.active_subs ?? 0);
+    // Spend of one country is the sum of its clinics' counters; of every country, the platform counter.
+    const scope: SQL = country
+      ? sql`scope_key <> 'platform' and organization_id in (select o.id from organizations o where o.country_code = ${country})`
+      : sql`scope_key = 'platform'`;
+    const day = sql`(now() at time zone ${SPEND_TIME_ZONE})::date`;
+    const month = sql`date_trunc('month', now() at time zone ${SPEND_TIME_ZONE})::date`;
     const spend = await tx.execute<{ today: number; month: number; month_amount: number; wa_cost: number; wa_amount: number; wa_qty: number }>(sql`
       select
-        coalesce((select cost_cents from spend_counters where scope_key = 'platform' and meter_key = '*' and period = 'day'
-                  and period_start = (now() at time zone ${SPEND_TIME_ZONE})::date), 0)::bigint as today,
-        coalesce((select cost_cents from spend_counters where scope_key = 'platform' and meter_key = '*' and period = 'month'
-                  and period_start = date_trunc('month', now() at time zone ${SPEND_TIME_ZONE})::date), 0)::bigint as month,
-        coalesce((select amount_cents from spend_counters where scope_key = 'platform' and meter_key = '*' and period = 'month'
-                  and period_start = date_trunc('month', now() at time zone ${SPEND_TIME_ZONE})::date), 0)::bigint as month_amount,
-        coalesce((select sum(cost_cents) from spend_counters where scope_key = 'platform' and meter_key like 'whatsapp.%' and period = 'month'
-                  and period_start = date_trunc('month', now() at time zone ${SPEND_TIME_ZONE})::date), 0)::bigint as wa_cost,
-        coalesce((select sum(amount_cents) from spend_counters where scope_key = 'platform' and meter_key like 'whatsapp.%' and period = 'month'
-                  and period_start = date_trunc('month', now() at time zone ${SPEND_TIME_ZONE})::date), 0)::bigint as wa_amount,
-        coalesce((select sum(quantity) from spend_counters where scope_key = 'platform' and meter_key like 'whatsapp.%' and period = 'month'
-                  and period_start = date_trunc('month', now() at time zone ${SPEND_TIME_ZONE})::date), 0)::bigint as wa_qty`);
+        coalesce((select sum(cost_cents) from spend_counters where ${scope} and meter_key = '*' and period = 'day' and period_start = ${day}), 0)::bigint as today,
+        coalesce((select sum(cost_cents) from spend_counters where ${scope} and meter_key = '*' and period = 'month' and period_start = ${month}), 0)::bigint as month,
+        coalesce((select sum(amount_cents) from spend_counters where ${scope} and meter_key = '*' and period = 'month' and period_start = ${month}), 0)::bigint as month_amount,
+        coalesce((select sum(cost_cents) from spend_counters where ${scope} and meter_key like 'whatsapp.%' and period = 'month' and period_start = ${month}), 0)::bigint as wa_cost,
+        coalesce((select sum(amount_cents) from spend_counters where ${scope} and meter_key like 'whatsapp.%' and period = 'month' and period_start = ${month}), 0)::bigint as wa_amount,
+        coalesce((select sum(quantity) from spend_counters where ${scope} and meter_key like 'whatsapp.%' and period = 'month' and period_start = ${month}), 0)::bigint as wa_qty`);
     const limits = await tx.execute<{ period: string; limit_cents: number }>(sql`
       select period, limit_cents from spend_limits where scope_type = 'platform' and meter_key = '*' and measure = 'cost' and deleted_at is null`);
     const kill = await tx.execute<{ reason: string }>(sql`
@@ -165,6 +180,7 @@ export const overview = defineAction({
       where a.occurred_at > now() - interval '30 days'
         and (a.action like 'platform.%' or a.action like 'team.invitation.accept')
         and a.action not like '%.list' and a.action not like '%.get'
+        ${country ? sql`and o.country_code = ${country}` : sql``}
       order by a.occurred_at desc, a.id desc limit 8`);
     const s = spend.rows[0];
     return {
