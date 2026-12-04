@@ -13,9 +13,10 @@ COPY . .
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 RUN pnpm --filter @af/${APP} build
 # A flat production node_modules with only the runtime dependencies of the app and the
-# workspace packages it bundles.
+# workspace packages it bundles — exactly the versions of pnpm-lock.yaml (injected workspace packages make
+# deploy use the lockfile; the legacy mode resolved again and could pick a release minutes old).
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-    pnpm --filter @af/${APP} --prod --config.node-linker=hoisted deploy --legacy /out \
+    pnpm --filter @af/${APP} --prod --config.node-linker=hoisted --config.inject-workspace-packages=true deploy /out \
  && cp -r apps/${APP}/dist /out/dist \
  && cp -r packages/db/migrations /out/migrations
 
