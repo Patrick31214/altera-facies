@@ -29,7 +29,7 @@ final class SimulatedCaptureSource: FaceCaptureSource, @unchecked Sendable {
             guard !self.stopped.current else { return nil }
             let i = index.withLock { v -> Int in defer { v += 1 }; return v }
             guard i < script.count else { return nil }
-            try? await Task.sleep(nanoseconds: 8_000_000)
+            try? await Task.sleep(nanoseconds: 4_000_000)
             self.yaw.withLock { $0 = script[i].pose.yawDeg }
             self.pitch.withLock { $0 = script[i].pose.pitchDeg }
             return script[i]
@@ -123,11 +123,14 @@ final class SimulatedCaptureSource: FaceCaptureSource, @unchecked Sendable {
             out.append(FaceTrackingSample(timestamp: t, isTracked: true, pose: FacePose(yawDeg: yaw, pitchDeg: pitch, rollDeg: 0, distance: 0.32),
                                           ambientIntensity: 1000, blendShapes: neutralBlendShapes))
         }
-        for yaw in stride(from: Float(-46), through: 46, by: 1) { add(yaw, 0) }
+        // Half a degree per 33 ms sample (about 15°/s): under the engine's capture speed (28°/s),
+        // as a person turning steadily would be.
+        let step: Float = 0.5
+        for yaw in stride(from: Float(-46), through: 46, by: step) { add(yaw, 0) }
         for yaw: Float in [20, 0, -20] {
-            for p in stride(from: Float(0), through: 16, by: 1) { add(yaw, p) }
-            for p in stride(from: Float(16), through: -16, by: -1) { add(yaw, p) }
-            for p in stride(from: Float(-16), through: 0, by: 1) { add(yaw, p) }
+            for p in stride(from: Float(0), through: 16, by: step) { add(yaw, p) }
+            for p in stride(from: Float(16), through: -16, by: -step) { add(yaw, p) }
+            for p in stride(from: Float(-16), through: 0, by: step) { add(yaw, p) }
         }
         return out
     }
