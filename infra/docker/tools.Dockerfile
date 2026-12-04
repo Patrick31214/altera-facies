@@ -3,7 +3,7 @@
 # command (infra/scripts/demo-data.sh). It is never part of a production deploy: the production images
 # (node-app, web, portal, site) contain no seed. The seed itself refuses to run on a server whose
 # SERVER_ROLE is not "test".
-ARG NODE_IMAGE=node:22.21-bookworm-slim
+ARG NODE_IMAGE=node:22.23-bookworm-slim
 
 FROM ${NODE_IMAGE}
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true NEXT_TELEMETRY_DISABLED=1

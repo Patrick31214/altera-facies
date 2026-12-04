@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # Builds apps/api or apps/worker (ARG APP=api|worker) into a small, non-root runtime image.
-ARG NODE_IMAGE=node:22.21-bookworm-slim
+ARG NODE_IMAGE=node:22.23-bookworm-slim
 
 FROM ${NODE_IMAGE} AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true

@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # Next.js standalone build of apps/site (the public pre-marketing site), non-root.
-ARG NODE_IMAGE=node:22.21-bookworm-slim
+ARG NODE_IMAGE=node:22.23-bookworm-slim
 
 FROM ${NODE_IMAGE} AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=true NEXT_TELEMETRY_DISABLED=1
