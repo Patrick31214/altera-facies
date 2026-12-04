@@ -6,3 +6,4 @@ export * from './realtime-bus';
 export * from './media';
 export * from './file-content';
 export * from './env';
+export * from './apns';

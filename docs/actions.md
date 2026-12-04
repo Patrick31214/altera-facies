@@ -692,6 +692,8 @@ Every capability is one action, defined once in packages/core with Zod input/out
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
 |---|---|---|---|---|---|---|---|---|---|
+| `ios.notifications.apns_register` | `POST /v1/notifications/devices/apns` | `account.notification.manage` | session | none |  | never | mutation |  | Ativar notificações no aplicativo deste aparelho |
+| `ios.notifications.apns_status` | `GET /v1/notifications/apns` | `account.notification.manage` | session | none |  | never | none |  | Notificações do aplicativo neste servidor |
 | `notifications.devices.list` | `GET /v1/notifications/devices` | `account.notification.manage` | session | none |  | never | none |  | Aparelhos com notificações |
 | `notifications.devices.remove` | `POST /v1/notifications/devices/{subscriptionId}/remove` | `account.notification.manage` | session | none |  | never | mutation |  | Remover este aparelho |
 | `notifications.devices.subscribe` | `POST /v1/notifications/devices` | `account.notification.manage` | session | none |  | never | mutation |  | Ativar notificações neste aparelho |

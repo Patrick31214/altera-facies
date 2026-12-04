@@ -14,6 +14,8 @@ import { JobQueues, emailSend, redisConnection, authCleanup, partitionsEnsure, p
 // Build 2
 import { QueueJobEnqueuer, mediaProcess, notificationsDeliver, uploadsExpire } from '@af/jobs';
 import { createPlatformAdapters, checkPlatformEnv, type PlatformAdapters } from '@af/platform';
+// Build 5B
+import { attachApns } from '@af/platform';
 import { Redis } from 'ioredis';
 import { mediaProcessHandler, notificationsDeliverHandler, uploadsExpireHandler } from './handlers/platform';
 import { registerBuild2Modules } from './handlers/build2/index';
@@ -57,6 +59,9 @@ export async function createWorkerRuntime(env: WorkerEnv, log: Logger, opts: { p
   checkPlatformEnv(env, env.NODE_ENV);
   const redis = new Redis(env.REDIS_URL, { maxRetriesPerRequest: 2 });
   const platform = createPlatformAdapters(env, redis);
+  // Build 5B · native push for the iPhone/iPad app: APNs devices go through APNs (off, and logged off, until configured).
+  const apns = attachApns(platform, process.env, env.NODE_ENV);
+  if (!apns.enabled) log.info({ missing: apns.missing }, 'APNs is off: app push notifications are not sent');
   const mailer: Mailer = { send: async (m) => void (await queues.enqueue(emailSend, { messageId: randomUUID(), to: m.to, subject: m.subject, text: m.text, kind: m.kind, ...(m.listUnsubscribeUrl ? { listUnsubscribeUrl: m.listUnsubscribeUrl } : {}) })) };
   const services: Services = {
     db: database.db,

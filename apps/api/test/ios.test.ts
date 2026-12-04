@@ -3,10 +3,17 @@
  * a bearer token and the installation's `X-Device-Id`. These tests drive the exact flows of the app's sign-in,
  * profile, token rotation, AI proposals and scan validation; the web keeps its own shapes on the same paths.
  */
-import { randomUUID } from 'node:crypto';
-import { bootstrapFounder, currentTotp } from '@af/core';
+import { generateKeyPairSync, randomUUID } from 'node:crypto';
+import {
+  apnsConfigFromEnv,
+  bootstrapFounder,
+  configureApns,
+  currentTotp,
+  deliverNotification,
+} from '@af/core';
 import { withContext } from '@af/db';
-import { processStoredObject, type MalwareScanner } from '@af/platform';
+import { ApnsSender, RoutingPushSender, processStoredObject, type MalwareScanner } from '@af/platform';
+import { startApnsDouble, type ApnsDouble } from '@af/testing';
 import { sql } from 'drizzle-orm';
 import { createHash } from 'node:crypto';
 import type { Readable } from 'node:stream';
@@ -541,4 +548,138 @@ describe('profiles: the app shapes with the shared rules', () => {
     });
     expect(ok.json().error?.code).not.toBe('scan_package_invalid');
   }, 60_000);
+});
+
+describe('native push (APNs) in the same device model as Web Push', () => {
+  const TOPIC = 'com.example.clinic.app';
+  const TOKEN = 'c'.repeat(64);
+  const keys = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  let double: ApnsDouble;
+  beforeAll(async () => {
+    double = await startApnsDouble({
+      publicKeyPem: keys.publicKey.export({ format: 'pem', type: 'spki' }).toString(),
+      keyId: 'KEY1234567',
+      teamId: 'TEAM123456',
+      topics: [TOPIC],
+      unregistered: ['d'.repeat(64)],
+    });
+  });
+  afterAll(async () => {
+    configureApns(apnsConfigFromEnv({}));
+    await double.stop();
+  });
+
+  const sender = () =>
+    new RoutingPushSender(
+      { send: () => Promise.resolve({ ok: true as const }) },
+      new ApnsSender({
+        keyP8: keys.privateKey.export({ format: 'pem', type: 'pkcs8' }).toString(),
+        keyId: 'KEY1234567',
+        teamId: 'TEAM123456',
+        endpoint: double.url,
+      }),
+    );
+  const latestTest = async (userId: string) => {
+    const r = await withContext(api.runtime.services.db, { scope: 'system' }, (tx) =>
+      tx.execute(
+        sql`select id from notifications where user_id = ${userId} and category = 'platform.test' order by created_at desc limit 1`,
+      ),
+    );
+    return (r.rows[0] as { id: string }).id;
+  };
+
+  it('is reported off and refuses registration until configured', async () => {
+    configureApns(apnsConfigFromEnv({}));
+    expect((await owner.req('GET', '/v1/notifications/apns')).json()).toEqual({ enabled: false, topics: [] });
+    const r = await owner.req(
+      'POST',
+      '/v1/notifications/devices/apns',
+      { deviceToken: TOKEN, environment: 'sandbox', topic: TOPIC },
+      { 'idempotency-key': randomUUID() },
+    );
+    expect(r.statusCode).toBe(503);
+    expect(r.json().error.code).toBe('apns_not_configured');
+  });
+
+  it('registers the installation, sends the test push and opens the exact screen', async () => {
+    configureApns({ enabled: true, topics: [TOPIC], missing: [] });
+    expect((await owner.req('GET', '/v1/notifications/apns')).json()).toEqual({
+      enabled: true,
+      topics: [TOPIC],
+    });
+    const unknownApp = await owner.req(
+      'POST',
+      '/v1/notifications/devices/apns',
+      { deviceToken: TOKEN, environment: 'sandbox', topic: 'com.other.app' },
+      { 'idempotency-key': randomUUID() },
+    );
+    expect(unknownApp.statusCode).toBe(422);
+    const r = await owner.req(
+      'POST',
+      '/v1/notifications/devices/apns',
+      { deviceToken: TOKEN.toUpperCase(), environment: 'sandbox', topic: TOPIC },
+      { 'idempotency-key': randomUUID() },
+    );
+    expect(r.statusCode, r.body).toBe(201);
+    const device = r.json<{ id: string; label: string; platform: string; pushEnabled: boolean }>();
+    expect(device).toMatchObject({
+      label: 'Aplicativo · iPhone',
+      platform: 'ios',
+      status: 'active',
+      pushEnabled: true,
+    });
+    // Registering the same token again keeps the same device.
+    const again = await owner.req(
+      'POST',
+      '/v1/notifications/devices/apns',
+      { deviceToken: TOKEN, environment: 'sandbox', topic: TOPIC },
+      { 'idempotency-key': randomUUID() },
+    );
+    expect(again.json<{ id: string }>().id).toBe(device.id);
+    // Listed with the person's other devices ("remover este aparelho").
+    const list = await owner.req('GET', '/v1/notifications/devices');
+    expect(list.json<{ items: { id: string; current: boolean }[] }>().items).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: device.id, current: true })]),
+    );
+    // The test notification goes through APNs with the link of the screen to open.
+    const me = (await owner.req('GET', '/v1/me')).json<{ user: { id: string } }>().user.id;
+    const outcome = await deliverNotification(api.runtime.services, sender(), await latestTest(me));
+    expect(outcome.push.sent).toBe(1);
+    expect(double.deliveries.at(-1)).toMatchObject({
+      token: TOKEN,
+      topic: TOPIC,
+      payload: {
+        link: '/conta/notificacoes',
+        category: 'platform.test',
+        aps: { alert: { title: 'Notificações ativadas neste aparelho' } },
+      },
+    });
+  });
+
+  it('an uninstalled app is marked expired and not sent to again', async () => {
+    const app = new App();
+    const c = (
+      await app.req('POST', '/v1/auth/sign-in', { email: 'owner@aurora.com.br', password: PASSWORD })
+    ).json<{ challengeId: string }>();
+    app.keep(
+      await app.req('POST', '/v1/auth/2fa/recovery-code/verify', {
+        challengeId: c.challengeId,
+        code: ownerCodes[3]!,
+      }),
+    );
+    const r = await app.req(
+      'POST',
+      '/v1/notifications/devices/apns',
+      { deviceToken: 'd'.repeat(64), environment: 'production', topic: TOPIC, label: 'iPad da recepção' },
+      { 'idempotency-key': randomUUID() },
+    );
+    expect(r.statusCode, r.body).toBe(201);
+    const me = (await app.req('GET', '/v1/me')).json<{ user: { id: string } }>().user.id;
+    const outcome = await deliverNotification(api.runtime.services, sender(), await latestTest(me));
+    expect(outcome.push).toMatchObject({ failed: 1 });
+    const status = await withContext(api.runtime.services.db, { scope: 'system' }, (tx) =>
+      tx.execute(sql`select status from push_subscriptions where id = ${r.json<{ id: string }>().id}`),
+    );
+    expect(status.rows).toEqual([{ status: 'expired' }]);
+  });
 });

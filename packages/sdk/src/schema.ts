@@ -5264,6 +5264,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/notifications/devices/apns': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Ativar notificações no aplicativo deste aparelho
+     * @description Turn on notifications in the app on this device
+     */
+    post: operations['iosNotificationsApnsRegister'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/notifications/apns': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Notificações do aplicativo neste servidor
+     * @description App notifications on this server
+     */
+    get: operations['iosNotificationsApnsStatus'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/ios/patients/{patientId}/photos': {
     parameters: {
       query?: never;
@@ -34393,6 +34433,71 @@ export interface operations {
               timeZone: string;
               permissions: string[];
             }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  iosNotificationsApnsRegister: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          deviceToken: string;
+          /** @enum {string} */
+          environment: 'sandbox' | 'production';
+          topic: string;
+          label?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            platform: string | null;
+            /** @enum {string} */
+            status: 'active' | 'expired' | 'removed';
+            pushEnabled: boolean;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  iosNotificationsApnsStatus: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            enabled: boolean;
+            topics: string[];
           };
         };
       };

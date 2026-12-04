@@ -18,6 +18,8 @@ import type { ApiEnv } from './env';
 // Build 2
 import { QueueJobEnqueuer } from '@af/jobs';
 import { checkPlatformEnv, createPlatformAdapters, ValkeyRealtimeSubscriber, type PlatformAdapters } from '@af/platform';
+// Build 5B
+import { attachApns } from '@af/platform';
 
 export interface Runtime {
   readonly services: Services;
@@ -50,6 +52,9 @@ export async function createRuntime(env: ApiEnv, log: (msg: string, err?: unknow
   // Build 2: storage, realtime, AI and push.
   checkPlatformEnv(env, env.NODE_ENV);
   const platform = createPlatformAdapters(env, redis);
+  // Build 5B · the app registers APNs devices here; the worker sends (off, and reported off, until configured).
+  const apns = attachApns(platform, process.env, env.NODE_ENV);
+  if (!apns.enabled) log(`APNs is off (missing: ${apns.missing.join(', ')}): app push notifications are not sent`);
   const subscriber = new ValkeyRealtimeSubscriber(env.REDIS_URL);
   const services: Services = {
     db: database.db,

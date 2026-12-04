@@ -19,6 +19,7 @@ import { bindFaceAiRegistry, faceAiActions } from './domain/face-ai';
 import type { AnyAction } from './actions/types';
 // Build 5B · the iPhone/iPad app
 import { iosActions } from './ios/actions';
+import { iosPushActions } from './ios/push';
 // Build 2
 import { BUILD2_ACTIONS, bindBuild2Registry } from './domain/build2';
 // Build 4 — countries, payments, growth and network
@@ -72,6 +73,7 @@ export function buildRegistry(): ActionRegistry {
     ...faceAiActions,
     // Build 5B · the iPhone/iPad app
     ...iosActions,
+    ...iosPushActions,
   ] as unknown as AnyAction[];
   registry.register(...all);
   bindAiRegistry(registry);

@@ -107,3 +107,4 @@ export { runAnalysis } from './face3d/analysis-run';
 // Build 5B · the iPhone/iPad app
 export { IOS_PROFILE_ROUTES, iosActions, type IosProfileRoute } from './ios/actions';
 export { validateAfscan, AFSCAN_MAX_BYTES, type AfscanSummary, type AfscanProblem } from './ios/afscan';
+export { APNS_SCHEME, apnsConfig, apnsConfigFromEnv, apnsEndpoint, configureApns, parseApnsEndpoint, type ApnsConfig, type ApnsEnvironment } from './ios/push';
