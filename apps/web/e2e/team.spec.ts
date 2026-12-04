@@ -46,7 +46,7 @@ test.describe('Equipe e permissões', () => {
 
     const email = `convite-${unique()}@aurora.local`;
     await sheet.getByRole('textbox', { name: /^E-mail/ }).fill(email);
-    await sheet.getByLabel('Nome').fill('Pessoa Convidada E2E');
+    await sheet.getByRole('textbox', { name: /^Nome/ }).fill('Pessoa Convidada E2E');
     await sheet
       .getByRole('group', { name: 'Unidades', exact: true })
       .getByRole('checkbox', { name: 'Aurora Centro' })
