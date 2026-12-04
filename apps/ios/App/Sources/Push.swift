@@ -113,19 +113,17 @@ final class PushCoordinator: NSObject {
 }
 
 extension PushCoordinator: UNUserNotificationCenterDelegate {
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
-                                            withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+    // The async forms of the delegate: no completion handler crosses from the system's queue to
+    // the main actor (Swift 6 strict concurrency).
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                            willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
         // In the app the bell updates over realtime; the banner still shows for what needs a human now.
-        Task { @MainActor in self.onForegroundNotification?() }
-        completionHandler([.banner, .list, .sound])
+        await MainActor.run { self.onForegroundNotification?() }
+        return [.banner, .list, .sound]
     }
 
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
-                                            withCompletionHandler completionHandler: @escaping () -> Void) {
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let link = Self.link(from: response.notification.request.content.userInfo)
-        Task { @MainActor in
-            self.handleTap(link: link)
-            completionHandler()
-        }
+        await MainActor.run { self.handleTap(link: link) }
     }
 }
