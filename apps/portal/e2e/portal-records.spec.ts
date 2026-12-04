@@ -30,10 +30,10 @@ test('empty sections say what will appear there, never "Em breve"', async ({ pag
   await expect(page.getByText(/Nenhum plano por enquanto/)).toBeVisible();
   await page.goto('/documentos');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Documentos');
-  await expect(page.getByText('Nenhum documento por enquanto.')).toBeVisible();
+  await expect(page.getByText('Nenhum documento por enquanto.').first()).toBeVisible();
   await page.goto('/pagamentos');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Pagamentos');
-  await expect(page.getByText('Nenhum pagamento por enquanto.')).toBeVisible();
+  await expect(page.getByText('Nenhum pagamento por enquanto.').first()).toBeVisible();
   await expect(page.getByText('Em breve')).toHaveCount(0);
 });
 
@@ -65,7 +65,7 @@ test('a plan sent to the portal: read, approve and sign, pay; then documents and
   await acceptInvitation(page, invitePath, email);
 
   // ── Home: the plan waiting for approval, straight to it ──
-  await expect(page.getByText('Seu plano de beleza está pronto')).toBeVisible();
+  await expect(page.getByText('Seu plano de beleza está pronto').first()).toBeVisible();
   await page.getByRole('link', { name: /Seu plano de beleza está pronto/ }).click();
   await expect(page).toHaveURL(new RegExp(`/plano\\?plano=${plan.id}`));
   const sheet = page.getByRole('dialog', { name: 'Plano de beleza' });
@@ -87,7 +87,7 @@ test('a plan sent to the portal: read, approve and sign, pay; then documents and
   await expect(signing.getByRole('button', { name: 'Assinar', exact: true })).toBeDisabled();
   await signing.getByRole('checkbox').check();
   await signing.getByRole('button', { name: 'Assinar', exact: true }).click();
-  await expect(page.getByText('Plano aprovado e assinado')).toBeVisible();
+  await expect(page.getByText('Plano aprovado e assinado').first()).toBeVisible();
   await expect(page).not.toHaveURL(/assinar=/);
   await expect(sheet.getByText(/Versão 1 aprovada e assinada por você/)).toBeVisible();
 
@@ -96,7 +96,8 @@ test('a plan sent to the portal: read, approve and sign, pay; then documents and
   await sheet.getByRole('button', { name: 'Continuar para o pagamento' }).click();
   const charged = await Promise.race([
     sheet.getByRole('link', { name: 'Pagar' }).first().waitFor().then(() => true),
-    page.getByText(/conta de recebimento/).waitFor().then(() => false),
+    // Without a receiving account the patient is told plainly; no charge is created.
+    page.getByText('A clínica ainda não oferece pagamento on-line.', { exact: false }).first().waitFor().then(() => false),
   ]);
 
   // Closing returns to the list where it was.

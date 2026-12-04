@@ -22,10 +22,10 @@ test('privacy: consents, correction request, data copy with a code', async ({ pa
   // ── From the profile (no "Em breve" any more) ──
   await page.goto('/perfil');
   await expect(page.getByText('Em breve')).toHaveCount(0);
-  await page.getByRole('link', { name: 'Privacidade e seus dados' }).click();
+  await page.locator('#conteudo').getByRole('link', { name: 'Privacidade e seus dados' }).click();
   await expect(page).toHaveURL(/\/privacidade$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacidade e seus dados');
-  await expect(page.getByText('Encarregado de dados')).toBeVisible();
+  await expect(page.getByText('Encarregado de dados').first()).toBeVisible();
   await expect(page.getByText(/A clínica responde aos pedidos em até \d+ dias\./)).toBeVisible();
 
   // ── A correction request, then cancelled ──
@@ -38,19 +38,19 @@ test('privacy: consents, correction request, data copy with a code', async ({ pa
   await page.getByRole('option', { name: 'Endereço' }).click();
   await form.getByLabel('Conte o que está errado e como deveria ser').fill('O número da casa é 120, não 12.');
   await form.getByRole('button', { name: 'Enviar pedido' }).click();
-  await expect(page.getByText('Pedido enviado')).toBeVisible();
+  await expect(page.getByText('Pedido enviado').first()).toBeVisible();
   await expect(page).toHaveURL(/[?&]pedido=/);
   const request = page.getByRole('dialog', { name: 'Pedido: Correção' });
   await expect(request.getByText('O número da casa é 120, não 12.')).toBeVisible();
   await expect(request.getByText('A clínica ainda não respondeu.')).toBeVisible();
   await request.getByRole('button', { name: 'Cancelar pedido' }).click();
   await page.getByRole('alertdialog', { name: 'Cancelar este pedido?' }).getByRole('button', { name: 'Cancelar pedido' }).click();
-  await expect(page.getByText('Pedido cancelado')).toBeVisible();
+  await expect(page.getByText('Pedido cancelado').first()).toBeVisible();
 
   // ── A copy of the data: built by the worker, downloaded after a code ──
   await page.goto('/privacidade?pedir=copia');
   await page.getByRole('dialog', { name: 'Baixar uma cópia dos meus dados' }).getByRole('button', { name: 'Enviar pedido' }).click();
-  await expect(page.getByText('Pedido enviado')).toBeVisible();
+  await expect(page.getByText('Pedido enviado').first()).toBeVisible();
   const exportSheet = page.getByRole('dialog', { name: 'Pedido: Cópia dos dados' });
   await expect(async () => {
     await page.reload();

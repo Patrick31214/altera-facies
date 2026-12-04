@@ -23,7 +23,7 @@ test('signed-out visitors go to sign-in and come back where they were going', as
 
 test('a broken invitation link says so and offers the sign-in', async ({ page }) => {
   await page.goto('/convite/this-is-not-a-real-invitation-token');
-  await expect(page.getByText('Este convite não é mais válido. Peça um novo à clínica.')).toBeVisible();
+  await expect(page.getByText('Este convite não é mais válido. Peça um novo à clínica.').first()).toBeVisible();
   await expect(page.getByRole('link', { name: 'Já tenho acesso: entrar' })).toBeVisible();
 });
 
@@ -33,8 +33,9 @@ test('invitation, home, sections, devices, sign out and sign in again', async ({
   // ── Accept the clinic's invitation (code by e-mail) ──
   await acceptInvitation(page, invitePath, email);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Olá, Helena');
-  await expect(page.getByText('Próxima consulta')).toBeVisible();
-  await expect(page.getByText('Clínica Aurora').first()).toBeVisible();
+  await expect(page.getByText('Próxima consulta').first()).toBeVisible();
+  // The header names the patient's unit.
+  await expect(page.getByRole('banner').getByText('Aurora Centro')).toBeVisible();
 
   // ── Navigation: bottom tabs on phones, side navigation on larger screens ──
   const nav = page.getByRole('navigation', { name: 'Navegação do portal' }).filter({ visible: true });
@@ -44,11 +45,17 @@ test('invitation, home, sections, devices, sign out and sign in again', async ({
     ['Cuidados', '/cuidados', 'Cuidados'],
     ['Mensagens', '/mensagens', 'Mensagens'],
   ] as const) {
-    await nav.getByRole('link', { name: label }).click();
+    // The phone tab bar holds five sections (screen 11); Cuidados opens from its home tile there.
+    const link = nav.getByRole('link', { name: label });
+    if (await link.count()) await link.click();
+    else {
+      await nav.getByRole('link', { name: 'Início' }).click();
+      await page.locator('#conteudo').getByRole('link', { name: new RegExp(`^${label}`) }).click();
+    }
     await expect(page).toHaveURL(new RegExp(`${path}$`));
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
   }
-  await expect(page.getByText('Nenhuma mensagem ainda. Escreva para a clínica quando precisar.')).toBeVisible();
+  await expect(page.getByText('Nenhuma mensagem ainda. Escreva para a clínica quando precisar.').first()).toBeVisible();
 
   // ── A message to the clinic ──
   await page.getByLabel('Escrever para a clínica').fill('Olá! Posso tomar sol depois do procedimento?');
@@ -57,7 +64,7 @@ test('invitation, home, sections, devices, sign out and sign in again', async ({
 
   // ── Photos shared by the clinic (none yet: the empty state, never "Em breve") ──
   await page.goto('/fotos');
-  await expect(page.getByText('A clínica ainda não compartilhou fotos com você.')).toBeVisible();
+  await expect(page.getByText('A clínica ainda não compartilhou fotos com você.').first()).toBeVisible();
 
   // ── Notifications open over the page, with their own URL; closing returns to it ──
   await page.goto('/consultas');

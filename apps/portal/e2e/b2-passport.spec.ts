@@ -23,7 +23,7 @@ test('share the Passport with a code, see the opening, end the link', async ({ p
   await page.goto('/passaporte');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Passaporte');
   await expect(page.getByText(/^ID AF-/)).toBeVisible();
-  await expect(page.getByText('Você ainda não compartilhou o seu passaporte.')).toBeVisible();
+  await expect(page.getByText('Você ainda não compartilhou o seu passaporte.').first()).toBeVisible();
 
   // ── Share: the sheet has its own URL ──
   await page.getByRole('button', { name: 'Compartilhar passaporte' }).click();
@@ -74,7 +74,7 @@ test('share the Passport with a code, see the opening, end the link', async ({ p
   const confirm = page.getByRole('alertdialog', { name: 'Encerrar este link?' });
   await confirm.getByLabel('Motivo (opcional)').fill('Consulta já feita');
   await confirm.getByRole('button', { name: 'Encerrar link' }).click();
-  await expect(page.getByText('Link encerrado')).toBeVisible();
+  await expect(page.getByText('Link encerrado').first()).toBeVisible();
   await expect(detail.getByText('Encerrado', { exact: true })).toBeVisible();
 
   // ── The public page now says the link was ended ──

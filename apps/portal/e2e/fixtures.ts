@@ -86,16 +86,20 @@ export async function staffSession(): Promise<Staff> {
   const api = await request.newContext({ baseURL: API_URL });
   const signIn = await api.post('/v1/auth/sign-in', { data: { email: DEV.owner, password: DEV.password, client: 'web' } });
   expect(signIn.ok(), await signIn.text()).toBeTruthy();
-  const mfa = await api.post('/v1/auth/mfa/verify', { data: { method: 'totp', code: await freshTotp(DEV.totpSecret, DEV.owner) } });
+  // Every state-changing call after the sign-in carries the CSRF token of its cookie.
+  const csrf = async () => {
+    const { cookies } = await api.storageState();
+    return decodeURIComponent(cookies.find((c) => c.name === '__Host-af_csrf' || c.name === 'af_csrf')?.value ?? '');
+  };
+  const mfa = await api.post('/v1/auth/mfa/verify', {
+    headers: { 'x-csrf-token': await csrf() },
+    data: { method: 'totp', code: await freshTotp(DEV.totpSecret, DEV.owner) },
+  });
   expect(mfa.ok(), await mfa.text()).toBeTruthy();
   const session = (await (await api.get('/v1/auth/session')).json()) as { memberships: { organizationId: string; organizationName: string; clinics: { id: string; name: string }[] }[] };
   const m = session.memberships.find((x) => x.organizationName === 'Clínica Aurora')!;
   const clinicId = m.clinics.find((c) => c.name === 'Aurora Centro')!.id;
-  const headers = async () => {
-    const { cookies } = await api.storageState();
-    const csrf = cookies.find((c) => c.name === '__Host-af_csrf' || c.name === 'af_csrf')?.value ?? '';
-    return { 'x-csrf-token': decodeURIComponent(csrf), 'x-org-id': m.organizationId, 'x-clinic-id': clinicId };
-  };
+  const headers = async () => ({ 'x-csrf-token': await csrf(), 'x-org-id': m.organizationId, 'x-clinic-id': clinicId });
   return {
     api,
     orgId: m.organizationId,
@@ -146,9 +150,19 @@ export async function signInByEmail(page: Page, email: string): Promise<void> {
   const emailTab = page.getByRole('radio', { name: 'E-mail' });
   if (await emailTab.isVisible()) await emailTab.click();
   await page.getByLabel('E-mail', { exact: true }).fill(email);
-  const asked = Date.now();
+  let asked = Date.now();
   await page.getByRole('button', { name: 'Receber código' }).click();
-  await page.getByLabel('Código de 6 dígitos').fill(await codeFor(email, asked));
+  // A new code for the same contact waits out a short cooldown: the page says how long, and the
+  // person asks again after it (as a patient who just received a code would).
+  const codeField = page.getByLabel('Código de 6 dígitos');
+  const wait = page.getByText(/Aguarde (\d+) segundos/);
+  if (await Promise.race([codeField.waitFor().then(() => false), wait.waitFor().then(() => true)])) {
+    const seconds = Number(/Aguarde (\d+) segundos/.exec((await wait.textContent()) ?? '')?.[1] ?? 30);
+    await page.waitForTimeout((seconds + 1) * 1000);
+    asked = Date.now();
+    await page.getByRole('button', { name: 'Receber código' }).click();
+  }
+  await codeField.fill(await codeFor(email, asked));
   await page.waitForURL((url) => url.pathname === '/');
 }
 
