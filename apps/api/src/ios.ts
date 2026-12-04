@@ -12,9 +12,12 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 export const IOS_CLIENT_HEADER = 'x-client';
 export const IOS_CLIENT = 'ios';
 
+/** `ios/<version>` or, as the app sends it, `ios/<version> (<build>)` (e.g. `ios/1.0.0 (1)`). */
+const IOS_CLIENT_PATTERN = /^ios\/[0-9A-Za-z.+-]{1,40}(?: \([0-9A-Za-z.+-]{1,20}\))?$/;
+
 export function iosClientOf(header: string | string[] | undefined): string | null {
   const value = Array.isArray(header) ? header[0] : header;
-  return typeof value === 'string' && /^ios\/[0-9A-Za-z.+-]{1,40}$/.test(value.trim()) ? IOS_CLIENT : null;
+  return typeof value === 'string' && IOS_CLIENT_PATTERN.test(value.trim()) ? IOS_CLIENT : null;
 }
 
 export function registerIosClientConstraint(app: FastifyInstance): void {
