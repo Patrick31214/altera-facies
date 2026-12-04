@@ -58,7 +58,7 @@ export {
   accountContext,
   type ChargeChange,
 } from './payments/service';
-export { chargeOut, zCharge } from './domain/payments';
+export { chargeOut, zCharge, openPatientCharge, cancelOpenCharge, type PatientChargeInput } from './domain/payments';
 export * from './billing/hooks';
 export { runDunning, dunningPolicyFor, markInvoicePaid, applySubscriptionEvent, chargedAmount } from './billing/charging';
 export * from './network/notify';
@@ -89,6 +89,7 @@ export * from './domain/documents/public';
 // Build 2 · Beauty Passport and LGPD self-service
 export * from './domain/passport/public';
 export * from './domain/lgpd/public';
+export * from './domain/beautyplan/public';
 // Build 3B · 3D faces
 export * from './face3d/engine-client';
 export * from './face3d/ports';

@@ -180,7 +180,7 @@ describe('notifications and push', () => {
   it('honours preferences and quiet hours; a gone device is marked expired', async () => {
     const push = new FakePush();
     const prefs = await asPatient<{ categories: { key: string; push: boolean }[] }>(h, hc, 'portal.notifications.preferences.get');
-    expect(prefs.categories.map((c) => c.key)).toEqual(['portal.message', 'portal.care', 'portal.appointment', 'portal.privacy']);
+    expect(prefs.categories.map((c) => c.key)).toEqual(['portal.message', 'portal.care', 'portal.appointment', 'portal.privacy', 'portal.plan']);
     await expectCode(asPatient(h, hc, 'portal.notifications.preferences.update', { categories: { 'portal.test': false } }), 'validation_failed');
     await asPatient(h, hc, 'portal.notifications.preferences.update', { categories: { 'portal.appointment': false } });
     const send = (id: string) =>

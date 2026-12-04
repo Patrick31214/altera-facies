@@ -1,24 +1,42 @@
 import { Card, EmptyState, Icon } from '@af/ui';
-import { CalendarBlank, CaretRight, ChatCircleText, Heartbeat } from '@af/ui/icons';
+import { CalendarBlank, CaretRight, ChatCircleText, Heartbeat, Sparkle } from '@af/ui/icons';
 import Link from 'next/link';
 import { AppointmentResponse } from '@/components/appointments/AppointmentResponse';
 import { SECTION_ICONS } from '@/components/shell/icons';
 import type { MessageKey } from '@/i18n';
-import { activePatient, getHome } from '@/lib/api/server';
+import { activePatient, getHome, load, serverApi } from '@/lib/api/server';
 import { formatDayTime } from '@/lib/format';
 import { getLocale, getT } from '@/lib/locale';
 import { SECTIONS, homeTilesOf } from '@/lib/sections';
 
 /** What each home tile counts (sections added later bring their own count or none). */
-const TILE_COUNTS: Record<string, { count: (h: { sharedPhotos: number }) => number; some: MessageKey; none: MessageKey }> = {
+interface TileData {
+  readonly sharedPhotos: number;
+  readonly documentsAwaiting: number;
+  readonly paymentsOpen: number;
+}
+const TILE_COUNTS: Record<string, { count: (h: TileData) => number; some: MessageKey; none: MessageKey }> = {
   photos: { count: (h) => h.sharedPhotos, some: 'home.photosCount', none: 'home.photosNone' },
+  documents: { count: (h) => h.documentsAwaiting, some: 'home.documentsAwaiting', none: 'home.documentsNone' },
+  payments: { count: (h) => h.paymentsOpen, some: 'home.paymentsOpen', none: 'home.paymentsNone' },
 };
 
 /** The portal's home (screen 11): the clinic, the next appointment, aftercare, messages, tiles. */
 export default async function HomePage() {
   const patient = (await activePatient())!;
-  const [home, t, locale] = await Promise.all([getHome(patient.patientId), getT(), getLocale()]);
+  const api = await serverApi();
+  // Documents, payments and plans span every clinic the patient is linked to (counts only; each is optional).
+  const [home, t, locale, docs, payments, plans] = await Promise.all([
+    getHome(patient.patientId),
+    getT(),
+    getLocale(),
+    load(api.GET('/portal/documents', { params: { query: { awaiting: 'true', limit: 1 } } })).catch(() => null),
+    load(api.GET('/portal/payments', { params: { query: { limit: 1 } } })).catch(() => null),
+    load(api.GET('/portal/beauty-plans', { params: { query: {} } })).catch(() => null),
+  ]);
   if (!home) return <EmptyState title={t('errors.notFound')} />;
+  const tiles: TileData = { sharedPhotos: home.sharedPhotos, documentsAwaiting: docs?.awaitingCount ?? 0, paymentsOpen: payments?.openCount ?? 0 };
+  const awaitingPlan = plans?.items.find((p) => p.awaitingAcceptance) ?? null;
   const [next, ...more] = home.nextAppointments;
   const tz = home.clinic.timeZone;
 
@@ -73,6 +91,18 @@ export default async function HomePage() {
         </section>
       )}
 
+      {awaitingPlan && (
+        <Link href={`/plano?plano=${awaitingPlan.planId}`} className="portal-tile portal-tile--attention">
+          <Icon icon={Sparkle} size={22} />
+          <span className="portal-tile__text">
+            <span className="portal-tile__title">{t('home.planReady')}</span>
+            <span className="portal-tile__meta">{awaitingPlan.title}</span>
+          </span>
+          <span className="portal-tile__action">{t('plan.review')}</span>
+          <Icon icon={CaretRight} size={16} />
+        </Link>
+      )}
+
       <Link href="/mensagens" className={home.messages.unread > 0 ? 'portal-tile portal-tile--attention' : 'portal-tile'}>
         <Icon icon={ChatCircleText} size={22} />
         <span className="portal-tile__text">
@@ -85,7 +115,7 @@ export default async function HomePage() {
       <div className="home-tiles">
         {homeTilesOf(SECTIONS).map((s) => {
           const c = TILE_COUNTS[s.id];
-          const n = c ? c.count(home) : 0;
+          const n = c ? c.count(tiles) : 0;
           return (
             <Link key={s.id} href={s.href} className="home-tile">
               <Icon icon={SECTION_ICONS[s.icon]} size={22} />

@@ -57,6 +57,18 @@ export const PORTAL_CATEGORIES = {
     defaults: { inApp: true, push: true, email: false },
     pushPrivacy: 'generic',
   }),
+  plan: defineNotificationCategory({
+    key: 'portal.plan',
+    label: L('Plano e pagamentos', 'Plan and payments', 'Plan y pagos'),
+    description: L(
+      'Quando a clínica envia ou atualiza o seu plano, e quando um pagamento é confirmado, recusado ou estornado.',
+      'When the clinic sends or updates your plan, and when a payment is confirmed, declined or refunded.',
+      'Cuando la clínica envía o actualiza tu plan, y cuando un pago se confirma, rechaza o reembolsa.',
+    ),
+    audience: 'patient',
+    defaults: { inApp: true, push: true, email: false },
+    pushPrivacy: 'generic',
+  }),
   test: defineNotificationCategory({
     key: 'portal.test',
     label: L('Teste de notificação', 'Test notification', 'Notificación de prueba'),
@@ -73,6 +85,7 @@ const TITLES: Record<string, LocalizedText> = {
   'portal.care': L('{clinic} quer saber como você está', '{clinic} wants to know how you are', '{clinic} quiere saber cómo estás'),
   'portal.appointment': L('Aviso sobre a sua consulta em {clinic}', 'About your appointment at {clinic}', 'Aviso sobre tu cita en {clinic}'),
   'portal.privacy': L('Aviso de {clinic} sobre os seus dados', 'Notice from {clinic} about your data', 'Aviso de {clinic} sobre tus datos'),
+  'portal.plan': L('Novidade no seu plano com {clinic}', 'News about your plan with {clinic}', 'Novedad en tu plan con {clinic}'),
 };
 /** Where a notification opens when its source gave no exact place (law 13: the section it is about). */
 const DEFAULT_LINKS: Record<string, string> = {
@@ -80,6 +93,7 @@ const DEFAULT_LINKS: Record<string, string> = {
   'portal.care': '/cuidados',
   'portal.appointment': '/consultas',
   'portal.privacy': '/privacidade',
+  'portal.plan': '/plano',
 };
 const OPEN_BODY = L('Abra o portal para ver.', 'Open the portal to see it.', 'Abre el portal para verlo.');
 const TEST_TITLE = L('Notificações ativadas neste aparelho', 'Notifications are on for this device', 'Notificaciones activadas en este dispositivo');
@@ -92,6 +106,7 @@ export function categoryFor(purpose: PatientPortalEvent['purpose']): string {
   if (purpose === 'care_followup') return PORTAL_CATEGORIES.care.key;
   if (purpose === 'appointment') return PORTAL_CATEGORIES.appointment.key;
   if (purpose === 'passport' || purpose === 'privacy') return PORTAL_CATEGORIES.privacy.key;
+  if (purpose === 'beauty_plan') return PORTAL_CATEGORIES.plan.key;
   return PORTAL_CATEGORIES.message.key;
 }
 

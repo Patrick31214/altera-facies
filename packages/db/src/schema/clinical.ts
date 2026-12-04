@@ -292,7 +292,7 @@ export const beautyPlans = pgTable('beauty_plans', {
   clinicId: uuid('clinic_id').notNull(),
   patientId: uuid('patient_id').notNull(),
   professionalId: uuid('professional_id').notNull(),
-  status: text('status').$type<'draft' | 'sent' | 'viewed' | 'accepted' | 'declined' | 'expired' | 'cancelled'>().notNull().default('draft'),
+  status: text('status').$type<BeautyPlanStatus>().notNull().default('draft'),
   title: text('title').notNull(),
   contentCiphertext: text('content_ciphertext').notNull(),
   currency: char('currency', { length: 3 }).notNull(),
@@ -304,7 +304,28 @@ export const beautyPlans = pgTable('beauty_plans', {
   viewedAt: tstz('viewed_at'),
   decidedAt: tstz('decided_at'),
   aiProposalId: uuid('ai_proposal_id'),
+  // Build 2 · Beauty Plan module (migration 0240): payment options, payment state, acceptance, progress.
+  paymentStatus: text('payment_status').$type<BeautyPlanPaymentStatus>().notNull().default('none'),
+  paymentMethods: text('payment_methods').array().$type<BeautyPlanMethod[]>().notNull().default(['pix', 'boleto', 'card']),
+  maxInstallments: integer('max_installments').notNull().default(1),
+  cashDiscountBps: integer('cash_discount_bps').notNull().default(0),
+  allowPerStep: boolean('allow_per_step').notNull().default(false),
+  paymentOption: text('payment_option').$type<BeautyPlanPaymentOption>(),
+  targetCents: bigint('target_cents', { mode: 'number' }),
+  paidCents: bigint('paid_cents', { mode: 'number' }).notNull().default(0),
+  refundedCents: bigint('refunded_cents', { mode: 'number' }).notNull().default(0),
+  acceptedAt: tstz('accepted_at'),
+  acceptedVersion: integer('accepted_version'),
+  startedAt: tstz('started_at'),
+  completedAt: tstz('completed_at'),
+  faceAnalysisId: uuid('face_analysis_id'),
+  sentChannel: text('sent_channel').$type<'whatsapp' | 'email' | 'portal'>(),
 });
+
+export type BeautyPlanStatus = 'draft' | 'sent' | 'viewed' | 'accepted' | 'in_progress' | 'completed' | 'declined' | 'expired' | 'cancelled';
+export type BeautyPlanPaymentStatus = 'none' | 'pending' | 'partially_paid' | 'paid' | 'partially_refunded' | 'refunded';
+export type BeautyPlanMethod = 'pix' | 'boleto' | 'card';
+export type BeautyPlanPaymentOption = 'cash' | 'card' | 'per_step';
 
 export const beautyPlanItems = pgTable('beauty_plan_items', {
   ...standardColumns(),

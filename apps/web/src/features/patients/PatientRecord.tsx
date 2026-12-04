@@ -190,6 +190,12 @@ export function PatientRecord({ patientId }: { patientId: string }) {
               {t('patients.action.edit')}
             </Button>
           )}
+          {/* Build 2 · Beauty Plan: a new plan over the record */}
+          {can('plans.plan.write') && !patient.archived && (
+            <Button size="sm" variant="ghost" href={`/pacientes/${patientId}/planos/novo`}>
+              {t('beautyPlan.action.headerButton')}
+            </Button>
+          )}
           {can('agenda.appointment.book') && !patient.archived && (
             <Button size="sm" href={`/agenda/nova?paciente=${patientId}`}>
               {t('patients.action.book')}

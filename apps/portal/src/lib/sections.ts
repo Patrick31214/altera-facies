@@ -37,9 +37,14 @@ export const MAX_TABS = 5;
 export const SECTIONS: readonly PortalSection[] = [
   { id: 'home', href: '/', label: 'shell.nav.home', icon: 'home', tab: 10 },
   { id: 'passport', href: '/passaporte', label: 'shell.nav.passport', icon: 'passport', tab: 30 },
+  // Build 2 · Beauty Plan ("Meu plano"), documents to sign and payments
+  { id: 'plan', href: '/plano', label: 'shell.nav.plan', icon: 'plan', tab: 20 },
+  { id: 'documents', href: '/documentos', label: 'shell.nav.documents', icon: 'documents', homeTile: 10, profileEntry: true },
+  { id: 'payments', href: '/pagamentos', label: 'shell.nav.payments', icon: 'payments', homeTile: 30, profileEntry: true },
   { id: 'messages', href: '/mensagens', label: 'shell.nav.messages', icon: 'messages', tab: 40, badge: 'messages' },
   { id: 'appointments', href: '/consultas', label: 'shell.nav.appointments', icon: 'calendar', tab: 50 },
-  { id: 'care', href: '/cuidados', label: 'shell.nav.care', icon: 'care', tab: 60, badge: 'care' },
+  // Past the five tabs on a phone (screen 11), so Care also has a home tile and stays one tap away.
+  { id: 'care', href: '/cuidados', label: 'shell.nav.care', icon: 'care', tab: 60, badge: 'care', homeTile: 25 },
   { id: 'photos', href: '/fotos', label: 'shell.nav.photos', icon: 'photos', homeTile: 20 },
   { id: 'privacy', href: '/privacidade', label: 'shell.nav.privacy', icon: 'privacy', profileEntry: true },
   { id: 'profile', href: '/perfil', label: 'shell.nav.profile', icon: 'profile' },

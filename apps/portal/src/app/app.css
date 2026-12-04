@@ -626,3 +626,172 @@ button.portal-row {
   color: #fff;
   text-decoration: none;
 }
+
+/* ── Records: Meu plano, Documentos, Pagamentos, signing ───────────────────────── */
+button.portal-tile {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.plan {
+  --bp-accent: var(--af-accent);
+  display: grid;
+  gap: 20px;
+  color: var(--af-text);
+}
+.plan-clinic {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.plan-clinic__logo {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.plan-clinic__initial {
+  display: grid;
+  place-items: center;
+  background: var(--af-ink);
+  color: var(--af-porcelain);
+  font-weight: 600;
+}
+.plan-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--af-radius-sm);
+  background: var(--af-warn-bg);
+  color: var(--af-warn-text);
+}
+.plan-headline {
+  margin: 0;
+  font-family: var(--af-font-display);
+  font-size: clamp(28px, 8vw, 40px);
+  font-weight: 400;
+  line-height: var(--af-lh-tight);
+}
+.plan-headline em {
+  font-style: italic;
+}
+.plan-prose {
+  margin: 0;
+  color: var(--af-text-2);
+  white-space: pre-line;
+}
+.plan-goals,
+.plan-steps,
+.plan-terms {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plan-goals li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.plan-goals li > :first-child {
+  flex: none;
+  margin-top: 3px;
+  color: var(--bp-accent);
+}
+.plan-steps {
+  gap: 0;
+}
+.plan-step {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 4px 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--af-line);
+}
+.plan-step__aside {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-feature-settings: 'tnum';
+}
+@media (min-width: 600px) {
+  .plan-step {
+    grid-template-columns: 60px minmax(0, 1fr) auto;
+  }
+  .plan-step__aside {
+    grid-column: 3;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+}
+.plan-done {
+  color: var(--af-ok-text);
+}
+.plan-areas {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius-card);
+  background: var(--af-card);
+}
+.plan-invest {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius-card);
+  background: var(--af-surface);
+}
+.plan-invest__amount {
+  margin: 0;
+  font-family: var(--af-font-title);
+  font-size: 30px;
+  line-height: var(--af-lh-tight);
+  font-feature-settings: 'tnum';
+}
+.plan-terms {
+  gap: 4px;
+  color: var(--af-text-2);
+}
+.bp-face {
+  width: 100%;
+  max-width: 260px;
+  justify-self: center;
+}
+.bp-face__lines {
+  stroke: var(--af-text-muted);
+  stroke-width: 1.4;
+}
+.bp-face__areas ellipse {
+  fill: var(--bp-accent, var(--af-accent));
+  fill-opacity: 0.32;
+  stroke: var(--bp-accent, var(--af-accent));
+  stroke-opacity: 0.7;
+}
+.sign-reading {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--af-line);
+  border-radius: var(--af-radius-card);
+  background: var(--af-surface);
+}
+.sign-reading p,
+.sign-reading ul {
+  margin: 0;
+}
+.sign-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+}
+.sign-facts dd {
+  margin: 2px 0 0;
+}

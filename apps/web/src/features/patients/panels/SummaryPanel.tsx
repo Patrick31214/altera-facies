@@ -6,6 +6,8 @@ import { lazyView } from '@/lib/lazy';
 import { useFmt } from '../../founder/shared';
 // Build 2: the patient portal (invite, revoke)
 import { PortalAccessCard } from '../../portal/PortalAccessCard';
+// Build 2: the patient's Beauty Plans
+import { BeautyPlansCard } from '../../beautyplan/BeautyPlansCard';
 import type { PanelProps } from '../PatientRecord';
 import { patientHref } from '../types';
 import { sessionItems } from './sessionItems';
@@ -114,6 +116,7 @@ export function SummaryPanel({ patient, anamnesis, sessions }: PanelProps) {
           </ul>
         )}
       </Card>
+      {can('plans.plan.read') && <BeautyPlansCard patientId={patient.id} archivedPatient={patient.archived} />}
       <PortalAccessCard patientId={patient.id} archived={patient.archived} />
       {can('lgpd.request.read') && <PatientPrivacyCard patientId={patient.id} archived={patient.archived} />}
     </div>

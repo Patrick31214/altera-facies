@@ -45,6 +45,11 @@ export default vitestConfig({
       // Build 2 · Beauty Passport (share-link tokens, expiry, access codes) and LGPD (deadlines, who may act).
       'src/domain/passport/policy.ts': { branches: 95, lines: 98 },
       'src/domain/lgpd/policy.ts': { branches: 95, lines: 98 },
+      // Build 2 · Beauty Plan: plan money (cash price, step shares, credit, instalments, status) and the
+      // portal's record access and patient charges (money and access).
+      'src/domain/beautyplan/money.ts': { branches: 95, lines: 98 },
+      'src/domain/portal/records.ts': { branches: 95, lines: 95 },
+      'src/domain/payments-patient.ts': { branches: 95, lines: 98 },
       // Build 3B · record-level access to 3D records.
       'src/face3d/access.ts': { branches: 95, lines: 95 },
     },

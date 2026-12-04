@@ -20,6 +20,7 @@ import {
   receivingAccount,
   reconcileCharges,
   refreshCharge,
+  runChargeListeners,
   snapshotAccountPatch,
 } from '../payments/service';
 import { S, iso, isoOrNull, okOutput, OK, pageLimit, pageOutput, readCursor, requireActor, zId, zIso, zPageInput, zReason } from './shared';
@@ -427,7 +428,7 @@ export function chargeOut(ctx: Pick<ActionContext, 'services'>, c: typeof paymen
   };
 }
 
-async function chargeDetail(ctx: ActionContext, id: string) {
+async function chargeDetail(ctx: Pick<ActionContext, 'tx' | 'services' | 'tenant'>, id: string) {
   const [c] = await ctx.tx.select().from(paymentCharges).where(and(eq(paymentCharges.id, id), eq(paymentCharges.organizationId, ctx.tenant.orgId as string), isNull(paymentCharges.deletedAt)));
   if (!c) throw new AppError('not_found', { details: { resource: 'charge' } });
   if (ctx.tenant.clinicId && c.clinicId && c.clinicId !== ctx.tenant.clinicId) throw new AppError('not_found', { details: { resource: 'charge' } });
@@ -445,6 +446,116 @@ const zPayer = z.object({
   phone: z.string().max(40).optional(),
 });
 
+const zChargeInput = z.object({
+  amountCents: z.number().int().min(1).max(100_000_000_000),
+  description: z.string().trim().min(2).max(500),
+  payer: zPayer,
+  methods: z.array(zMethod).min(1).max(5).optional(),
+  maxInstallments: z.number().int().min(1).max(36).optional(),
+  /** Days until the link expires (default 7). */
+  expiresInDays: z.number().int().min(1).max(60).default(7),
+  sourceType: z.string().regex(/^[a-z][a-z0-9_]*$/).max(40).optional(),
+  sourceId: zId().optional(),
+  accountId: zId().optional(),
+  /** Idempotency of the logical charge (Build 2 uses the Beauty Plan step id); defaults to a new key. */
+  idempotencyKey: z.string().min(1).max(200).optional(),
+});
+export type PatientChargeInput = z.input<typeof zChargeInput>;
+
+/**
+ * Opens a patient charge on the organization's receiving account (the body of
+ * `payments.charge.create`, also used by modules whose patients pay without a staff session, e.g.
+ * a Beauty Plan the patient accepted). `ctx.tenant.orgId` must be set; the caller checks its own
+ * permission and writes its own audit. Idempotent by `idempotencyKey`.
+ */
+export async function openPatientCharge(ctx: Pick<ActionContext, 'tx' | 'services' | 'tenant'>, raw: PatientChargeInput): Promise<{ out: z.input<typeof zCharge>; created: boolean; row: typeof paymentCharges.$inferSelect }> {
+  const input = zChargeInput.parse(raw);
+  const orgId = ctx.tenant.orgId as string;
+  const key = input.idempotencyKey ?? newId();
+  const [already] = await ctx.tx.select().from(paymentCharges).where(and(eq(paymentCharges.organizationId, orgId), eq(paymentCharges.idempotencyKey, key)));
+  if (already) return { ...(await chargeDetail(ctx, already.id)), created: false };
+  const o = await orgRow(ctx.tx, orgId);
+  const settings = await loadCountrySettings(ctx.tx, o.countryCode);
+  const account = await receivingAccount(ctx.tx, orgId, settings.clinicProviders, input.accountId);
+  const gateway = gatewayOf(ctx.services, account.provider);
+  const { methods, maxInstallments } = chargeMethods(account.provider, o.countryCode, settings.paymentMethods, input.methods, settings.maxInstallments, input.maxInstallments);
+  const email = input.payer.email ? normalizeEmail(input.payer.email) : null;
+  if (input.payer.email && !email) throw new AppError('validation_failed', { details: { fields: { 'payer.email': 'validation.email' } } });
+  let taxId: string | null = null;
+  if (input.payer.taxId) {
+    const r = checkTaxId(o.countryCode, input.payer.taxId);
+    if (!r.ok) throw new AppError('validation_failed', { details: { fields: { [`payer.taxId.${r.field}`]: r.message } } });
+    taxId = r.value;
+  }
+  const phone = input.payer.phone ? normalizePhoneFor(input.payer.phone, o.countryCode) : null;
+  if (input.payer.phone && !phone) throw new AppError('validation_failed', { details: { fields: { 'payer.phone': 'validation.phone' } } });
+  const id = newId();
+  const now = ctx.services.now();
+  const expiresAt = new Date(now.getTime() + input.expiresInDays * 86_400_000);
+  const token = linkToken();
+  const router = paymentsRouter(ctx.services);
+  const result = await gateway.createCharge({
+    account: await accountContext(ctx.services.crypto, account),
+    countryCode: o.countryCode,
+    amountCents: input.amountCents,
+    currency: settings.currency,
+    description: input.description,
+    methods,
+    maxInstallments,
+    payer: { name: input.payer.name, email, taxId, phone, countryCode: o.countryCode },
+    reference: id,
+    idempotencyKey: `charge:${id}`,
+    expiresAt,
+    urls: { successUrl: `${ctx.services.config.appUrl}/pagar/${token}?status=concluido`, cancelUrl: `${ctx.services.config.appUrl}/pagar/${token}`, notificationUrl: router.notificationUrl(account.provider) },
+  });
+  await ctx.tx.insert(paymentCharges).values({
+    id,
+    organizationId: orgId,
+    clinicId: ctx.tenant.clinicId,
+    purpose: 'patient',
+    accountId: account.id,
+    provider: account.provider,
+    providerChargeRef: result.providerChargeRef,
+    providerCheckoutRef: result.providerCheckoutRef ?? null,
+    amountCents: input.amountCents,
+    currency: settings.currency,
+    methods,
+    maxInstallments,
+    status: result.status,
+    description: input.description,
+    payerName: input.payer.name,
+    payerEmailCiphertext: email ? ctx.services.crypto.encrypt(email, aadFor('payment_charges', 'payer_email', id)) : null,
+    payerTaxIdCiphertext: taxId ? ctx.services.crypto.encrypt(taxId, aadFor('payment_charges', 'payer_tax_id', id)) : null,
+    payerPartyType: input.payer.partyType,
+    payerPartyId: input.payer.partyId ?? null,
+    sourceType: input.sourceType ?? null,
+    sourceId: input.sourceId ?? null,
+    checkoutUrl: result.checkoutUrl ?? null,
+    pixCopyPaste: result.pix?.copyPaste ?? null,
+    pixExpiresAt: result.pix?.expiresAt ?? null,
+    boletoUrl: result.boleto?.url ?? null,
+    boletoBarcode: result.boleto?.barcode ?? null,
+    linkToken: token,
+    expiresAt,
+    lastSyncedAt: now,
+    idempotencyKey: key,
+  });
+  return { ...(await chargeDetail(ctx, id)), created: true };
+}
+
+/**
+ * Cancels a charge not yet paid at its provider and here (the listeners of its source learn it).
+ * Used by `payments.charge.cancel` and by modules that withdraw what they asked the patient to pay.
+ */
+export async function cancelOpenCharge(ctx: Pick<ActionContext, 'tx' | 'services'>, row: typeof paymentCharges.$inferSelect): Promise<typeof paymentCharges.$inferSelect> {
+  if (!['pending', 'requires_action', 'failed'].includes(row.status)) throw new AppError('invalid_state', { details: { status: row.status } });
+  const [account] = row.accountId ? await ctx.tx.select().from(paymentAccounts).where(eq(paymentAccounts.id, row.accountId)) : [];
+  if (row.providerChargeRef) await gatewayOf(ctx.services, row.provider).cancelCharge(await accountContext(ctx.services.crypto, account ?? null), row.providerChargeRef);
+  const [after] = await ctx.tx.update(paymentCharges).set({ status: 'canceled', canceledAt: ctx.services.now() }).where(eq(paymentCharges.id, row.id)).returning();
+  await runChargeListeners(ctx.tx, ctx.services, after!, row.status);
+  return after!;
+}
+
 /**
  * Creates a charge for a patient (or any payer) on the clinic's receiving account: the patient pays
  * the clinic directly through the provider's hosted page (card data never reaches us), Pix or boleto.
@@ -460,95 +571,12 @@ export const createCharge = defineAction({
   scope: (_i, ctx) => orgScope(ctx),
   audit: 'mutation',
   ai: 'propose',
-  input: z.object({
-    amountCents: z.number().int().min(1).max(100_000_000_000),
-    description: z.string().trim().min(2).max(500),
-    payer: zPayer,
-    methods: z.array(zMethod).min(1).max(5).optional(),
-    maxInstallments: z.number().int().min(1).max(36).optional(),
-    /** Days until the link expires (default 7). */
-    expiresInDays: z.number().int().min(1).max(60).default(7),
-    sourceType: z.string().regex(/^[a-z][a-z0-9_]*$/).max(40).optional(),
-    sourceId: zId().optional(),
-    accountId: zId().optional(),
-    /** Idempotency of the logical charge (Build 2 uses the Beauty Plan step id); defaults to a new key. */
-    idempotencyKey: z.string().min(1).max(200).optional(),
-  }),
+  input: zChargeInput,
   output: zCharge,
   handler: async (ctx, input) => {
-    const orgId = ctx.tenant.orgId as string;
-    const key = input.idempotencyKey ?? newId();
-    const [already] = await ctx.tx.select().from(paymentCharges).where(and(eq(paymentCharges.organizationId, orgId), eq(paymentCharges.idempotencyKey, key)));
-    if (already) return (await chargeDetail(ctx, already.id)).out;
-    const o = await orgRow(ctx.tx, orgId);
-    const settings = await loadCountrySettings(ctx.tx, o.countryCode);
-    const account = await receivingAccount(ctx.tx, orgId, settings.clinicProviders, input.accountId);
-    const gateway = gatewayOf(ctx.services, account.provider);
-    const { methods, maxInstallments } = chargeMethods(account.provider, o.countryCode, settings.paymentMethods, input.methods, settings.maxInstallments, input.maxInstallments);
-    const email = input.payer.email ? normalizeEmail(input.payer.email) : null;
-    if (input.payer.email && !email) throw new AppError('validation_failed', { details: { fields: { 'payer.email': 'validation.email' } } });
-    let taxId: string | null = null;
-    if (input.payer.taxId) {
-      const r = checkTaxId(o.countryCode, input.payer.taxId);
-      if (!r.ok) throw new AppError('validation_failed', { details: { fields: { [`payer.taxId.${r.field}`]: r.message } } });
-      taxId = r.value;
-    }
-    const phone = input.payer.phone ? normalizePhoneFor(input.payer.phone, o.countryCode) : null;
-    if (input.payer.phone && !phone) throw new AppError('validation_failed', { details: { fields: { 'payer.phone': 'validation.phone' } } });
-    const id = newId();
-    const now = ctx.services.now();
-    const expiresAt = new Date(now.getTime() + input.expiresInDays * 86_400_000);
-    const token = linkToken();
-    const router = paymentsRouter(ctx.services);
-    const result = await gateway.createCharge({
-      account: await accountContext(ctx.services.crypto, account),
-      countryCode: o.countryCode,
-      amountCents: input.amountCents,
-      currency: settings.currency,
-      description: input.description,
-      methods,
-      maxInstallments,
-      payer: { name: input.payer.name, email, taxId, phone, countryCode: o.countryCode },
-      reference: id,
-      idempotencyKey: `charge:${id}`,
-      expiresAt,
-      urls: { successUrl: `${ctx.services.config.appUrl}/pagar/${token}?status=concluido`, cancelUrl: `${ctx.services.config.appUrl}/pagar/${token}`, notificationUrl: router.notificationUrl(account.provider) },
-    });
-    await ctx.tx.insert(paymentCharges).values({
-      id,
-      organizationId: orgId,
-      clinicId: ctx.tenant.clinicId,
-      purpose: 'patient',
-      accountId: account.id,
-      provider: account.provider,
-      providerChargeRef: result.providerChargeRef,
-      providerCheckoutRef: result.providerCheckoutRef ?? null,
-      amountCents: input.amountCents,
-      currency: settings.currency,
-      methods,
-      maxInstallments,
-      status: result.status,
-      description: input.description,
-      payerName: input.payer.name,
-      payerEmailCiphertext: email ? ctx.services.crypto.encrypt(email, aadFor('payment_charges', 'payer_email', id)) : null,
-      payerTaxIdCiphertext: taxId ? ctx.services.crypto.encrypt(taxId, aadFor('payment_charges', 'payer_tax_id', id)) : null,
-      payerPartyType: input.payer.partyType,
-      payerPartyId: input.payer.partyId ?? null,
-      sourceType: input.sourceType ?? null,
-      sourceId: input.sourceId ?? null,
-      checkoutUrl: result.checkoutUrl ?? null,
-      pixCopyPaste: result.pix?.copyPaste ?? null,
-      pixExpiresAt: result.pix?.expiresAt ?? null,
-      boletoUrl: result.boleto?.url ?? null,
-      boletoBarcode: result.boleto?.barcode ?? null,
-      linkToken: token,
-      expiresAt,
-      lastSyncedAt: now,
-      idempotencyKey: key,
-    });
-    const { out } = await chargeDetail(ctx, id);
-    await ctx.audit({ action: 'payments.charge.create', targetType: 'payment_charge', targetId: id, after: { ...out, payerName: undefined } });
-    return out;
+    const r = await openPatientCharge(ctx, input);
+    if (r.created) await ctx.audit({ action: 'payments.charge.create', targetType: 'payment_charge', targetId: r.out.id, after: { ...r.out, payerName: undefined } });
+    return r.out;
   },
 });
 
@@ -627,10 +655,7 @@ export const cancelCharge = defineAction({
   output: zCharge,
   handler: async (ctx, input) => {
     const { row } = await chargeDetail(ctx, input.chargeId);
-    if (!['pending', 'requires_action', 'failed'].includes(row.status)) throw new AppError('invalid_state', { details: { status: row.status } });
-    const [account] = row.accountId ? await ctx.tx.select().from(paymentAccounts).where(eq(paymentAccounts.id, row.accountId)) : [];
-    if (row.providerChargeRef) await gatewayOf(ctx.services, row.provider).cancelCharge(await accountContext(ctx.services.crypto, account ?? null), row.providerChargeRef);
-    await ctx.tx.update(paymentCharges).set({ status: 'canceled', canceledAt: ctx.services.now() }).where(eq(paymentCharges.id, row.id));
+    await cancelOpenCharge(ctx, row);
     const after = (await chargeDetail(ctx, row.id)).out;
     await ctx.audit({ action: 'payments.charge.cancel', targetType: 'payment_charge', targetId: row.id, reason: input.reason, before: { status: row.status }, after: { status: after.status } });
     return after;
@@ -675,7 +700,8 @@ export const refundCharge = defineAction({
     await ctx.tx.insert(paymentRefunds).values({ id: refundId, organizationId: row.organizationId, chargeId: row.id, amountCents: amount, currency: row.currency, reason: input.reason, status: r.status, providerRefundRef: r.providerRefundRef, requestedBy: requireActor(ctx).userId, idempotencyKey: key });
     if (r.status === 'succeeded') {
       const refunded = row.refundedCents + amount;
-      await ctx.tx.update(paymentCharges).set({ refundedCents: refunded, status: refunded >= row.amountCents ? 'refunded' : 'partially_refunded' }).where(eq(paymentCharges.id, row.id));
+      const [changed] = await ctx.tx.update(paymentCharges).set({ refundedCents: refunded, status: refunded >= row.amountCents ? 'refunded' : 'partially_refunded' }).where(eq(paymentCharges.id, row.id)).returning();
+      await runChargeListeners(ctx.tx, ctx.services, changed!, row.status);
     }
     const after = (await chargeDetail(ctx, row.id)).out;
     await ctx.audit({ action: 'payments.charge.refund', targetType: 'payment_charge', targetId: row.id, reason: input.reason, before: { status: row.status, refundedCents: row.refundedCents }, after: { status: after.status, refundedCents: after.refundedCents, refund: amount } });
