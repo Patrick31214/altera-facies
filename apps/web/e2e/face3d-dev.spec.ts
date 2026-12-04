@@ -38,10 +38,18 @@ test('capture: consent first, then the camera with the face guide', async ({ pag
   expect((await consents()).some((c) => c.purpose === 'face_capture')).toBe(false);
 
   await page.goto(`/estudio-3d/${patientId}/fotos`);
-  // Nothing opens the camera before the patient agrees on screen.
-  await expect(page.getByLabel('Câmera com o guia do rosto')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Concordo e abrir a câmera' }).click();
-  await expect(page.getByLabel('Câmera com o guia do rosto')).toBeVisible();
+  // Nothing opens the camera before the patient agrees on screen: the consent comes first and the camera stage
+  // (mounted, so the engine can attach to it) stays hidden.
+  const agree = page.getByRole('button', { name: 'Concordo e abrir a câmera' });
+  await expect(agree).toBeVisible();
+  const camera = page.getByLabel('Câmera com o guia do rosto');
+  const streaming = () => page.evaluate(() => Boolean(document.querySelector<HTMLVideoElement>('.fc-video')?.srcObject));
+  await expect(camera).toHaveClass(/fc-camera--hidden/);
+  expect(await streaming()).toBe(false);
+  await agree.click();
+  await expect(camera).not.toHaveClass(/fc-camera--hidden/);
+  await expect(camera).toBeVisible();
+  await expect.poll(streaming).toBe(true);
   // The agreement is recorded on the server (law 17).
   await expect.poll(async () => (await consents()).some((c) => c.purpose === 'face_capture')).toBe(true);
 });
