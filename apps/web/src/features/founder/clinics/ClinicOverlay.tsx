@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Card, DatePicker, EmptyState, Field, Icon, IconButton, MetricRow, NumberInput, Pill, SegmentedControl, Select, TextInput, Toggle, ToggleRow } from '@af/ui';
-import { ArrowsClockwise, FloppyDisk, Pause, Play, Prohibit, Trash, XCircle } from '@af/ui/icons';
+import { ArrowsClockwise, FloppyDisk, Pause, Play, Prohibit, Stop, Trash, XCircle } from '@af/ui/icons';
 import { useState } from 'react';
 import { RouteSheet } from '@/components/overlay/RouteOverlay';
 import { useApi } from '@/lib/api/client';
@@ -202,7 +202,8 @@ function SubscriptionSection({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [changing, setChanging] = useState(false);
-  const [statusTarget, setStatusTarget] = useState<'active' | 'paused' | 'canceled' | null>(null);
+  // 'end_now' ends the subscription at the payment provider too and closes its open invoices.
+  const [statusTarget, setStatusTarget] = useState<'active' | 'paused' | 'canceled' | 'end_now' | null>(null);
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -279,6 +280,9 @@ function SubscriptionSection({
                 )}
                 <Button size="sm" variant="ghost" leadingIcon={<Icon icon={XCircle} />} onClick={() => setStatusTarget('canceled')}>
                   {t('founder.sub.cancel')}
+                </Button>
+                <Button size="sm" variant="ghost" leadingIcon={<Icon icon={Stop} />} onClick={() => setStatusTarget('end_now')}>
+                  {t('founder.sub.endNow')}
                 </Button>
               </div>
             )}
@@ -375,13 +379,24 @@ function SubscriptionSection({
           onOpenChange={(o) => {
             if (!o) setStatusTarget(null);
           }}
-          danger={statusTarget === 'canceled'}
-          title={statusTarget === 'canceled' ? t('founder.sub.cancelTitle') : statusTarget === 'paused' ? t('founder.sub.pauseTitle') : t('founder.sub.resumeTitle')}
-          description={statusTarget === 'canceled' ? t('founder.sub.cancelBody') : statusTarget === 'paused' ? t('founder.sub.pauseBody') : t('founder.sub.resumeBody')}
-          confirmLabel={statusTarget === 'canceled' ? t('founder.sub.cancel') : statusTarget === 'paused' ? t('founder.sub.pause') : t('founder.sub.resume')}
+          danger={statusTarget === 'canceled' || statusTarget === 'end_now'}
+          title={
+            statusTarget === 'end_now' ? t('founder.sub.endNowTitle') : statusTarget === 'canceled' ? t('founder.sub.cancelTitle') : statusTarget === 'paused' ? t('founder.sub.pauseTitle') : t('founder.sub.resumeTitle')
+          }
+          description={
+            statusTarget === 'end_now'
+              ? t(live.provider ? 'founder.sub.endNowBodyProvider' : 'founder.sub.endNowBody', { provider: live.provider ?? '' })
+              : statusTarget === 'canceled'
+                ? t('founder.sub.cancelBody')
+                : statusTarget === 'paused'
+                  ? t('founder.sub.pauseBody')
+                  : t('founder.sub.resumeBody')
+          }
+          confirmLabel={statusTarget === 'end_now' ? t('founder.sub.endNow') : statusTarget === 'canceled' ? t('founder.sub.cancel') : statusTarget === 'paused' ? t('founder.sub.pause') : t('founder.sub.resume')}
           onConfirm={async (reason) => {
             if (!statusTarget) return;
-            await call((api) => api.POST('/founder/subscriptions/{subscriptionId}/status', { params: { path: { subscriptionId: live.id } }, body: { status: statusTarget, reason } }));
+            if (statusTarget === 'end_now') await call((api) => api.POST('/founder/subscriptions/{subscriptionId}/end-now', { params: { path: { subscriptionId: live.id } }, body: { reason } }));
+            else await call((api) => api.POST('/founder/subscriptions/{subscriptionId}/status', { params: { path: { subscriptionId: live.id } }, body: { status: statusTarget, reason } }));
             onSaved();
           }}
         />
