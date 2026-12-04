@@ -28,8 +28,15 @@ log "recriando o banco"
 "${COMPOSE[@]}" exec -T postgres pg_restore -U "$DB_OWNER_USER" -d "$DB_NAME" --no-owner --role="$DB_OWNER_USER" --exit-on-error <"$SRC/postgres.dump"
 if [[ -d "$SRC/objects" ]]; then
   log "restaurando o armazenamento de arquivos"
-  "${COMPOSE[@]}" run --rm --no-deps -v "$SRC/objects:/backup:ro" minio-init \
-    "mc alias set local http://minio:9000 \"\$MINIO_ROOT_USER\" \"\$MINIO_ROOT_PASSWORD\" >/dev/null && mc mb --ignore-existing local/\$S3_BUCKET >/dev/null && mc mirror --overwrite --remove --quiet --preserve /backup local/\$S3_BUCKET"
+  # As root, like backup.sh: the backup folder is private to its owner and the client image runs unprivileged
+  # (it would see an empty folder, and --remove would then empty the bucket).
+  expected="$(find "$SRC/objects" -type f | wc -l)"
+  restored="$("${COMPOSE[@]}" run --rm --no-deps -T --user 0 -v "$SRC/objects:/backup:ro" minio-init \
+    "mc alias set local http://minio:9000 \"\$MINIO_ROOT_USER\" \"\$MINIO_ROOT_PASSWORD\" >/dev/null && mc mb --ignore-existing local/\$S3_BUCKET >/dev/null && mc mirror --overwrite --remove --quiet --preserve /backup local/\$S3_BUCKET >/dev/null && mc ls --recursive local/\$S3_BUCKET | wc -l")" ||
+    die "a restauração dos arquivos falhou"
+  restored="$(printf '%s' "$restored" | tail -n1 | tr -d '[:space:]')"
+  [[ "$restored" == "$expected" ]] || die "o armazenamento tem $restored arquivo(s) depois da restauração; o backup tem $expected"
+  log "  $restored arquivo(s) restaurados"
 fi
 log "reaplicando migrações (nada a fazer quando o dump é atual) e permissões"
 "${COMPOSE[@]}" run --rm migrate
