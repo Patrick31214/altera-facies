@@ -3,24 +3,24 @@ import { DEV, expect, signIn, test, unique } from './fixtures';
 
 /**
  * Privacy requests (LGPD) in the clinic, end to end:
- * - reception registers a correction the patient asked for at the desk (from the record's privacy
- *   card, in a sheet with its own URL) but cannot decide it;
- * - the unit manager finds it in the /privacidade queue (filters in the URL), takes it, accepts it
- *   applying only the changed name (before and after recorded), and the record shows the new name;
- * - a deletion request is rejected with a legal basis (nothing is erased);
+ * - reception (Aurora Jardins in the dev seed) registers a correction the patient asked for at the
+ *   desk (from the record's privacy card, in a sheet with its own URL) but cannot decide it;
+ * - the owner finds it in the /privacidade queue (filters in the URL), takes it, accepts it applying
+ *   only the changed name (before and after recorded), and the record shows the new name;
+ * - the unit manager (Aurora Centro) rejects a deletion request of a patient of the unit with a
+ *   legal basis (nothing is erased);
  * - the owner sets the data protection officer shown to patients in the portal.
  */
 test.describe.configure({ mode: 'serial' });
 
-async function tenantHeaders(page: Page) {
+async function tenantHeaders(page: Page, unit = 'Aurora Centro') {
   const res = await page.request.get('/v1/auth/session');
   expect(res.ok()).toBeTruthy();
   const session = (await res.json()) as {
     memberships: { organizationId: string; organizationName: string; clinics: { id: string; name: string }[] }[];
   };
   const m = session.memberships.find((x) => x.organizationName === 'Clínica Aurora')!;
-  // Aurora Centro when the user works there; reception works only in Aurora Jardins (dev seed).
-  const clinicId = (m.clinics.find((c) => c.name === 'Aurora Centro') ?? m.clinics[0]!).id;
+  const clinicId = m.clinics.find((c) => c.name === unit)!.id;
   const url = new URL(page.url());
   await page.context().addCookies([
     { name: 'af_org', value: m.organizationId, domain: url.hostname, path: '/' },
@@ -37,15 +37,16 @@ let patientId = '';
 let requestPath = '';
 
 test('reception registers a correction from the patient record but cannot decide it', async ({ page }) => {
+  // The patient belongs to Aurora Jardins, the unit where reception works.
   await signIn(page, DEV.owner);
-  const headers = await tenantHeaders(page);
+  const headers = await tenantHeaders(page, 'Aurora Jardins');
   const created = await page.request.post('/v1/patients', { headers, data: { fullName: patientName, birthDate: '1992-09-03' } });
   expect(created.ok()).toBeTruthy();
   patientId = ((await created.json()) as { id: string }).id;
   await page.context().clearCookies();
 
   await signIn(page, DEV.reception);
-  await tenantHeaders(page);
+  await tenantHeaders(page, 'Aurora Jardins');
   await page.goto(`/pacientes/${patientId}`);
   await expect(page.getByText('Nenhum pedido de privacidade.')).toBeVisible();
   await page.getByRole('link', { name: 'Registrar pedido' }).click();
@@ -81,10 +82,10 @@ test('reception registers a correction from the patient record but cannot decide
   await expect(page).toHaveURL(new RegExp(`/pacientes/${patientId}$`));
 });
 
-test('the unit manager takes the request from the queue and applies the correction', async ({ page }) => {
+test('the owner takes the request from the queue and applies the correction', async ({ page }) => {
   test.skip(!requestPath, 'needs the request from the previous test');
-  await signIn(page, DEV.unitManager);
-  await tenantHeaders(page);
+  await signIn(page, DEV.owner);
+  await tenantHeaders(page, 'Aurora Jardins');
   await page.getByRole('link', { name: 'Privacidade (LGPD)' }).click();
   await expect(page).toHaveURL(/\/privacidade$/);
   await expect(page.getByRole('heading', { name: 'Pedidos de privacidade', level: 1 })).toBeVisible();
@@ -126,11 +127,13 @@ test('the unit manager takes the request from the queue and applies the correcti
   await expect(page.getByText(correctedName).first()).toBeVisible();
 });
 
-test('a deletion request is rejected with a legal basis; nothing is erased', async ({ page }) => {
-  test.skip(!patientId, 'needs the patient from the first test');
+test('the unit manager rejects a deletion request with a legal basis; nothing is erased', async ({ page }) => {
   await signIn(page, DEV.unitManager);
   const headers = await tenantHeaders(page);
-  const created = await page.request.post(`/v1/patients/${patientId}/lgpd/requests`, {
+  const patient = await page.request.post('/v1/patients', { headers, data: { fullName: `Paulo Exclusão ${tag}`, birthDate: '1985-04-12' } });
+  expect(patient.ok()).toBeTruthy();
+  const centroPatientId = ((await patient.json()) as { id: string }).id;
+  const created = await page.request.post(`/v1/patients/${centroPatientId}/lgpd/requests`, {
     headers,
     data: { kind: 'deletion', details: 'Quero que apaguem todos os meus dados.', reason: 'Pedido por e-mail' },
   });
@@ -150,9 +153,9 @@ test('a deletion request is rejected with a legal basis; nothing is erased', asy
   await expect(page).toHaveURL(/\/privacidade$/);
 
   // The patient is still there, unchanged.
-  const patient = await page.request.get(`/v1/patients/${patientId}`, { headers });
-  expect(patient.ok()).toBeTruthy();
-  expect(((await patient.json()) as { archived: boolean }).archived).toBe(false);
+  const after = await page.request.get(`/v1/patients/${centroPatientId}`, { headers });
+  expect(after.ok()).toBeTruthy();
+  expect(((await after.json()) as { archived: boolean }).archived).toBe(false);
 });
 
 test('the owner sets the data protection officer shown to patients', async ({ page }) => {
