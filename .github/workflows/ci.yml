@@ -203,6 +203,11 @@ jobs:
       PUBLIC_SITE_URL: http://localhost:3001
       # Build 2: the patient portal's origin (invitation links, passkey origin, allowed origin)
       PORTAL_URL: http://localhost:3002
+      # Build 6A: the payments-provider simulator of the test tooling (packages/testing); test keys only,
+      # refused in production. The clinic receives, the patient pays and disputes, deterministically.
+      PAYMENTS_SIMULATOR_URL: http://127.0.0.1:3008
+      STRIPE_SECRET_KEY: sk_test_simulator
+      STRIPE_WEBHOOK_SECRET: whsec_e2e_simulator
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -224,6 +229,14 @@ jobs:
           pnpm db:migrate
           FOUNDER_EMAIL=founder@altera.local FOUNDER_NAME=Patrick FOUNDER_PASSWORD=altera-dev-password-2026 pnpm founder:bootstrap
           pnpm db:seed
+      # ── Build 6A: what the end-to-end suites need, so no test is ever skipped ──
+      - name: Payments-provider simulator and the test fixtures (receiving account, 3D Studio patient)
+        run: |
+          mkdir -p .tmp
+          nohup pnpm exec tsx packages/testing/src/payments-simulator-cli.ts > .tmp/simulator.log 2>&1 &
+          for i in $(seq 1 30); do curl -fs -o /dev/null http://127.0.0.1:3008/health && break; sleep 1; done
+          pnpm --filter @af/api exec tsx scripts/seed-payments-simulator.ts
+          pnpm --filter @af/api exec tsx scripts/seed-studio-e2e.ts
       - name: Start the stack (the artifacts the production images run)
         run: |
           mkdir -p .tmp/mail
@@ -276,16 +289,24 @@ jobs:
           tail -n 100 .tmp/portal.log
           exit 1
       - run: pnpm --filter @af/web exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+      - name: Zero skipped end-to-end tests (no skip, fixme, only or fail in the sources)
+        run: pnpm exec tsx packages/testing/src/e2e-no-skips.ts apps/web/e2e apps/portal/e2e apps/site/e2e
+      - run: pnpm --filter @af/web exec playwright test --trace off --reporter=github,html,json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ github.workspace }}/.tmp/e2e-web.json
       - name: End-to-end tests of the public site
-        run: pnpm --filter @af/site test:e2e
+        run: pnpm --filter @af/site exec playwright test --trace off --reporter=github,html,json
         env:
           PLAYWRIGHT_SITE_URL: http://localhost:3001
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ github.workspace }}/.tmp/e2e-site.json
       - name: End-to-end tests of the patient portal
-        run: pnpm test:e2e:portal
+        run: pnpm --filter @af/portal exec playwright test --trace off --reporter=github,html,json
         env:
           PLAYWRIGHT_BASE_URL: http://localhost:3002
           PLAYWRIGHT_API_URL: http://127.0.0.1:4000
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ github.workspace }}/.tmp/e2e-portal.json
+      - name: Zero skipped end-to-end tests (every test of every suite ran)
+        run: pnpm exec tsx packages/testing/src/e2e-no-skips.ts --report .tmp/e2e-web.json --report .tmp/e2e-site.json --report .tmp/e2e-portal.json
       - name: Patient portal logs (on failure)
         if: failure()
         run: |
@@ -299,7 +320,7 @@ jobs:
       - name: Server logs (on failure)
         if: failure()
         run: |
-          tail -n 200 .tmp/api.log .tmp/web.log .tmp/worker.log || true
+          tail -n 200 .tmp/api.log .tmp/web.log .tmp/worker.log .tmp/simulator.log || true
           for f in apps/web/test-results/*/error-context.md; do echo "--- $f"; head -n 60 "$f"; done 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         if: failure()
@@ -313,3 +334,124 @@ jobs:
             apps/site/test-results
             apps/portal/playwright-report
             apps/portal/test-results
+
+  # ── Build 6A: the whole system exactly as a test server runs it ──
+  stack:
+    name: Full stack as on a server (Compose, Caddy TLS, Mailpit, backup and restore)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      APP_HOST: app.altera.test
+      PORTAL_HOST: paciente.altera.test
+      SITE_HOST: site.altera.test
+      MAIL_HOST: mail.altera.test
+      FOUNDER_EMAIL: founder@altera.test
+      FOUNDER_NAME: Patrick
+      STATE_DIR: ${{ github.workspace }}/.tmp/smoke
+      DEMO_ACCOUNTS: ${{ github.workspace }}/.tmp/demo-accounts.txt
+      DEPLOY_HEALTH_TIMEOUT: '1500'
+      # What infra/scripts/lib.sh sets on a test server without the FLAME file (for the checks run by hand below).
+      COMPOSE_PROFILES: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space for the images
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}' }
+      - name: Host names point at this machine (DNS on a real server)
+        run: echo "127.0.0.1 $APP_HOST $PORTAL_HOST $SITE_HOST $MAIL_HOST" | sudo tee -a /etc/hosts
+      - name: Write infra/.env like setup.sh (every secret generated here; certificates from Caddy's internal CA)
+        run: |
+          mkdir -p .tmp/smoke
+          infra/scripts/write-env.sh --role test --app-host "$APP_HOST" --portal-host "$PORTAL_HOST" --site-host "$SITE_HOST" \
+            --mail-host "$MAIL_HOST" --email ci@altera.test --rp-id "$APP_HOST" --tls internal --mailbox-once .tmp/mailbox
+          test "$(stat -c %a infra/.env)" = 600
+          ! grep -qE '^[A-Za-z_][A-Za-z0-9_]*=.*REPLACE_ME' infra/.env
+          grep -q '^SERVER_ROLE=test$' infra/.env
+          echo "MAILPIT_UI_AUTH=$(cat .tmp/mailbox)" >> "$GITHUB_ENV"
+          echo "FOUNDER_PASSWORD=$(openssl rand -base64 24)" >> "$GITHUB_ENV"
+      - name: Deploy (build every image one at a time, migrate, start, wait until every service is healthy)
+        run: infra/scripts/deploy.sh
+      - name: Every service is healthy; /health and /ready of every service inside the network
+        run: |
+          set -euo pipefail
+          C="docker compose --project-directory infra -f infra/docker-compose.yml --env-file infra/.env"
+          $C ps --format 'table {{.Service}}\t{{.Status}}'
+          for s in postgres valkey minio clamav api worker web portal site speech caddy mailpit; do
+            state=$(docker inspect -f '{{.State.Health.Status}}' "$($C ps -q "$s")")
+            echo "$s: $state"; test "$state" = healthy
+          done
+          # Without the licensed FLAME file the face engine is not started (and everything else works).
+          test -z "$(docker ps -q --filter label=com.docker.compose.service=face-engine)"
+          probe() { $C exec -T "$1" node -e "fetch('http://127.0.0.1:$2').then(async r=>{console.log('$1 $2',r.status);process.exit(r.status<400?0:1)}).catch(e=>{console.error(e);process.exit(1)})"; }
+          probe api 4000/health; probe api 4000/ready
+          probe worker 4100/health; probe worker 4100/ready
+          for a in web:3000 portal:3002 site:3001; do probe "${a%%:*}" "${a#*:}/health"; probe "${a%%:*}" "${a#*:}/ready"; done
+          for p in health ready; do
+            $C exec -T speech python -c "import urllib.request as u; r=u.urlopen('http://127.0.0.1:8090/$p'); print('speech $p', r.status)"
+          done
+      - name: Trust Caddy's local certificate authority (a real server uses Let's Encrypt)
+        run: |
+          docker compose --project-directory infra -f infra/docker-compose.yml --env-file infra/.env cp caddy:/data/caddy/pki/authorities/local/root.crt .tmp/caddy-root.crt
+          echo "NODE_EXTRA_CA_CERTS=$GITHUB_WORKSPACE/.tmp/caddy-root.crt" >> "$GITHUB_ENV"
+      - name: Create the Founder (the server's one-time command), then sign in with forced 2FA
+        run: |
+          infra/scripts/founder-bootstrap.sh
+          # Unique and permanent: a second Founder is refused.
+          ! FOUNDER_EMAIL=other@altera.test infra/scripts/founder-bootstrap.sh
+          node infra/ci/smoke.mjs founder
+      - name: Demo data (test servers only; fresh random credentials, shown once, saved root-only)
+        run: |
+          sudo --preserve-env=COMPOSE_PROFILES DEMO_ACCOUNTS_FILE=/root/altera-demo-accounts.txt infra/scripts/demo-data.sh > .tmp/demo-output.txt
+          test "$(sudo stat -c '%a %U' /root/altera-demo-accounts.txt)" = "600 root"
+          sudo cat /root/altera-demo-accounts.txt > "$DEMO_ACCOUNTS"
+          # The same command is refused anywhere but a test server.
+          ! docker compose --project-directory infra -f infra/docker-compose.yml --env-file infra/.env run --rm -T -e SERVER_ROLE=production tools
+      - name: Smoke tests through Caddy (hosts, noindex, portal, site, Mailpit, push, ClamAV, missing FLAME)
+        run: node infra/ci/smoke.mjs stack
+      - name: A short pt-BR transcription by the speech service (HMAC-signed, as the worker calls it)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends espeak-ng >/dev/null
+          espeak-ng -v pt-br -s 130 -w .tmp/fala.wav "bom dia, tudo bem com você"
+          C="docker compose --project-directory infra -f infra/docker-compose.yml --env-file infra/.env"
+          $C cp .tmp/fala.wav speech:/tmp/fala.wav
+          $C exec -T speech python - <<'PY' | tee .tmp/transcription.json
+          import hashlib, hmac, os, time, urllib.request
+          body = open('/tmp/fala.wav', 'rb').read()
+          ts, path = str(int(time.time())), '/v1/transcriptions/pt-BR'
+          msg = f"{ts}\nPOST\n{path}\n{hashlib.sha256(body).hexdigest()}".encode()
+          sig = hmac.new(os.environ['SPEECH_HMAC_KEY'].encode(), msg, hashlib.sha256).hexdigest()
+          req = urllib.request.Request('http://127.0.0.1:8090' + path, data=body, method='POST',
+                                       headers={'X-AF-Timestamp': ts, 'X-AF-Signature': sig, 'Content-Type': 'audio/wav'})
+          print(urllib.request.urlopen(req, timeout=180).read().decode())
+          PY
+          grep -iE 'bom dia|tudo bem' .tmp/transcription.json
+      - name: Backup, then restore into a fresh stack and compare
+        run: |
+          set -euo pipefail
+          C="docker compose --project-directory infra -f infra/docker-compose.yml --env-file infra/.env"
+          snapshot() {
+            $C exec -T postgres sh -c 'for t in users organizations patients stored_objects uploads face_reconstructions; do printf "%s=" $t; psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "select count(*) from $t"; done'
+            $C run --rm --no-deps -T minio-init "mc alias set local http://minio:9000 \"\$MINIO_ROOT_USER\" \"\$MINIO_ROOT_PASSWORD\" >/dev/null && mc ls --recursive local/\$S3_BUCKET | awk '{print \$NF}' | sort | sha256sum"
+          }
+          snapshot | tee .tmp/before.txt
+          infra/scripts/backup.sh --dir "$GITHUB_WORKSPACE/.tmp/backups"
+          BACKUP="$(ls -d "$GITHUB_WORKSPACE"/.tmp/backups/2*/ | tail -n1)"
+          (cd "$BACKUP" && sha256sum --check --quiet SHA256SUMS)
+          # A fresh stack: every container and volume removed, then deployed again from scratch.
+          $C --profile test --profile face-engine down -v --remove-orphans
+          infra/scripts/deploy.sh
+          infra/scripts/restore.sh "$BACKUP" --yes
+          snapshot | tee .tmp/after.txt
+          diff -u .tmp/before.txt .tmp/after.txt
+          node infra/ci/smoke.mjs restored
+      - name: Logs (on failure)
+        if: failure()
+        run: |
+          C="docker compose --project-directory infra -f infra/docker-compose.yml --env-file infra/.env"
+          $C ps -a || true
+          $C logs --tail 150 || true
+          cat .tmp/smoke/*.log 2>/dev/null || true
