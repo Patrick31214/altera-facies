@@ -538,6 +538,7 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `sales.queue.create` | `POST /v1/founder/queues` | `platform.queue.manage` | session | none |  | propose | mutation |  | Criar um item de trabalho com prazo |
 | `sales.queue.list` | `GET /v1/founder/queues` | `sales.lead.work` | session | none |  | read | none |  | Filas de trabalho com SLA (agentes veem as suas) |
 | `sales.queue.settings` | `PUT /v1/founder/queues/settings` | `platform.queue.manage` | session | none |  | propose | mutation |  | Prazos (SLA) e escalonamento das filas |
+| `sales.queue.settings_get` | `GET /v1/founder/queues/settings` | `platform.queue.read` | session | none |  | read | none |  | Prazos (SLA) e escalonamento atuais das filas |
 | `sales.target.set` | `PUT /v1/founder/agents/{agentId}/targets` | `platform.agent.manage` | session | none | yes | propose | mutation |  | Definir a meta de um agente no período |
 | `sales.temporary_access.create` | `POST /v1/founder/temporary-access` | `team.member.invite` | session | none |  | never | mutation |  | Acesso temporário por link (nome, telefone, expira em horas, só o que você liberar) |
 | `sales.temporary_access.list` | `GET /v1/founder/temporary-access` | `team.member.read` | session | none |  | read | none |  | Acessos temporários |

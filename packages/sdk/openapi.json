@@ -173976,6 +173976,10 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "dryRun": {
+                    "default": false,
+                    "type": "boolean"
                   }
                 },
                 "required": [
@@ -173993,6 +173997,9 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "dryRun": {
+                      "type": "boolean"
+                    },
                     "created": {
                       "type": "integer",
                       "minimum": -9007199254740991,
@@ -174002,6 +174009,14 @@
                       "type": "integer",
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
+                    },
+                    "duplicates": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
                     },
                     "errors": {
                       "type": "array",
@@ -174015,19 +174030,35 @@
                           },
                           "code": {
                             "type": "string"
+                          },
+                          "field": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "message": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
                           "index",
-                          "code"
+                          "code",
+                          "field",
+                          "message"
                         ],
                         "additionalProperties": false
                       }
                     }
                   },
                   "required": [
+                    "dryRun",
                     "created",
                     "skipped",
+                    "duplicates",
                     "errors"
                   ],
                   "additionalProperties": false
@@ -175596,6 +175627,84 @@
         "x-ai-policy": "propose",
         "x-spend-meter": null,
         "x-audit": "mutation"
+      },
+      "get": {
+        "operationId": "salesQueueSettingsGet",
+        "summary": "Prazos (SLA) e escalonamento atuais das filas",
+        "description": "Current queue deadlines (SLA) and escalation",
+        "tags": [
+          "founder",
+          "sales"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "queues": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "queue": {
+                            "type": "string"
+                          },
+                          "slaMinutes": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "warnMinutes": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "escalate": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "queue",
+                          "slaMinutes",
+                          "warnMinutes",
+                          "escalate"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "queues"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfHeader": []
+          },
+          {
+            "bearerToken": [],
+            "deviceId": []
+          }
+        ],
+        "x-action-id": "sales.queue.settings_get",
+        "x-permission": "platform.queue.read",
+        "x-step-up": false,
+        "x-ai-policy": "read",
+        "x-spend-meter": null,
+        "x-audit": "none"
       }
     },
     "/founder/agents/{agentId}/targets": {

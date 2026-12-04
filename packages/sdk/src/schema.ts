@@ -11875,7 +11875,11 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /**
+     * Prazos (SLA) e escalonamento atuais das filas
+     * @description Current queue deadlines (SLA) and escalation
+     */
+    get: operations['salesQueueSettingsGet'];
     /**
      * Prazos (SLA) e escalonamento das filas
      * @description Queue deadlines (SLA) and escalation
@@ -56017,6 +56021,8 @@ export interface operations {
             countryCode: string;
           }[];
           ownerUserId?: string | null;
+          /** @default false */
+          dryRun?: boolean;
         };
       };
     };
@@ -56028,11 +56034,15 @@ export interface operations {
         };
         content: {
           'application/json': {
+            dryRun: boolean;
             created: number;
             skipped: number;
+            duplicates: number[];
             errors: {
               index: number;
               code: string;
+              field: string | null;
+              message: string | null;
             }[];
           };
         };
@@ -56388,6 +56398,34 @@ export interface operations {
           'application/json': {
             /** Format: uuid */
             id: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesQueueSettingsGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            queues: {
+              queue: string;
+              slaMinutes: number;
+              warnMinutes: number;
+              escalate: boolean;
+            }[];
           };
         };
       };
