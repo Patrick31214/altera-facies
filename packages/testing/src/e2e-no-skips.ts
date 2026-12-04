@@ -42,7 +42,10 @@ function sourceFiles(dir: string): string[] {
 }
 
 function reportProblems(path: string): string[] {
-  const report = JSON.parse(readFileSync(path, 'utf8')) as { suites?: JsonSuite[]; stats?: { skipped?: number } };
+  const report = JSON.parse(readFileSync(path, 'utf8')) as {
+    suites?: JsonSuite[];
+    stats?: { skipped?: number };
+  };
   const problems: string[] = [];
   const walk = (suite: JsonSuite) => {
     for (const spec of suite.specs ?? []) {
@@ -53,13 +56,15 @@ function reportProblems(path: string): string[] {
           (t.results ?? []).length === 0 ||
           (t.results ?? []).every((r) => r.status === 'skipped') ||
           (t.annotations ?? []).some((a) => a.type === 'skip' || a.type === 'fixme' || a.type === 'fail');
-        if (skipped) problems.push(`${path}: skipped — ${spec.file ?? '?'}:${spec.line ?? '?'} ${spec.title}`);
+        if (skipped)
+          problems.push(`${path}: skipped — ${spec.file ?? '?'}:${spec.line ?? '?'} ${spec.title}`);
       }
     }
     for (const s of suite.suites ?? []) walk(s);
   };
   for (const s of report.suites ?? []) walk(s);
-  if ((report.stats?.skipped ?? 0) > 0 && problems.length === 0) problems.push(`${path}: the report counts ${report.stats!.skipped} skipped test(s)`);
+  if ((report.stats?.skipped ?? 0) > 0 && problems.length === 0)
+    problems.push(`${path}: the report counts ${report.stats!.skipped} skipped test(s)`);
   return problems;
 }
 
@@ -88,7 +93,11 @@ for (const dir of dirs) {
 for (const report of reports) problems.push(...reportProblems(report));
 
 if (problems.length) {
-  console.error(`Zero skipped end-to-end tests is the rule; found ${problems.length}:\n${problems.map((p) => `  ${p}`).join('\n')}`);
+  console.error(
+    `Zero skipped end-to-end tests is the rule; found ${problems.length}:\n${problems.map((p) => `  ${p}`).join('\n')}`,
+  );
   process.exit(1);
 }
-console.log(`No skipped, fixme, only or expected-to-fail end-to-end tests (${dirs.length} folder(s), ${reports.length} report(s)).`);
+process.stdout.write(
+  `No skipped, fixme, only or expected-to-fail end-to-end tests (${dirs.length} folder(s), ${reports.length} report(s)).\n`,
+);

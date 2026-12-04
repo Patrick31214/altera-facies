@@ -7,9 +7,10 @@ import { startPaymentsSimulatorFromEnv } from './payments-simulator';
  * Refused when NODE_ENV or SERVER_ROLE is "production".
  */
 const sim = await startPaymentsSimulatorFromEnv();
-console.log(`payments simulator listening on ${process.env.PAYMENTS_SIMULATOR_URL}`);
+process.stdout.write(`payments simulator listening on ${process.env.PAYMENTS_SIMULATOR_URL}\n`);
 const stop = () => {
-  if (sim.webhookFailures.length) console.error(`webhooks the API refused:\n${sim.webhookFailures.join('\n')}`);
+  if (sim.webhookFailures.length)
+    console.error(`webhooks the API refused:\n${sim.webhookFailures.join('\n')}`);
   void sim.stop().then(() => process.exit(0));
 };
 process.on('SIGTERM', stop);
