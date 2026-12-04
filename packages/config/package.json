@@ -6,6 +6,7 @@
   "exports": {
     "./brand": "./src/brand.ts",
     "./env": "./src/env.ts",
+    "./meters": "./src/meters.ts",
     "./eslint": "./eslint.config.js",
     "./vitest": "./vitest.base.ts",
     "./tsconfig/base.json": "./tsconfig/base.json",
