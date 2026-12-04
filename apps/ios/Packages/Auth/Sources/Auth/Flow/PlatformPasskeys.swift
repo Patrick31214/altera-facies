@@ -3,13 +3,19 @@ import AuthenticationServices
 import UIKit
 import Networking
 
-/// Passkey sign-in with the platform authenticator. The relying party id comes
-/// from the server; the associated domain (`webcredentials:`) is added with the
-/// App ID when signing is set up (see apps/ios/README.md).
+/// Passkey sign-in with the platform authenticator. The relying party id comes from the server and
+/// must match the app's associated domain (`webcredentials:$(ASSOCIATED_DOMAIN)` in the entitlements).
 public final class PlatformPasskeyAuthenticator: NSObject, PasskeyAuthenticating, @unchecked Sendable {
-    public override init() {}
+    private let associatedDomain: String
+
+    /// Nil when the build has no associated domain: passkeys are then not offered.
+    public init?(associatedDomain: String?) {
+        guard let associatedDomain, !associatedDomain.isEmpty else { return nil }
+        self.associatedDomain = associatedDomain
+    }
 
     public func assertion(for options: PasskeyAssertionOptions) async throws -> PasskeyAssertion {
+        guard PasskeyDomain.allows(relyingPartyId: options.relyingPartyId, associatedDomain: associatedDomain) else { throw PasskeyError.failed }
         guard let challenge = Data(base64URL: options.challenge) else { throw PasskeyError.failed }
         return try await MainActor.run { PasskeyRequest() }.perform(options: options, challenge: challenge)
     }

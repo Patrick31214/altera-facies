@@ -60,7 +60,7 @@ public final class AuthFlowModel {
     public var canSubmitCode: Bool {
         guard !isWorking else { return false }
         if case .secondFactor(_, .recoveryCode) = step {
-            return code.filter { $0.isLetter || $0.isNumber }.count == 8
+            return code.filter { $0.isLetter || $0.isNumber }.count == 12
         }
         return code.count == 6 && code.allSatisfy(\.isNumber)
     }
@@ -182,6 +182,8 @@ public final class AuthFlowModel {
         } catch let error as APIError {
             errorMessage = Self.message(for: error)
             if error.code == .challengeExpired { step = .credentials }
+            // A refused code is cleared, so the next one is typed from the start.
+            if error.code == .invalidCode { code = "" }
         } catch let error as PasskeyError {
             errorMessage = error == .cancelled ? nil : L10n.tr("auth.error.passkey_failed")
         } catch {

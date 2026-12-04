@@ -34,7 +34,7 @@ public enum DevelopmentSeed {
             Account(user: UserProfile(id: UserID(rawValue: "0193a5f2-0000-7000-8000-0000000000d1"), displayName: "Marina Albuquerque",
                                       salutation: "Dra. Marina", email: "marina@aurora.dev"),
                     password: "Aurora#2026", totpSecret: "JBSWY3DPEHPK3PXP", passkeyCredentialIds: ["ZGV2LXBhc3NrZXktbWFyaW5h"],
-                    recoveryCodes: ["7KQ2-M9XD", "P4TV-8NRA", "C6HE-2WJZ", "Y3LB-5FSQ", "R8GN-1KUC", "D2ZP-6MVT", "H5XW-9QAE", "N7JC-3TBL", "F9RS-4DYH", "U1MK-7GPX"],
+                    recoveryCodes: ["7KQ2-M9XD-4HCW", "P4TV-8NRA-6ZJE", "C6HE-2WJZ-9QLT", "Y3LB-5FSQ-1MVD", "R8GN-1KUC-7XPA", "D2ZP-6MVT-3RHG", "H5XW-9QAE-8BNK", "N7JC-3TBL-2WUF", "F9RS-4DYH-5CQM", "U1MK-7GPX-6ELS"],
                     memberships: [clinic(allMobilePermissions)]),
             Account(user: UserProfile(id: UserID(rawValue: "0193a5f2-0000-7000-8000-0000000000d2"), displayName: "Joana Prado",
                                       salutation: nil, email: "recepcao@aurora.dev"),

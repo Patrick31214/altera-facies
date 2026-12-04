@@ -7,6 +7,7 @@ import Core
 
 public struct UnreadCount: Codable, Sendable, Equatable {
     public var unreadCount: Int
+    public init(unreadCount: Int) { self.unreadCount = unreadCount }
 }
 
 /// A notification of the signed-in person (`GET /notifications`). `link` is the website path of
@@ -22,12 +23,30 @@ public struct AppNotification: Codable, Sendable, Equatable, Identifiable {
     public var readAt: Date?
     public var createdAt: Date
     public var isUnread: Bool { readAt == nil }
+
+    public init(id: String, category: String, priority: Priority, title: String, body: String?, link: String,
+                readAt: Date?, createdAt: Date) {
+        self.id = id
+        self.category = category
+        self.priority = priority
+        self.title = title
+        self.body = body
+        self.link = link
+        self.readAt = readAt
+        self.createdAt = createdAt
+    }
 }
 
 public struct NotificationPage: Codable, Sendable, Equatable {
     public var items: [AppNotification]
     public var nextCursor: String?
     public var unreadCount: Int
+
+    public init(items: [AppNotification], nextCursor: String?, unreadCount: Int) {
+        self.items = items
+        self.nextCursor = nextCursor
+        self.unreadCount = unreadCount
+    }
 }
 
 public struct APNsDevice: Codable, Sendable, Equatable {
@@ -41,6 +60,10 @@ public struct APNsDevice: Codable, Sendable, Equatable {
 public struct APNsStatus: Codable, Sendable, Equatable {
     public var enabled: Bool
     public var topics: [String]
+    public init(enabled: Bool, topics: [String]) {
+        self.enabled = enabled
+        self.topics = topics
+    }
 }
 
 /// A 3D reconstruction as the app follows it (the subset of `GET /face3d/reconstructions/{id}` it shows).
@@ -66,6 +89,13 @@ public struct ReconstructionStatus: Codable, Sendable, Equatable {
         public var accuracyMm: Double?
         public var headUrl: String
         public var urlsExpireAt: Date
+
+        public init(fidelity: String, accuracyMm: Double?, headUrl: String, urlsExpireAt: Date) {
+            self.fidelity = fidelity
+            self.accuracyMm = accuracyMm
+            self.headUrl = headUrl
+            self.urlsExpireAt = urlsExpireAt
+        }
     }
 
     public var id: String
@@ -76,6 +106,18 @@ public struct ReconstructionStatus: Codable, Sendable, Equatable {
     public var accuracyMm: Double?
     public var errorCode: String?
     public var head: Head?
+
+    public init(id: String, state: State, stage: String?, progress: Double, fidelity: String?, accuracyMm: Double?,
+                errorCode: String?, head: Head?) {
+        self.id = id
+        self.state = state
+        self.stage = stage
+        self.progress = progress
+        self.fidelity = fidelity
+        self.accuracyMm = accuracyMm
+        self.errorCode = errorCode
+        self.head = head
+    }
 }
 
 /// An incident as the server has it (`GET /emergency/incidents/{id}`): opened from a push about
@@ -117,6 +159,7 @@ public struct RemoteIncident: Codable, Sendable, Equatable, Identifiable {
 
 public struct StepUpResult: Codable, Sendable, Equatable {
     public var stepUpValidUntil: Date
+    public init(stepUpValidUntil: Date) { self.stepUpValidUntil = stepUpValidUntil }
 }
 
 public struct StepUpPasskeyOptions: Codable, Sendable, Equatable {
@@ -126,6 +169,7 @@ public struct StepUpPasskeyOptions: Codable, Sendable, Equatable {
 
 public struct RevokedSessions: Codable, Sendable, Equatable {
     public var revoked: Int
+    public init(revoked: Int) { self.revoked = revoked }
 }
 
 public extension API {

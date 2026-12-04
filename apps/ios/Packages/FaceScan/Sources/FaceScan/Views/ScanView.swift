@@ -8,11 +8,14 @@ import Networking
 public struct ScanView: View {
     @Bindable var model: ScanSessionModel
     let onClose: () -> Void
+    let openStudio: ((String) -> Void)?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showReview = false
 
-    public init(model: ScanSessionModel, onClose: @escaping () -> Void) {
+    /// `openStudio` opens a finished reconstruction in the 3D Studio (the website).
+    public init(model: ScanSessionModel, openStudio: ((String) -> Void)? = nil, onClose: @escaping () -> Void) {
         self.model = model
+        self.openStudio = openStudio
         self.onClose = onClose
     }
 
@@ -41,7 +44,7 @@ public struct ScanView: View {
             ScanReviewView(model: model, onDone: {
                 showReview = false
                 onClose()
-            })
+            }, openStudio: openStudio)
             .presentationDetents([.large])
             .interactiveDismissDisabled(model.phase == .exporting || model.phase == .uploading)
         }

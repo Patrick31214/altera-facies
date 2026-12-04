@@ -132,10 +132,20 @@ public final class VoiceClinicModel {
         persistDraft()
     }
 
-    /// Lets the professional fix the transcript before structuring.
+    /// Lets the professional fix the transcript before structuring, or type the note instead of
+    /// dictating it (no microphone, speech unavailable, or a quiet room).
     public func editTranscript(_ text: String) {
+        guard canType else { return }
         transcript = text
+        let empty = text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        if phase == .idle && !empty { phase = .stopped }
+        if phase == .stopped && empty { phase = .idle }
         persistDraft()
+    }
+
+    /// Typing (or fixing) the note: before structuring, with the dictation permission.
+    public var canType: Bool {
+        context.permissions.allows(.recordsDictate) && (phase == .idle || phase == .stopped)
     }
 
     // MARK: Structuring (AI, explicit)

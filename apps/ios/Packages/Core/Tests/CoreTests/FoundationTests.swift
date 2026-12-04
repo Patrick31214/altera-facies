@@ -99,6 +99,8 @@ final class FormattingTests: XCTestCase {
         XCTAssertEqual(Formatting.dayMonth(date, locale: ptBR, timeZone: tz), "10 dez")
         XCTAssertEqual(Formatting.time(date, timeZone: tz), "15:30")
         XCTAssertEqual(Formatting.monthYear(date, timeZone: tz), "12/2026")
+        XCTAssertEqual(Formatting.stamp(date, now: date.addingTimeInterval(3600), locale: ptBR, timeZone: tz), "15:30")
+        XCTAssertEqual(Formatting.stamp(date, now: date.addingTimeInterval(86_400), locale: ptBR, timeZone: tz), "10 dez · 15:30")
     }
 
     func testInitials() {

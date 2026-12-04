@@ -105,8 +105,10 @@ public struct VoiceClinicView: View {
                 HStack {
                     SectionLabel(L10n.tr("voice.live_transcript"), icon: .waveform)
                     Spacer()
-                    if !model.transcript.isEmpty && model.phase != .listening {
-                        Button(L10n.tr("common.edit")) { editingTranscript = true }.buttonStyle(.nacre(.ghost, size: .small))
+                    if model.canType {
+                        Button(L10n.tr(model.transcript.isEmpty ? "voice.type" : "common.edit")) { editingTranscript = true }
+                            .buttonStyle(.nacre(.ghost, size: .small))
+                            .accessibilityIdentifier(model.transcript.isEmpty ? "voice-type" : "voice-edit")
                     }
                 }
                 if model.transcript.isEmpty {
@@ -340,12 +342,15 @@ struct TranscriptEditor: View {
         NavigationStack {
             TextEditor(text: $text)
                 .nacreFont(.body)
+                .accessibilityIdentifier("voice-transcript-editor")
                 .padding()
                 .navigationTitle(L10n.tr("voice.live_transcript"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button(L10n.tr("common.cancel")) { dismiss() } }
-                    ToolbarItem(placement: .confirmationAction) { Button(L10n.tr("common.save")) { onSave(text) } }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(L10n.tr("common.save")) { onSave(text) }.accessibilityIdentifier("voice-transcript-save")
+                    }
                 }
         }
     }

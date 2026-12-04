@@ -57,6 +57,7 @@ final class AuthFlowTests: XCTestCase {
         model.code = "000000"
         await model.submitCode()
         XCTAssertEqual(model.errorMessage, L10n.tr("auth.error.invalid_code"))
+        XCTAssertEqual(model.code, "", "a refused code is cleared for the next one")
         if case .secondFactor = model.step {} else { XCTFail("left the 2FA step") }
     }
 
@@ -79,6 +80,8 @@ final class AuthFlowTests: XCTestCase {
         await model.submitCode()
         guard case .recoveryCodes(let codes) = model.step else { return XCTFail("\(model.step)") }
         XCTAssertEqual(codes.count, 10)
+        XCTAssertTrue(codes.allSatisfy { $0.range(of: "^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$", options: .regularExpression) != nil },
+                      "the server's format: \(codes)")
         let before = await session.isSignedIn
         XCTAssertFalse(before, "the session starts only after the codes were acknowledged")
         await model.acknowledgeRecoveryCodes()
@@ -92,6 +95,8 @@ final class AuthFlowTests: XCTestCase {
         await model.submitCredentials()
         model.switchMethod(.recoveryCode)
         model.code = "P4TV-8NRA"
+        XCTAssertFalse(model.canSubmitCode, "recovery codes have twelve characters")
+        model.code = "P4TV-8NRA-6ZJE"
         XCTAssertTrue(model.canSubmitCode)
         await model.submitCode()
         XCTAssertEqual(model.step, .done)
@@ -191,5 +196,16 @@ final class SessionManagerTests: XCTestCase {
         await relaunched.signOut()
         XCTAssertNil(try secrets.data(for: SessionManager.sessionKey))
         XCTAssertNotNil(try secrets.data(for: DeviceIdentity.key), "the device id outlives sessions")
+    }
+
+    func testPasskeysOnlyForTheAppsAssociatedDomain() {
+        XCTAssertTrue(PasskeyDomain.allows(relyingPartyId: "altera.example", associatedDomain: "altera.example"))
+        XCTAssertTrue(PasskeyDomain.allows(relyingPartyId: "altera.example", associatedDomain: "app.altera.example"))
+        XCTAssertTrue(PasskeyDomain.allows(relyingPartyId: "ALTERA.example", associatedDomain: "altera.example"))
+        XCTAssertFalse(PasskeyDomain.allows(relyingPartyId: "evil.example", associatedDomain: "altera.example"))
+        XCTAssertFalse(PasskeyDomain.allows(relyingPartyId: "xaltera.example", associatedDomain: "altera.example"))
+        XCTAssertFalse(PasskeyDomain.allows(relyingPartyId: "app.altera.example", associatedDomain: "altera.example"))
+        XCTAssertFalse(PasskeyDomain.allows(relyingPartyId: "altera.example", associatedDomain: nil))
+        XCTAssertFalse(PasskeyDomain.allows(relyingPartyId: "", associatedDomain: "altera.example"))
     }
 }

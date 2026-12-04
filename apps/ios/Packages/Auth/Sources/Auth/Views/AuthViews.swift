@@ -100,7 +100,7 @@ struct SecondFactorStep: View {
                 submit
             case .recoveryCode:
                 Text(L10n.tr("auth.2fa.recovery.instructions")).nacreFont(.callout)
-                NacreTextField(L10n.tr("auth.2fa.recovery.field"), text: $model.code, prompt: "XXXX-XXXX")
+                NacreTextField(L10n.tr("auth.2fa.recovery.field"), text: $model.code, prompt: "XXXX-XXXX-XXXX")
                     .accessibilityIdentifier("auth-recovery")
                 submit
             case .passkey:

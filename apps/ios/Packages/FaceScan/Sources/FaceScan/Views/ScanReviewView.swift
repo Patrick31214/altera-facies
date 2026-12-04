@@ -9,6 +9,7 @@ import Networking
 struct ScanReviewView: View {
     @Bindable var model: ScanSessionModel
     let onDone: () -> Void
+    var openStudio: ((String) -> Void)? = nil
     @State private var confirmProcessing = false
 
     var body: some View {
@@ -41,6 +42,7 @@ struct ScanReviewView: View {
             }
             .confirmationDialog(L10n.tr("scan.process.confirm.title"), isPresented: $confirmProcessing, titleVisibility: .visible) {
                 Button(L10n.tr("scan.process.confirm.action")) { Task { await model.startProcessing() } }
+                    .accessibilityIdentifier("scan-process-confirm")
                 Button(L10n.tr("common.cancel"), role: .cancel) {}
             } message: {
                 Text(L10n.tr("scan.process.confirm.message"))
@@ -103,11 +105,15 @@ struct ScanReviewView: View {
         case .uploaded:
             VStack(alignment: .leading, spacing: 10) {
                 Label { Text(L10n.tr("scan.upload.done")).nacreFont(.bodyEmphasis) } icon: { IconView(.cloudCheck, size: 18) }
-                if let job = model.processingJob {
+                if let tracker = model.reconstruction {
+                    ReconstructionStatusCard(tracker: tracker, openStudio: openStudio)
+                        .task(id: tracker.reconstructionId) { await model.followReconstruction() }
+                } else if let job = model.processingJob {
                     Pill(L10n.tr("scan.process.state.\(job.state.rawValue)"), kind: .ok)
                 } else if model.mode == .truedepth {
                     Button(L10n.tr("scan.process.button")) { confirmProcessing = true }
                         .buttonStyle(.nacre(.nacre, fullWidth: true))
+                        .accessibilityIdentifier("scan-process")
                 }
             }
         default:

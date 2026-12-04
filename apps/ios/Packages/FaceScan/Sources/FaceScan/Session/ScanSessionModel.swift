@@ -72,6 +72,8 @@ public final class ScanSessionModel {
     public private(set) var uploadProgress: Double = 0
     public private(set) var uploadedObjectIds: [String] = []
     public private(set) var processingJob: ScanProcessingJob?
+    /// The 3D reconstruction started from this scan, followed live (the processing job id is its id).
+    public private(set) var reconstruction: ReconstructionTracker?
     public private(set) var consentRecorded = false
     public private(set) var capabilities: FaceCaptureCapabilities?
     public var lastError: String?
@@ -81,6 +83,8 @@ public final class ScanSessionModel {
     private let uploads: UploadService
     private let clock: any AppClock
     private let sourceFactory: @MainActor (ScanMode) -> (any FaceCaptureSource)?
+    /// The clinic's `face3d` realtime channel (nil: the tracker reads the status again every few seconds).
+    private let reconstructionUpdates: (@MainActor () async -> AsyncStream<RealtimeMessage>?)?
     private var source: (any FaceCaptureSource)?
     private var engine = ScanGuidanceEngine(plan: .trueDepth)
     private var photosEngine: ScanGuidanceEngine?
@@ -90,8 +94,10 @@ public final class ScanSessionModel {
     private var uploadJobIds: [UUID] = []
 
     public init(context: ScanContext, api: any APIClient, uploads: UploadService, clock: any AppClock = SystemClock(),
-                sourceFactory: @escaping @MainActor (ScanMode) -> (any FaceCaptureSource)?) {
+                sourceFactory: @escaping @MainActor (ScanMode) -> (any FaceCaptureSource)?,
+                reconstructionUpdates: (@MainActor () async -> AsyncStream<RealtimeMessage>?)? = nil) {
         self.context = context
+        self.reconstructionUpdates = reconstructionUpdates
         self.api = api
         self.uploads = uploads
         self.clock = clock
@@ -321,12 +327,23 @@ public final class ScanSessionModel {
     public func startProcessing() async {
         guard phase == .uploaded, let scanId = uploadedObjectIds.first else { return }
         do {
-            processingJob = try await api.send(API.Scans.Process(scanId: scanId), options: RequestOptions(idempotencyKey: "process-\(scanId)"))
+            let job = try await api.send(API.Scans.Process(scanId: scanId), options: RequestOptions(idempotencyKey: "process-\(scanId)"))
+            processingJob = job
+            if reconstruction?.reconstructionId != job.jobId {
+                reconstruction = ReconstructionTracker(reconstructionId: job.jobId, api: api)
+            }
         } catch let error as APIError {
             lastError = error.message
         } catch {
             lastError = L10n.tr("error.generic")
         }
+    }
+
+    /// Follows the reconstruction until it finishes (the review screen runs this while it is shown).
+    public func followReconstruction() async {
+        guard let reconstruction else { return }
+        let updates = await reconstructionUpdates?()
+        await reconstruction.follow(updates)
     }
 
     /// Message key for the current guidance.

@@ -61,11 +61,11 @@ final class MockAuthTests: XCTestCase {
     func testRecoveryCodeIsSingleUse() async throws {
         let client = MockAPIClient(configuration: .instant)
         let c1 = try await client.send(API.Auth.SignIn(email: "marina@aurora.dev", password: "Aurora#2026", deviceName: "t"), options: key())
-        let r = try await client.send(API.Auth.VerifyRecoveryCode(challengeId: c1.challengeId, code: "7kq2m9xd"), options: key())
+        let r = try await client.send(API.Auth.VerifyRecoveryCode(challengeId: c1.challengeId, code: "7kq2m9xd4hcw"), options: key())
         XCTAssertEqual(r.remainingRecoveryCodes, 9)
         let c2 = try await client.send(API.Auth.SignIn(email: "marina@aurora.dev", password: "Aurora#2026", deviceName: "t"), options: key())
         do {
-            _ = try await client.send(API.Auth.VerifyRecoveryCode(challengeId: c2.challengeId, code: "7KQ2-M9XD"), options: key())
+            _ = try await client.send(API.Auth.VerifyRecoveryCode(challengeId: c2.challengeId, code: "7KQ2-M9XD-4HCW"), options: key())
             XCTFail("reused recovery code accepted")
         } catch let e as APIError { XCTAssertEqual(e.code, .invalidCode) }
     }

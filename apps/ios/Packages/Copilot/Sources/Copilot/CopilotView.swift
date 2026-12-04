@@ -173,10 +173,13 @@ public struct CopilotView: View {
                 Text(L10n.tr("copilot.nothing_without_confirmation")).nacreFont(.caption).foregroundStyle(Color(NacreTokens.Theatre.muted))
             case .executed, .confirmed:
                 Pill(L10n.tr("copilot.proposal.done", ["summary": proposal.summary]), kind: .ok, icon: .check)
+                    .accessibilityIdentifier("copilot-proposal-done")
             case .rejected:
                 Pill(L10n.tr("copilot.proposal.rejected"), kind: .line)
+                    .accessibilityIdentifier("copilot-proposal-rejected")
             case .failed, .expired:
                 Pill(L10n.tr("copilot.proposal.failed"), kind: .err)
+                    .accessibilityIdentifier("copilot-proposal-failed")
             }
         }
         .frame(maxWidth: .infinity)

@@ -204,6 +204,7 @@ public struct ErrorNotice: View {
         .padding(12)
         .background(Color(NacreTokens.Semantic.danger).opacity(0.1), in: RoundedRectangle(cornerRadius: NacreTokens.Radius.control, style: .continuous))
         .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("error-notice")
     }
 }
 #endif

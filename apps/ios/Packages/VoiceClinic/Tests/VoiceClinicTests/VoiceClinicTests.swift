@@ -135,6 +135,33 @@ final class VoiceClinicModelTests: XCTestCase {
         XCTAssertEqual(model.phase, .idle)
     }
 
+    func testTypedNoteWithoutSpeechIsStructuredLikeDictation() async throws {
+        // No recognizer (Simulator, speech unavailable): the professional types the note.
+        let (model, _) = try await makeModel(recognizer: nil)
+        XCTAssertFalse(model.canDictate)
+        XCTAssertTrue(model.canType)
+        model.editTranscript(mockup.joined(separator: " "))
+        XCTAssertEqual(model.phase, .stopped)
+        await model.structure()
+        XCTAssertEqual(model.phase, .drafted)
+        XCTAssertFalse(model.draft?.applications.isEmpty ?? true)
+        XCTAssertFalse(model.canType, "the transcript is fixed once a draft exists")
+        model.editTranscript("outra coisa")
+        XCTAssertNotEqual(model.transcript, "outra coisa")
+    }
+
+    func testClearingATypedNoteGoesBackToIdle() async throws {
+        let (model, _) = try await makeModel(recognizer: nil)
+        model.editTranscript("Toxina 20 unidades na glabela")
+        XCTAssertEqual(model.phase, .stopped)
+        model.editTranscript("   ")
+        XCTAssertEqual(model.phase, .idle)
+        let (denied, _) = try await makeModel(recognizer: nil, permissions: PermissionSet([.agendaRead]))
+        XCTAssertFalse(denied.canType)
+        denied.editTranscript("texto")
+        XCTAssertEqual(denied.transcript, "")
+    }
+
     func testWithoutPermissionNoDictation() async throws {
         let (model, _) = try await makeModel(recognizer: ScriptedRecognizer(phrases: mockup), permissions: PermissionSet([.agendaRead]))
         XCTAssertFalse(model.canDictate)

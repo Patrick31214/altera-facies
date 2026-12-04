@@ -117,4 +117,26 @@ final class CopilotModelTests: XCTestCase {
         XCTAssertEqual(model.messages.last?.role, .assistant)
         XCTAssertFalse(model.isSending)
     }
+
+    func testRealtimeStreamingTakesOnlyThisStreamsTextUntilDone() async throws {
+        let (source, push) = AsyncStream<RealtimeMessage>.makeStream()
+        let subscribed = LockIsolated<[String]>([])
+        let streaming = RealtimeCopilotStreaming(userId: UserID(rawValue: "u1")) { channel in
+            subscribed.withLock { $0.append(channel) }
+            return source
+        }
+        let deltas = await streaming.textDeltas(streamId: "s1")
+        XCTAssertEqual(subscribed.current, ["user:u1"])
+        push.yield(.resync)
+        push.yield(.event(type: "ai.stream", data: .object(["streamId": .string("s1"), "type": .string("text"), "delta": .string("Você tem ")])))
+        push.yield(.event(type: "ai.stream", data: .object(["streamId": .string("other"), "type": .string("text"), "delta": .string("X")])))
+        push.yield(.event(type: "notification.created", data: .object(["id": .string("n1")])))
+        push.yield(.event(type: "ai.stream", data: .object(["streamId": .string("s1"), "type": .string("tool"), "delta": .string("stock.lots")])))
+        push.yield(.event(type: "ai.stream", data: .object(["streamId": .string("s1"), "type": .string("text"), "delta": .string("3 frascos.")])))
+        push.yield(.event(type: "ai.stream", data: .object(["streamId": .string("s1"), "type": .string("done")])))
+        push.yield(.event(type: "ai.stream", data: .object(["streamId": .string("s1"), "type": .string("text"), "delta": .string("late")])))
+        var text: [String] = []
+        for await delta in deltas { text.append(delta) }
+        XCTAssertEqual(text, ["Você tem ", "3 frascos."])
+    }
 }

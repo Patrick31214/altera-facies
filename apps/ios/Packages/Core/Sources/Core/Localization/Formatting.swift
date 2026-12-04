@@ -76,6 +76,14 @@ public enum Formatting {
         return String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
     }
 
+    /// "14:29" today, "10 dez · 14:29" on another day (lists of notifications, clinic time zone).
+    public static func stamp(_ date: Date, now: Date, locale: Locale, timeZone: TimeZone = defaultTimeZone) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        if calendar.isDate(date, inSameDayAs: now) { return time(date, timeZone: timeZone) }
+        return "\(dayMonth(date, locale: locale, timeZone: timeZone)) · \(time(date, timeZone: timeZone))"
+    }
+
     /// "03/2027" for an expiry date.
     public static func monthYear(_ date: Date, timeZone: TimeZone = defaultTimeZone) -> String {
         var calendar = Calendar(identifier: .gregorian)

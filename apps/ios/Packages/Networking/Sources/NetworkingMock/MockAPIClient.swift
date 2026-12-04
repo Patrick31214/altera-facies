@@ -135,10 +135,14 @@ public actor MockServer {
     private var idempotent: [String: (Int, Data)] = [:]
     private var uploads: [String: PendingUpload] = [:]
     private var media: [String: UploadKind] = [:]
+    /// Reconstructions started from scans, with their start time (they progress with the clock).
+    private var reconstructions: [String: Date] = [:]
     private var proposals: [String: AIProposal] = [:]
     private var stock: [StockLot]
     private var consents: [String: [ConsentRecord]] = [:]
     private var incidents: [String: IncidentHeader] = [:]
+    /// Each account's notifications (seeded on first read).
+    private var notifications: [String: [AppNotification]] = [:]
     private var incidentEvents: [String: [String: IncidentEvent]] = [:]
     private var records: [String: ClinicalRecordDraft] = [:]
     private var sentMedia: [(PatientID, String)] = []
@@ -280,6 +284,41 @@ public actor MockServer {
 
     // MARK: Routes
 
+    private func notificationsOf(_ user: UserID) -> [AppNotification] {
+        if let existing = notifications[user.rawValue] { return existing }
+        let now = clock.now()
+        let reconstruction = "dev-reconstruction-1"
+        reconstructions[reconstruction] = now.addingTimeInterval(-3600)
+        let seeded = [
+            AppNotification(id: "dev-notification-1", category: "face3d.reconstruction_finished", priority: .normal,
+                            title: "O rosto 3D está pronto", body: nil, link: "/estudio-3d?reconstrucao=\(reconstruction)",
+                            readAt: nil, createdAt: now.addingTimeInterval(-1800)),
+            AppNotification(id: "dev-notification-2", category: "agenda.reminder", priority: .low,
+                            title: "Sua agenda de hoje está pronta", body: "Abra o app para ver as sessões.", link: "/agenda",
+                            readAt: now.addingTimeInterval(-7000), createdAt: now.addingTimeInterval(-7200)),
+        ]
+        notifications[user.rawValue] = seeded
+        return seeded
+    }
+
+    /// A development reconstruction: queued for a second, then the engine's stages, done after six seconds.
+    static func reconstruction(id: String, elapsed: TimeInterval, includeHead: Bool, now: Date) -> ReconstructionStatus {
+        let stages = ["reading_package", "fusion", "registration", "non_rigid", "detail", "accuracy"]
+        if elapsed < 1 {
+            return ReconstructionStatus(id: id, state: .queued, stage: "queued", progress: 0, fidelity: nil, accuracyMm: nil, errorCode: nil, head: nil)
+        }
+        if elapsed < 6 {
+            let fraction = (elapsed - 1) / 5
+            let stage = stages[min(stages.count - 1, Int(fraction * Double(stages.count)))]
+            return ReconstructionStatus(id: id, state: .running, stage: stage, progress: (fraction * 100).rounded() / 100,
+                                        fidelity: nil, accuracyMm: nil, errorCode: nil, head: nil)
+        }
+        let head = includeHead
+            ? ReconstructionStatus.Head(fidelity: "truedepth", accuracyMm: 0.8, headUrl: "https://files.invalid/\(id)/head.glb", urlsExpireAt: now.addingTimeInterval(300))
+            : nil
+        return ReconstructionStatus(id: id, state: .succeeded, stage: "done", progress: 1, fidelity: "truedepth", accuracyMm: 0.8, errorCode: nil, head: head)
+    }
+
     private func route(_ r: Request) throws -> any Encodable {
         switch r.operationId {
         case "auth.sign_in":
@@ -320,8 +359,9 @@ public actor MockServer {
             let b = try decode(B.self, r)
             let c = try challenge(b.challengeId)
             guard let secret = c.enrollmentSecret, TOTP.verify(b.code, secretBase32: secret, at: clock.now()) else { throw failCode(b.challengeId) }
-            let codes = (0..<10).map { _ in String(ids.next().uuidString.replacingOccurrences(of: "-", with: "").suffix(8)).uppercased() }
-                .map { "\($0.prefix(4))-\($0.suffix(4))" }
+            // Twelve characters in three groups, as the server issues them (XXXX-XXXX-XXXX).
+            let codes = (0..<10).map { _ in Array(String(ids.next().uuidString.replacingOccurrences(of: "-", with: "").suffix(12)).uppercased()) }
+                .map { "\(String($0[0..<4]))-\(String($0[4..<8]))-\(String($0[8..<12]))" }
             if let i = accounts.firstIndex(where: { $0.user.id == c.userId }) {
                 accounts[i].totpSecret = secret
                 accounts[i].recoveryCodes = codes
@@ -468,7 +508,16 @@ public actor MockServer {
             let (_, m) = try authenticate(r)
             try require(.scanUpload, m)
             guard media[segment(r, 1)] == .scanPackage else { throw Self.error(404, "not_found", "Escaneamento não encontrado.") }
-            return ScanProcessingJob(jobId: ids.next().uuidString.lowercased(), scanId: segment(r, 1), state: .queued, estimatedCost: Money(amountCents: 350))
+            let job = ScanProcessingJob(jobId: ids.next().uuidString.lowercased(), scanId: segment(r, 1), state: .queued, estimatedCost: Money(amountCents: 350))
+            reconstructions[job.jobId] = clock.now()
+            return job
+
+        case "face3d.reconstruction.get":
+            let (_, m) = try authenticate(r)
+            try require(.reconstructionRead, m)
+            guard let started = reconstructions[segment(r, 2)] else { throw Self.error(404, "not_found", "Reconstrução não encontrada.") }
+            return Self.reconstruction(id: segment(r, 2), elapsed: clock.now().timeIntervalSince(started),
+                                       includeHead: r.query["include"] == "head", now: clock.now())
 
         case "treatment_plans.points.list":
             let (_, m) = try authenticate(r)
@@ -575,6 +624,71 @@ public actor MockServer {
             let kind = r.query["productKind"].flatMap(ProductKind.init(rawValue:))
             let items = stock.filter { kind == nil || $0.productKind == kind }.filter { $0.packages > 0 }
             return Page(items: items, nextCursor: nil)
+
+        case "auth.step_up":
+            let (account, _) = try authenticate(r)
+            struct B: Decodable { var method: String; var code: String? }
+            let b = try decode(B.self, r)
+            let invalid = Self.error(401, "invalid_code", "Código inválido.")
+            switch b.method {
+            case "totp":
+                guard let code = b.code, let secret = account.totpSecret, TOTP.verify(code, secretBase32: secret, at: clock.now()) else { throw invalid }
+            case "recovery_code":
+                let normalized = (b.code ?? "").uppercased().filter { $0.isLetter || $0.isNumber }
+                guard let i = accounts.firstIndex(where: { $0.user.id == account.user.id }),
+                      let k = accounts[i].recoveryCodes.firstIndex(where: { $0.filter { $0 != "-" } == normalized }) else { throw invalid }
+                accounts[i].recoveryCodes.remove(at: k)
+            default:
+                throw Self.error(400, "validation_failed", "Método não aceito.")
+            }
+            return StepUpResult(stepUpValidUntil: clock.now().addingTimeInterval(10 * 60))
+
+        case "account.sessions.revoke_others":
+            let (account, _) = try authenticate(r)
+            let device = r.context?.deviceId
+            var families = Set<String>()
+            for (k, v) in refreshTokens where v.userId == account.user.id && v.deviceId != device && !v.used {
+                refreshTokens[k]?.used = true
+                families.insert(v.family)
+            }
+            return RevokedSessions(revoked: families.count)
+
+        case "notifications.list":
+            let (account, _) = try authenticate(r)
+            var all = notificationsOf(account.user.id)
+            if r.query["unread"] == "true" { all = all.filter(\.isUnread) }
+            let limit = min(100, max(1, Int(r.query["limit"] ?? "30") ?? 30))
+            let start = r.query["cursor"].flatMap { c in all.firstIndex { $0.id == c }.map { $0 + 1 } } ?? 0
+            let slice = Array(all.dropFirst(start).prefix(limit))
+            let next = start + slice.count < all.count ? slice.last?.id : nil
+            return NotificationPage(items: slice, nextCursor: next, unreadCount: notificationsOf(account.user.id).filter(\.isUnread).count)
+
+        case "notifications.unread_count":
+            let (account, _) = try authenticate(r)
+            return UnreadCount(unreadCount: notificationsOf(account.user.id).filter(\.isUnread).count)
+
+        case "notifications.read":
+            let (account, _) = try authenticate(r)
+            var all = notificationsOf(account.user.id)
+            guard let i = all.firstIndex(where: { $0.id == segment(r, 1) }) else { throw Self.error(404, "not_found", "Notificação não encontrada.") }
+            if all[i].readAt == nil { all[i].readAt = clock.now() }
+            notifications[account.user.id.rawValue] = all
+            return UnreadCount(unreadCount: all.filter(\.isUnread).count)
+
+        case "notifications.read_all":
+            let (account, _) = try authenticate(r)
+            let now = clock.now()
+            notifications[account.user.id.rawValue] = notificationsOf(account.user.id).map { n in
+                var n = n
+                if n.readAt == nil { n.readAt = now }
+                return n
+            }
+            return UnreadCount(unreadCount: 0)
+
+        case "ios.notifications.apns_status":
+            _ = try authenticate(r)
+            // The development API never sends push: reported off, as a server without APNs keys.
+            return APNsStatus(enabled: false, topics: [])
 
         case "copilot.messages.create":
             let (_, m) = try authenticate(r)
