@@ -10,7 +10,7 @@ test.describe.configure({ mode: 'serial' });
 
 let page: Page;
 const field = (scope: Pick<Page, 'getByLabel'>, label: string) =>
-  scope.getByLabel(new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( \\((obrigatório|opcional)\\)| ?opcional)?$`));
+  scope.getByLabel(new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( ?opcional)?( \\((obrigatório|opcional)\\))?$`));
 
 test.beforeAll(async ({ browser }: { browser: Browser }) => {
   const context = await browser.newContext({ locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', viewport: { width: 1440, height: 900 } });

@@ -25,7 +25,7 @@ let accounts: Accounts;
 
 /** Every field of a sheet, whatever its required/optional suffix. */
 const field = (scope: Pick<Page, 'getByLabel'>, label: string) =>
-  scope.getByLabel(new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( \\((obrigatório|opcional)\\)| ?opcional)?$`));
+  scope.getByLabel(new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}( ?opcional)?( \\((obrigatório|opcional)\\))?$`));
 
 test.beforeAll(async ({ browser }: { browser: Browser }) => {
   const context = await browser.newContext({ locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', viewport: { width: 1440, height: 900 } });
@@ -60,7 +60,7 @@ test('the receiving page shows every provider of the country and connects only t
   }
 
   const charges = page.locator('#cobrancas');
-  await expect(charges.getByText('Cobranças de pacientes')).toBeVisible();
+  await expect(charges.getByText('Cobranças de pacientes').first()).toBeVisible();
   if (!receiving()) {
     // No account that can receive: the clinic is told what to do, and no charge can be started here.
     await expect(page.getByText('Conecte uma conta de recebimento', { exact: true })).toBeVisible();

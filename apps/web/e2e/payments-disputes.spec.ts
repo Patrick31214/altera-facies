@@ -8,7 +8,8 @@ import { DEV, expect, signIn, test, useUnit } from './fixtures';
  * lives in the URL), opens a dispute in a sheet with its own URL, answers it with the evidence
  * ("Alterações salvas", back to the list where it was), and opens a payout. The response can be
  * sent once per seeded dispute: on a database where earlier runs answered every one, that step
- * is skipped with the reason and the rest still runs.
+ * is skipped with the reason and the rest still runs. Without Stripe credentials on this
+ * installation the answer is refused with the reason and the dispute keeps waiting.
  */
 test.describe.configure({ mode: 'serial' });
 
@@ -75,7 +76,16 @@ test('answers an open dispute with the evidence; saving closes the sheet and con
   await expect(send).toBeDisabled();
   await sheet.getByRole('textbox', { name: 'Evidências' }).fill('Procedimento realizado em 12/11 no consultório; termo de consentimento assinado e fotos do antes e depois.');
   await expect(send).toBeEnabled();
+  // The evidence goes to the provider (Stripe in the seed). Without its credentials on this
+  // installation the server refuses and says why; the dispute stays waiting (never a fake answer).
+  const accounts = (await (await page.request.get('/v1/org/payments/accounts', { headers })).json()) as { available: { provider: string; configured: boolean }[] };
+  const stripeConfigured = accounts.available.some((a) => a.provider === 'stripe' && a.configured);
   await send.click();
+  if (!stripeConfigured) {
+    await expect(sheet.getByRole('alert')).toContainText('O provedor de pagamentos ainda não está conectado');
+    expect((await disputes()).items.find((d) => d.id === pending!.id)!.status).toBe('needs_response');
+    return;
+  }
   await expect(page.getByText('Alterações salvas', { exact: true }).first()).toBeVisible();
   await expect(page).toHaveURL(/\/financeiro\/recebimentos(#disputas)?$/);
   const after = (await disputes()).items.find((d) => d.id === pending!.id)!;
