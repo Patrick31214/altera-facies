@@ -102,7 +102,7 @@ A premium SaaS for facial-aesthetics (HOF) clinics, launching in Brazil and buil
 - **WhatsApp:** Meta's WhatsApp Business Cloud API directly; clinics connect their own numbers with Meta's Embedded Signup.
 - **E-signature:** professionals sign with ICP-Brasil certificates through the ITI standard cloud-signature API (any PSC: BirdID, VIDaaS, SafeID and others); patients sign with an advanced electronic signature (one-time code by WhatsApp or e-mail, with evidence: identity, time, IP, device, document hash). Documents are PAdES-signed PDF/A.
 - **Locale and countries:** pt-BR first (en and es ready, more languages addable). Every money value carries its ISO 4217 currency; each organization and clinic has its country and IANA time zone (default Brazil, America/Sao_Paulo).
-- **Hosting:** a single test server first (Docker Compose with Caddy and automatic HTTPS). Production goes on servers in Brazil, decided before launch.
+- **Hosting:** a single test server first (Docker Compose with Caddy and automatic HTTPS): Hetzner Cloud in the EU, synthetic data only, host names under a free DuckDNS name until the product domain exists. Production goes on servers in Brazil, decided before launch (Build 6B).
 
 ## 3. Repository ownership (prevents conflicts between parallel builds)
 
@@ -113,9 +113,10 @@ A premium SaaS for facial-aesthetics (HOF) clinics, launching in Brazil and buil
 | 3D Studio, Face AI, Photo AI, Smart Face Map, Beauty Evolution, built-in models, anatomy packs, web AR mirror, 3D from photos, scan processing; `services/face-engine/**`, `.github/workflows/face-engine.yml` | Build 3B (takes over from 3A) |
 | `apps/site`; countries, money, payments, subscription charging, partners, affiliates, sales agents, workers, support center and help | Build 4 |
 | `apps/ios/**`, `.github/workflows/ios.yml` | Build 5A, then 5B |
+| `infra/**`, `docs/deploy.md`, `.github/workflows/ci.yml`, the end-to-end suites (`apps/*/e2e`), the development seed and test tooling | Build 6A (wave 3) |
 | `CLAUDE.md`, `docs/brief/**`, `docs/design/**` | Patrick's review chat only |
 
-Wave 2 builds share `apps/web`, `apps/api`, `apps/worker` and `packages/*`. Each build puts its modules in its own files. In shared files (the registry, the permission catalog, message catalogs, navigation and module flags, the schema index, API and worker wiring, `ci.yml`) it only adds its own entries, in its own block, and never reorders, reformats or removes another build's lines.
+Wave 2 builds share `apps/web`, `apps/api`, `apps/worker` and `packages/*`. Each build puts its modules in its own files. In shared files (the registry, the permission catalog, message catalogs, navigation and module flags, the schema index, API and worker wiring, `ci.yml`) it only adds its own entries, in its own block, and never reorders, reformats or removes another build's lines. Wave 3 builds (5B and 6A) follow the same rules in the shared app code.
 
 ## 4. Build plan
 - **Wave 1 (in parallel):**
@@ -127,9 +128,10 @@ Wave 2 builds share `apps/web`, `apps/api`, `apps/worker` and `packages/*`. Each
   - Build 3B: 3D Studio and Face AI on the web (with Photo AI, the Smart Face Map, Beauty Evolution, built-in models, anatomy packs, the web AR mirror, 3D from photos and scan processing). It also moves the face engine to the newest MediaPipe, which
     removes the temporary PYSEC-2026-1805 audit exception Patrick approved on 30 Nov 2026.
   - Build 4: Growth and network (countries, money in every currency, the payments layer with Stripe, Asaas, Pagar.me and Mercado Pago, subscription charging and payouts, pre-marketing, partners, affiliates, agents, workers, support).
-- **Wave 3:**
-  - Build 5B: the iPhone and iPad app connected to the real API.
-  - Build 6: Launch (security review, load tests, backups and restore drills, monitoring, production deploy, App Store).
+- **Wave 3 (in parallel):**
+  - Build 5B: the iPhone and iPad app connected to the real API (contract and UI tests against the real stack, native push, universal links).
+  - Build 6A: the test server (the whole system deployed with one setup command, demo data, the test mailbox, the full stack booted in CI) and zero skipped end-to-end tests.
+- **Wave 4:** Build 6B: Launch (security review, load tests, backups and restore drills, monitoring, production servers in Brazil, production deploy, App Store), when the company is ready.
 
 ## 5. Quality bar
 - **Performance:** API p95 under 150 ms for typical reads with 10M patients and 100M audit events. No N+1 queries, every filter column indexed. App shell LCP under 1.5 s on 4G. The 3D Studio at 60 fps on an iPad Pro and a mid-range laptop.
