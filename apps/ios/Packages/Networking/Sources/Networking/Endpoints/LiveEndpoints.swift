@@ -9,6 +9,27 @@ public struct UnreadCount: Codable, Sendable, Equatable {
     public var unreadCount: Int
 }
 
+/// A notification of the signed-in person (`GET /notifications`). `link` is the website path of
+/// the exact screen (the app opens it itself when it has the screen, the website otherwise).
+public struct AppNotification: Codable, Sendable, Equatable, Identifiable {
+    public enum Priority: String, Codable, Sendable { case low, normal, high, urgent }
+    public var id: String
+    public var category: String
+    public var priority: Priority
+    public var title: String
+    public var body: String?
+    public var link: String
+    public var readAt: Date?
+    public var createdAt: Date
+    public var isUnread: Bool { readAt == nil }
+}
+
+public struct NotificationPage: Codable, Sendable, Equatable {
+    public var items: [AppNotification]
+    public var nextCursor: String?
+    public var unreadCount: Int
+}
+
 public struct APNsDevice: Codable, Sendable, Equatable {
     public var id: String
     public var label: String
@@ -57,6 +78,43 @@ public struct ReconstructionStatus: Codable, Sendable, Equatable {
     public var head: Head?
 }
 
+/// An incident as the server has it (`GET /emergency/incidents/{id}`): opened from a push about
+/// someone else's incident, the app shows it live and lets a permitted person take it over.
+public struct RemoteIncident: Codable, Sendable, Equatable, Identifiable {
+    public struct Step: Codable, Sendable, Equatable, Identifiable {
+        public var id: String
+        public var title: String
+        public var critical: Bool
+    }
+    public struct ProtocolInfo: Codable, Sendable, Equatable {
+        public var title: String
+        public var steps: [Step]
+    }
+    public struct Event: Codable, Sendable, Equatable, Identifiable {
+        public var id: String
+        public var kind: String
+        public var stepId: String?
+        public var occurredAt: Date
+        public var elapsedSeconds: Double
+        public var note: String?
+        public var recordedByName: String?
+    }
+    public enum Status: String, Codable, Sendable { case open, closed }
+
+    public var id: String
+    public var status: Status
+    public var startedAt: Date
+    public var context: String?
+    public var `protocol`: ProtocolInfo
+    public var patientName: String?
+    public var startedByName: String?
+    public var acknowledgedAt: Date?
+    public var acknowledgedByName: String?
+    public var escalationLevel: Int
+    public var closedAt: Date?
+    public var events: [Event]
+}
+
 public struct StepUpResult: Codable, Sendable, Equatable {
     public var stepUpValidUntil: Date
 }
@@ -72,6 +130,48 @@ public struct RevokedSessions: Codable, Sendable, Equatable {
 
 public extension API {
     enum Notifications {
+        /// The person's notifications, newest first (keyset pagination).
+        public struct List: Endpoint {
+            public typealias Response = NotificationPage
+            public var cursor: String?
+            public var unreadOnly: Bool
+            public init(cursor: String? = nil, unreadOnly: Bool = false) {
+                self.cursor = cursor
+                self.unreadOnly = unreadOnly
+            }
+            public var operationId: String { "notifications.list" }
+            public var method: HTTPMethod { .get }
+            public var path: String { "/notifications" }
+            public var requiresTenant: Bool { false }
+            public var query: [URLQueryItem] {
+                var q = [URLQueryItem(name: "limit", value: "30")]
+                if let cursor { q.append(URLQueryItem(name: "cursor", value: cursor)) }
+                if unreadOnly { q.append(URLQueryItem(name: "unread", value: "true")) }
+                return q
+            }
+        }
+
+        public struct MarkRead: Endpoint {
+            public typealias Response = Networking.UnreadCount
+            public var notificationId: String
+            public init(notificationId: String) { self.notificationId = notificationId }
+            public var body: EmptyBody? { EmptyBody() }
+            public var operationId: String { "notifications.read" }
+            public var method: HTTPMethod { .post }
+            public var path: String { "/notifications/\(notificationId)/read" }
+            public var requiresTenant: Bool { false }
+        }
+
+        public struct MarkAllRead: Endpoint {
+            public typealias Response = Networking.UnreadCount
+            public init() {}
+            public var body: EmptyBody? { EmptyBody() }
+            public var operationId: String { "notifications.read_all" }
+            public var method: HTTPMethod { .post }
+            public var path: String { "/notifications/read-all" }
+            public var requiresTenant: Bool { false }
+        }
+
         /// The badge count (unread notifications).
         public struct UnreadCount: Endpoint {
             public typealias Response = Networking.UnreadCount
@@ -109,6 +209,32 @@ public extension API {
             public var method: HTTPMethod { .post }
             public var path: String { "/notifications/devices/apns" }
             public var requiresTenant: Bool { false }
+        }
+    }
+
+    enum EmergencyLive {
+        public struct Incident: Endpoint {
+            public typealias Response = RemoteIncident
+            public var incidentId: IncidentID
+            public init(incidentId: IncidentID) { self.incidentId = incidentId }
+            public var operationId: String { "emergency.incidents.get" }
+            public var method: HTTPMethod { .get }
+            public var path: String { "/emergency/incidents/\(incidentId.rawValue)" }
+        }
+
+        /// A named person takes the incident over (stops the escalation; law 10).
+        public struct Acknowledge: Endpoint {
+            public typealias Response = RemoteIncident
+            public struct Body: Encodable, Sendable { public var eventId: String }
+            public var incidentId: IncidentID
+            public var body: Body?
+            public init(incidentId: IncidentID, eventId: String) {
+                self.incidentId = incidentId
+                body = Body(eventId: eventId)
+            }
+            public var operationId: String { "emergency.incidents.acknowledge" }
+            public var method: HTTPMethod { .post }
+            public var path: String { "/emergency/incidents/\(incidentId.rawValue)/acknowledge" }
         }
     }
 

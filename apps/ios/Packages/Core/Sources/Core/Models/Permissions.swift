@@ -33,6 +33,8 @@ public struct Permission: RawRepresentable, Hashable, Codable, Sendable, Express
     public static let recordsDictate: Permission = "voice.dictation.use"
     public static let recordsCreate: Permission = "clinical.record.write"
     public static let emergencyUse: Permission = "emergency.assist.use"
+    public static let incidentRead: Permission = "emergency.incident.read"
+    public static let incidentRespond: Permission = "emergency.incident.respond"
     public static let stockRead: Permission = "stock.lot.read"
     public static let copilotUse: Permission = "copilot.conversation.use"
     public static let proposalsConfirm: Permission = "ai.proposal.read"

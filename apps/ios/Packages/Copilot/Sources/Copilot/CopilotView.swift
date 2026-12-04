@@ -35,7 +35,13 @@ public struct CopilotView: View {
                             messageView(message).id(message.id)
                         }
                         if model.isSending {
-                            SkeletonBlock(height: 60)
+                            if let partial = model.streamingText, !partial.isEmpty {
+                                Text(partial).nacreFont(.body).foregroundStyle(Color(NacreTokens.Theatre.text))
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .accessibilityIdentifier("copilot-streaming")
+                            } else {
+                                SkeletonBlock(height: 60)
+                            }
                         }
                         if let error = model.errorMessage { ErrorNotice(error) { Task { await model.send() } } }
                     }

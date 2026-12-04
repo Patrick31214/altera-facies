@@ -94,4 +94,27 @@ final class CopilotModelTests: XCTestCase {
         guard case .list(_, let items) = model.messages[1].blocks.first else { return XCTFail() }
         XCTAssertTrue(items.allSatisfy { $0.link?.hasPrefix("session/") == true })
     }
+
+    final class StreamDouble: CopilotStreaming, @unchecked Sendable {
+        let requested = LockIsolated<[String]>([])
+        func textDeltas(streamId: String) async -> AsyncStream<String> {
+            requested.withLock { $0.append(streamId) }
+            let (s, c) = AsyncStream<String>.makeStream()
+            c.yield("Sim, ")
+            c.yield("há estoque.")
+            return s
+        }
+    }
+
+    func testStreamsTheAnswerWhileItIsWrittenAndKeepsTheFinalOne() async throws {
+        let (base, api) = try await make()
+        _ = base
+        let stream = StreamDouble()
+        let model = CopilotModel(api: api, recognizer: nil, permissions: DevelopmentSeed.allMobilePermissions, locale: "pt-BR", streaming: stream)
+        await model.send("Tenho estoque para amanhã?")
+        XCTAssertEqual(stream.requested.current.count, 1, "one stream per question, subscribed before asking")
+        XCTAssertNil(model.streamingText, "the stream ends with the request")
+        XCTAssertEqual(model.messages.last?.role, .assistant)
+        XCTAssertFalse(model.isSending)
+    }
 }

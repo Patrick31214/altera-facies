@@ -15,6 +15,12 @@ public struct CopilotMessage: Identifiable, Equatable, Sendable {
     public var createdAt: Date
 }
 
+/// The answer's text as the server writes it (realtime `ai.stream` events for one stream id).
+/// The final answer still comes from the request itself; the stream only shows it sooner.
+public protocol CopilotStreaming: Sendable {
+    func textDeltas(streamId: String) async -> AsyncStream<String>
+}
+
 /// Copilot (screen 13): natural-language questions, answers with cards, and
 /// action proposals. The AI never decides: a proposal runs only after a
 /// permitted human confirms it, and the backend executes it as that human.
@@ -24,6 +30,8 @@ public final class CopilotModel {
     public private(set) var messages: [CopilotMessage] = []
     public var input = ""
     public private(set) var isSending = false
+    /// The answer as it streams in (nil when nothing is streaming).
+    public private(set) var streamingText: String?
     public private(set) var isListening = false
     public private(set) var conversationId: ConversationID?
     /// The proposal waiting for the human's decision (confirmation sheet).
@@ -36,11 +44,14 @@ public final class CopilotModel {
     private let permissions: PermissionSet
     private let locale: String
     private let clock: any AppClock
+    private let streaming: (any CopilotStreaming)?
     private var listenTask: Task<Void, Never>?
     private var lastInputWasVoice = false
 
-    public init(api: any APIClient, recognizer: (any SpeechRecognizing)?, permissions: PermissionSet, locale: String, clock: any AppClock = SystemClock()) {
+    public init(api: any APIClient, recognizer: (any SpeechRecognizing)?, permissions: PermissionSet, locale: String, clock: any AppClock = SystemClock(),
+                streaming: (any CopilotStreaming)? = nil) {
         self.api = api
+        self.streaming = streaming
         self.recognizer = recognizer
         self.permissions = permissions
         self.locale = locale
@@ -65,9 +76,29 @@ public final class CopilotModel {
         errorMessage = nil
         messages.append(CopilotMessage(id: UUID().uuidString, role: .user, text: question, blocks: [], proposals: [], suggestions: [], createdAt: clock.now()))
         isSending = true
-        defer { isSending = false }
+        var streamTask: Task<Void, Never>?
+        var streamId: String?
+        if let streaming {
+            // Subscribed before the request, so the first words are not missed.
+            let id = UUID().uuidString.lowercased()
+            streamId = id
+            let deltas = await streaming.textDeltas(streamId: id)
+            streamingText = ""
+            streamTask = Task { [weak self] in
+                for await delta in deltas {
+                    guard let self, self.streamingText != nil else { return }
+                    self.streamingText = (self.streamingText ?? "") + delta
+                }
+            }
+        }
+        defer {
+            isSending = false
+            streamTask?.cancel()
+            streamingText = nil
+        }
         do {
-            let reply = try await api.send(API.Copilot.Ask(conversationId: conversationId, message: question, viaVoice: lastInputWasVoice, locale: locale),
+            let reply = try await api.send(API.Copilot.Ask(conversationId: conversationId, message: question, viaVoice: lastInputWasVoice, locale: locale,
+                                                           streamId: streamId),
                                            options: RequestOptions(idempotencyKey: UUID().uuidString.lowercased()))
             conversationId = reply.conversationId
             messages.append(CopilotMessage(id: reply.messageId, role: .assistant, text: reply.text, blocks: reply.blocks,
