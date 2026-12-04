@@ -76,12 +76,14 @@ export function Field({
           {label}
           {required && <span className="af-visually-hidden"> ({t.common.required})</span>}
           {optional && (
-            <span className="af-field__optional">
-              {/* Hidden parentheses keep the accessible name readable: "Descrição (opcional)". */}
-              <span className="af-visually-hidden"> (</span>
-              {t.common.optional}
-              <span className="af-visually-hidden">)</span>
-            </span>
+            <>
+              {/* The visible tag is decoration; the name gets one hidden suffix, "Descrição (opcional)"
+                  (pieces in separate hidden spans would be read as "( opcional )"). */}
+              <span className="af-field__optional" aria-hidden="true">
+                {t.common.optional}
+              </span>
+              <span className="af-visually-hidden"> ({t.common.optional})</span>
+            </>
           )}
         </label>
         {labelAside}

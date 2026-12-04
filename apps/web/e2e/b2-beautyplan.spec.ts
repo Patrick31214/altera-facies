@@ -95,12 +95,12 @@ test('creates a plan from the record header, previews it as the patient and send
   await editor.getByLabel('Apresentação').fill('Um plano gradual, respeitando a sua expressão.');
   await editor.getByRole('button', { name: 'Adicionar objetivo' }).click();
   await editor.getByLabel('Objetivo 1').fill('Suavizar linhas de expressão');
-  await editor.getByLabel('Etapa', { exact: true }).first().fill('Toxina botulínica — terço superior');
+  await editor.getByLabel(/^Etapa \(obrigatório\)$/).first().fill('Toxina botulínica — terço superior');
   await editor.getByRole('button', { name: 'testa', exact: true }).first().click();
   await editor.getByRole('button', { name: 'glabela', exact: true }).first().click();
   await editor.getByLabel('Valor').first().fill('3.000,00');
   await editor.getByRole('button', { name: 'Adicionar etapa' }).click();
-  await editor.getByLabel('Etapa', { exact: true }).nth(1).fill('Preenchimento labial');
+  await editor.getByLabel(/^Etapa \(obrigatório\)$/).nth(1).fill('Preenchimento labial');
   await editor.getByRole('button', { name: 'lábios', exact: true }).nth(1).click();
   await editor.getByLabel('Sessões').nth(1).fill('2');
   await editor.getByLabel('Valor').nth(1).fill('1.850,00');
