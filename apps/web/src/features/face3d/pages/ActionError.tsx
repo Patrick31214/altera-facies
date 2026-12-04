@@ -10,8 +10,6 @@ const GUIDED: Readonly<Record<string, MessageKey>> = {
   consent_required: 'face3dPages.error.consent_required',
   face_engine_not_configured: 'face3dPages.error.face_engine_not_configured',
   face_engine_unavailable: 'face3dPages.error.face_engine_unavailable',
-  // Build 6A
-  face_engine_model_missing: 'face3dPages.error.face_engine_model_missing',
   spend_paused: 'face3dPages.error.spend_paused',
   spend_limit_reached: 'face3dPages.error.spend_limit_reached',
   file_not_ready: 'face3dPages.error.file_not_ready',
@@ -54,16 +52,9 @@ export function ActionError({ error, className }: { error: unknown; className?: 
   return (
     <p role="alert" className={className ? `af-error-text ${className}` : 'af-error-text'}>
       {message}
-      {/* Build 6A · what is missing is on the system status: straight there for whoever can open it. */}
-      {error instanceof ApiError && error.code === 'face_engine_model_missing' ? (
-        typeof error.details.statusPath === 'string' && can('platform.face_engine.read', { kind: 'platform' }) ? (
-          <>
-            {' '}
-            <Link href={error.details.statusPath}>{t('face3dPages.error.statusLink')}</Link>
-          </>
-        ) : (
-          <> {t('face3dPages.error.statusElsewhere')}</>
-        )
+      {/* Build 6A · the API's message names the missing file; whoever may open the system status goes straight there. */}
+      {error instanceof ApiError && error.code === 'face_engine_model_missing' && can('platform.face_engine.read', { kind: 'platform' }) ? (
+        <> <Link href="/founder/motor-3d#motor">{t('face3dPages.error.statusLink')}</Link></>
       ) : null}
       {id ? <span className="af-error-text__id"> {t('common.requestId', { id })}</span> : null}
     </p>

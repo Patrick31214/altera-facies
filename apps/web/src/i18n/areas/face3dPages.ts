@@ -33,9 +33,7 @@ export const ptBR = {
   'face3dPages.error.face_engine_not_configured': 'O processamento 3D não está configurado neste servidor. Nada foi processado nem cobrado.',
   'face3dPages.error.face_engine_unavailable': 'O motor 3D está indisponível agora. Tente de novo em instantes; nada foi cobrado.',
   // Build 6A · the engine waits for its licensed file
-  'face3dPages.error.face_engine_model_missing': 'O processamento 3D ainda não pode rodar neste servidor: falta instalar o modelo de cabeça licenciado (FLAME 2023 Open). Nada foi processado nem cobrado.',
   'face3dPages.error.statusLink': 'Ver o que falta no status do sistema',
-  'face3dPages.error.statusElsewhere': 'A equipe da plataforma vê o que falta no status do sistema.',
   'face3dPages.error.spend_paused': 'Os gastos com processamento estão pausados pela plataforma. Nada foi iniciado.',
   'face3dPages.error.spend_limit_reached': 'O limite de uso deste período foi atingido. Nada foi iniciado; quem administra a assinatura pode ajustar o plano.',
   'face3dPages.error.file_not_ready': 'As fotos ainda estão em verificação de segurança. Aguarde alguns segundos e tente de novo.',
@@ -306,9 +304,7 @@ export const en: Translations<typeof ptBR> = {
   'face3dPages.error.face_engine_not_configured': '3D processing is not configured on this server. Nothing was processed or charged.',
   'face3dPages.error.face_engine_unavailable': 'The 3D engine is unavailable right now. Try again shortly; nothing was charged.',
   // Build 6A · the engine waits for its licensed file
-  'face3dPages.error.face_engine_model_missing': '3D processing cannot run on this server yet: the licensed head model (FLAME 2023 Open) is not installed. Nothing was processed or charged.',
   'face3dPages.error.statusLink': 'See what is missing in the system status',
-  'face3dPages.error.statusElsewhere': 'The platform team sees what is missing in the system status.',
   'face3dPages.error.spend_paused': 'Processing spend is paused by the platform. Nothing was started.',
   'face3dPages.error.spend_limit_reached': 'This period’s usage limit was reached. Nothing was started; whoever manages the subscription can adjust the plan.',
   'face3dPages.error.file_not_ready': 'The photos are still being security-checked. Wait a few seconds and try again.',
@@ -579,9 +575,7 @@ export const es: Translations<typeof ptBR> = {
   'face3dPages.error.face_engine_not_configured': 'El procesamiento 3D no está configurado en este servidor. No se procesó ni cobró nada.',
   'face3dPages.error.face_engine_unavailable': 'El motor 3D no está disponible ahora. Intente de nuevo en unos instantes; no se cobró nada.',
   // Build 6A · the engine waits for its licensed file
-  'face3dPages.error.face_engine_model_missing': 'El procesamiento 3D aún no puede funcionar en este servidor: falta instalar el modelo de cabeza con licencia (FLAME 2023 Open). No se procesó ni cobró nada.',
   'face3dPages.error.statusLink': 'Ver lo que falta en el estado del sistema',
-  'face3dPages.error.statusElsewhere': 'El equipo de la plataforma ve lo que falta en el estado del sistema.',
   'face3dPages.error.spend_paused': 'Los gastos de procesamiento están pausados por la plataforma. No se inició nada.',
   'face3dPages.error.spend_limit_reached': 'Se alcanzó el límite de uso de este período. No se inició nada; quien administra la suscripción puede ajustar el plan.',
   'face3dPages.error.file_not_ready': 'Las fotos aún están en verificación de seguridad. Espere unos segundos e intente de nuevo.',
