@@ -58,8 +58,32 @@ final class AppLiveUITests: XCTestCase {
         let otp = app.textFields["otp-field"]
         XCTAssertTrue(otp.waitForExistence(timeout: 20), "2FA is mandatory on the real API")
         otp.typeText(TOTPCode.next(secretBase32: Self.totpSecret))
-        XCTAssertTrue(app.buttons["session-\(Self.patient)"].waitForExistence(timeout: 30),
-                      "Today did not load after sign-in; errors: \(app.descendants(matching: .any)["auth-error"].label)")
+        finishSignIn(app)
+    }
+
+    /// After the second factor: the seed's owner works at several clinics, so the app asks which one
+    /// (the seed's sessions are at Centro); then Today opens.
+    @MainActor
+    func finishSignIn(_ app: XCUIApplication) {
+        let clinic = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'clinic-' AND identifier CONTAINS 'Centro'")).firstMatch
+        let today = app.buttons["session-\(Self.patient)"]
+        let deadline = Date().addingTimeInterval(45)
+        while !today.exists, Date() < deadline {
+            if clinic.exists, clinic.isHittable { clinic.tap() }
+            _ = today.waitForExistence(timeout: 1)
+        }
+        XCTAssertTrue(today.exists, "Today did not load after sign-in. On screen: \(Self.screenText(app))")
+    }
+
+    /// What the screen shows (for failure messages): every label and identifier, or the app's state.
+    @MainActor
+    static func screenText(_ app: XCUIApplication) -> String {
+        guard app.state == .runningForeground else { return "the app is not running (state \(app.state.rawValue))" }
+        let elements = app.descendants(matching: .any).allElementsBoundByIndex.prefix(80)
+        return elements.compactMap { e -> String? in
+            let text = [e.identifier, e.label].filter { !$0.isEmpty }.joined(separator: ": ")
+            return text.isEmpty ? nil : text
+        }.joined(separator: " | ")
     }
 
     @MainActor
@@ -102,7 +126,7 @@ final class AppLiveUITests: XCTestCase {
         // The refused code was cleared: the right one signs in.
         otp.tap()
         otp.typeText(TOTPCode.next(secretBase32: Self.totpSecret))
-        XCTAssertTrue(app.buttons["session-\(Self.patient)"].waitForExistence(timeout: 30))
+        finishSignIn(app)
         XCTAssertFalse(app.descendants(matching: .any)["demo-badge"].exists, "the real API is never labelled as a demonstration")
         screenshot(app, "live-02-today")
     }

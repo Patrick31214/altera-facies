@@ -59,11 +59,9 @@ struct CredentialsStep: View {
             EmphasisTitle(L10n.tr("auth.signin.title"), emphasis: nil)
             Text(L10n.tr("auth.signin.subtitle")).nacreFont(.callout).foregroundStyle(Color(NacrePalette.clinic.textSecondary))
             NacreTextField(L10n.tr("auth.field.email"), text: $model.email, prompt: L10n.tr("auth.field.email.prompt"),
-                           contentType: .username, keyboard: .emailAddress)
-                .accessibilityIdentifier("auth-email")
-            NacreTextField(L10n.tr("auth.field.password"), text: $model.password, isSecure: true, contentType: .password)
-                .accessibilityIdentifier("auth-password")
-                .onSubmit { Task { await model.submitCredentials() } }
+                           contentType: .username, keyboard: .emailAddress, accessibilityID: "auth-email")
+            NacreTextField(L10n.tr("auth.field.password"), text: $model.password, isSecure: true, contentType: .password,
+                           accessibilityID: "auth-password") { Task { await model.submitCredentials() } }
             Button {
                 Task { await model.submitCredentials() }
             } label: {
@@ -241,6 +239,7 @@ struct ClinicChoiceStep: View {
                     }
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("clinic-\(m.clinicName)")
             }
         }
     }

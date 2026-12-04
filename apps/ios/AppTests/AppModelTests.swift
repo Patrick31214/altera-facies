@@ -1,6 +1,7 @@
 import XCTest
 import Core
 import Networking
+import Auth
 @testable import ProfessionalApp
 
 /// App shell logic: routing over the current page, links, restoration.
@@ -214,7 +215,8 @@ final class LiveAppModelTests: XCTestCase {
     /// Debug builds talk to the API on this Mac unless a UI test asks for the development API;
     /// TestServer and Release builds do not contain the development API at all (CI checks the binaries).
     func testWhichAPIEachLaunchUses() throws {
-        let live = try AppEnvironment(arguments: [])
+        // A normal launch (the Keychain swapped for memory: the unsigned test host has no Keychain).
+        let live = try AppEnvironment(arguments: [], secretStore: InMemorySecretStore())
         XCTAssertFalse(live.usesDevelopmentAPI)
         XCTAssertEqual(live.server?.baseURL.absoluteString, "http://localhost:4000")
         XCTAssertNotNil(live.realtime)

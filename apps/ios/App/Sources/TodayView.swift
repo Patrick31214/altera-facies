@@ -237,17 +237,19 @@ struct SessionSheet: View {
 /// The bell with the unread count.
 struct BellIcon: View {
     let count: Int
+    /// The badge grows with Dynamic Type, like its text.
+    @ScaledMetric(relativeTo: .caption2) private var badgeSize: CGFloat = 16
 
     var body: some View {
         IconView(.bell, size: 20)
             .overlay(alignment: .topTrailing) {
                 if count > 0 {
                     Text(count > 99 ? "99+" : String(count))
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.caption2.weight(.semibold))
                         .monospacedDigit()
                         .foregroundStyle(.white)
                         .padding(.horizontal, 4)
-                        .frame(minWidth: 16, minHeight: 16)
+                        .frame(minWidth: badgeSize, minHeight: badgeSize)
                         .background(Capsule().fill(Color(NacreTokens.AccessibleText.danger)))
                         .offset(x: 8, y: -6)
                         .accessibilityHidden(true)

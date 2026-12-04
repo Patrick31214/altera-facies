@@ -138,15 +138,10 @@ final class AppUITests: XCTestCase {
         guard #available(iOS 17.0, *) else { return }
         let app = launch(["-ui-signed-in"])
         XCTAssertTrue(app.buttons["session-Helena Duarte"].waitForExistence(timeout: 15))
-        let tabBar = app.tabBars.firstMatch
-        let tabBarFrame = tabBar.exists ? tabBar.frame : .null
+        let systemBars = Self.systemBarFrames(app)
         var issues: [String] = []
         try app.performAccessibilityAudit(for: [.dynamicType, .sufficientElementDescription, .hitRegion]) { issue in
-            // System tab bar items don't grow with Dynamic Type (they show the Large Content Viewer
-            // instead): outside the app's control.
-            if let element = issue.element, element.elementType == .tabBar || (!tabBarFrame.isNull && tabBarFrame.contains(element.frame)) {
-                return true
-            }
+            if Self.isSystemBarTextSize(issue, systemBars) { return true }
             issues.append(Self.describe(issue))
             return true
         }
@@ -203,18 +198,32 @@ final class AppUITests: XCTestCase {
     @available(iOS 17.0, *)
     @MainActor
     private func audit(_ app: XCUIApplication, _ screen: String, into issues: inout [String]) throws {
-        let tabBar = app.tabBars.firstMatch
-        let tabBarFrame = tabBar.exists ? tabBar.frame : .null
+        let systemBars = Self.systemBarFrames(app)
         var found: [String] = []
         try app.performAccessibilityAudit(for: [.dynamicType, .sufficientElementDescription, .hitRegion]) { issue in
-            // System tab bar items show the Large Content Viewer instead of growing (outside the app's control).
-            if let element = issue.element, element.elementType == .tabBar || (!tabBarFrame.isNull && tabBarFrame.contains(element.frame)) {
-                return true
-            }
+            if Self.isSystemBarTextSize(issue, systemBars) { return true }
             found.append("\(screen): \(Self.describe(issue))")
             return true
         }
         issues += found
+    }
+
+    /// The frames of the system tab bar and navigation bars on screen.
+    @MainActor
+    private static func systemBarFrames(_ app: XCUIApplication) -> (tabBars: [CGRect], navigationBars: [CGRect]) {
+        (app.tabBars.allElementsBoundByIndex.filter(\.exists).map(\.frame),
+         app.navigationBars.allElementsBoundByIndex.filter(\.exists).map(\.frame))
+    }
+
+    /// System bars do not grow with Dynamic Type: their items show the Large Content Viewer instead
+    /// (a long press at accessibility sizes). That is outside the app's control, so only text-size
+    /// issues of items inside them are set aside; every other kind of issue still fails.
+    @available(iOS 17.0, *)
+    @MainActor
+    private static func isSystemBarTextSize(_ issue: XCUIAccessibilityAuditIssue, _ bars: (tabBars: [CGRect], navigationBars: [CGRect])) -> Bool {
+        guard let element = issue.element else { return false }
+        if element.elementType == .tabBar || bars.tabBars.contains(where: { $0.contains(element.frame) }) { return true }
+        return issue.auditType == .dynamicType && bars.navigationBars.contains(where: { $0.contains(element.frame) })
     }
 
     @MainActor

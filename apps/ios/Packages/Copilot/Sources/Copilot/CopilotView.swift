@@ -200,16 +200,45 @@ public struct CopilotView: View {
 
     private var inputBar: some View {
         HStack(spacing: 8) {
-            TextField(L10n.tr("copilot.placeholder"), text: $model.input, axis: .vertical)
-                .lineLimit(1...4)
-                .nacreFont(.body)
-                .focused($inputFocused)
-                .submitLabel(.send)
-                .onSubmit { Task { await model.send() } }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-                .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .accessibilityIdentifier("copilot-input")
+            // A text editor that fills its box (at least 44 pt, growing to four lines with the text), so
+            // the whole box takes touches; a vertical TextField is only as tall as its text.
+            ZStack(alignment: .topLeading) {
+                Text(model.input.isEmpty ? " " : model.input)
+                    .nacreFont(.body)
+                    .lineLimit(4)
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .opacity(0)
+                    .accessibilityHidden(true)
+                if model.input.isEmpty {
+                    Text(L10n.tr("copilot.placeholder"))
+                        .nacreFont(.body)
+                        .foregroundStyle(Color(NacreTokens.Theatre.muted))
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 8)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+                TextEditor(text: $model.input)
+                    .nacreFont(.body)
+                    .foregroundStyle(Color(NacreTokens.Theatre.text))
+                    .scrollContentBackground(.hidden)
+                    .focused($inputFocused)
+                    .accessibilityLabel(L10n.tr("copilot.placeholder"))
+                    .accessibilityIdentifier("copilot-input")
+            }
+            .frame(minHeight: NacreTokens.minTouchTarget)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 2)
+            .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            // The return key sends, as in the rest of the chat.
+            .onChange(of: model.input) { _, new in
+                if new.hasSuffix("\n") {
+                    model.input.removeLast()
+                    Task { await model.send() }
+                }
+            }
             if model.canUseVoice {
                 CircleIconButton(model.isListening ? .stop : .microphone, label: model.isListening ? L10n.tr("voice.stop") : L10n.tr("copilot.voice_input")) {
                     Task { await model.toggleListening() }

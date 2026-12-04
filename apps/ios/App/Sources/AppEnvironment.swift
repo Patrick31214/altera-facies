@@ -79,7 +79,8 @@ final class AppEnvironment {
         return result
     }
 
-    init(arguments: [String], environment: [String: String] = [:]) throws {
+    /// `secretStore` replaces the Keychain only in unit tests (an unsigned test host has no Keychain access).
+    init(arguments: [String], environment: [String: String] = [:], secretStore: (any SecretStore)? = nil) throws {
         do {
             brand = try BrandConfig.load(infoDictionary: Bundle.main.infoDictionary)
         } catch let error as BrandConfig.LoadError {
@@ -124,7 +125,7 @@ final class AppEnvironment {
                 secrets = InMemorySecretStore()
             } else {
                 base = try fm.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-                secrets = KeychainStore(service: (Bundle.main.bundleIdentifier ?? "app") + ".secrets")
+                secrets = secretStore ?? KeychainStore(service: (Bundle.main.bundleIdentifier ?? "app") + ".secrets")
             }
             workingDirectory = base.appendingPathComponent("Work", isDirectory: true)
             try fm.createDirectory(at: workingDirectory, withIntermediateDirectories: true)
