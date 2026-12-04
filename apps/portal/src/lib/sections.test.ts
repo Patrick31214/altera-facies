@@ -7,19 +7,19 @@ const privacy: PortalSection = { id: 'privacy', href: '/privacidade', label: 'sh
 const documents: PortalSection = { id: 'documents', href: '/documentos', label: 'shell.nav.home', icon: 'documents', homeTile: 10 };
 
 describe('portal sections', () => {
-  it('the built sections give Início · Mensagens · Consultas · Cuidados', () => {
-    expect(tabsOf(SECTIONS).map((s) => s.id)).toEqual(['home', 'messages', 'appointments', 'care']);
-    expect(homeTilesOf(SECTIONS).map((s) => s.id)).toEqual(['photos']);
-    expect(profileEntriesOf(SECTIONS)).toEqual([]);
+  it('the built sections give Início · Meu plano · Mensagens · Consultas · Cuidados', () => {
+    expect(tabsOf(SECTIONS).map((s) => s.id)).toEqual(['home', 'plan', 'messages', 'appointments', 'care']);
+    expect(homeTilesOf(SECTIONS).map((s) => s.id)).toEqual(['documents', 'photos', 'payments']);
+    expect(profileEntriesOf(SECTIONS).map((s) => s.id)).toEqual(['documents', 'payments']);
   });
 
   it('sections added later slot in as on screen 11, keeping at most five tabs', () => {
-    const all = [...SECTIONS, plan, passport, privacy, documents];
+    const all = [...SECTIONS.filter((s) => s.id !== 'plan' && s.id !== 'documents'), plan, passport, privacy, documents];
     expect(tabsOf(all).map((s) => s.id)).toEqual(['home', 'plan', 'passport', 'messages', 'appointments']);
-    expect(homeTilesOf(all).map((s) => s.id)).toEqual(['documents', 'photos']);
-    expect(profileEntriesOf(all).map((s) => s.id)).toEqual(['privacy']);
+    expect(homeTilesOf(all).map((s) => s.id)).toEqual(['documents', 'photos', 'payments']);
+    expect(profileEntriesOf(all).map((s) => s.id)).toEqual(['payments', 'privacy']);
     // The side navigation lists everything: tabs in order, then the rest.
-    expect(navOf(all).map((s) => s.id)).toEqual(['home', 'plan', 'passport', 'messages', 'appointments', 'care', 'photos', 'profile', 'privacy', 'documents']);
+    expect(navOf(all).map((s) => s.id)).toEqual(['home', 'plan', 'passport', 'messages', 'appointments', 'care', 'payments', 'photos', 'profile', 'privacy', 'documents']);
   });
 
   it('finds the section of a path (the longest root; "/" only for the home)', () => {

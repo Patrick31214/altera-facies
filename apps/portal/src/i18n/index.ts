@@ -1,6 +1,7 @@
 import * as auth from './areas/auth';
 import * as care from './areas/care';
 import * as profile from './areas/profile';
+import * as records from './areas/records';
 import * as shell from './areas/shell';
 import { messagesTranslator } from './translate';
 import type { Locale } from './types';
@@ -13,14 +14,14 @@ export { messagesTranslator } from './translate';
  * Passport, documents, payments, privacy) adds its own area file here, with pt-BR as the source
  * and the same keys in en and es (`Translations<typeof ptBR>`).
  */
-const ptBR = { ...shell.ptBR, ...auth.ptBR, ...care.ptBR, ...profile.ptBR };
+const ptBR = { ...shell.ptBR, ...auth.ptBR, ...care.ptBR, ...profile.ptBR, ...records.ptBR };
 export type MessageKey = keyof typeof ptBR;
 export type Messages = Record<MessageKey, string>;
 
 export const catalogs: Record<Locale, Messages> = {
   'pt-BR': ptBR,
-  en: { ...shell.en, ...auth.en, ...care.en, ...profile.en },
-  es: { ...shell.es, ...auth.es, ...care.es, ...profile.es },
+  en: { ...shell.en, ...auth.en, ...care.en, ...profile.en, ...records.en },
+  es: { ...shell.es, ...auth.es, ...care.es, ...profile.es, ...records.es },
 };
 
 export type TParams = Record<string, string | number>;

@@ -36,6 +36,10 @@ export const MAX_TABS = 5;
  */
 export const SECTIONS: readonly PortalSection[] = [
   { id: 'home', href: '/', label: 'shell.nav.home', icon: 'home', tab: 10 },
+  // Build 2 · Beauty Plan ("Meu plano"), documents to sign and payments
+  { id: 'plan', href: '/plano', label: 'shell.nav.plan', icon: 'plan', tab: 20 },
+  { id: 'documents', href: '/documentos', label: 'shell.nav.documents', icon: 'documents', homeTile: 10, profileEntry: true },
+  { id: 'payments', href: '/pagamentos', label: 'shell.nav.payments', icon: 'payments', homeTile: 30, profileEntry: true },
   { id: 'messages', href: '/mensagens', label: 'shell.nav.messages', icon: 'messages', tab: 40, badge: 'messages' },
   { id: 'appointments', href: '/consultas', label: 'shell.nav.appointments', icon: 'calendar', tab: 50 },
   { id: 'care', href: '/cuidados', label: 'shell.nav.care', icon: 'care', tab: 60, badge: 'care' },
