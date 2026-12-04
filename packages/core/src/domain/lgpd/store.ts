@@ -1,6 +1,6 @@
 import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { z } from 'zod';
-import { lgpdExports, lgpdRequests, lgpdSettings, patients, users, type Tx } from '@af/db';
+import { lgpdExports, type lgpdRequests, lgpdSettings, patients, users, type Tx } from '@af/db';
 import type { ActionContext, Services } from '../../actions/types';
 import { L } from '../../i18n/index';
 import { defineNotificationCategory, notify } from '../../platform/notifications';

@@ -1,6 +1,6 @@
 import { and, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { clinicalRecords, clinics, organizations, patientAlerts, patientPhotos, patients, portalPhotoShares, products, recordApplications, stockLots, storedObjects, treatmentSessions, users } from '@af/db';
+import { clinicalRecords, clinics, organizations, patientAlerts, patientPhotos, type patients, portalPhotoShares, products, recordApplications, stockLots, storedObjects, treatmentSessions, users } from '@af/db';
 import type { ActionContext } from '../../actions/types';
 import { localizedText, type Locale } from '../../i18n/index';
 import { signFileUrl } from '../../platform/signed-urls';

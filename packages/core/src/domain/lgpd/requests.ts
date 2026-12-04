@@ -342,7 +342,7 @@ async function applyCorrection(ctx: ActionContext, p: PatientRow, changes: z.out
   const patch = changes.patient ?? {};
   const keys = Object.keys(patch);
   if (keys.length) {
-    const after = await updatePatient.handler(ctx, { patientId: p.id, ...patch } as z.output<typeof updatePatient.input>);
+    const after = await updatePatient.handler(ctx, { patientId: p.id, ...patch });
     for (const k of keys) {
       fields.push(k);
       b[k] = (before as Record<string, unknown>)[k] ?? null;

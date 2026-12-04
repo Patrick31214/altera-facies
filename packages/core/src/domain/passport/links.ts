@@ -31,7 +31,6 @@ import {
   newLinkToken,
   normalizeSections,
   validityProblem,
-  type PassportSectionKey,
 } from './policy';
 
 /**
@@ -663,7 +662,7 @@ export const openPublicPassport = defineAction({
       });
     }
     const locale: Locale = input.locale && isLocale(input.locale) ? input.locale : p!.preferredLocale;
-    return { preview: await previewOf(ctx, updated!, false), passport: await buildPassport(ctx, p!, l.sections as PassportSectionKey[], locale) };
+    return { preview: await previewOf(ctx, updated!, false), passport: await buildPassport(ctx, p!, l.sections, locale) };
   },
 });
 

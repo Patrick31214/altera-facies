@@ -314,8 +314,10 @@ const T = {
   count: L('{n} registro(s) — detalhes em dados.json', '{n} item(s) — details in dados.json', '{n} registro(s) — detalles en dados.json'),
 } satisfies Record<string, LocalizedText>;
 
+const text = (s: unknown): string =>
+  s === null || s === undefined ? '—' : typeof s === 'string' ? s : typeof s === 'number' || typeof s === 'boolean' || typeof s === 'bigint' ? String(s) : (JSON.stringify(s) ?? '—');
 const esc = (s: unknown) =>
-  String(s ?? '—')
+  text(s)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
