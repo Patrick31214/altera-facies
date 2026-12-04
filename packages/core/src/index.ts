@@ -104,3 +104,6 @@ export * from './face3d/analysis';
 export { PlatformObjectStore, concatParts, FACE3D_PACK_KIND, FACE3D_RESULT_KIND } from './face3d/platform-store';
 export { platformFace3dEvents, face3dEvents, setReconstructionLinkResolver, FACE3D_TOPIC, FACE3D_READY_CATEGORY } from './face3d/events';
 export { runAnalysis } from './face3d/analysis-run';
+// Build 5B · the iPhone/iPad app
+export { IOS_PROFILE_ROUTES, iosActions, type IosProfileRoute } from './ios/actions';
+export { validateAfscan, AFSCAN_MAX_BYTES, type AfscanSummary, type AfscanProblem } from './ios/afscan';

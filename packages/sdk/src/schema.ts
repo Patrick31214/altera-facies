@@ -5064,6 +5064,266 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/ios/ai/proposals/{proposalId}/confirm': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Confirmar e executar uma proposta da IA (aplicativo)
+     * @description Confirm and run an AI proposal (app)
+     */
+    post: operations['iosAiProposalConfirm'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/ios/ai/proposals': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * A IA propõe uma ação (nada é executado) (aplicativo)
+     * @description The AI proposes an action (nothing runs) (app)
+     */
+    post: operations['iosAiProposalCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/ios/ai/proposals/{proposalId}/reject': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Recusar uma proposta da IA (aplicativo)
+     * @description Reject an AI proposal (app)
+     */
+    post: operations['iosAiProposalReject'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/auth/2fa/passkey/options': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Opções para confirmar com passkey (aplicativo)
+     * @description Options to confirm with a passkey (app)
+     */
+    post: operations['iosAuthPasskeyOptions'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/auth/2fa/passkey/verify': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Confirmar o segundo fator com passkey (aplicativo)
+     * @description Confirm the second factor with a passkey (app)
+     */
+    post: operations['iosAuthPasskeyVerify'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/auth/2fa/recovery-code/verify': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Entrar com um código de recuperação (aplicativo)
+     * @description Sign in with a recovery code (app)
+     */
+    post: operations['iosAuthRecoveryCodeVerify'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/ios/auth/sign-in': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Entrar no aplicativo com e-mail e senha
+     * @description Sign in to the app with e-mail and password
+     */
+    post: operations['iosAuthSignIn'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/auth/2fa/totp/enroll': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Concluir a configuração obrigatória do autenticador (aplicativo)
+     * @description Finish the mandatory authenticator setup (app)
+     */
+    post: operations['iosAuthTotpEnroll'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/auth/2fa/totp/verify': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Confirmar o código do autenticador (aplicativo)
+     * @description Confirm the authenticator code (app)
+     */
+    post: operations['iosAuthTotpVerify'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Você e suas unidades (aplicativo)
+     * @description You and your units (app)
+     */
+    get: operations['iosMeGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/ios/patients/{patientId}/photos': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Fotos do paciente (aplicativo)
+     * @description Patient photos (app)
+     */
+    get: operations['iosPatientsPhotosList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/ios/scans/{scanId}/process': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Processar um escaneamento TrueDepth (gera custo) (aplicativo)
+     * @description Process a TrueDepth scan (incurs cost) (app)
+     */
+    post: operations['iosScansProcess'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/ios/clinics/{clinicId}/stock/lots': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Lotes em estoque (aplicativo)
+     * @description Lots in stock (app)
+     */
+    get: operations['iosStockLotsList'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/lgpd/requests/{requestId}/export/download': {
     parameters: {
       query?: never;
@@ -14585,7 +14845,11 @@ export interface components {
           | 'reconstruction_state'
           | 'builtin_not_installed'
           | 'price_changed'
-          | 'signature_not_configured';
+          | 'signature_not_configured'
+          | 'invalid_code'
+          | 'challenge_expired'
+          | 'scan_package_invalid'
+          | 'apns_not_configured';
         message: string;
         details: {
           [key: string]: unknown;
@@ -33629,6 +33893,644 @@ export interface operations {
             steps: number;
             /** @enum {string} */
             state: 'not_started' | 'in_progress' | 'skipped' | 'completed';
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  iosAiProposalConfirm: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        proposalId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          note?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            proposal: {
+              /** Format: uuid */
+              id: string;
+              actionId: string;
+              input: unknown;
+              rationale: string;
+              summary: string;
+              effects: string[];
+              cost: {
+                amountCents: number;
+                currency: string;
+              } | null;
+              /** @enum {string} */
+              status: 'pending' | 'confirmed' | 'rejected' | 'executed' | 'failed' | 'expired';
+              createdAt: string;
+            };
+            result: unknown;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  iosAiProposalCreate: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          actionId: string;
+          input: {
+            [key: string]: unknown;
+          };
+          rationale: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            actionId: string;
+            input: unknown;
+            rationale: string;
+            summary: string;
+            effects: string[];
+            cost: {
+              amountCents: number;
+              currency: string;
+            } | null;
+            /** @enum {string} */
+            status: 'pending' | 'confirmed' | 'rejected' | 'executed' | 'failed' | 'expired';
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  iosAiProposalReject: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        proposalId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          reason?: string | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            actionId: string;
+            input: unknown;
+            rationale: string;
+            summary: string;
+            effects: string[];
+            cost: {
+              amountCents: number;
+              currency: string;
+            } | null;
+            /** @enum {string} */
+            status: 'pending' | 'confirmed' | 'rejected' | 'executed' | 'failed' | 'expired';
+            createdAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  iosAuthPasskeyOptions: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          challengeId: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            challenge: string;
+            relyingPartyId: string;
+            allowCredentialIds: string[];
+            timeoutMs: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  iosAuthPasskeyVerify: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          challengeId: string;
+          assertion: {
+            credentialId: string;
+            clientDataJSON: string;
+            authenticatorData: string;
+            signature: string;
+            userHandle?: string | null;
+          };
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            tokens: {
+              accessToken: string;
+              accessTokenExpiresAt: string;
+              refreshToken: string;
+              refreshTokenExpiresAt: string;
+            };
+            user: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+              salutation: string | null;
+              email: string;
+              isFounder: boolean;
+            };
+            memberships: {
+              /** Format: uuid */
+              organizationId: string;
+              organizationName: string;
+              /** Format: uuid */
+              clinicId: string;
+              clinicName: string;
+              timeZone: string;
+              permissions: string[];
+            }[];
+            recoveryCodes: string[] | null;
+            remainingRecoveryCodes: number | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  iosAuthRecoveryCodeVerify: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          challengeId: string;
+          code: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            tokens: {
+              accessToken: string;
+              accessTokenExpiresAt: string;
+              refreshToken: string;
+              refreshTokenExpiresAt: string;
+            };
+            user: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+              salutation: string | null;
+              email: string;
+              isFounder: boolean;
+            };
+            memberships: {
+              /** Format: uuid */
+              organizationId: string;
+              organizationName: string;
+              /** Format: uuid */
+              clinicId: string;
+              clinicName: string;
+              timeZone: string;
+              permissions: string[];
+            }[];
+            recoveryCodes: string[] | null;
+            remainingRecoveryCodes: number | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  iosAuthSignIn: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          email: string;
+          password: string;
+          deviceName?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** @enum {string} */
+            status: 'second_factor_required' | 'enrollment_required';
+            challengeId: string;
+            methods: ('totp' | 'passkey' | 'recovery_code')[];
+            enrollment: {
+              secret: string;
+              otpauthURI: string;
+              digits: number;
+              period: number;
+            } | null;
+            expiresAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  iosAuthTotpEnroll: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          challengeId: string;
+          code: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            tokens: {
+              accessToken: string;
+              accessTokenExpiresAt: string;
+              refreshToken: string;
+              refreshTokenExpiresAt: string;
+            };
+            user: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+              salutation: string | null;
+              email: string;
+              isFounder: boolean;
+            };
+            memberships: {
+              /** Format: uuid */
+              organizationId: string;
+              organizationName: string;
+              /** Format: uuid */
+              clinicId: string;
+              clinicName: string;
+              timeZone: string;
+              permissions: string[];
+            }[];
+            recoveryCodes: string[] | null;
+            remainingRecoveryCodes: number | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  iosAuthTotpVerify: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          challengeId: string;
+          code: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            tokens: {
+              accessToken: string;
+              accessTokenExpiresAt: string;
+              refreshToken: string;
+              refreshTokenExpiresAt: string;
+            };
+            user: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+              salutation: string | null;
+              email: string;
+              isFounder: boolean;
+            };
+            memberships: {
+              /** Format: uuid */
+              organizationId: string;
+              organizationName: string;
+              /** Format: uuid */
+              clinicId: string;
+              clinicName: string;
+              timeZone: string;
+              permissions: string[];
+            }[];
+            recoveryCodes: string[] | null;
+            remainingRecoveryCodes: number | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  iosMeGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            user: {
+              /** Format: uuid */
+              id: string;
+              displayName: string;
+              salutation: string | null;
+              email: string;
+              isFounder: boolean;
+            };
+            memberships: {
+              /** Format: uuid */
+              organizationId: string;
+              organizationName: string;
+              /** Format: uuid */
+              clinicId: string;
+              clinicName: string;
+              timeZone: string;
+              permissions: string[];
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  iosPatientsPhotosList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        kind?: 'standardized' | 'clinical' | 'incident' | 'document';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        patientId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              sessionId: string | null;
+              takenAt: string;
+              /** @enum {string} */
+              angle: 'front' | 'left_45' | 'right_45';
+              url: string;
+              urlExpiresAt: string;
+            }[];
+            nextCursor: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  iosScansProcess: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        scanId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** Format: uuid */
+          sessionId?: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            jobId: string;
+            /** Format: uuid */
+            scanId: string;
+            /** @enum {string} */
+            state: 'queued' | 'processing' | 'done' | 'failed';
+            estimatedCost: {
+              amountCents: number;
+              currency: string;
+            } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  iosStockLotsList: {
+    parameters: {
+      query?: {
+        limit?: number;
+        cursor?: string;
+        inStock?: boolean | ('0' | '1' | 'true' | 'false');
+        productKind?:
+          'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'skinbooster' | 'anesthetic' | 'other';
+      };
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+        'X-Clinic-Id'?: components['parameters']['ClinicId'];
+      };
+      path: {
+        clinicId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            items: {
+              /** Format: uuid */
+              id: string;
+              code: string;
+              /** Format: uuid */
+              productId: string;
+              productName: string;
+              /** @enum {string} */
+              productKind: 'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase' | 'other';
+              remaining: {
+                value: number;
+                /** @enum {string} */
+                unit: 'U' | 'ml' | 'vial';
+              };
+              packages: number;
+              location: string | null;
+              expiresAt: string;
+            }[];
+            nextCursor: string | null;
           };
         };
       };

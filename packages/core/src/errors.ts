@@ -93,6 +93,11 @@ export const ERROR_CODES = {
   price_changed: 409,
   // ── Build 2 · documents and e-signature ──
   signature_not_configured: 503,
+  // ── Build 5B · the iPhone/iPad app ──
+  invalid_code: 401,
+  challenge_expired: 401,
+  scan_package_invalid: 422,
+  apns_not_configured: 503,
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_CODES;

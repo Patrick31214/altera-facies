@@ -39,6 +39,8 @@ import { Metrics } from './metrics';
 import type { ValkeyRealtimeSubscriber } from '@af/platform';
 import { registerPlatformRoutes } from './platform';
 import { registerBuild2Routes } from './build2/index';
+// Build 5B · the iPhone/iPad app
+import { registerIosClientConstraint, registerIosProfileRoutes } from './ios';
 
 export interface AppOptions {
   readonly services: Services;
@@ -274,6 +276,8 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
     done();
   });
 
+  // ── Build 5B: the app's contract paths are told apart by X-Client (see ./ios.ts) ──
+  registerIosClientConstraint(app as unknown as FastifyInstance);
   // ── Every action becomes a route under /v1 ────────────────────────────────────────
   for (const action of registry.all()) {
     const url = `/v1${action.path.replace(/\{(\w+)\}/g, ':$1')}`;
@@ -294,6 +298,8 @@ export async function buildApp(opts: AppOptions): Promise<FastifyInstance> {
       handler: async (req, reply) => handle(action, req, reply),
     });
   }
+  // Build 5B
+  registerIosProfileRoutes(app as unknown as FastifyInstance, registry, handle, opts.routeRateLimitMultiplier ?? 1);
 
   async function handle(action: AnyAction, req: FastifyRequest, reply: FastifyReply) {
     // Build 2: binary bodies travel as ctx.rawBody; their other inputs come from headers.

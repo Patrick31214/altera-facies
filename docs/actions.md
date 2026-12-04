@@ -571,6 +571,24 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `help.tour.get` | `GET /v1/help/tour` | `help.article.read` | session | none |  | never | none |  | Estado do tour guiado da ajuda |
 | `help.tour.update` | `POST /v1/help/tour` | `help.article.read` | session | none |  | never | mutation |  | Avançar, pular, retomar ou concluir o tour guiado |
 
+## ios
+
+| Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |
+|---|---|---|---|---|---|---|---|---|---|
+| `ios.ai.proposal_confirm` | `POST /v1/ios/ai/proposals/{proposalId}/confirm` | `ai.proposal.read` | session | optional |  | never | none |  | Confirmar e executar uma proposta da IA (aplicativo) |
+| `ios.ai.proposal_create` | `POST /v1/ios/ai/proposals` | `ai.proposal.create` | session | optional |  | never | mutation |  | A IA propõe uma ação (nada é executado) (aplicativo) |
+| `ios.ai.proposal_reject` | `POST /v1/ios/ai/proposals/{proposalId}/reject` | `ai.proposal.read` | session | optional |  | never | mutation |  | Recusar uma proposta da IA (aplicativo) |
+| `ios.auth.passkey_options` | `POST /v1/auth/2fa/passkey/options` | — | public | none |  | never | none |  | Opções para confirmar com passkey (aplicativo) |
+| `ios.auth.passkey_verify` | `POST /v1/auth/2fa/passkey/verify` | — | public | none |  | never | none |  | Confirmar o segundo fator com passkey (aplicativo) |
+| `ios.auth.recovery_code_verify` | `POST /v1/auth/2fa/recovery-code/verify` | — | public | none |  | never | none |  | Entrar com um código de recuperação (aplicativo) |
+| `ios.auth.sign_in` | `POST /v1/ios/auth/sign-in` | — | public | none |  | never | none |  | Entrar no aplicativo com e-mail e senha |
+| `ios.auth.totp_enroll` | `POST /v1/auth/2fa/totp/enroll` | — | public | none |  | never | none |  | Concluir a configuração obrigatória do autenticador (aplicativo) |
+| `ios.auth.totp_verify` | `POST /v1/auth/2fa/totp/verify` | — | public | none |  | never | none |  | Confirmar o código do autenticador (aplicativo) |
+| `ios.me.get` | `GET /v1/me` | `account.profile.read` | session | none |  | never | none |  | Você e suas unidades (aplicativo) |
+| `ios.patients.photos_list` | `GET /v1/ios/patients/{patientId}/photos` | `patients.photo.read` | session | organization |  | never | read |  | Fotos do paciente (aplicativo) |
+| `ios.scans.process` | `POST /v1/ios/scans/{scanId}/process` | `face3d.reconstruction.create` | session | clinic |  | never | mutation | face3d.reconstruction | Processar um escaneamento TrueDepth (gera custo) (aplicativo) |
+| `ios.stock.lots_list` | `GET /v1/ios/clinics/{clinicId}/stock/lots` | `stock.lot.read` | session | clinic |  | never | none |  | Lotes em estoque (aplicativo) |
+
 ## lgpd
 
 | Action | Route | Permission | Auth | Tenant | Step-up | AI | Audit | Spend | Summary |

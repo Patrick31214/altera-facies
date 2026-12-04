@@ -17,6 +17,8 @@ import { face3dClinicalActions } from './domain/face3d-clinical';
 import { face3dMapActions } from './domain/face3d-map';
 import { bindFaceAiRegistry, faceAiActions } from './domain/face-ai';
 import type { AnyAction } from './actions/types';
+// Build 5B · the iPhone/iPad app
+import { iosActions } from './ios/actions';
 // Build 2
 import { BUILD2_ACTIONS, bindBuild2Registry } from './domain/build2';
 // Build 4 — countries, payments, growth and network
@@ -68,6 +70,8 @@ export function buildRegistry(): ActionRegistry {
     ...face3dClinicalActions,
     ...face3dMapActions,
     ...faceAiActions,
+    // Build 5B · the iPhone/iPad app
+    ...iosActions,
   ] as unknown as AnyAction[];
   registry.register(...all);
   bindAiRegistry(registry);
