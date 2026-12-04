@@ -188,7 +188,7 @@ if (phase === 'stack') {
       [`${PORTAL}/health`, 200],
       // The site's home sends each visitor to their language.
       [`${SITE}/`, 307],
-      [`${SITE}/pt-BR`, 200],
+      [`${SITE}/pt-br`, 200],
       [`${SITE}/robots.txt`, 200],
       [`${MAIL}/`, 401],
     ]) {
@@ -211,7 +211,7 @@ if (phase === 'stack') {
   });
 
   await check('the public site and the patient portal render their pages', async () => {
-    const site = await (await fetch(`${SITE}/pt-BR`)).text();
+    const site = await (await fetch(`${SITE}/pt-br`)).text();
     assert(/<html[^>]*lang="pt-BR"/i.test(site), 'site home in pt-BR');
     const portal = await (await fetch(`${PORTAL}/entrar`)).text();
     assert(/<html[^>]*lang="pt-BR"/i.test(portal), 'portal sign-in in pt-BR');
