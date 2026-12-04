@@ -27,6 +27,11 @@ final class AppLiveUITests: XCTestCase {
         app.launchArguments = ["-ui-live-api"] + (simulatedCamera ? ["-ui-simulated-camera"] : [])
         let server = ProcessInfo.processInfo.environment["LIVE_API_BASE_URL"] ?? "http://localhost:4000"
         app.launchEnvironment["LIVE_API_BASE_URL"] = server
+        // The stack's scan fixture (start.sh renders it with the face engine): the simulated camera
+        // replays its frames, so the 3D processing on the real face engine succeeds.
+        if simulatedCamera, let fixture = ProcessInfo.processInfo.environment["SCAN_FIXTURE_DIR"], !fixture.isEmpty {
+            app.launchEnvironment["UI_SCAN_FIXTURE_DIR"] = fixture
+        }
         app.launch()
         return app
     }

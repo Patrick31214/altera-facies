@@ -38,6 +38,12 @@ final class SimulatedCaptureSource: FaceCaptureSource, @unchecked Sendable {
 
     func capture(mode: ScanMode) async throws -> CapturedFrame {
         let yaw = self.yaw.current, pitch = self.pitch.current
+        if mode == .truedepth, let frame = Self.fixture?.nearest(yaw: yaw, pitch: pitch) {
+            // The face engine's own synthetic head, rendered by the stack: a face its detector finds.
+            return CapturedFrame(timestamp: ProcessInfo.processInfo.systemUptime, yawDeg: frame.yaw, pitchDeg: frame.pitch,
+                                 color: EncodedImage(data: frame.jpeg, format: .jpeg, width: frame.face.imageWidth, height: frame.face.imageHeight),
+                                 depth: frame.depth, face: frame.face, quality: FrameQuality(sharpness: 140, exposure: 0.52, depthCoverage: 0.92))
+        }
         let (w, h) = mode == .truedepth ? (1440, 1920) : (3024, 4032)
         let jpeg = await MainActor.run { Self.renderFace(width: w, height: h, yaw: yaw) }
         let timestamp = ProcessInfo.processInfo.systemUptime
@@ -59,6 +65,53 @@ final class SimulatedCaptureSource: FaceCaptureSource, @unchecked Sendable {
                              color: EncodedImage(data: jpeg, format: .jpeg, width: w, height: h),
                              depth: depth, face: face, quality: FrameQuality(sharpness: 140, exposure: 0.52, depthCoverage: 0.92))
     }
+
+    // MARK: The stack's scan fixture
+
+    /// With `UI_SCAN_FIXTURE_DIR` (the live UI tests pass the unpacked `.afscan` that the stack's face
+    /// engine renders from its synthetic head, apps/ios/ContractTests/stack/start.sh), captures replay
+    /// its frames, nearest pose first, so 3D processing on the real stack succeeds. Without it the
+    /// drawn face below is used (enough for everything up to the server's validation).
+    struct Fixture {
+        struct Frame {
+            let yaw: Float
+            let pitch: Float
+            let jpeg: Data
+            let depth: DepthMap?
+            let face: FaceFrameMetadata
+        }
+        let frames: [Frame]
+
+        func nearest(yaw: Float, pitch: Float) -> Frame? {
+            frames.min { abs($0.yaw - yaw) + abs($0.pitch - pitch) < abs($1.yaw - yaw) + abs($1.pitch - pitch) }
+        }
+
+        static func load(from directory: URL) -> Fixture? {
+            guard let data = try? Data(contentsOf: directory.appendingPathComponent("manifest.json")),
+                  let manifest = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let entries = manifest["frames"] as? [[String: Any]] else { return nil }
+            let frames: [Frame] = entries.compactMap { entry in
+                guard let color = entry["color"] as? String, let facePath = entry["face"] as? String,
+                      let jpeg = try? Data(contentsOf: directory.appendingPathComponent(color)),
+                      let faceData = try? Data(contentsOf: directory.appendingPathComponent(facePath)),
+                      let face = try? JSONDecoder().decode(FaceFrameMetadata.self, from: faceData) else { return nil }
+                var depth: DepthMap?
+                if let depthPath = entry["depth"] as? String, let w = face.depthWidth, let h = face.depthHeight,
+                   let raw = try? Data(contentsOf: directory.appendingPathComponent(depthPath)), raw.count == w * h * 4 {
+                    let values: [Float] = raw.withUnsafeBytes { buffer in
+                        (0..<(w * h)).map { Float(bitPattern: UInt32(littleEndian: buffer.loadUnaligned(fromByteOffset: $0 * 4, as: UInt32.self))) }
+                    }
+                    depth = DepthMap(width: w, height: h, values: values)
+                }
+                return Frame(yaw: Float((entry["yawDeg"] as? NSNumber)?.doubleValue ?? 0), pitch: Float((entry["pitchDeg"] as? NSNumber)?.doubleValue ?? 0),
+                             jpeg: jpeg, depth: depth, face: face)
+            }
+            return frames.isEmpty ? nil : Fixture(frames: frames)
+        }
+    }
+
+    static let fixture: Fixture? = ProcessInfo.processInfo.environment["UI_SCAN_FIXTURE_DIR"]
+        .flatMap { $0.isEmpty ? nil : Fixture.load(from: URL(fileURLWithPath: $0, isDirectory: true)) }
 
     // MARK: Synthetic data
 

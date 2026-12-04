@@ -1,13 +1,25 @@
 name: iOS
 
+# The contract and live UI jobs run the real stack built from the same commit, so a change to the
+# API, the worker, the shared packages or the face engine runs them too.
 on:
   push:
     paths:
       - "apps/ios/**"
+      - "apps/api/**"
+      - "apps/worker/**"
+      - "packages/**"
+      - "services/face-engine/**"
+      - "pnpm-lock.yaml"
       - ".github/workflows/ios.yml"
   pull_request:
     paths:
       - "apps/ios/**"
+      - "apps/api/**"
+      - "apps/worker/**"
+      - "packages/**"
+      - "services/face-engine/**"
+      - "pnpm-lock.yaml"
       - ".github/workflows/ios.yml"
   workflow_dispatch:
 
@@ -17,6 +29,13 @@ concurrency:
 
 permissions:
   contents: read
+
+env:
+  NODE_VERSION: "22"
+  PNPM_VERSION: "10.28.0"
+  UV_VERSION: "0.11.32"
+  PYTHON_VERSION: "3.12"
+  TURBO_TELEMETRY_DISABLED: "1"
 
 defaults:
   run:
@@ -32,8 +51,128 @@ jobs:
       - uses: actions/checkout@v4
       - name: Swift version
         run: swift --version
+      - name: The development API is Debug-only (sources and configurations)
+        run: python3 scripts/check-development-sources.py
       - name: Package logic tests
         run: ./scripts/test-linux.sh
+
+  contract:
+    name: Contract tests (real stack, Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: altera
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+      valkey:
+        image: valkey/valkey:8.1-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "valkey-cli ping" --health-interval 5s --health-timeout 3s --health-retries 20
+      minio:
+        image: bitnamilegacy/minio:2025.7.23
+        env:
+          MINIO_ROOT_USER: minioadmin
+          MINIO_ROOT_PASSWORD: minioadmin
+          MINIO_DEFAULT_BUCKETS: af-ios
+        ports: ["9000:9000"]
+        options: >-
+          --health-cmd "curl -fs http://127.0.0.1:9000/minio/health/live" --health-interval 5s --health-timeout 3s --health-retries 30
+    env:
+      DATABASE_ADMIN_URL: postgres://postgres:postgres@127.0.0.1:5432/altera
+      REDIS_URL: redis://127.0.0.1:6379
+      S3_ENDPOINT: http://127.0.0.1:9000
+      S3_BUCKET: af-ios
+      S3_ACCESS_KEY: minioadmin
+      S3_SECRET_KEY: minioadmin
+      STACK_DIR: ${{ github.workspace }}/apps/ios/build/stack
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: "${{ env.PNPM_VERSION }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: pnpm }
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: services/face-engine/uv.lock
+      - name: System libraries for the face engine (EGL, GLES)
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libegl1 libgles2
+      - name: Install (locked)
+        working-directory: .
+        run: pnpm install --frozen-lockfile
+      - name: Start the stack (API, worker, migrations, dev seed, face engine in dev mode, doubles)
+        run: ./ContractTests/stack/start.sh
+      - name: The real client against the stack (Swift 6.2 on Linux)
+        working-directory: .
+        run: |
+          # The Swift toolchain image, on the host network (the stack listens on localhost), with the
+          # workspace at the same path so the paths in stack.env hold.
+          docker run --rm --network host \
+            -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -w "$GITHUB_WORKSPACE/apps/ios/ContractTests" \
+            --env-file "$STACK_DIR/stack.env" \
+            swift:6.2-noble bash -c '
+              set -euo pipefail
+              apt-get update -q >/dev/null
+              apt-get install -y -q --no-install-recommends curl openssl postgresql-client >/dev/null
+              swift --version
+              set +e
+              swift test 2>&1
+              status=$?
+              chown -R '"$(id -u):$(id -g)"' .build
+              exit $status'
+      - name: Stack logs
+        if: failure()
+        run: |
+          for f in "$STACK_DIR"/*.log; do echo "::group::$(basename "$f")"; tail -200 "$f"; echo "::endgroup::"; done
+      - name: Upload the stack logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: contract-stack-logs
+          path: apps/ios/build/stack/*.log
+          retention-days: 7
+      - name: Stop the stack
+        if: always()
+        run: ./ContractTests/stack/stop.sh || true
+
+  configurations:
+    name: Configurations (TestServer and Release without the mock)
+    runs-on: macos-latest
+    timeout-minutes: 75
+    needs: packages
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select the newest stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Generate the Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate --spec project.yml
+      - name: Pick simulator
+        id: sim
+        run: |
+          udid=$(./scripts/select-simulator.py iphone)
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+      - name: Empty API_BASE_URL fails; TestServer and Release carry no development API; Debug does
+        run: ./scripts/check-configurations.sh "${{ steps.sim.outputs.udid }}" "$PWD/build/ConfigCheck"
+      - name: Upload the build logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: configuration-logs
+          path: apps/ios/build/ConfigCheck/*.log
+          retention-days: 7
 
   packages:
     name: Packages (iOS Simulator)
@@ -121,3 +260,98 @@ jobs:
           name: app-results-${{ matrix.family }}
           path: apps/ios/build/AppTests-${{ matrix.family }}.xcresult
           retention-days: 7
+
+  live-ui:
+    name: UI tests on the real API (${{ matrix.family }})
+    runs-on: macos-latest
+    timeout-minutes: 90
+    needs: packages
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [iphone, ipad]
+    env:
+      DATABASE_ADMIN_URL: postgres://postgres@127.0.0.1:5432/altera
+      REDIS_URL: redis://127.0.0.1:6379
+      S3_ENDPOINT: http://127.0.0.1:9000
+      S3_BUCKET: af-ios
+      S3_ACCESS_KEY: minioadmin
+      S3_SECRET_KEY: minioadmin
+      STACK_DIR: ${{ github.workspace }}/apps/ios/build/stack
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select the newest stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Services (Homebrew PostgreSQL 17, Valkey, MinIO)
+        run: ./scripts/mac-services.sh start "$RUNNER_TEMP/services"
+      - uses: pnpm/action-setup@v4
+        with: { version: "${{ env.PNPM_VERSION }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: pnpm }
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: services/face-engine/uv.lock
+      - name: Install (locked)
+        working-directory: .
+        run: pnpm install --frozen-lockfile
+      - name: Start the stack (API, worker, migrations, dev seed, face engine in dev mode, doubles)
+        run: ./ContractTests/stack/start.sh
+      - name: Generate the Xcode project
+        run: |
+          brew install xcodegen
+          command -v xcbeautify >/dev/null || brew install xcbeautify
+          xcodegen generate --spec project.yml
+      - name: Pick simulator
+        id: sim
+        run: |
+          udid=$(./scripts/select-simulator.py ${{ matrix.family }})
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+      - name: Boot the simulator
+        run: xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b
+      - name: Build for testing (Debug, no code signing)
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project ProfessionalApp.xcodeproj \
+            -scheme ProfessionalAppLive \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build/DerivedData \
+            -skipPackagePluginValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            | xcbeautify --renderer github-actions
+      - name: UI tests against the real API
+        run: |
+          set -o pipefail
+          set -a; . "$STACK_DIR/stack.env"; set +a
+          # TEST_RUNNER_* reach the UI test runner, which passes them on to the app it launches.
+          TEST_RUNNER_LIVE_API_BASE_URL="$LIVE_API_BASE_URL" TEST_RUNNER_SCAN_FIXTURE_DIR="$SCAN_FIXTURE_DIR" \
+          xcodebuild test-without-building \
+            -project ProfessionalApp.xcodeproj \
+            -scheme ProfessionalAppLive \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build/DerivedData \
+            -resultBundlePath build/LiveUITests-${{ matrix.family }}.xcresult \
+            | xcbeautify --renderer github-actions
+      - name: Stack logs
+        if: failure()
+        run: |
+          for f in "$STACK_DIR"/*.log; do echo "::group::$(basename "$f")"; tail -200 "$f"; echo "::endgroup::"; done
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-ui-results-${{ matrix.family }}
+          path: |
+            apps/ios/build/LiveUITests-${{ matrix.family }}.xcresult
+            apps/ios/build/stack/*.log
+          retention-days: 7
+      - name: Stop the stack
+        if: always()
+        run: |
+          ./ContractTests/stack/stop.sh || true
+          ./scripts/mac-services.sh stop "$RUNNER_TEMP/services" || true
