@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { DEV, expect, signIn, test } from './fixtures';
+import { studioWithOwnSession } from './studio';
 
 /**
  * Build 3B · frame times of the 3D Studio while the head turns (the "Girar 360°" turntable, which
@@ -16,9 +17,9 @@ import { expect, test } from './fixtures';
  *   2.3 GHz shared with other jobs (load average 5–9), 1440×900, development build): median 33–50 ms,
  *   p95 50–117 ms, worst frame 50–200 ms; an idle page runs at 16.7 ms.
  *
- * /dev/estudio exists only in development builds (404 in production, like face3d-dev.spec.ts):
- * against a production build this test is skipped, never weakened. Run it against
- * `pnpm --filter @af/web dev` (PLAYWRIGHT_BASE_URL) on a machine with a GPU for the 60 fps check.
+ * Build 6A · measured on the REAL Studio (/estudio-3d/<patient>) with the end-to-end stack's synthetic test
+ * patient (apps/api/scripts/seed-studio-e2e.ts), against the production build. Run it on a machine with a GPU
+ * for the 60 fps check.
  */
 
 interface Sample {
@@ -55,8 +56,9 @@ const percentile = (xs: readonly number[], p: number) => {
 const SOFTWARE = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i;
 
 test('the 3D Studio turns the head at 60 fps on a GPU (documented budget under software rendering)', async ({ page }) => {
-  const response = await page.goto('/dev/estudio');
-  test.skip((response?.status() ?? 200) === 404, 'development previews are not served by production builds');
+  await signIn(page, DEV.owner);
+  const { url } = await studioWithOwnSession(page, null);
+  await page.goto(url);
   const turn = page.getByRole('button', { name: 'Girar 360°' });
   // Enabled once the head is loaded and on screen.
   await expect(turn).toBeEnabled({ timeout: 60_000 });

@@ -1,15 +1,18 @@
 import type { Browser, Page } from '@playwright/test';
-import { DEV, expect, signIn, test, useUnit } from './fixtures';
+import { DEV, expect, signIn, test, unique, useUnit } from './fixtures';
+import { SIMULATOR_URL, csrfHeaders, disputeAtSimulator, simulatorSession } from './simulator';
 
 /**
  * Build 4 — /financeiro/recebimentos: the clinic's disputes and payouts. The development seed
  * (apps/api/scripts/seed-payments.ts) gives Clínica Aurora a dispute waiting for a response, a
  * dispute already won, a paid payout and a failed one. The owner filters the disputes (the filter
  * lives in the URL), opens a dispute in a sheet with its own URL, answers it with the evidence
- * ("Alterações salvas", back to the list where it was), and opens a payout. The response can be
- * sent once per seeded dispute: on a database where earlier runs answered every one, that step
- * is skipped with the reason and the rest still runs. Without Stripe credentials on this
- * installation the answer is refused with the reason and the dispute keeps waiting.
+ * ("Alterações salvas", back to the list where it was), and opens a payout.
+ *
+ * Build 6A · the dispute answered here is the test's own, on every run: a patient charge is created on
+ * Aurora's receiving account at the payments simulator, paid on its checkout page, and disputed by the
+ * cardholder; the simulated provider notifies the platform (signed webhooks) exactly like Stripe, and
+ * the evidence goes back to it.
  */
 test.describe.configure({ mode: 'serial' });
 
@@ -67,30 +70,37 @@ test('a decided dispute shows the response that was sent, read-only', async () =
 });
 
 test('answers an open dispute with the evidence; saving closes the sheet and confirms', async () => {
-  const pending = (await disputes()).items.find((d) => d.status === 'needs_response');
-  test.skip(!pending, 'every seeded dispute was answered by an earlier run on this database (re-seed to answer again)');
-  await page.goto(`/financeiro/recebimentos/disputas/${pending!.id}`);
+  // A charge of its own, paid by the patient and then disputed at the bank (the provider notifies us).
+  const description = `Preenchimento labial · disputa ${unique()}`;
+  const created = await page.request.post('/v1/org/payments/charges', {
+    headers: await csrfHeaders(page, headers),
+    data: { amountCents: 95_000, description, payer: { name: 'Paciente da disputa', email: `disputa.${unique()}@example.com` }, methods: ['card'] },
+  });
+  expect(created.ok(), await created.text()).toBeTruthy();
+  const charge = (await created.json()) as { id: string; checkoutUrl: string | null };
+  const session = await simulatorSession(charge.checkoutUrl!);
+  const paid = await fetch(`${SIMULATOR_URL}/sim/checkout/${session.id}/pay`, { method: 'POST', redirect: 'manual' });
+  expect(paid.status).toBe(303);
+  const paymentIntent = (await simulatorSession(charge.checkoutUrl!)).payment_intent!;
+  expect(paymentIntent).toMatch(/^pi_sim_/);
+  await disputeAtSimulator(paymentIntent);
+  await expect.poll(async () => (await disputes()).items.find((d) => d.description === description)?.status, { timeout: 20_000 }).toBe('needs_response');
+  const pending = (await disputes()).items.find((d) => d.description === description)!;
+
+  await page.goto(`/financeiro/recebimentos/disputas/${pending.id}`);
   const sheet = page.getByRole('dialog', { name: /Disputa de/ });
   await expect(sheet.getByText(/Responder até/)).toBeVisible();
   const send = sheet.getByRole('button', { name: 'Enviar resposta' });
   await expect(send).toBeDisabled();
   await sheet.getByRole('textbox', { name: 'Evidências' }).fill('Procedimento realizado em 12/11 no consultório; termo de consentimento assinado e fotos do antes e depois.');
   await expect(send).toBeEnabled();
-  // The evidence goes to the provider (Stripe in the seed). Without its credentials on this
-  // installation the server refuses and says why; the dispute stays waiting (never a fake answer).
-  const accounts = (await (await page.request.get('/v1/org/payments/accounts', { headers })).json()) as { available: { provider: string; configured: boolean }[] };
-  const stripeConfigured = accounts.available.some((a) => a.provider === 'stripe' && a.configured);
+  // The evidence goes to the provider; it then reviews the dispute.
   await send.click();
-  if (!stripeConfigured) {
-    await expect(sheet.getByRole('alert')).toContainText('O provedor de pagamentos ainda não está conectado');
-    expect((await disputes()).items.find((d) => d.id === pending!.id)!.status).toBe('needs_response');
-    return;
-  }
   await expect(page.getByText('Alterações salvas', { exact: true }).first()).toBeVisible();
   await expect(page).toHaveURL(/\/financeiro\/recebimentos(#disputas)?$/);
-  const after = (await disputes()).items.find((d) => d.id === pending!.id)!;
+  const after = (await disputes()).items.find((d) => d.id === pending.id)!;
   expect(after.status).toBe('under_review');
-  await expect(page.locator('#disputas').getByRole('row').filter({ hasText: pending!.description }).getByText('em análise').first()).toBeVisible();
+  await expect(page.locator('#disputas').getByRole('row').filter({ hasText: description }).getByText('em análise').first()).toBeVisible();
 });
 
 test('lists payouts and opens a failed one with its reason', async () => {

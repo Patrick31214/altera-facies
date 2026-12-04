@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
-import { DEV, expect, signIn, test } from './fixtures';
+import { DEV, expect, signIn, test, useUnit } from './fixtures';
 
 /**
  * Build 3B · the clinic pages of the 3D modules. CI runs without a face engine and without licensed packs: the
@@ -52,9 +52,12 @@ test('the 3D Studio shows the reference models as "Em breve" without licensed pa
 
 test('the patient search opens over the Studio with its own URL and closing returns there', async ({ page }) => {
   await signIn(page, DEV.owner);
+  // The owner works in two units: the Studio searches the patients of the chosen one.
+  await useUnit(page);
   await page.goto('/estudio-3d');
   const open = page.getByRole('button', { name: 'Abrir paciente' });
-  test.skip((await open.count()) === 0, 'this account cannot search patients');
+  // The owner searches patients (patients.read): the button is there.
+  await expect(open).toBeVisible();
   await open.click();
   await expect(page).toHaveURL(/buscar=1/);
   const sheet = page.getByRole('dialog', { name: 'Abrir o Estúdio de um paciente' });

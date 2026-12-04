@@ -283,10 +283,8 @@ test('a new staff account: invitation, forced 2FA, passkey, factor rules and pas
   await expect(page.locator('#autenticador').getByText('Ativo', { exact: true })).toBeVisible();
 
   // Password reset through the e-mailed link (needs the worker's mail outbox).
-  test.skip(
-    !existsSync(MAIL_DIR),
-    `mail outbox ${MAIL_DIR} not found: the e-mailed reset link cannot be followed`,
-  );
+  // The end-to-end stack always writes e-mails to the outbox (MAIL_TRANSPORT=file).
+  expect(existsSync(MAIL_DIR), `mail outbox ${MAIL_DIR} not found: the e-mailed reset link cannot be followed`).toBe(true);
   const requested = Date.now();
   await page.context().clearCookies();
   await page.goto(`/redefinir-senha?email=${encodeURIComponent(account.email)}`);

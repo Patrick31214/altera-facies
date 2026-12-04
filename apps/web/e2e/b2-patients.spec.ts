@@ -38,7 +38,7 @@ test('registers a patient in the sheet over the list and finds them by name', as
 });
 
 test('fills the anamnesis over the record: required answers, an allergy alert and the header chips', async ({ page }) => {
-  test.skip(!recordUrl, 'needs the patient from the previous test');
+  expect(recordUrl, 'needs the patient from the previous test').not.toBe('');
   await signIn(page, DEV.owner);
   await page.goto(`${recordUrl}?aba=anamnese`);
   await expect(page.getByRole('tab', { name: 'Anamnese', selected: true })).toBeVisible();
@@ -93,7 +93,7 @@ test('fills the anamnesis over the record: required answers, an allergy alert an
 });
 
 test('a completed anamnesis is corrected with a reason as a new version', async ({ page }) => {
-  test.skip(!recordUrl, 'needs the patient from the previous test');
+  expect(recordUrl, 'needs the patient from the previous test').not.toBe('');
   await signIn(page, DEV.owner);
   await page.goto(`${recordUrl}?aba=anamnese`);
   await page.getByRole('link', { name: 'Corrigir anamnese' }).click();
@@ -108,7 +108,7 @@ test('a completed anamnesis is corrected with a reason as a new version', async 
 });
 
 test('the edit sheet opens from its own URL over the record and saving confirms', async ({ page }) => {
-  test.skip(!recordUrl, 'needs the patient from the previous test');
+  expect(recordUrl, 'needs the patient from the previous test').not.toBe('');
   await signIn(page, DEV.owner);
   await page.goto(`${recordUrl}/editar`);
   const sheet = page.getByRole('dialog', { name: 'Corrigir dados do paciente' });

@@ -7,9 +7,9 @@ import { acceptInvitation, codeFor, expect, invitedPatient, staffSession, test, 
  * charge in "Pagamentos". Every item opens over its list with its own URL, and closing returns to
  * the list. Runs on a phone (bottom tabs) and on a desktop (side nav).
  *
- * Needs the `module.beauty_plan` entitlement on the clinic's subscription and the platform seal;
- * without them the plan cannot be sent and the test is skipped with the reason. Paying needs a
- * receiving account; without one the patient sees why and the payment part is skipped.
+ * The end-to-end stack gives the clinic everything this needs (Build 6A): the `module.beauty_plan`
+ * entitlement (development seed), the platform seal (a test certificate CI generates) and a
+ * receiving account at the payments simulator (apps/api/scripts/seed-payments-simulator.ts).
  */
 let staff: Staff;
 
@@ -60,7 +60,7 @@ test('a plan sent to the portal: read, approve and sign, pay; then documents and
     })(),
     data: { channel: 'portal' },
   });
-  test.skip(!send.ok(), `the plan could not be sent (entitlement or platform seal): ${await send.text()}`);
+  expect(send.ok(), `the plan could not be sent: ${await send.text()}`).toBeTruthy();
 
   await acceptInvitation(page, invitePath, email);
 
@@ -94,11 +94,7 @@ test('a plan sent to the portal: read, approve and sign, pay; then documents and
   // ── Pay: the patient picks how ──
   await sheet.getByRole('radio', { name: /À vista/ }).click();
   await sheet.getByRole('button', { name: 'Continuar para o pagamento' }).click();
-  const charged = await Promise.race([
-    sheet.getByRole('link', { name: 'Pagar' }).first().waitFor().then(() => true),
-    // Without a receiving account the patient is told plainly; no charge is created.
-    page.getByText('A clínica ainda não oferece pagamento on-line.', { exact: false }).first().waitFor().then(() => false),
-  ]);
+  await expect(sheet.getByRole('link', { name: 'Pagar' }).first()).toBeVisible();
 
   // Closing returns to the list where it was.
   await page.keyboard.press('Escape');
@@ -118,7 +114,6 @@ test('a plan sent to the portal: read, approve and sign, pay; then documents and
   await expect(page).toHaveURL(/\/documentos$/);
 
   // ── Pagamentos: the open charge first, straight to its payment page ──
-  test.skip(!charged, 'no receiving account configured for the clinic: the patient was told why');
   await page.goto('/pagamentos');
   await expect(page.getByText(/1 pagamento\(s\) em aberto/)).toBeVisible();
   const charge = page.getByRole('button', { name: /Pagar/ }).first();

@@ -1,21 +1,21 @@
-import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { DEV, expect, signIn, test, unique } from './fixtures';
+import { csrfHeaders } from './simulator';
+import { studioPatient, studioWithOwnSession } from './studio';
 
 /**
- * Build 3B · the development previews of the 3D building blocks (Studio, guided capture, AR mirror), driven with
- * Chromium's fake camera. They exist only in development builds (404 in production): against a production build
- * (the CI stack) these tests are skipped, never weakened.
+ * Build 3B · the 3D building blocks (Studio, guided capture, AR mirror) on the REAL production pages, driven with
+ * Chromium's fake camera (Build 6A: these used to run on development-only previews, which production builds do not
+ * serve). The Studio opens on the end-to-end stack's synthetic test patient (apps/api/scripts/seed-studio-e2e.ts);
+ * the capture opens for a new patient of its own, who has not consented yet.
  */
 test.use({ launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] } });
 
-async function openDev(page: Page, path: string): Promise<boolean> {
-  const response = await page.goto(path);
-  return (response?.status() ?? 200) !== 404;
-}
-
-test('dev Studio: the development patient, its points, the modes in the URL', async ({ page }) => {
-  test.skip(!(await openDev(page, '/dev/estudio')), 'development previews are not served by production builds');
-  await expect(page.getByText('Paciente de desenvolvimento').first()).toBeVisible();
+test('Studio: the patient, its points, the modes in the URL', async ({ page }) => {
+  await signIn(page, DEV.owner);
+  const { url } = await studioWithOwnSession(page, null);
+  await page.goto(url);
+  // The patient's name heads the Studio (in the compact header on this width): its text, not its pixels.
+  await expect(page.getByRole('heading', { level: 1, includeHidden: true })).toContainText('Paciente Estúdio 3D (teste)');
   await expect(page.getByRole('radiogroup', { name: 'Rosto' })).toBeVisible();
   await expect(page.getByText(/Smart Face Map/i).first()).toBeVisible();
   await expect(page.getByText('T1').first()).toBeVisible();
@@ -25,16 +25,31 @@ test('dev Studio: the development patient, its points, the modes in the URL', as
   await expect(page).not.toHaveURL(/aba=planning/);
 });
 
-test('dev capture: consent first, then the camera with the face guide', async ({ page }) => {
-  test.skip(!(await openDev(page, '/dev/captura')), 'development previews are not served by production builds');
-  await expect(page.getByTestId('dev-consent')).toHaveText(/pendente/);
+test('capture: consent first, then the camera with the face guide', async ({ page }) => {
+  await signIn(page, DEV.owner);
+  const { headers } = await studioPatient(page);
+  const created = await page.request.post('/v1/patients', {
+    headers: await csrfHeaders(page, headers),
+    data: { fullName: `Captura Teste ${unique()}`, birthDate: '1991-07-02' },
+  });
+  expect(created.ok(), await created.text()).toBeTruthy();
+  const patientId = ((await created.json()) as { id: string }).id;
+  const consents = async () => ((await (await page.request.get(`/v1/patients/${patientId}/consents`, { headers })).json()) as { items: { purpose: string; status?: string }[] }).items;
+  expect((await consents()).some((c) => c.purpose === 'face_capture')).toBe(false);
+
+  await page.goto(`/estudio-3d/${patientId}/fotos`);
+  // Nothing opens the camera before the patient agrees on screen.
+  await expect(page.getByLabel('Câmera com o guia do rosto')).toHaveCount(0);
   await page.getByRole('button', { name: 'Concordo e abrir a câmera' }).click();
-  await expect(page.getByTestId('dev-consent')).toHaveText(/registrado/);
   await expect(page.getByLabel('Câmera com o guia do rosto')).toBeVisible();
+  // The agreement is recorded on the server (law 17).
+  await expect.poll(async () => (await consents()).some((c) => c.purpose === 'face_capture')).toBe(true);
 });
 
-test('dev AR mirror: the camera opens only on an explicit tap; the layers without a pack say "Em breve"', async ({ page }) => {
-  test.skip(!(await openDev(page, '/dev/espelho-ar')), 'development previews are not served by production builds');
+test('AR mirror: the camera opens only on an explicit tap; the layers without a pack say "Em breve"', async ({ page }) => {
+  await signIn(page, DEV.owner);
+  const { patientId } = await studioPatient(page);
+  await page.goto(`/espelho-ar/${patientId}`);
   await expect(page.getByText('Espelho muscular ao vivo')).toBeVisible();
   await expect(page.getByText('Em breve').first()).toBeVisible();
   await page.getByRole('button', { name: 'Abrir a câmera' }).click();

@@ -76,7 +76,7 @@ test('the Passaporte tab shows the history and a staff link is created over the 
 });
 
 test('the public page opens without sign-in, is not indexed or stored, and counts the opening', async ({ browser, page }) => {
-  test.skip(!publicPath, 'needs the link from the previous test');
+  expect(publicPath, 'needs the link from the previous test').not.toBe('');
   const visitor = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'pt-BR' });
   const other = await visitor.newPage();
   const response = await other.goto(`${process.env.PORTAL_URL ?? 'http://localhost:3002'}${publicPath}`);
@@ -96,7 +96,7 @@ test('the public page opens without sign-in, is not indexed or stored, and count
 });
 
 test('reception holds no Passport permission: the tab says so and the API refuses', async ({ page }) => {
-  test.skip(!patientId, 'needs the patient from the first test');
+  expect(patientId, 'needs the patient from the first test').not.toBe('');
   await signIn(page, DEV.reception);
   const headers = await tenantHeaders(page);
   await page.goto(`/pacientes/${patientId}?aba=passaporte`);
@@ -107,7 +107,7 @@ test('reception holds no Passport permission: the tab says so and the API refuse
 });
 
 test('revoking needs a reason; the public page then says the link was ended', async ({ browser, page }) => {
-  test.skip(!publicPath, 'needs the link from the first test');
+  expect(publicPath, 'needs the link from the first test').not.toBe('');
   await signIn(page, DEV.owner);
   await tenantHeaders(page);
   await page.goto(`/pacientes/${patientId}?aba=passaporte`);

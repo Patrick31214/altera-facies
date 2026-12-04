@@ -97,7 +97,7 @@ test.describe('Agenda', () => {
     expect(helena.status()).toBe(201);
     await page.reload();
     await dragBlock(page, `agenda-block-${booked.id}`, 36);
-    await expect(page.getByText(/Não foi possível remarcar: há \d+ conflito/)).toBeVisible();
+    await expect(page.locator('.af-toast__title').getByText(/Não foi possível remarcar: há \d+ conflito/)).toBeVisible();
     await expect.poll(async () => spTime((await list()).items.find((a) => a.id === booked.id)!.startsAt)).toBe('17:00');
     await expect(page.getByTestId(`agenda-block-${booked.id}`)).toContainText('17:00');
   });

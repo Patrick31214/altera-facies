@@ -8,8 +8,9 @@ import { DEV, acceptInvitationAsNewAccount, expect, signIn, test, unique } from 
  * Clínica Aurora (seed) is subscribed: its owner sees the plan and the price, and the plan sheet in
  * "change plan" mode. A brand-new clinic, registered by the Founder through "Nova clínica" and
  * accepted by its owner (password + mandatory 2FA), has no plan: it chooses one and checkout
- * starts at the country's payment provider. Without provider credentials (CI and the shared
- * development stack) checkout cannot start, and the clinic is told so in words; nothing is created.
+ * starts at the country's payment provider — on the end-to-end stack, the payments-provider
+ * simulator of the test tooling (Build 6A; no real provider, no money): the owner pays there, the
+ * provider's signed notification starts the subscription, and /assinatura shows the plan.
  * Prices are read from the API (`GET /v1/org/billing/plans`), never assumed, and every run creates
  * its own clinic, so the file runs repeatedly against the same database.
  */
@@ -108,7 +109,7 @@ test('a subscribed clinic sees its plan and price; the plan sheet opens over the
   await expect(plan.getByText(sub!.planName, { exact: true })).toBeVisible();
 });
 
-test('a new clinic without a plan chooses one, and checkout says plainly when it cannot start', async () => {
+test('a new clinic without a plan chooses one and subscribes through the provider’s checkout', async () => {
   // The Founder registers the clinic and gets the owner's invitation link.
   const founder = await newPage();
   await signIn(founder, DEV.founder);
@@ -162,16 +163,31 @@ test('a new clinic without a plan chooses one, and checkout says plainly when it
   await expect(preview).toContainText(moneyRe(offer.priceMonthlyCents, offer.currency));
   if (offer.trialDays > 0) await expect(preview.getByText(`${offer.trialDays} dias de teste grátis`)).toBeVisible();
 
-  // With provider credentials, "Assinar" would open the provider's real checkout: not done here.
-  test.skip(offers.providers.length > 0, `payment providers configured here (${offers.providers.join(', ')}): checkout would start for real`);
+  // The stack's subscription provider is the simulator (Stripe's API): checkout opens on its page.
+  expect(offers.providers).toEqual(['stripe']);
   await sheet.getByRole('button', { name: 'Assinar' }).click();
-  await expect(sheet.getByRole('alert')).toContainText('Este provedor de pagamentos não está disponível aqui.');
-  await expect(page).toHaveURL(/\/assinatura\/planos$/);
+  await expect(page.getByRole('heading', { name: 'Pagamento simulado' })).toBeVisible();
 
-  // Nothing was subscribed: closing returns to the same honest page.
-  await page.keyboard.press('Escape');
-  await expect(sheet).toHaveCount(0);
-  await expect(page).toHaveURL(/\/assinatura$/);
-  await expect(page.getByText('Nenhum plano ativo')).toBeVisible();
-  expect((await billing(page)).status.subscription).toBeNull();
+  // Cancelling at the provider returns to the honest page: nothing is active yet.
+  await page.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(page).toHaveURL(/assinatura%3Fcheckout%3Dcancelado|\/assinatura\?checkout=cancelado/);
+  // The session cookie is SameSite=Strict, so the provider's cross-site redirect arrives without it (reported in
+  // Build 6A's final report); reopening the app (a same-site navigation) is signed in again.
+  await page.goto('/assinatura');
+  await expect(page.getByRole('heading', { name: 'Assinatura', level: 1 })).toBeVisible();
+  const pending = (await billing(page)).status.subscription;
+  expect(pending?.status).toBe('incomplete');
+
+  // Paying there: the provider notifies the platform and the plan starts (with its trial, if any).
+  await page.goto('/assinatura');
+  await expect(page.getByText('Assinatura aguardando pagamento')).toBeVisible();
+  await page.getByRole('link', { name: 'Continuar o pagamento' }).click();
+  await expect(page.getByRole('heading', { name: 'Pagamento simulado' })).toBeVisible();
+  await page.getByRole('button', { name: 'Pagar (simulação)' }).click();
+  await expect(page).toHaveURL(/assinatura%3Fcheckout%3Dconcluido|\/assinatura\?checkout=concluido/);
+  await page.goto('/assinatura');
+  await expect.poll(async () => (await billing(page)).status.subscription?.status).toBe(offer.trialDays > 0 ? 'trialing' : 'active');
+  await page.reload();
+  await expect(page.locator('.billing-plan').getByText(offer.name, { exact: true })).toBeVisible();
+  await expect(page.getByText('Nenhum plano ativo')).toHaveCount(0);
 });

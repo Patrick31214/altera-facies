@@ -83,7 +83,7 @@ test('reception registers a correction from the patient record but cannot decide
 });
 
 test('the owner takes the request from the queue and applies the correction', async ({ page }) => {
-  test.skip(!requestPath, 'needs the request from the previous test');
+  expect(requestPath, 'needs the request from the previous test').not.toBe('');
   await signIn(page, DEV.owner);
   await tenantHeaders(page, 'Aurora Jardins');
   await page.getByRole('link', { name: 'Privacidade (LGPD)' }).click();

@@ -11,9 +11,10 @@ import { DEV, expect, signIn, test, unique } from './fixtures';
  * "simulação ilustrativa" label, approves and signs, and chooses how to pay; the clinic then sees
  * the status, the timeline and the version; a second plan is archived and restored (soft delete).
  *
- * Needs the `module.beauty_plan` entitlement on the clinic's subscription and the platform seal
- * (the acceptance is an e-signed document). Without them the clinic sees the clear refusal and
- * the patient part is skipped. Paying needs a receiving account; without one the patient sees why.
+ * The end-to-end stack gives the clinic everything this needs (Build 6A): the `module.beauty_plan`
+ * entitlement on its subscription (development seed), the platform seal (a test certificate CI
+ * generates; the acceptance is an e-signed document) and a receiving account at the payments
+ * simulator (scripts/seed-payments-simulator.ts), so every step runs on every run.
  */
 test.describe.configure({ mode: 'serial' });
 
@@ -129,11 +130,7 @@ test('creates a plan from the record header, previews it as the patient and send
   const modal = page.getByRole('dialog', { name: 'Enviar o plano ao paciente' });
   await modal.getByRole('radio', { name: /E-mail/ }).click();
   await modal.getByRole('button', { name: 'Enviar ao paciente' }).click();
-  const outcome = await Promise.race([
-    page.getByText('Plano enviado').first().waitFor().then(() => 'sent' as const),
-    modal.getByText(/não está incluído no plano da clínica|assinatura eletrônica não está configurada/).waitFor().then(() => 'refused' as const),
-  ]);
-  if (outcome === 'refused') return; // Never a fake send: the clinic sees why.
+  await expect(page.getByText('Plano enviado').first()).toBeVisible();
   sent = true;
   await expect(sheet.getByText('Enviado').first()).toBeVisible();
   await expect(sheet.getByText('Linha do tempo')).toBeVisible();
@@ -145,7 +142,7 @@ test('creates a plan from the record header, previews it as the patient and send
 });
 
 test('the patient opens the link on a phone, approves and signs, and chooses how to pay', async ({ browser }) => {
-  test.skip(!sent, 'needs the plan sent by the previous test (entitlement and platform seal configured)');
+  expect(sent, 'needs the plan sent by the previous test').toBe(true);
   const linkMail = await waitForMail(email, 'notification', Date.now() - 120_000, /\/plano\//);
   const url = new URL(/https?:\/\/\S+\/plano\/[\w-]{43}/.exec(linkMail.text)![0]);
 
@@ -177,12 +174,7 @@ test('the patient opens the link on a phone, approves and signs, and chooses how
   await expect(page.getByText('Como você prefere pagar?')).toBeVisible();
   await page.getByRole('radio', { name: /À vista/ }).click();
   await page.getByRole('button', { name: 'Continuar para o pagamento' }).click();
-  const paid = await Promise.race([
-    page.getByRole('link', { name: 'Pagar' }).first().waitFor().then(() => true),
-    // Without a receiving account the patient is told plainly; no charge is created.
-    page.getByText('A clínica ainda não oferece pagamento on-line.', { exact: false }).waitFor().then(() => false),
-  ]);
-  if (paid) await expect(page.getByRole('link', { name: 'Pagar' }).first()).toHaveAttribute('href', /\/pagar\/[\w-]+$/);
+  await expect(page.getByRole('link', { name: 'Pagar' }).first()).toHaveAttribute('href', /\/pagar\/[\w-]+$/);
 
   // The link is single use for signing: opening it again goes straight to the payment.
   await page.goto(url.pathname);
@@ -191,7 +183,7 @@ test('the patient opens the link on a phone, approves and signs, and chooses how
 });
 
 test('the clinic sees the approval in the plan, its timeline and the module page', async ({ page }) => {
-  test.skip(!sent || !planPath, 'needs the plan approved in the previous test');
+  expect(sent && planPath, 'needs the plan approved in the previous test').toBeTruthy();
   await signIn(page, DEV.owner);
   await tenantHeaders(page);
   await page.goto(planPath);
@@ -207,7 +199,7 @@ test('the clinic sees the approval in the plan, its timeline and the module page
 });
 
 test('a draft is archived with a reason and restored (nothing is deleted)', async ({ page }) => {
-  test.skip(!patientId, 'needs the patient from the first test');
+  expect(patientId, 'needs the patient from the first test').not.toBe('');
   await signIn(page, DEV.owner);
   const headers = await tenantHeaders(page);
   const title = `Rascunho para arquivar ${unique()}`;

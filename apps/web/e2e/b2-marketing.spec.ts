@@ -112,7 +112,7 @@ test('drafts an e-mail campaign over the list: saving sends nothing, then it is 
 test('the review shows who receives it, the cost and blocks confirming until ticked (or blocked)', async ({
   page,
 }) => {
-  test.skip(!campaignUrl, 'needs the campaign from the previous test');
+  expect(campaignUrl, 'needs the campaign from the previous test').not.toBe('');
   await signIn(page, DEV.owner);
   await useUnit(page, 'Aurora Jardins');
   await page.goto(campaignUrl);
@@ -139,7 +139,7 @@ test('the review shows who receives it, the cost and blocks confirming until tic
 });
 
 test('reception reads campaigns but cannot confirm or stop them', async ({ page }) => {
-  test.skip(!campaignUrl, 'needs the campaign from the previous tests');
+  expect(campaignUrl, 'needs the campaign from the previous tests').not.toBe('');
   await signIn(page, DEV.reception);
   await page.goto('/marketing/campanhas');
   await expect(page.getByRole('heading', { name: 'Campanhas', level: 1 })).toBeVisible();

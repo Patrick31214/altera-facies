@@ -1,30 +1,31 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { DEV, expect, signIn, test } from './fixtures';
+import { studioWithOwnSession } from './studio';
 
 /**
- * Build 3B · editing the Smart Face Map and reading Beauty Evolution in the Studio, on the development preview
- * (synthetic head, seeded points T1…, in-memory edits). The preview exists only in development builds (404 in
- * production): against a production build (the CI stack) these tests are skipped, never weakened.
+ * Build 3B · editing the Smart Face Map and reading Beauty Evolution in the REAL 3D Studio (/estudio-3d/<patient>),
+ * on the synthetic test patient of the end-to-end stack (Build 6A, apps/api/scripts/seed-studio-e2e.ts): two finished
+ * heads built from the face engine's synthetic test head — the second with measured volume changes — and, for each
+ * test, a session of its own with the planned point T1.
  *
  * Laws checked: every overlay has its own URL and closing returns to the Studio (11); a save inside an overlay
  * closes it and says "Alterações salvas" (12); nothing is hard-deleted — removal asks first and says the point stays
  * in the history (3).
  */
 
-async function openStudio(page: Page, query = ''): Promise<boolean> {
-  const response = await page.goto(`/dev/estudio${query}`);
-  if ((response?.status() ?? 200) === 404) return false;
-  await expect(page.getByText(/Smart Face Map/i).first()).toBeVisible();
-  return true;
+async function openStudio(page: Page, tab: 'planning' | 'evolution' | null = 'planning'): Promise<string> {
+  await signIn(page, DEV.owner);
+  const { url } = await studioWithOwnSession(page, tab);
+  await page.goto(url);
+  // The patient's Studio is open (on a phone the map panel waits behind its tab).
+  await expect(page.getByRole('heading', { level: 1, includeHidden: true })).toContainText('Paciente Estúdio 3D (teste)');
+  return url;
 }
 
 test('Smart Face Map: edit a point in its own overlay, save, and come back to the same Studio', async ({
   page,
 }) => {
-  test.skip(
-    !(await openStudio(page, '?aba=planning')),
-    'development previews are not served by production builds',
-  );
+  await openStudio(page);
   const points = page.getByRole('list', { name: 'Pontos planejados' }).or(page.locator('.studio-points'));
   await expect(points.getByText('T1').first()).toBeVisible();
 
@@ -46,10 +47,7 @@ test('Smart Face Map: edit a point in its own overlay, save, and come back to th
 });
 
 test('Smart Face Map: a quantity of zero is refused in the form, and nothing changes', async ({ page }) => {
-  test.skip(
-    !(await openStudio(page, '?aba=planning')),
-    'development previews are not served by production builds',
-  );
+  await openStudio(page);
   await page.getByRole('button', { name: 'Editar T1' }).click();
   const sheet = page.getByRole('dialog', { name: 'Editar ponto T1' });
   const quantity = sheet
@@ -66,10 +64,7 @@ test('Smart Face Map: a quantity of zero is refused in the form, and nothing cha
 });
 
 test('Smart Face Map: removing a point asks first and says it stays restorable', async ({ page }) => {
-  test.skip(
-    !(await openStudio(page, '?aba=planning')),
-    'development previews are not served by production builds',
-  );
+  await openStudio(page);
   await page.getByRole('button', { name: 'Editar T1' }).click();
   const sheet = page.getByRole('dialog', { name: 'Editar ponto T1' });
   await sheet.getByRole('button', { name: 'Remover ponto' }).click();
@@ -81,43 +76,48 @@ test('Smart Face Map: removing a point asks first and says it stays restorable',
   await expect(sheet.getByRole('button', { name: 'Remover ponto' })).toBeVisible();
   await sheet.getByRole('button', { name: 'Remover ponto' }).click();
   await sheet.getByRole('button', { name: 'Remover', exact: true }).click();
-  await expect(page.getByText('Ponto removido')).toBeVisible();
+  // Confirmed, and restorable at once: the confirmation offers to undo the removal.
+  await expect(page.locator('.af-toast__title').getByText('Ponto removido').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Desfazer' }).first()).toBeVisible();
   await expect(sheet).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Editar T1' })).toHaveCount(0);
 });
 
 test('Smart Face Map: a new point is placed at the centre of the view and listed', async ({ page }) => {
-  test.skip(
-    !(await openStudio(page, '?aba=planning')),
-    'development previews are not served by production builds',
-  );
+  await openStudio(page);
+  // The centre-of-view control: placing a point without a pointer (touch and keyboard).
   const add = page.getByRole('button', { name: 'Marcar ponto no centro da vista' });
-  test.skip(
-    (await add.count()) === 0,
-    'the centre-of-view control is shown only where touch/keyboard placement is offered',
-  );
+  await expect(add).toBeEnabled({ timeout: 60_000 });
   const before = await page.getByRole('button', { name: /^Editar / }).count();
   await add.click();
   await expect(page).toHaveURL(/ponto=novo/);
   const sheet = page.getByRole('dialog', { name: 'Novo ponto' });
   await expect(sheet).toBeVisible();
+  // The centre of the view lies outside the mapped regions: the form asks for what it cannot infer.
   await sheet.getByRole('button', { name: 'Salvar ponto' }).click();
-  // Either saved with the defaults, or the form says what is missing: never a silent failure.
-  await expect(
-    page.getByText('Alterações salvas').or(sheet.getByText(/Escolha o produto|Informe uma quantidade/)),
-  ).toBeVisible();
-  if (await sheet.isVisible()) return;
+  await expect(sheet.getByText('Escolha a região de tratamento.')).toBeVisible();
+  await expect(sheet.getByText('Informe uma quantidade maior que zero.')).toBeVisible();
+  // The product and its lot come from the clinic's stock (Aurora keeps a toxin).
+  await expect(sheet.getByRole('combobox', { name: 'Produto', exact: true })).not.toHaveText(/Selecionar/);
+  await sheet.getByRole('combobox', { name: /Região de tratamento/ }).click();
+  await page.getByRole('option', { name: 'Glabela' }).click();
+  await sheet.getByRole('spinbutton', { name: /Quantidade/ }).fill('2');
+  await sheet.getByRole('button', { name: 'Salvar ponto' }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(page.getByText('Alterações salvas').first()).toBeVisible();
+  await expect(page).not.toHaveURL(/ponto=/);
   await expect(page.getByRole('button', { name: /^Editar / })).toHaveCount(before + 1);
 });
 
 test('Beauty Evolution: the comparison opens as a tab in the URL, measured and unretouched, with its scale', async ({
   page,
 }) => {
-  test.skip(!(await openStudio(page)), 'development previews are not served by production builds');
+  await openStudio(page, null);
   await page.getByRole('tab', { name: 'Evolução' }).click();
   await expect(page).toHaveURL(/aba=evolution/);
   await expect(page.getByText('Evolução 3D · volume').first()).toBeVisible();
-  await expect(page.getByText('Sessão 3 (seed) comparado a Sessão 1 (seed)').first()).toBeVisible();
+  // The newest head compared to the oldest one of the patient.
+  await expect(page.getByText(/comparado a/).first()).toBeVisible();
   await expect(page.getByText('resultados medidos, sem retoque').first()).toBeVisible();
   await expect(page.getByText('perda de volume').first()).toBeVisible();
   await expect(page.getByText('ganho de volume').first()).toBeVisible();
@@ -128,11 +128,14 @@ test('Beauty Evolution: the comparison opens as a tab in the URL, measured and u
 
 test('Beauty Evolution on a phone: the same tab, inside the mobile layout', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  test.skip(
-    !(await openStudio(page, '?aba=evolution')),
-    'development previews are not served by production builds',
-  );
-  await expect(page.getByText('Evolução 3D · volume').first()).toBeVisible();
+  await openStudio(page, 'evolution');
+  await expect(page.getByRole('tab', { name: 'Evolução' })).toHaveAttribute('aria-selected', 'true');
+  // On a phone the comparison's panel opens from the bottom bar, over the head.
+  await page.getByRole('button', { name: 'Evolução', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Evolução' });
+  await expect(sheet.getByText('Evolução 3D · volume')).toBeVisible();
+  await expect(sheet.getByText('resultados medidos, sem retoque')).toBeVisible();
+  await expect(sheet.getByText('ganho de volume')).toBeVisible();
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(390);
 });
