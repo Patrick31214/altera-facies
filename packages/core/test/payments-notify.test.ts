@@ -115,7 +115,9 @@ describe('account and payout notifications', () => {
   it('a clinic’s incoming payout that fails reaches the clinic', async () => {
     await apply({ kind: 'payout', providerPayoutRef: 'po_n_1', status: 'failed', amountCents: 9_000, currency: 'BRL', failureReason: 'conta encerrada', incoming: true }, verified('acct_n_1'));
     const n = sent.find((x) => x.kind === 'payout.failed' && x.organizationId === orgId)!;
-    expect(n.link).toBe('/financeiro/recebimentos');
+    // Law 13: the notification opens that payout.
+    const [po] = await sys((tx) => tx.select().from(paymentPayouts).where(eq(paymentPayouts.providerPayoutRef, 'po_n_1')));
+    expect(n.link).toBe(`/financeiro/recebimentos/repasses/${po!.id}`);
     expect(n.body['pt-BR']).toContain('conta encerrada');
   });
 

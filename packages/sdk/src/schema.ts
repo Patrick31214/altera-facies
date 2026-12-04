@@ -7208,6 +7208,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/org/payments/disputes/{disputeId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Uma disputa da clínica, com a cobrança e a resposta enviada
+     * @description One of the clinic’s disputes, with its charge and the response sent
+     */
+    get: operations['paymentsDisputeGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/org/payments/disputes': {
     parameters: {
       query?: never;
@@ -7242,6 +7262,26 @@ export interface paths {
      * @description Respond to a dispute (evidence sent to the provider)
      */
     post: operations['paymentsDisputeRespond'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/payments/payouts/{payoutId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Um repasse recebido pela clínica
+     * @description One payout received by the clinic
+     */
+    get: operations['paymentsPayoutGet'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -39690,10 +39730,55 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  paymentsDisputeGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        disputeId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            status: string;
+            amountCents: number | null;
+            reason: string | null;
+            evidenceDueBy: string | null;
+            respondedAt: string | null;
+            /** Format: date-time */
+            openedAt: string;
+            /** Format: uuid */
+            chargeId: string;
+            description: string;
+            currency: string | null;
+            provider: string;
+            chargeAmountCents: number;
+            chargeCurrency: string;
+            evidenceNote: string | null;
+            respondedByName: string | null;
+            closedAt: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   paymentsDisputeList: {
     parameters: {
       query?: {
-        open?: boolean;
+        open?: 'true' | 'false';
       };
       header?: {
         'X-Org-Id'?: components['parameters']['OrgId'];
@@ -39766,6 +39851,45 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  paymentsPayoutGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        payoutId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            provider: string;
+            amountCents: number;
+            currency: string;
+            status: string;
+            description: string;
+            failureReason: string | null;
+            paidAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   paymentsPayoutList: {
     parameters: {
       query?: {
@@ -39794,9 +39918,13 @@ export interface operations {
               amountCents: number;
               currency: string;
               status: string;
+              description: string;
+              failureReason: string | null;
               paidAt: string | null;
               /** Format: date-time */
               createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
             }[];
             nextCursor: string | null;
           };

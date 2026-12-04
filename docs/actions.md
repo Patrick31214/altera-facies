@@ -715,8 +715,10 @@ Every capability is one action, defined once in packages/core with Zod input/out
 | `payments.charge.list` | `GET /v1/org/payments/charges` | `payments.charge.read` | session | organization |  | read | none |  | Cobranças da clínica |
 | `payments.charge.refresh` | `POST /v1/org/payments/charges/{chargeId}/refresh` | `payments.charge.read` | session | organization |  | propose | mutation |  | Consultar o provedor e atualizar a cobrança |
 | `payments.charge.refund` | `POST /v1/org/payments/charges/{chargeId}/refunds` | `payments.charge.refund` | session | organization | yes | propose | mutation |  | Estornar um pagamento (total ou parcial) |
+| `payments.dispute.get` | `GET /v1/org/payments/disputes/{disputeId}` | `payments.dispute.read` | session | organization |  | read | read |  | Uma disputa da clínica, com a cobrança e a resposta enviada |
 | `payments.dispute.list` | `GET /v1/org/payments/disputes` | `payments.dispute.read` | session | organization |  | read | none |  | Disputas e chargebacks da clínica |
 | `payments.dispute.respond` | `POST /v1/org/payments/disputes/{disputeId}/respond` | `payments.dispute.manage` | session | organization |  | propose | mutation |  | Responder a uma disputa (evidências enviadas ao provedor) |
+| `payments.payout.get` | `GET /v1/org/payments/payouts/{payoutId}` | `payments.payout.read` | session | organization |  | read | none |  | Um repasse recebido pela clínica |
 | `payments.payout.list` | `GET /v1/org/payments/payouts` | `payments.payout.read` | session | organization |  | read | none |  | Repasses recebidos pela clínica |
 
 ## photos

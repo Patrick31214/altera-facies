@@ -31,6 +31,7 @@ import { cliRuntime } from './runtime-lite';
 // Build 4
 import { seedSupport } from './seed-support';
 import { seedGrowth } from './seed-growth';
+import { seedPayments } from './seed-payments';
 // Build 2
 import { seedActor, seedBuild2 } from './seed-build2/index';
 
@@ -228,6 +229,8 @@ if (already.rows.length) {
   await (await import('./seed-partners')).seedPartners(run, { accept, enroll: async (email) => { const id = await withContext(rt.db, { scope: 'system' }, (tx) => findUserIdByEmail(tx, rt.crypto, email)); if (id) await enrollDevTotp(id); } });
   // Build 4 — growth (screens 14 and 17)
   await seedGrowth({ run, accept, mailer, enroll: async (email) => { const id = await withContext(rt.db, { scope: 'system' }, (tx) => findUserIdByEmail(tx, rt.crypto, email)); if (id) await enrollDevTotp(id); return id; } });
+  // Build 4 — the clinic's disputes and payouts (/financeiro/recebimentos)
+  await seedPayments(rt.db, orgId, centro);
   // ── Build 2: clinical core and scope modules ─────────────────────────────────────
   const idOf = async (email: string) => (await withContext(rt.db, { scope: 'system' }, (tx) => findUserIdByEmail(tx, rt.crypto, email)))!;
   await seedBuild2({
