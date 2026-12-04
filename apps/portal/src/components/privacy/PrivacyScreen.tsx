@@ -291,6 +291,7 @@ function RequestForm({ kind, exportTtlDays, onClose, onCreated }: { kind: Reques
     >
       <form
         className="stack"
+        noValidate
         onSubmit={(e) => {
           e.preventDefault();
           void submit();
@@ -465,6 +466,7 @@ function RequestSheet({ request: r, onClose, onChanged }: { request: PrivacyRequ
                   {challenge ? (
                     <form
                       className="stack"
+                      noValidate
                       onSubmit={(ev) => {
                         ev.preventDefault();
                         void download();

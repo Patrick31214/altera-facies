@@ -693,6 +693,23 @@ export const getSession = defineAction({
           .orderBy(clinics.name)
       : [];
     const perms = active ? ctx.perms : null;
+    // A member with an organization-wide grant may act in every unit of that organization (the
+    // tenant resolver allows it), so those units are listed as theirs to choose from too.
+    const orgWideIds = [...new Set((perms?.grants ?? []).filter((g) => g.scopeType === 'organization' && g.orgId).map((g) => g.orgId as string))].filter((id) =>
+      rows.some((r) => r.orgId === id),
+    );
+    const orgWideRows = orgWideIds.length
+      ? await tx
+          .select({ orgId: clinics.organizationId, id: clinics.id, name: clinics.name })
+          .from(clinics)
+          .where(and(sql`${clinics.organizationId} in ${orgWideIds}`, isNull(clinics.deletedAt)))
+          .orderBy(clinics.name)
+      : [];
+    const clinicsOf = (r: (typeof rows)[number]) => {
+      const own = clinicRows.filter((c) => c.membershipId === r.membershipId).map((c) => ({ id: c.id, name: c.name }));
+      const wide = orgWideRows.filter((c) => c.orgId === r.orgId && !own.some((o) => o.id === c.id)).map((c) => ({ id: c.id, name: c.name }));
+      return wide.length ? [...own, ...wide].sort((a, b) => a.name.localeCompare(b.name)) : own;
+    };
     const window = services.config.session.stepUpMinutes * 60_000;
     return {
       state: actor.sessionState,
@@ -711,7 +728,7 @@ export const getSession = defineAction({
         organizationId: r.orgId,
         organizationName: r.orgName,
         title: r.title,
-        clinics: clinicRows.filter((c) => c.membershipId === r.membershipId).map((c) => ({ id: c.id, name: c.name })),
+        clinics: clinicsOf(r),
       })),
       grants: (perms?.grants ?? []).map((g) => ({ key: g.key, scopeType: g.scopeType, organizationId: g.orgId, clinicId: g.clinicId, expiresAt: isoOrNull(g.expiresAt) })),
       platformAccess: actor.isFounder || (perms?.grants.some((g) => g.scopeType === 'platform') ?? false),

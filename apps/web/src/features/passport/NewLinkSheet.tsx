@@ -167,6 +167,7 @@ function NewLinkForm({ patientId }: { patientId: string }) {
   return (
     <form
       className="passport-stack"
+      noValidate
       onSubmit={(e) => {
         e.preventDefault();
         void submit();

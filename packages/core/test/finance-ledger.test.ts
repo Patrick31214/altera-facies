@@ -196,6 +196,15 @@ describe('revenue (cash basis, attributed, per currency)', () => {
     expect(unit.totals[0]).toMatchObject({ currency: 'BRL', net: 45000 });
   });
 
+  it('an organization-wide role is offered every unit in its session; a unit role only its own', async () => {
+    type Me = { memberships: { organizationId: string; clinics: { id: string; name: string }[] }[] };
+    const units = (me: Me) => me.memberships.find((m) => m.organizationId === f.c.orgId)!.clinics.map((c) => c.name);
+    expect(units(await call<Me>(h, 'auth.session.get', {}, { session: f.fin }))).toEqual(['Centro', 'Sul']);
+    expect(units(await call<Me>(h, 'auth.session.get', {}, { session: f.mgr }))).toEqual(['Centro']);
+    // And the server accepts the unit the session offers.
+    await call(h, 'finance.revenue.report', period, { session: f.fin, tenant: { orgId: f.c.orgId, clinicId: f.sul } });
+  });
+
   it('default deny: professionals, reception and other organizations see nothing', async () => {
     await expectCode(
       call(h, 'finance.revenue.report', period, { session: f.pro, tenant: f.c.tenant }),

@@ -19,7 +19,8 @@ async function tenantHeaders(page: Page) {
     memberships: { organizationId: string; organizationName: string; clinics: { id: string; name: string }[] }[];
   };
   const m = session.memberships.find((x) => x.organizationName === 'Clínica Aurora')!;
-  const clinicId = m.clinics.find((c) => c.name === 'Aurora Centro')!.id;
+  // Aurora Centro when the user works there; reception works only in Aurora Jardins (dev seed).
+  const clinicId = (m.clinics.find((c) => c.name === 'Aurora Centro') ?? m.clinics[0]!).id;
   const url = new URL(page.url());
   await page.context().addCookies([
     { name: 'af_org', value: m.organizationId, domain: url.hostname, path: '/' },

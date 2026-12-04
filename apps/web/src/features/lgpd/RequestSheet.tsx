@@ -306,6 +306,7 @@ function RequestBody({ requestId }: { requestId: string }) {
       {detail.canDecide && mode !== 'view' && (
         <form
           className="lgpd-block lgpd-decide"
+          noValidate
           onSubmit={(ev) => {
             ev.preventDefault();
             if (mode === 'accept') accept();

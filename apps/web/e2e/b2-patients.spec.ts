@@ -49,7 +49,7 @@ test('fills the anamnesis over the record: required answers, an allergy alert an
 
   // Completing with nothing answered is refused and points to the first missing question.
   await sheet.getByRole('button', { name: 'Concluir anamnese' }).click();
-  await expect(page.getByText(/Faltam respostas obrigatórias/)).toBeVisible();
+  await expect(page.getByText(/Faltam respostas obrigatórias/).first()).toBeVisible();
   await expect(sheet.getByText('Responda esta pergunta').first()).toBeVisible();
 
   // Every yes/no question: "Não", then the allergy question "Sim" with its details.
