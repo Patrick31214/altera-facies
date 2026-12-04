@@ -8,7 +8,6 @@ import {
   partnerAttributions,
   partnerLinks,
   partners,
-  paymentAccounts,
   paymentPayouts,
   settings,
   users,
@@ -23,9 +22,10 @@ import { L } from '../i18n/index';
 import { billingHooks, type InvoiceEvent, type InvoiceRefundEvent, type SubscriptionStartedEvent } from '../billing/hooks';
 import { notifyNetwork } from '../network/notify';
 import { formatMoney } from '../money/index';
-import { loadCountrySettings } from '../countries/settings';
 import { sendPayout } from '../payments/service';
 import { commissionFor, reversalFor, sameCompanyDomain, type Rule } from './commission';
+import { payoutDestinationAad, payoutRouteOf, type PayoutDestination } from './route';
+import { agentPayoutPaid, agentPayoutReturned } from '../growth/agent-payouts';
 
 type PartnerRow = typeof partners.$inferSelect;
 type RuleRow = typeof commissionRules.$inferSelect;
@@ -318,24 +318,20 @@ export function registerPartnerHooks(): void {
 }
 
 // ── Payouts ───────────────────────────────────────────────────────────────────────
-export type PayoutDestination = { kind: 'pix'; key: string; keyType: 'cpf' | 'cnpj' | 'email' | 'phone' | 'random' } | { kind: 'connected_account'; accountRef: string };
+export type { PayoutDestination } from './route';
 
-const destAad = (payoutId: string) => aadFor('payment_payouts', 'destination', payoutId);
+const destAad = payoutDestinationAad;
 
 /** How a partner is paid: Pix (Asaas) when the country pays out by Pix, else their Stripe connected account. */
-export async function payoutRoute(tx: Tx, services: Services, partner: PartnerRow): Promise<{ provider: 'asaas' | 'stripe'; destination: PayoutDestination; hint: string; accountId: string | null }> {
-  const country = await loadCountrySettings(tx, partner.countryCode);
-  if (country.payoutProviders.includes('asaas') && partner.pixKeyCiphertext && partner.pixKeyType) {
-    const key = await services.crypto.decrypt(partner.pixKeyCiphertext, aadFor('partners', 'pix_key', partner.id));
-    return { provider: 'asaas', destination: { kind: 'pix', key, keyType: partner.pixKeyType }, hint: `Pix ${partner.pixKeyHint ?? ''}`.trim(), accountId: null };
-  }
-  if (country.payoutProviders.includes('stripe') && partner.payoutAccountId) {
-    const [acc] = await tx.select().from(paymentAccounts).where(eq(paymentAccounts.id, partner.payoutAccountId));
-    if (acc?.providerAccountRef && acc.status === 'active' && acc.payoutsEnabled) {
-      return { provider: 'stripe', destination: { kind: 'connected_account', accountRef: acc.providerAccountRef }, hint: `Stripe ${acc.providerAccountRef.slice(-6)}`, accountId: acc.id };
-    }
-  }
-  throw new AppError('invalid_state', { details: { reason: 'no_payout_method' } });
+export function payoutRoute(tx: Tx, services: Services, partner: PartnerRow) {
+  return payoutRouteOf(tx, services, {
+    countryCode: partner.countryCode,
+    pixKeyType: partner.pixKeyType,
+    pixKeyCiphertext: partner.pixKeyCiphertext,
+    pixKeyHint: partner.pixKeyHint,
+    payoutAccountId: partner.payoutAccountId,
+    pixAad: aadFor('partners', 'pix_key', partner.id),
+  });
 }
 
 /**
@@ -386,8 +382,10 @@ export async function requestPayout(tx: Tx, services: Services, partner: Partner
 }
 
 async function partnerOfPayout(tx: Tx, payout: typeof paymentPayouts.$inferSelect): Promise<PartnerRow | null> {
-  if (!payout.beneficiaryUserId) return null;
-  const [p] = await tx.select().from(partners).where(eq(partners.userId, payout.beneficiaryUserId));
+  // Agent payouts never touch the partner ledger, even when the person is also a partner.
+  // Network payouts always carry the beneficiary (payment_payouts_beneficiary constraint).
+  if (payout.beneficiaryType !== 'partner') return null;
+  const [p] = await tx.select().from(partners).where(eq(partners.userId, payout.beneficiaryUserId!));
   return p ?? null;
 }
 
@@ -412,11 +410,15 @@ export async function returnPayout(tx: Tx, services: Services, payout: typeof pa
   return true;
 }
 
-/** Sends an approved partner payout through the payments layer (approval action, worker job). */
+/** Payouts the platform sends to people of its network (partners and affiliates, sales agents). */
+export const NETWORK_BENEFICIARIES = ['partner', 'sales_agent'] as const;
+const isNetworkPayout = (p: typeof paymentPayouts.$inferSelect) => p.direction === 'outgoing' && (NETWORK_BENEFICIARIES as readonly string[]).includes(p.beneficiaryType);
+
+/** Sends an approved partner or agent payout through the payments layer (approval action, worker job). */
 export async function sendPartnerPayout(services: Services, payoutId: string): Promise<'processing' | 'paid' | 'failed' | 'skipped'> {
   const destination = await withContext(services.db, { scope: 'system' }, async (tx) => {
     const [p] = await tx.select().from(paymentPayouts).where(eq(paymentPayouts.id, payoutId));
-    if (!p || p.status !== 'approved' || p.beneficiaryType !== 'partner' || !p.destinationCiphertext) return null;
+    if (!p || p.status !== 'approved' || !isNetworkPayout(p) || !p.destinationCiphertext) return null;
     return JSON.parse(await services.crypto.decrypt(p.destinationCiphertext, destAad(p.id))) as PayoutDestination;
   });
   if (!destination) return 'skipped';
@@ -426,8 +428,9 @@ export async function sendPartnerPayout(services: Services, payoutId: string): P
 }
 
 /**
- * Follows partner payouts after the provider answers: paid → notify; failed/canceled → the money
- * returns to the balance. Runs after sending and from the maintenance job (provider notifications).
+ * Follows partner and agent payouts after the provider answers: paid → notify; failed/canceled →
+ * the money returns to the balance (partners: a payout_return ledger entry; agents: the payout's
+ * commissions count as available again). Runs after sending and from the maintenance job.
  */
 export async function settlePartnerPayouts(services: Services, ids?: string[]): Promise<{ paid: number; returned: number }> {
   return withContext(services.db, { scope: 'system' }, async (tx) => {
@@ -436,7 +439,7 @@ export async function settlePartnerPayouts(services: Services, ids?: string[]): 
       .from(paymentPayouts)
       .where(
         and(
-          eq(paymentPayouts.beneficiaryType, 'partner'),
+          inArray(paymentPayouts.beneficiaryType, [...NETWORK_BENEFICIARIES]),
           eq(paymentPayouts.direction, 'outgoing'),
           inArray(paymentPayouts.status, ['paid', 'failed', 'canceled']),
           ids ? inArray(paymentPayouts.id, ids) : sql`${paymentPayouts.updatedAt} > now() - interval '3 days'`,
@@ -446,6 +449,11 @@ export async function settlePartnerPayouts(services: Services, ids?: string[]): 
     let paid = 0;
     let returned = 0;
     for (const p of rows) {
+      if (p.beneficiaryType === 'sales_agent') {
+        if (p.status === 'paid') paid += Number(await agentPayoutPaid(tx, services, p));
+        else returned += Number(await agentPayoutReturned(tx, services, p, p.failureReason ?? p.status));
+        continue;
+      }
       if (p.status === 'paid') {
         const partner = await partnerOfPayout(tx, p);
         if (partner) {
@@ -475,7 +483,7 @@ export async function partnersMaintenance(services: Services): Promise<{ sent: n
     tx
       .select({ id: paymentPayouts.id })
       .from(paymentPayouts)
-      .where(and(eq(paymentPayouts.beneficiaryType, 'partner'), eq(paymentPayouts.status, 'approved'), lt(paymentPayouts.updatedAt, new Date(now.getTime() - 2 * 60_000))))
+      .where(and(inArray(paymentPayouts.beneficiaryType, [...NETWORK_BENEFICIARIES]), eq(paymentPayouts.direction, 'outgoing'), eq(paymentPayouts.status, 'approved'), lt(paymentPayouts.updatedAt, new Date(now.getTime() - 2 * 60_000))))
       .orderBy(asc(paymentPayouts.updatedAt))
       .limit(100),
   );

@@ -123,6 +123,18 @@ export const salesAgents = pgTable('sales_agents', {
   commissionMonths: integer('commission_months').notNull().default(12),
   status: text('status').$type<'active' | 'paused'>().notNull().default('active'),
   demoOrganizationId: uuid('demo_organization_id'),
+  // Where the agent's commissions are paid (0160): tax data and a Pix key, or a Stripe account.
+  payoutCountryCode: char('payout_country_code', { length: 2 }),
+  legalName: text('legal_name'),
+  taxIdType: text('tax_id_type'),
+  taxIdCiphertext: text('tax_id_ciphertext'),
+  taxIdBidx: bytea('tax_id_bidx'),
+  pixKeyType: text('pix_key_type').$type<'cpf' | 'cnpj' | 'email' | 'phone' | 'random'>(),
+  pixKeyCiphertext: text('pix_key_ciphertext'),
+  pixKeyHint: text('pix_key_hint'),
+  payoutAccountId: uuid('payout_account_id'),
+  payoutUpdatedAt: tstz('payout_updated_at'),
+  payoutUpdatedBy: uuid('payout_updated_by'),
 });
 
 export type LeadSource = 'waitlist' | 'site' | 'manual' | 'import' | 'referral';

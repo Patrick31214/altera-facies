@@ -253,11 +253,15 @@ describe('sales pipeline, agents and commissions', () => {
     me = await call(h, 'sales.agent.me', {}, { session: agent });
     expect(me.agent.stats.commission[0]!.accruedCents).toBe(7_485 - 3_743);
     await expectCode(call(h, 'sales.lead.set_stage', { leadId, stage: 'lost', lostReason: 'price' }, { session: agent }), 'invalid_state');
+    // No payout details yet: nowhere to pay.
+    expect((await expectCode(call(h, 'sales.agent.payout_create', { agentId, currency: 'BRL', reason: 'comissões de novembro' }, { session: founder }), 'invalid_state')).details).toMatchObject({ reason: 'no_payout_method' });
+    await stepUp(h, founder);
+    await call(h, 'sales.agent.payout_details_set', { agentId, countryCode: 'BR', legalName: 'Lucas Agente', taxId: { type: 'br.cpf', value: '52998224725' }, pixKey: { type: 'cpf', key: '529.982.247-25' }, reason: 'cadastro inicial' }, { session: founder });
     const payout = await call<{ payoutId: string; amountCents: number; commissions: number }>(h, 'sales.agent.payout_create', { agentId, currency: 'BRL', reason: 'comissões de novembro' }, { session: founder });
     expect(payout).toMatchObject({ amountCents: 3_742, commissions: 2 });
     await expectCode(call(h, 'sales.agent.payout_create', { agentId, currency: 'BRL', reason: 'de novo' }, { session: founder }), 'invalid_state');
-    const status = await sys((tx) => tx.execute<{ status: string; beneficiary_user_id: string }>(sql`select status, beneficiary_user_id from payment_payouts where id = ${payout.payoutId}`));
-    expect(status.rows[0]).toEqual({ status: 'pending_approval', beneficiary_user_id: agentUserId });
+    const status = await sys((tx) => tx.execute<{ status: string; beneficiary_user_id: string; beneficiary_type: string }>(sql`select status, beneficiary_user_id, beneficiary_type from payment_payouts where id = ${payout.payoutId}`));
+    expect(status.rows[0]).toEqual({ status: 'pending_approval', beneficiary_user_id: agentUserId, beneficiary_type: 'sales_agent' });
     const perf = await call<{ agents: { name: string; conversions: number; demos: number; mrr: { cents: number }[] }[] }>(h, 'sales.performance.get', { from: '2020-01-01', to: '2100-01-01' }, { session: founder });
     expect(perf.agents.find((a) => a.name === 'Lucas Agente')).toMatchObject({ conversions: 1, demos: 1, mrr: [{ cents: 49_900 }] });
   });

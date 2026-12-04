@@ -30,6 +30,7 @@ import { partnerActions } from './domain/partners';
 import { networkOverviewActions } from './domain/founder-network-overview';
 import { growthSiteActions } from './domain/growth-site';
 import { growthSalesActions } from './domain/growth-sales';
+import { agentPayoutActions } from './domain/growth-agent-payouts';
 
 /** The single registry of every capability in the system (law 9). */
 export function buildRegistry(): ActionRegistry {
@@ -59,6 +60,7 @@ export function buildRegistry(): ActionRegistry {
     ...networkOverviewActions,
     ...growthSiteActions,
     ...growthSalesActions,
+    ...agentPayoutActions,
     // Build 3B · 3D Studio, Face AI, scans, anatomy packs
     ...face3dActions,
     ...face3dPlatformActions,
