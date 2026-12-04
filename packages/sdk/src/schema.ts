@@ -39782,7 +39782,7 @@ export interface operations {
   paymentsDisputeList: {
     parameters: {
       query?: {
-        open?: 'true' | 'false';
+        open?: boolean | ('true' | 'false');
       };
       header?: {
         'X-Org-Id'?: components['parameters']['OrgId'];

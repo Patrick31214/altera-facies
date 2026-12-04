@@ -712,8 +712,8 @@ export const listDisputes = defineAction({
   permission: 'payments.dispute.read',
   audit: 'none',
   ai: 'read',
-  // A query string: only the words true/false (z.coerce.boolean would read "false" as true).
-  input: z.object({ open: z.enum(['true', 'false']).transform((v) => v === 'true').optional() }),
+  // A boolean, or in a query string only the words true/false (z.coerce.boolean would read "false" as true).
+  input: z.object({ open: z.union([z.boolean(), z.enum(['true', 'false']).transform((v) => v === 'true')]).optional() }),
   output: z.object({ items: z.array(zDispute.extend({ chargeId: zId(), description: z.string(), currency: z.string().nullable() })) }),
   handler: async (ctx, input) => {
     const rows = await ctx.tx

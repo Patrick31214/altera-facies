@@ -264,6 +264,7 @@ describe('disputes and payouts', () => {
     const all = await call<{ items: { id: string }[] }>(h, 'payments.dispute.list', { open: 'false' }, tenant());
     expect(all.items.map((d) => d.id)).toEqual(expect.arrayContaining([won, pending]));
     await expectCode(call(h, 'payments.dispute.list', { open: 'yes' }, tenant()), 'validation_failed');
+    expect((await call<{ items: { id: string }[] }>(h, 'payments.dispute.list', { open: false }, tenant())).items.map((d) => d.id)).toContain(won);
 
     const before = await call<{ status: string; evidenceNote: string | null; chargeId: string; evidenceDueBy: string | null }>(h, 'payments.dispute.get', { disputeId: pending }, tenant());
     expect(before).toMatchObject({ status: 'needs_response', evidenceNote: null, chargeId: c.id });
