@@ -25,6 +25,9 @@ const NO_SOFT_DELETE: Record<string, string> = {
   patient_counters: 'per-organization sequence for patient numbers',
   patient_search_terms: 'derived blind-index search terms, rewritten when a name changes',
   stock_movements: 'append-only stock ledger; corrections are reversing movements',
+  purchase_order_counters: 'per-organization sequence for purchase order numbers (deletes blocked by a trigger)',
+  purchase_receipts: 'append-only goods receipts (stock entries are reversed by new movements, never edited)',
+  purchase_receipt_lines: 'append-only lines of a goods receipt',
   // Build 2 · patient portal
   portal_sign_in_events: 'append-only sign-in attempt log (rate limits and lockout)',
   // Build 4
