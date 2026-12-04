@@ -169,7 +169,7 @@ test.describe('Care AI follow-up', () => {
     const sheet = page.getByRole('dialog', { name: 'Acompanhamento pós-procedimento' });
     await expect(sheet.getByText('Estou com febre e saindo pus do lábio')).toBeVisible();
     await sheet.getByRole('button', { name: 'Assumir (eu cuido)' }).click();
-    await expect(page.getByText('Alterações salvas')).toBeVisible();
+    await expect(page.getByText('Alterações salvas').first()).toBeVisible();
     await expect(sheet.getByText(/está cuidando/)).toBeVisible();
   });
 });

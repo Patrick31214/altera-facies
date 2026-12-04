@@ -159,7 +159,7 @@ test.describe('Secretary AI inbox', () => {
     const dialog = page.getByRole('dialog', { name: 'Responsável pela conversa' });
     await dialog.getByText(/^Eu \(/).click();
     await dialog.getByRole('button', { name: 'Salvar' }).click();
-    await expect(page.getByText('Alterações salvas')).toBeVisible();
+    await expect(page.getByText('Alterações salvas').first()).toBeVisible();
     await expect(page).toHaveURL(/\/mensagens\/[0-9a-f-]{36}\?filtro=unassigned$/);
     await expect(page.getByRole('link', { name: /Responsável: / })).toBeVisible();
 

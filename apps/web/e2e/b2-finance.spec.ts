@@ -96,7 +96,7 @@ test('expense: created in a sheet with its own URL, archived with a reason and r
   await sheet.getByLabel('Descrição').fill(expenseName);
   await sheet.getByLabel('Valor').fill('4.500,00');
   await sheet.getByRole('button', { name: 'Salvar' }).click();
-  await expect(page.getByText('Alterações salvas')).toBeVisible();
+  await expect(page.getByText('Alterações salvas').first()).toBeVisible();
   await expect(page).toHaveURL(/\/financeiro\/despesas(\?|$)/);
 
   // Open it again (its own URL), archive it: it leaves the list but is kept.
@@ -107,7 +107,7 @@ test('expense: created in a sheet with its own URL, archived with a reason and r
   const confirm = page.getByRole('alertdialog', { name: 'Arquivar esta despesa?' });
   await confirm.getByRole('textbox').fill('Lançada em duplicidade');
   await confirm.getByRole('button', { name: 'Arquivar' }).click();
-  await expect(page.getByText('Alterações salvas')).toBeVisible();
+  await expect(page.getByText('Alterações salvas').first()).toBeVisible();
   await expect(page.getByRole('link', { name: new RegExp(expenseName) })).toHaveCount(0);
 
   // The archived filter (in the URL) shows it; restoring brings it back.
@@ -115,7 +115,7 @@ test('expense: created in a sheet with its own URL, archived with a reason and r
   await expect(page).toHaveURL(/situacao=arquivadas/);
   await page.getByRole('link', { name: new RegExp(expenseName) }).click();
   await page.getByRole('dialog', { name: 'Despesa' }).getByRole('button', { name: 'Restaurar despesa' }).click();
-  await expect(page.getByText('Alterações salvas')).toBeVisible();
+  await expect(page.getByText('Alterações salvas').first()).toBeVisible();
 });
 
 test('settings save in place and an hourly cost is added from its sheet', async ({ page }) => {
@@ -125,7 +125,7 @@ test('settings save in place and an hourly cost is added from its sheet', async 
   const margin = page.getByLabel('Margem-alvo', { exact: true });
   await margin.fill('45');
   await page.getByRole('button', { name: 'Salvar' }).click();
-  await expect(page.getByText('Alterações salvas')).toBeVisible();
+  await expect(page.getByText('Alterações salvas').first()).toBeVisible();
   await expect(page).toHaveURL(/\/financeiro\/configuracoes/);
   await expect(margin).toHaveValue(/45/);
 
@@ -135,7 +135,7 @@ test('settings save in place and an hourly cost is added from its sheet', async 
   await sheet.getByRole('radio', { name: /Sala/ }).click();
   await sheet.getByLabel('Custo por hora').fill('40,00');
   await sheet.getByRole('button', { name: 'Salvar' }).click();
-  await expect(page.getByText('Alterações salvas')).toBeVisible();
+  await expect(page.getByText('Alterações salvas').first()).toBeVisible();
   await expect(page).toHaveURL(/secao=custos-hora/);
   await expect(page.getByRole('link', { name: /Padrão das salas da unidade/ }).first()).toBeVisible();
 });

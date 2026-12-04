@@ -107,7 +107,7 @@ test('creates a plan from the record header, previews it as the patient and send
   await editor.getByRole('button', { name: 'Criar plano' }).click();
 
   // The new plan opens in place of the editor.
-  await expect(page.getByText('Alterações salvas')).toBeVisible();
+  await expect(page.getByText('Alterações salvas').first()).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`/pacientes/${patientId}/planos/[0-9a-f-]{36}$`));
   planPath = new URL(page.url()).pathname;
   const sheet = page.getByRole('dialog', { name: 'Beauty Plan' });

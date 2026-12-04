@@ -13,7 +13,8 @@ export async function seed(ctx: SeedContext): Promise<void> {
   const products = data.products as Record<'toxin' | 'filler' | 'biostimulator' | 'hyaluronidase', string>;
   const centro = { orgId, clinicId: clinics.centro };
   const jardins = { orgId, clinicId: clinics.jardins };
-  const day = (n: number) => new Date(services.now().getTime() + n * 86_400_000).toISOString().slice(0, 10);
+  // The units' local date (São Paulo): expiry and delivery dates are compared with it.
+  const day = (n: number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(services.now().getTime() + n * 86_400_000));
 
   const medsul = await run<{ id: string }>(
     'purchasing.suppliers.create',

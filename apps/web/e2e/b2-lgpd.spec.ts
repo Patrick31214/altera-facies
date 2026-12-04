@@ -168,7 +168,7 @@ test('the owner sets the data protection officer shown to patients', async ({ pa
   await sheet.getByLabel('E-mail do encarregado').fill('dpo@aurora.example.com');
   await sheet.getByLabel('Endereço da política de privacidade').fill('https://aurora.example.com/privacidade');
   await sheet.getByRole('button', { name: 'Salvar' }).click();
-  await expect(page.getByText('Alterações salvas')).toBeVisible();
+  await expect(page.getByText('Alterações salvas').first()).toBeVisible();
   await expect(page).toHaveURL(/\/privacidade$/);
 
   await page.goto('/privacidade/configuracoes');

@@ -39,7 +39,7 @@ test('Smart Face Map: edit a point in its own overlay, save, and come back to th
   await sheet.getByRole('button', { name: 'Salvar ponto' }).click();
 
   await expect(sheet).toHaveCount(0);
-  await expect(page.getByText('Alterações salvas')).toBeVisible();
+  await expect(page.getByText('Alterações salvas').first()).toBeVisible();
   await expect(page).not.toHaveURL(/ponto=/);
   await expect(page).toHaveURL(/aba=planning/);
   await expect(points.getByText(/6\s*U/).first()).toBeVisible();

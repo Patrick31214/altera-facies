@@ -4,13 +4,10 @@ import type { SeedContext } from './types';
 export async function seed(ctx: SeedContext): Promise<void> {
   const { run, orgId, clinics, actors } = ctx;
   const centro = { orgId, clinicId: clinics.centro };
-  const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
-  const at = (offsetDays: number, hour: number, minute = 0) => {
-    const d = new Date(Date.now() + offsetDays * 86_400_000);
-    // Local São Paulo time (UTC−3).
-    d.setUTCHours(hour + 3, minute, 0, 0);
-    return d.toISOString();
-  };
+  // Dates are the units' local dates (São Paulo, UTC−3, no daylight saving time), like the agenda seed:
+  // a UTC date would put "today" on the agenda's tomorrow between 21:00 and midnight.
+  const day = (offset: number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(Date.now() + offset * 86_400_000));
+  const at = (offsetDays: number, hour: number, minute = 0) => new Date(`${day(offsetDays)}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00-03:00`).toISOString();
   const procedures: Record<string, string> = {};
   for (const [name, category, durationMinutes, price] of [
     ['Toxina botulínica · terço superior', 'toxin', 45, 150_000],
