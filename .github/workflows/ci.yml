@@ -425,9 +425,11 @@ jobs:
           C="docker compose --project-directory infra -f infra/docker-compose.yml --env-file infra/.env"
           snapshot() {
             $C exec -T postgres sh -c 'for t in users organizations patients stored_objects uploads face_reconstructions; do printf "%s=" $t; psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "select count(*) from $t"; done'
-            $C run --rm --no-deps -T minio-init "mc alias set local http://minio:9000 \"\$MINIO_ROOT_USER\" \"\$MINIO_ROOT_PASSWORD\" >/dev/null && mc ls --recursive local/\$S3_BUCKET | awk '{print \$NF}' | sort | sha256sum"
+            $C run --rm --no-deps -T minio-init "mc alias set local http://minio:9000 \"\$MINIO_ROOT_USER\" \"\$MINIO_ROOT_PASSWORD\" >/dev/null && mc ls --recursive local/\$S3_BUCKET | awk '{print \"object \" \$NF}' | sort"
           }
           snapshot | tee .tmp/before.txt
+          # The proof needs real files: the clean upload of the smoke test is in the bucket.
+          grep -q '^object ' .tmp/before.txt
           infra/scripts/backup.sh --dir "$GITHUB_WORKSPACE/.tmp/backups"
           BACKUP="$(ls -d "$GITHUB_WORKSPACE"/.tmp/backups/2*/ | tail -n1)"
           (cd "$BACKUP" && sha256sum --check --quiet SHA256SUMS)
@@ -437,6 +439,8 @@ jobs:
           infra/scripts/restore.sh "$BACKUP" --yes
           snapshot | tee .tmp/after.txt
           diff -u .tmp/before.txt .tmp/after.txt
+          # The fresh stack's Caddy made a new internal certificate authority (its volume was removed too).
+          $C cp caddy:/data/caddy/pki/authorities/local/root.crt .tmp/caddy-root.crt
           node infra/ci/smoke.mjs restored
       - name: Logs (on failure)
         if: failure()

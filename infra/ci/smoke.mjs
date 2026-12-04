@@ -34,12 +34,12 @@ async function check(name, fn) {
     console.log(`  ✓ ${name} (${Date.now() - started} ms)`);
   } catch (error) {
     failures++;
-    console.log(
-      `  ✗ ${name}\n    ${String(error?.stack ?? error)
-        .split('\n')
-        .slice(0, 6)
-        .join('\n    ')}`,
-    );
+    const lines = String(error?.stack ?? error)
+      .split('\n')
+      .slice(0, 6);
+    // fetch failures hide the reason (TLS, refused connection) in the cause.
+    if (error?.cause) lines.push(`cause: ${String(error.cause?.stack ?? error.cause).split('\n')[0]}`);
+    console.log(`  ✗ ${name}\n    ${lines.join('\n    ')}`);
   }
 }
 function assert(cond, message) {
@@ -135,6 +135,72 @@ async function signIn(email, password, secret) {
     await c.ok('POST', '/v1/auth/mfa/verify', { json: { method: 'totp', code: await totp(secret) } });
   else assert(r.state === 'active', `unexpected sign-in state ${r.state}`);
   return c;
+}
+
+// The demo owner (demo-data.sh): password and TOTP secret from the root-only file, copied for CI.
+function demoOwner() {
+  const demo = readFileSync(env('DEMO_ACCOUNTS'), 'utf8');
+  const block = /marina@aurora\.local[^\n]*\n\s*senha: (\S+)\n\s*chave 2FA: (\S+)/.exec(demo);
+  assert(block, 'the demo owner is in the demo accounts file');
+  return [block[1], block[2]];
+}
+
+// A small, valid PDF (distinct per stack, so a restore can never pass with a stale bucket by chance).
+let pdfBytes = null;
+function cleanPdf() {
+  if (pdfBytes) return pdfBytes;
+  const saved = join(STATE, 'clean.pdf');
+  try {
+    pdfBytes = readFileSync(saved);
+  } catch {
+    const id = randomBytes(8).toString('hex');
+    pdfBytes = Buffer.from(
+      `%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n` +
+        `3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\n% smoke ${id}\ntrailer<</Root 1 0 R>>\n%%EOF\n`,
+    );
+    writeFileSync(saved, pdfBytes);
+  }
+  return pdfBytes;
+}
+
+// Resumable upload in one part, as the apps do; answers the stored object's id.
+async function upload(c, orgId, bytes, contentType) {
+  const sha256 = createHash('sha256').update(bytes).digest('hex');
+  const headers = { 'x-org-id': orgId };
+  const up = await c.ok('POST', '/v1/uploads', {
+    json: { kind: 'message_attachment', contentType, byteSize: bytes.length, sha256 },
+    headers,
+  });
+  const receipt = await c.ok('PUT', `/v1/uploads/${up.uploadId}/parts/1`, {
+    body: bytes,
+    headers: { ...headers, 'content-type': 'application/octet-stream', 'x-content-sha256': sha256 },
+  });
+  const done = await c.ok('POST', `/v1/uploads/${up.uploadId}/complete`, {
+    json: { uploadId: up.uploadId, parts: [receipt] },
+    headers,
+  });
+  return done.objectId;
+}
+
+// Waits (up to 2 minutes) until the ClamAV scan has decided, then answers the link request's response.
+async function scanned(c, orgId, objectId) {
+  const deadline = Date.now() + 120_000;
+  for (;;) {
+    const r = await c.request('POST', `/v1/files/${objectId}/link`, {
+      json: { variant: 'original' },
+      headers: { 'x-org-id': orgId },
+    });
+    if (r.data?.error?.code !== 'file_not_ready') return r;
+    assert(Date.now() < deadline, 'the scan did not finish within 2 minutes');
+    await new Promise((res) => setTimeout(res, 2_000));
+  }
+}
+
+async function assertServed(c, url, expected) {
+  const res = await fetch(new URL(url, APP), { headers: { origin: APP } });
+  assert(res.status === 200, `the file link answers HTTP ${res.status}`);
+  const got = Buffer.from(await res.arrayBuffer());
+  assert(got.equals(expected), `served ${got.length} bytes, not the uploaded ${expected.length}`);
 }
 
 const phase = process.argv[2];
@@ -271,10 +337,7 @@ if (phase === 'stack') {
   );
 
   // The demo owner (demo-data.sh): a clinic account with its own random password and TOTP secret.
-  const demo = readFileSync(env('DEMO_ACCOUNTS'), 'utf8');
-  const block = /marina@aurora\.local[^\n]*\n\s*senha: (\S+)\n\s*chave 2FA: (\S+)/.exec(demo);
-  assert(block, 'the demo owner is in the demo accounts file');
-  const [, ownerPassword, ownerSecret] = block;
+  const [ownerPassword, ownerSecret] = demoOwner();
 
   await check('the public development credentials never work on a server', async () => {
     const c = new Client(APP);
@@ -315,43 +378,22 @@ if (phase === 'stack') {
     'an upload is scanned by ClamAV: the EICAR test file is quarantined and never served',
     async () => {
       const eicar = Buffer.from('X5O!P%@AP[4\\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*');
-      const sha256 = createHash('sha256').update(eicar).digest('hex');
-      const headers = { 'x-org-id': orgId };
-      const up = await owner.ok('POST', '/v1/uploads', {
-        json: { kind: 'message_attachment', contentType: 'image/jpeg', byteSize: eicar.length, sha256 },
-        headers,
-      });
-      const receipt = await owner.ok('PUT', `/v1/uploads/${up.uploadId}/parts/1`, {
-        body: eicar,
-        headers: { ...headers, 'content-type': 'application/octet-stream', 'x-content-sha256': sha256 },
-      });
-      const done = await owner.ok('POST', `/v1/uploads/${up.uploadId}/complete`, {
-        json: { uploadId: up.uploadId, parts: [receipt] },
-        headers,
-      });
-      const deadline = Date.now() + 120_000;
-      for (;;) {
-        const r = await owner.request('POST', `/v1/files/${done.objectId}/link`, {
-          json: { variant: 'original' },
-          headers,
-        });
-        const code = r.data?.error?.code;
-        if (code === 'file_rejected') {
-          assert(
-            r.data.error.details?.status === 'quarantined',
-            `rejected as ${r.data.error.details?.status}`,
-          );
-          break;
-        }
-        assert(
-          code === 'file_not_ready',
-          `unexpected answer while scanning: HTTP ${r.status} ${JSON.stringify(r.data).slice(0, 300)}`,
-        );
-        assert(Date.now() < deadline, 'the scan did not finish within 2 minutes');
-        await new Promise((res) => setTimeout(res, 2_000));
-      }
+      const objectId = await upload(owner, orgId, eicar, 'image/jpeg');
+      const r = await scanned(owner, orgId, objectId);
+      assert(r.data?.error?.code === 'file_rejected', `EICAR must be refused (HTTP ${r.status})`);
+      assert(r.data.error.details?.status === 'quarantined', `rejected as ${r.data.error.details?.status}`);
     },
   );
+
+  await check('a clean upload passes the scan and is served byte for byte', async () => {
+    const pdf = cleanPdf();
+    const objectId = await upload(owner, orgId, pdf, 'application/pdf');
+    const r = await scanned(owner, orgId, objectId);
+    assert(r.status === 200 && r.data?.status === 'available', `HTTP ${r.status} ${JSON.stringify(r.data)}`);
+    await assertServed(owner, r.data.url, pdf);
+    // Kept for the restored phase: the same file must come back from the restored bucket.
+    writeFileSync(join(STATE, 'clean-object'), JSON.stringify({ orgId, objectId }));
+  });
 }
 
 if (phase === 'restored') {
@@ -367,6 +409,15 @@ if (phase === 'restored') {
       assert(status.errorCode === 'face_engine_model_missing', `status errorCode: ${status.errorCode}`);
     },
   );
+  await check('after the restore the clean upload is served again, byte for byte', async () => {
+    const { orgId, objectId } = JSON.parse(readFileSync(join(STATE, 'clean-object'), 'utf8'));
+    const owner = await signIn('marina@aurora.local', ...demoOwner());
+    const link = await owner.ok('POST', `/v1/files/${objectId}/link`, {
+      json: { variant: 'original' },
+      headers: { 'x-org-id': orgId },
+    });
+    await assertServed(owner, link.url, cleanPdf());
+  });
 }
 
 if (failures) {
