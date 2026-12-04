@@ -17,7 +17,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useApi } from '@/lib/api/client';
 import { useApp } from '@/lib/app-context';
-import { AiCostConfirm } from './MarketingHome';
+import { AiCostConfirm } from './AiCostConfirm';
 import { errorText, fieldText, P, useMktFormat } from './shared';
 import {
   previewVariables,
