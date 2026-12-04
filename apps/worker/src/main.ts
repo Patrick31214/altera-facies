@@ -12,6 +12,8 @@ await runtime.jobs.start();
 
 // Liveness/readiness for the container healthcheck.
 const health = createServer((req, res) => {
+  // Build 6A: /ready answers like /health (the queues are reachable): every service has both.
+  if (req.url === '/ready') req.url = '/health';
   if (req.url === '/health') {
     void runtime.queues
       .counts()
