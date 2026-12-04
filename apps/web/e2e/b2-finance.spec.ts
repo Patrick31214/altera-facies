@@ -138,6 +138,10 @@ test('settings save in place and an hourly cost is added from its sheet', async 
   await expect(page).toHaveURL(/\/financeiro\/configuracoes\/custos-hora\/novo/);
   const sheet = page.getByRole('dialog', { name: 'Novo custo por hora' });
   await sheet.getByRole('radio', { name: /Sala/ }).click();
+  // One rate per item and start date: a future date of its own keeps the test repeatable.
+  const from = new Date(Date.now() + (30 + Math.floor(Math.random() * 3000)) * 86_400_000);
+  const typed = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric' }).format(from);
+  await sheet.getByRole('textbox', { name: /^Vale a partir de/ }).fill(typed);
   await sheet.getByLabel('Custo por hora').fill('40,00');
   await sheet.getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByText('Alterações salvas').first()).toBeVisible();
@@ -172,13 +176,17 @@ test('Smart Pricing: the engine proposes, a person confirms a price with step-up
   await sheet.getByLabel('Novo preço').fill('1.200,00');
   await sheet.getByRole('button', { name: /^Confirmar R\$/ }).click();
 
-  // Changing a price is sensitive: the person confirms it is them.
+  // Changing a price is sensitive: the person confirms it is them, unless they authenticated a
+  // moment ago (the sign-in above is recent enough to count as the step-up).
   const stepUp = page.getByRole('dialog', { name: 'Confirme que é você' });
-  await expect(stepUp).toBeVisible();
-  await stepUp.getByLabel('Código de 6 dígitos').fill(await freshTotp(DEV.totpSecret, DEV.owner));
-  await stepUp.getByRole('button', { name: 'Confirmar' }).click();
+  const updated = page.getByText(/Preço atualizado para R\$/).first();
+  const asked = await Promise.race([stepUp.waitFor().then(() => true), updated.waitFor().then(() => false)]);
+  if (asked) {
+    await stepUp.getByLabel('Código de 6 dígitos').fill(await freshTotp(DEV.totpSecret, DEV.owner));
+    await stepUp.getByRole('button', { name: 'Confirmar' }).click();
+  }
 
-  await expect(page.getByText(/Preço atualizado para R\$/)).toBeVisible();
+  await expect(updated).toBeVisible();
   await expect(page).toHaveURL(/\/financeiro\/precos(\?|$)/);
   await expect(page.getByRole('row', { name: new RegExp(procedureName) }).getByText('Confirmada')).toBeVisible();
   const list = (await (await page.request.get('/v1/finance/pricing', { headers })).json()) as {

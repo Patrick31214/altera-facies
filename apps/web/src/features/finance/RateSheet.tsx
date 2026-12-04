@@ -1,5 +1,6 @@
 'use client';
 
+import { ApiError } from '@af/sdk';
 import { Button, DatePicker, Field, MoneyInput, Pill, RadioCardGroup, Select, Skeleton, Textarea } from '@af/ui';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -16,6 +17,9 @@ import { carriedQuery, todayIn } from './url';
 const DEFAULT = '__default__';
 type Kind = Rate['kind'];
 type Subject = { id: string; name: string };
+
+/** A rate for the same unit, kind, person or room and date already exists (only one per day). */
+const isRateClash = (e: unknown) => e instanceof ApiError && e.code === 'already_exists' && e.details.resource === 'finance_rate';
 
 /**
  * An hourly cost (sheet over /financeiro/configuracoes, its own URL): what one hour of a
@@ -187,7 +191,7 @@ function RateBody({ rateId, allUnits }: { rateId: string | null; allUnits: boole
               options={[{ value: DEFAULT, label: t(kind === 'professional' ? 'finance.rates.defaultProfessional' : 'finance.rates.defaultRoom') }, ...options.map((o) => ({ value: o.id, label: o.name }))]}
             />
           </Field>
-          <Field label={t('finance.rates.effectiveFrom')} required hint={t('finance.rates.effectiveFromHint')} error={fieldMessage(t, error, 'effectiveFrom')}>
+          <Field label={t('finance.rates.effectiveFrom')} required hint={t('finance.rates.effectiveFromHint')} error={isRateClash(error) ? t('finance.rates.clash') : fieldMessage(t, error, 'effectiveFrom')}>
             <DatePicker value={effectiveFrom} onValueChange={setEffectiveFrom} />
           </Field>
         </>
@@ -203,7 +207,7 @@ function RateBody({ rateId, allUnits }: { rateId: string | null; allUnits: boole
       <Field label={t('finance.expense.notes')} optional>
         <Textarea autoGrow value={notes} maxLength={500} disabled={!editable} onChange={(e) => setNotes(e.target.value)} />
       </Field>
-      <ActionError error={error} />
+      {!isRateClash(error) && <ActionError error={error} />}
       {editable && (
         <div className="fin-actions">
           {rate && (
