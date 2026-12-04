@@ -42,3 +42,20 @@ export const ACCOUNT_STATUS: Record<string, { tone: PillTone; label: MessageKey 
   rejected: { tone: 'err', label: 'payments.account.rejected' },
   disconnected: { tone: 'line', label: 'payments.account.disconnected' },
 };
+
+export const DISPUTE_STATUS: Record<string, { tone: PillTone; label: MessageKey }> = {
+  needs_response: { tone: 'err', label: 'payments.dispute.needs_response' },
+  under_review: { tone: 'warn', label: 'payments.dispute.under_review' },
+  won: { tone: 'ok', label: 'payments.dispute.won' },
+  lost: { tone: 'line', label: 'payments.dispute.lost' },
+  closed: { tone: 'line', label: 'payments.dispute.closed' },
+};
+
+export const PAYOUT_STATUS: Record<string, { tone: PillTone; label: MessageKey }> = {
+  pending_approval: { tone: 'warn', label: 'payments.payout.pending_approval' },
+  approved: { tone: 'toxin', label: 'payments.payout.approved' },
+  processing: { tone: 'toxin', label: 'payments.payout.processing' },
+  paid: { tone: 'ok', label: 'payments.payout.paid' },
+  failed: { tone: 'err', label: 'payments.payout.failed' },
+  canceled: { tone: 'line', label: 'payments.payout.canceled' },
+};

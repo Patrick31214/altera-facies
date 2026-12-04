@@ -232,7 +232,24 @@ describe('sales pipeline, agents and commissions', () => {
     expect(detail.queue.find((q) => q.queue === 'demo_follow_up')?.status).toBe('open');
     expect(detail.queue.find((q) => q.queue === 'lead_contact')?.status).toBe('done');
     const imported = await call<{ created: number; skipped: number }>(h, 'sales.lead.import', { leads: [{ name: 'Imp 1', email: 'imp1@x.com', countryCode: 'PT' }, { name: 'Imp dup', email: 'helena@clinica.com.br', countryCode: 'BR' }] }, { session: founder });
-    expect(imported).toMatchObject({ created: 1, skipped: 1, errors: [] });
+    expect(imported).toMatchObject({ dryRun: false, created: 1, skipped: 1, duplicates: [1], errors: [] });
+    // The preview checks every row exactly as the import would, and writes nothing.
+    const countLeads = async () => (await sys((tx) => tx.execute<{ n: number }>(sql`select count(*)::int as n from leads where deleted_at is null`))).rows[0]!.n;
+    const before = await countLeads();
+    const preview = await call<{ dryRun: boolean; created: number; skipped: number; duplicates: number[]; errors: { index: number; code: string; field: string | null; message: string | null }[] }>(
+      h,
+      'sales.lead.import',
+      { dryRun: true, leads: [{ name: 'Nova Prévia', email: 'previa@x.com', countryCode: 'BR' }, { name: 'Imp 1 de novo', email: 'imp1@x.com', countryCode: 'PT' }, { name: 'Telefone ruim', phone: '12', countryCode: 'BR' }, { name: 'E-mail ruim', email: 'nao-e-email', countryCode: 'BR' }] },
+      { session: founder },
+    );
+    expect(preview).toMatchObject({ dryRun: true, created: 1, skipped: 1, duplicates: [1] });
+    expect(preview.errors).toEqual([
+      { index: 2, code: 'validation_failed', field: 'phone', message: 'validation.phone' },
+      { index: 3, code: 'validation_failed', field: 'email', message: 'validation.email' },
+    ]);
+    expect(await countLeads()).toBe(before);
+    const audit = await sys((tx) => tx.execute<{ metadata: unknown }>(sql`select metadata from audit_events where action = 'sales.lead.import' order by occurred_at desc limit 1`));
+    expect(audit.rows[0]!.metadata).toEqual({ dryRun: true, rows: 4, created: 1, skipped: 1, errors: 2 });
   });
 
   it('a trial converts on its first paid invoice and accrues the agent’s commission; refunds reverse it', async () => {
@@ -253,11 +270,15 @@ describe('sales pipeline, agents and commissions', () => {
     me = await call(h, 'sales.agent.me', {}, { session: agent });
     expect(me.agent.stats.commission[0]!.accruedCents).toBe(7_485 - 3_743);
     await expectCode(call(h, 'sales.lead.set_stage', { leadId, stage: 'lost', lostReason: 'price' }, { session: agent }), 'invalid_state');
+    // No payout details yet: nowhere to pay.
+    expect((await expectCode(call(h, 'sales.agent.payout_create', { agentId, currency: 'BRL', reason: 'comissões de novembro' }, { session: founder }), 'invalid_state')).details).toMatchObject({ reason: 'no_payout_method' });
+    await stepUp(h, founder);
+    await call(h, 'sales.agent.payout_details_set', { agentId, countryCode: 'BR', legalName: 'Lucas Agente', taxId: { type: 'br.cpf', value: '52998224725' }, pixKey: { type: 'cpf', key: '529.982.247-25' }, reason: 'cadastro inicial' }, { session: founder });
     const payout = await call<{ payoutId: string; amountCents: number; commissions: number }>(h, 'sales.agent.payout_create', { agentId, currency: 'BRL', reason: 'comissões de novembro' }, { session: founder });
     expect(payout).toMatchObject({ amountCents: 3_742, commissions: 2 });
     await expectCode(call(h, 'sales.agent.payout_create', { agentId, currency: 'BRL', reason: 'de novo' }, { session: founder }), 'invalid_state');
-    const status = await sys((tx) => tx.execute<{ status: string; beneficiary_user_id: string }>(sql`select status, beneficiary_user_id from payment_payouts where id = ${payout.payoutId}`));
-    expect(status.rows[0]).toEqual({ status: 'pending_approval', beneficiary_user_id: agentUserId });
+    const status = await sys((tx) => tx.execute<{ status: string; beneficiary_user_id: string; beneficiary_type: string }>(sql`select status, beneficiary_user_id, beneficiary_type from payment_payouts where id = ${payout.payoutId}`));
+    expect(status.rows[0]).toEqual({ status: 'pending_approval', beneficiary_user_id: agentUserId, beneficiary_type: 'sales_agent' });
     const perf = await call<{ agents: { name: string; conversions: number; demos: number; mrr: { cents: number }[] }[] }>(h, 'sales.performance.get', { from: '2020-01-01', to: '2100-01-01' }, { session: founder });
     expect(perf.agents.find((a) => a.name === 'Lucas Agente')).toMatchObject({ conversions: 1, demos: 1, mrr: [{ cents: 49_900 }] });
   });
@@ -299,6 +320,13 @@ describe('work queues with SLAs', () => {
     const settings = await call<{ queues: { queue: string; slaMinutes: number }[] }>(h, 'sales.queue.settings', { queues: [{ queue: 'lead_contact', slaMinutes: 120, warnMinutes: 30, escalate: true }] }, { session: founder });
     expect(settings.queues.find((q) => q.queue === 'lead_contact')?.slaMinutes).toBe(120);
     await expectCode(call(h, 'sales.queue.settings', { queues: [{ queue: 'custom', slaMinutes: 30, warnMinutes: 30, escalate: true }] }, { session: founder }), 'validation_failed');
+    const read = await call<{ queues: { queue: string; slaMinutes: number; warnMinutes: number; escalate: boolean }[] }>(h, 'sales.queue.settings_get', {}, { session: founder });
+    expect(read.queues).toHaveLength(5);
+    expect(read.queues.find((q) => q.queue === 'lead_contact')).toEqual({ queue: 'lead_contact', slaMinutes: 120, warnMinutes: 30, escalate: true });
+    const audit = await sys((tx) => tx.execute<{ before: { queues: { queue: string; slaMinutes: number }[] }; after: { queues: { queue: string; slaMinutes: number }[] } }>(sql`select before, after from audit_events where action = 'sales.queue.settings' order by occurred_at desc limit 1`));
+    expect(audit.rows[0]!.after.queues.find((q) => q.queue === 'lead_contact')?.slaMinutes).toBe(120);
+    expect(audit.rows[0]!.before.queues).toHaveLength(5);
+    await expectCode(call(h, 'sales.queue.settings_get', {}, { session: agent }), 'permission_denied');
   });
 });
 

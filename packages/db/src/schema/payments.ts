@@ -9,7 +9,7 @@ export type PaymentMethod = 'card' | 'pix' | 'boleto' | 'debit' | 'bank_transfer
 
 export const paymentAccounts = pgTable('payment_accounts', {
   ...standardColumns(),
-  ownerType: text('owner_type').$type<'organization' | 'partner'>().notNull(),
+  ownerType: text('owner_type').$type<'organization' | 'partner' | 'sales_agent'>().notNull(),
   organizationId: uuid('organization_id'),
   ownerUserId: uuid('owner_user_id'),
   provider: text('provider').$type<PaymentProviderId>().notNull(),
@@ -128,7 +128,7 @@ export const paymentEvents = pgTable('payment_events', {
 export const paymentPayouts = pgTable('payment_payouts', {
   ...standardColumns(),
   direction: text('direction').$type<'outgoing' | 'incoming'>().notNull(),
-  beneficiaryType: text('beneficiary_type').$type<'partner' | 'organization'>().notNull(),
+  beneficiaryType: text('beneficiary_type').$type<'partner' | 'sales_agent' | 'organization'>().notNull(),
   beneficiaryUserId: uuid('beneficiary_user_id'),
   organizationId: uuid('organization_id'),
   accountId: uuid('account_id'),

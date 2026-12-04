@@ -13,6 +13,7 @@ import {
   partners,
   paymentAccounts,
   paymentPayouts,
+  salesAgents,
   users,
   type Tx,
 } from '@af/db';
@@ -40,7 +41,10 @@ import {
   ruleForPartner,
   saveProgram,
   sendPartnerPayout,
+  NETWORK_BENEFICIARIES,
 } from '../partners/program';
+import { agentPayoutReturned } from '../growth/agent-payouts';
+import { commissionBalances } from './growth-sales';
 import { S, iso, isoOrNull, okOutput, OK, pageLimit, pageOutput, readCursor, requireActor, zId, zIso, zPageInput, zReason } from './shared';
 import '../partners/messages';
 
@@ -105,8 +109,13 @@ const zPartnerRow = z.object({
 });
 const zPayout = z.object({
   id: zId(),
+  /** partner (partners and affiliates) or sales_agent. */
+  beneficiaryType: z.enum(['partner', 'sales_agent']),
   partnerId: zId().nullable(),
   partnerName: z.string().nullable(),
+  agentId: zId().nullable(),
+  agentUserId: zId().nullable(),
+  agentName: z.string().nullable(),
   provider: z.string(),
   method: z.string(),
   amountCents: z.number().int(),
@@ -222,10 +231,22 @@ async function payoutsOut(tx: Tx, rows: (typeof paymentPayouts.$inferSelect)[]):
   const userIds = [...new Set(rows.map((r) => r.beneficiaryUserId).filter((x): x is string => !!x))];
   const ps = userIds.length ? await tx.select({ id: partners.id, userId: partners.userId, name: partners.displayName }).from(partners).where(inArray(partners.userId, userIds)) : [];
   const byUser = new Map(ps.map((p) => [p.userId, p]));
-  return rows.map((p) => ({
+  const agentUsers = [...new Set(rows.filter((r) => r.beneficiaryType === 'sales_agent' && r.beneficiaryUserId).map((r) => r.beneficiaryUserId as string))];
+  const as = agentUsers.length
+    ? await tx.select({ id: salesAgents.id, userId: salesAgents.userId, name: users.displayName }).from(salesAgents).innerJoin(users, eq(users.id, salesAgents.userId)).where(and(inArray(salesAgents.userId, agentUsers), isNull(salesAgents.deletedAt)))
+    : [];
+  const agentByUser = new Map(as.map((a) => [a.userId, a]));
+  return rows.map((p) => {
+    const agent = p.beneficiaryType === 'sales_agent' ? agentByUser.get(p.beneficiaryUserId as string) : undefined;
+    const partner = p.beneficiaryType === 'partner' ? byUser.get(p.beneficiaryUserId) : undefined;
+    return {
     id: p.id,
-    partnerId: byUser.get(p.beneficiaryUserId)?.id ?? null,
-    partnerName: byUser.get(p.beneficiaryUserId)?.name ?? null,
+    beneficiaryType: p.beneficiaryType === 'sales_agent' ? ('sales_agent' as const) : ('partner' as const),
+    partnerId: partner?.id ?? null,
+    partnerName: partner?.name ?? null,
+    agentId: agent?.id ?? null,
+    agentUserId: agent?.userId ?? null,
+    agentName: agent?.name ?? null,
     provider: p.provider,
     method: p.method,
     amountCents: p.amountCents,
@@ -236,7 +257,8 @@ async function payoutsOut(tx: Tx, rows: (typeof paymentPayouts.$inferSelect)[]):
     requestedAt: iso(p.createdAt),
     approvedAt: isoOrNull(p.approvedAt),
     paidAt: isoOrNull(p.paidAt),
-  }));
+    };
+  });
 }
 
 async function partnerById(tx: Tx, id: string, opts: { includeDeleted?: boolean; lock?: boolean } = {}): Promise<PartnerRow> {
@@ -1001,7 +1023,7 @@ export const listPayouts = defineAction({
   id: 'platform.payout.list',
   method: 'GET',
   path: '/founder/payouts',
-  summary: S('Repasses a afiliados e parceiros', 'Payouts to affiliates and partners', 'Pagos a afiliados y socios'),
+  summary: S('Repasses a afiliados, parceiros e agentes', 'Payouts to affiliates, partners and agents', 'Pagos a afiliados, socios y agentes'),
   permission: 'platform.payout.read',
   audit: 'none',
   ai: 'read',
@@ -1015,7 +1037,8 @@ export const listPayouts = defineAction({
       .from(paymentPayouts)
       .where(
         and(
-          eq(paymentPayouts.beneficiaryType, 'partner'),
+          inArray(paymentPayouts.beneficiaryType, [...NETWORK_BENEFICIARIES]),
+          eq(paymentPayouts.direction, 'outgoing'),
           isNull(paymentPayouts.deletedAt),
           input.status ? eq(paymentPayouts.status, input.status) : undefined,
           cursor ? sql`(${paymentPayouts.createdAt}, ${paymentPayouts.id}) < (${cursor[0]}::timestamptz, ${cursor[1]}::uuid)` : undefined,
@@ -1034,17 +1057,22 @@ export const getPayout = defineAction({
   id: 'platform.payout.get',
   method: 'GET',
   path: '/founder/payouts/{payoutId}',
-  summary: S('Um repasse a afiliado ou parceiro', 'A payout to an affiliate or partner', 'Un pago a afiliado o socio'),
+  summary: S('Um repasse a afiliado, parceiro ou agente', 'A payout to an affiliate, partner or agent', 'Un pago a afiliado, socio o agente'),
   permission: 'platform.payout.read',
   audit: 'none',
   ai: 'read',
   input: z.object({ payoutId: zId() }),
   output: zPayout.extend({ balances: z.array(zBalance), recentEntries: z.array(zEntry) }),
   handler: async (ctx, input) => {
-    const [p] = await ctx.tx.select().from(paymentPayouts).where(and(eq(paymentPayouts.id, input.payoutId), eq(paymentPayouts.beneficiaryType, 'partner')));
+    const [p] = await ctx.tx.select().from(paymentPayouts).where(and(eq(paymentPayouts.id, input.payoutId), inArray(paymentPayouts.beneficiaryType, [...NETWORK_BENEFICIARIES]), eq(paymentPayouts.direction, 'outgoing')));
     if (!p) throw new AppError('not_found', { details: { resource: 'payout' } });
     const [out] = await payoutsOut(ctx.tx, [p]);
     const now = ctx.services.now();
+    if (out!.agentId) {
+      // An agent's balance: accrued commissions and what is still available (nothing is held for agents).
+      const agentBalances = await commissionBalances(ctx.tx, [out!.agentId]);
+      return { ...out!, balances: agentBalances.map((b) => ({ currency: b.currency, pendingCents: 0, availableCents: b.available, earnedCents: b.accrued, paidOutCents: b.accrued - b.available })), recentEntries: [] };
+    }
     if (!out!.partnerId) return { ...out!, balances: [], recentEntries: [] };
     const entries = await ctx.tx.select().from(commissionEntries).where(eq(commissionEntries.partnerId, out!.partnerId)).orderBy(desc(commissionEntries.createdAt)).limit(20);
     return { ...out!, balances: [...(await balances(ctx.tx, out!.partnerId, now))], recentEntries: await entriesOut(ctx.tx, entries, now) };
@@ -1071,7 +1099,7 @@ export const createPayoutForPartner = defineAction({
 });
 
 async function pendingPayout(ctx: ActionContext, id: string) {
-  const [p] = await ctx.tx.select().from(paymentPayouts).where(and(eq(paymentPayouts.id, id), eq(paymentPayouts.beneficiaryType, 'partner'))).for('update');
+  const [p] = await ctx.tx.select().from(paymentPayouts).where(and(eq(paymentPayouts.id, id), inArray(paymentPayouts.beneficiaryType, [...NETWORK_BENEFICIARIES]), eq(paymentPayouts.direction, 'outgoing'))).for('update');
   if (!p) throw new AppError('not_found', { details: { resource: 'payout' } });
   if (p.status !== 'pending_approval') throw new AppError('invalid_state', { details: { status: p.status } });
   return p;
@@ -1118,7 +1146,9 @@ export const rejectPayout = defineAction({
   handler: async (ctx, input) => {
     const p = await pendingPayout(ctx, input.payoutId);
     const [row] = await ctx.tx.update(paymentPayouts).set({ status: 'canceled', failureReason: input.reason }).where(eq(paymentPayouts.id, p.id)).returning();
-    await returnPayout(ctx.tx, ctx.services, row!, input.reason);
+    // Partners: a payout_return ledger entry; agents: the payout's commissions are available again.
+    if (row!.beneficiaryType === 'sales_agent') await agentPayoutReturned(ctx.tx, ctx.services, row!, input.reason);
+    else await returnPayout(ctx.tx, ctx.services, row!, input.reason);
     await ctx.audit({ action: 'platform.payout.reject', targetType: 'payout', targetId: p.id, reason: input.reason, before: { status: p.status }, after: { status: 'canceled' } });
     const [out] = await payoutsOut(ctx.tx, [row!]);
     return out!;

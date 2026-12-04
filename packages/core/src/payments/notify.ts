@@ -124,7 +124,7 @@ export async function notifyPayoutFailed(tx: Tx, services: Services, payout: Pay
       kind: 'payout.failed',
       title,
       body: L(`O provedor não conseguiu transferir ${m.pt} para a conta da clínica (${why}).`, `The provider could not transfer ${m.en} to the clinic’s account (${why}).`, `El proveedor no pudo transferir ${m.es} a la cuenta de la clínica (${why}).`),
-      link: '/financeiro/recebimentos',
+      link: `/financeiro/recebimentos/repasses/${payout.id}`,
       organizationId: payout.organizationId,
       dedupeKey,
     });

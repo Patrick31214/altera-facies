@@ -24,12 +24,13 @@ export interface QueuesParams {
 type Item = QueuePage['items'][number];
 
 export function QueuesView({ first, params }: { first: QueuePage; params: QueuesParams }) {
-  const { t } = useApp();
+  const { t, can } = useApp();
   const fmt = useFmt();
   const toast = useToast();
   const router = useRouter();
   const pathname = usePathname();
   const search = useSearchParams();
+  const qs = search.toString();
   const { api, call } = useApi();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -78,7 +79,19 @@ export function QueuesView({ first, params }: { first: QueuePage; params: Queues
       <TopBar
         title={t('growth.queues.title')}
         subtitle={t('growth.queues.subtitle')}
-        actions={<FounderTopActions />}
+        actions={
+          <div className="topbar-actions">
+            {can('platform.queue.read', { kind: 'platform' }) && (
+              <Button variant="ghost" href={`/founder/agentes/filas/prazos${qs ? `?${qs}` : ''}`}>
+                {t('growth.queues.settings')}
+              </Button>
+            )}
+            {can('platform.queue.manage', { kind: 'platform' }) && (
+              <Button href={`/founder/agentes/filas/novo${qs ? `?${qs}` : ''}`}>{t('growth.queues.new')}</Button>
+            )}
+            <FounderTopActions />
+          </div>
+        }
       />
       <div className="founder-kpis">
         <KpiTile label={t('growth.queues.open')} value={fmt.int(first.summary.open)} />

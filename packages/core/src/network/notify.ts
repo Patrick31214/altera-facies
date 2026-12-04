@@ -23,7 +23,10 @@ export interface NetworkNotification {
   readonly organizationId?: string | null;
   /** Dedupe key (the same key never notifies twice). */
   readonly dedupeKey: string;
-  /** Runs after the caller's transaction commits (actions pass ctx.afterCommit). */
+  /**
+   * Runs after the caller's transaction commits (actions pass ctx.afterCommit). Without it the
+   * notification goes through the outbox (network/outbox.ts), dispatched once the transaction committed.
+   */
   readonly afterCommit?: (fn: () => Promise<void>) => void;
 }
 

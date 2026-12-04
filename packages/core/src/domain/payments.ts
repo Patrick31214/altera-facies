@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { clinics, encodeCursor, newId, organizations, paymentAccounts, paymentCharges, paymentDisputes, paymentEvents, paymentPayouts, paymentReconciliationRuns, paymentRefunds, withContext, type Tx } from '@af/db';
+import { clinics, encodeCursor, newId, organizations, paymentAccounts, paymentCharges, paymentDisputes, paymentEvents, paymentPayouts, paymentReconciliationRuns, paymentRefunds, users, withContext, type Tx } from '@af/db';
 import { defineAction } from '../actions/define';
 import type { ActionContext } from '../actions/types';
 import { AppError } from '../errors';
@@ -738,7 +738,8 @@ export const listDisputes = defineAction({
   permission: 'payments.dispute.read',
   audit: 'none',
   ai: 'read',
-  input: z.object({ open: z.coerce.boolean().optional() }),
+  // A boolean, or in a query string only the words true/false (z.coerce.boolean would read "false" as true).
+  input: z.object({ open: z.union([z.boolean(), z.enum(['true', 'false']).transform((v) => v === 'true')]).optional() }),
   output: z.object({ items: z.array(zDispute.extend({ chargeId: zId(), description: z.string(), currency: z.string().nullable() })) }),
   handler: async (ctx, input) => {
     const rows = await ctx.tx
@@ -750,6 +751,57 @@ export const listDisputes = defineAction({
       .limit(200);
     return {
       items: rows.map(({ d, description }) => ({ id: d.id, chargeId: d.chargeId, description, currency: d.currency, status: d.status, amountCents: d.amountCents, reason: d.reason, evidenceDueBy: isoOrNull(d.evidenceDueBy), respondedAt: isoOrNull(d.respondedAt), openedAt: iso(d.openedAt) })),
+    };
+  },
+});
+
+export const getDispute = defineAction({
+  ...org,
+  id: 'payments.dispute.get',
+  method: 'GET',
+  path: '/org/payments/disputes/{disputeId}',
+  summary: S('Uma disputa da clínica, com a cobrança e a resposta enviada', 'One of the clinic’s disputes, with its charge and the response sent', 'Una disputa de la clínica, con su cobro y la respuesta enviada'),
+  permission: 'payments.dispute.read',
+  audit: 'read',
+  ai: 'read',
+  input: z.object({ disputeId: zId() }),
+  output: zDispute.extend({
+    chargeId: zId(),
+    description: z.string(),
+    currency: z.string().nullable(),
+    provider: z.string(),
+    chargeAmountCents: z.number().int(),
+    chargeCurrency: z.string(),
+    evidenceNote: z.string().nullable(),
+    respondedByName: z.string().nullable(),
+    closedAt: zIso().nullable(),
+  }),
+  handler: async (ctx, input) => {
+    const [row] = await ctx.tx
+      .select({ d: paymentDisputes, description: paymentCharges.description, chargeAmountCents: paymentCharges.amountCents, chargeCurrency: paymentCharges.currency, respondedByName: users.displayName })
+      .from(paymentDisputes)
+      .innerJoin(paymentCharges, eq(paymentCharges.id, paymentDisputes.chargeId))
+      .leftJoin(users, eq(users.id, paymentDisputes.respondedBy))
+      .where(and(eq(paymentDisputes.id, input.disputeId), eq(paymentDisputes.organizationId, ctx.tenant.orgId as string), isNull(paymentDisputes.deletedAt)));
+    if (!row) throw new AppError('not_found', { details: { resource: 'dispute' } });
+    const { d } = row;
+    return {
+      id: d.id,
+      chargeId: d.chargeId,
+      description: row.description,
+      currency: d.currency,
+      provider: d.provider,
+      status: d.status,
+      amountCents: d.amountCents,
+      reason: d.reason,
+      evidenceDueBy: isoOrNull(d.evidenceDueBy),
+      respondedAt: isoOrNull(d.respondedAt),
+      openedAt: iso(d.openedAt),
+      closedAt: isoOrNull(d.closedAt),
+      chargeAmountCents: row.chargeAmountCents,
+      chargeCurrency: row.chargeCurrency,
+      evidenceNote: d.evidenceNote,
+      respondedByName: row.respondedByName,
     };
   },
 });
@@ -780,6 +832,52 @@ export const respondDispute = defineAction({
   },
 });
 
+const zOrgPayout = z.object({
+  id: zId(),
+  provider: z.string(),
+  amountCents: z.number().int(),
+  currency: z.string(),
+  status: z.string(),
+  description: z.string(),
+  failureReason: z.string().nullable(),
+  paidAt: zIso().nullable(),
+  createdAt: zIso(),
+  updatedAt: zIso(),
+});
+const orgPayoutOut = (p: typeof paymentPayouts.$inferSelect) => ({
+  id: p.id,
+  provider: p.provider,
+  amountCents: p.amountCents,
+  currency: p.currency,
+  status: p.status,
+  description: p.description,
+  failureReason: p.failureReason,
+  paidAt: isoOrNull(p.paidAt),
+  createdAt: iso(p.createdAt),
+  updatedAt: iso(p.updatedAt),
+});
+
+export const getOrgPayout = defineAction({
+  ...org,
+  id: 'payments.payout.get',
+  method: 'GET',
+  path: '/org/payments/payouts/{payoutId}',
+  summary: S('Um repasse recebido pela clínica', 'One payout received by the clinic', 'Una liquidación recibida por la clínica'),
+  permission: 'payments.payout.read',
+  audit: 'none',
+  ai: 'read',
+  input: z.object({ payoutId: zId() }),
+  output: zOrgPayout,
+  handler: async (ctx, input) => {
+    const [p] = await ctx.tx
+      .select()
+      .from(paymentPayouts)
+      .where(and(eq(paymentPayouts.id, input.payoutId), eq(paymentPayouts.organizationId, ctx.tenant.orgId as string), eq(paymentPayouts.direction, 'incoming'), isNull(paymentPayouts.deletedAt)));
+    if (!p) throw new AppError('not_found', { details: { resource: 'payout' } });
+    return orgPayoutOut(p);
+  },
+});
+
 export const listOrgPayouts = defineAction({
   ...org,
   id: 'payments.payout.list',
@@ -790,7 +888,7 @@ export const listOrgPayouts = defineAction({
   audit: 'none',
   ai: 'read',
   input: z.object({ ...zPageInput }),
-  output: pageOutput(z.object({ id: zId(), provider: z.string(), amountCents: z.number().int(), currency: z.string(), status: z.string(), paidAt: zIso().nullable(), createdAt: zIso() })),
+  output: pageOutput(zOrgPayout),
   handler: async (ctx, input) => {
     const limit = pageLimit(input.limit);
     const cursor = readCursor(input.cursor, 2);
@@ -809,7 +907,7 @@ export const listOrgPayouts = defineAction({
     const page = rows.slice(0, limit);
     const last = page[page.length - 1];
     return {
-      items: page.map((p) => ({ id: p.id, provider: p.provider, amountCents: p.amountCents, currency: p.currency, status: p.status, paidAt: isoOrNull(p.paidAt), createdAt: iso(p.createdAt) })),
+      items: page.map(orgPayoutOut),
       nextCursor: rows.length > limit && last ? encodeCursor([iso(last.createdAt), last.id]) : null,
     };
   },
@@ -1085,8 +1183,10 @@ export const paymentActions = [
   refundCharge,
   refreshChargeAction,
   listDisputes,
+  getDispute,
   respondDispute,
   listOrgPayouts,
+  getOrgPayout,
   publicPaymentLink,
   publicPaymentRefresh,
   founderPaymentsOverview,

@@ -485,7 +485,7 @@ describe('invoices, payments and failures in detail', () => {
     await sys((tx) => markInvoiceFailed(tx, h.services, old, null, h.services.now()));
     expect(await invById(old.id)).toMatchObject({ attemptCount: 1, nextAttemptAt: null, lastFailureReason: 'payment_failed' });
     expect((await subOf(s.subId)).status).toBe('suspended');
-    await call(h, 'platform.dunning.remove', { countryCode: 'MX' }, { session: founder });
+    await call(h, 'platform.dunning.remove', { countryCode: 'MX', reason: 'volta ao padrão' }, { session: founder });
   });
 });
 

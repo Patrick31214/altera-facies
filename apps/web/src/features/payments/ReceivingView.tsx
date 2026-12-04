@@ -15,12 +15,13 @@ import { ReasonModal } from '../founder/ReasonModal';
 import { Notice } from '../network/Notice';
 import { ACCOUNT_STATUS, CHARGE_STATUS } from '../billing/status';
 import { EMPTY_PAGARME_FORM, PAGARME_ERROR_PATH, pagarmeRequest, type PagarmeForm } from './pagarme';
-import type { Charge, ChargePage, ReceivingAccounts } from '../billing/types';
+import type { Charge, ChargePage, DisputeList, OrgPayoutPage, ReceivingAccounts } from '../billing/types';
+import { ChargeDisputes, DisputesCard, PayoutsCard } from './DisputesPayouts';
 import '../billing/billing.css';
 import '../founder/countries/countries.css';
 
 /** /financeiro/recebimentos — the clinic's receiving accounts (patients pay the clinic directly) and its charges. */
-export function ReceivingView({ accounts, charges }: { accounts: ReceivingAccounts; charges: ChargePage | null }) {
+export function ReceivingView({ accounts, charges, disputes, payouts }: { accounts: ReceivingAccounts; charges: ChargePage | null; disputes: DisputeList | null; payouts: OrgPayoutPage | null }) {
   const { t, can, selection } = useApp();
   const { call } = useApi();
   const router = useRouter();
@@ -168,6 +169,9 @@ export function ReceivingView({ accounts, charges }: { accounts: ReceivingAccoun
           />
         )}
       </Card>
+      {/* Each list is loaded only for who may read it (the server answers 403 otherwise). */}
+      {disputes && <DisputesCard disputes={disputes} />}
+      {payouts && <PayoutsCard payouts={payouts} />}
       <ReasonModal
         open={disconnect !== null}
         onOpenChange={(o) => !o && setDisconnect(null)}
@@ -455,6 +459,7 @@ export function ChargeOverlay({ mode, charge }: { mode: 'intercepted' | 'page'; 
               </section>
             )}
             {charge.disputes.length > 0 && <Notice tone="danger">{t('payments.disputed')}</Notice>}
+            <ChargeDisputes disputes={charge.disputes} />
             <div className="billing-actions">
               {can('payments.charge.refund', target) && ['paid', 'partially_refunded'].includes(charge.status) && (
                 <>

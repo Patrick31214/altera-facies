@@ -9,11 +9,9 @@ import {
   memberships,
   newId,
   organizations,
-  paymentPayouts,
   roles,
   salesAgents,
   salesCommissions,
-  salesPayoutItems,
   salesTargets,
   settings,
   subscriptions,
@@ -40,6 +38,7 @@ import { notifyNetwork } from '../network/notify';
 import { aadWaitlist } from '../growth/waitlist';
 import { DEFAULT_SLA, QUEUES, closeQueueItems, openQueueItem, reassignQueueItems } from '../growth/queues';
 import { emailAad } from '../auth/users';
+import { agentPayoutMethod } from '../growth/agent-payouts';
 import { assertCanGrant, expandRole, insertGrant, rolePermissionList, toGrantSpec } from './team-grants';
 import { createInvitation } from './team';
 import { createOrganization } from './founder-org';
@@ -381,26 +380,41 @@ export const importLeads = defineAction({
   audit: 'mutation',
   ai: 'never',
   successStatus: 200,
-  input: z.object({ leads: z.array(z.object({ ...zLeadFields, countryCode: zCountryCode() })).min(1).max(500), ownerUserId: zId().nullable().optional() }),
-  output: z.object({ created: z.number().int(), skipped: z.number().int(), errors: z.array(z.object({ index: z.number().int(), code: z.string() })) }),
+  /** With dryRun, every row is checked exactly as the import would (savepoints rolled back): the preview. */
+  input: z.object({ leads: z.array(z.object({ ...zLeadFields, countryCode: zCountryCode() })).min(1).max(500), ownerUserId: zId().nullable().optional(), dryRun: z.boolean().default(false) }),
+  output: z.object({
+    dryRun: z.boolean(),
+    created: z.number().int(),
+    skipped: z.number().int(),
+    /** Rows already in the pipeline (same e-mail), by their index in the input. */
+    duplicates: z.array(z.number().int()),
+    errors: z.array(z.object({ index: z.number().int(), code: z.string(), field: z.string().nullable(), message: z.string().nullable() })),
+  }),
   handler: async (ctx, input) => {
     let created = 0;
-    let skipped = 0;
-    const errors: { index: number; code: string }[] = [];
+    const duplicates: number[] = [];
+    const errors: { index: number; code: string; field: string | null; message: string | null }[] = [];
+    const rollback = new Error('dry run');
     for (const [index, row] of input.leads.entries()) {
       try {
         await ctx.tx.transaction(async (sp) => {
           await insertLead({ ...ctx, tx: sp }, { ...row, source: 'import', ...(input.ownerUserId !== undefined ? { ownerUserId: input.ownerUserId } : {}) });
+          if (input.dryRun) throw rollback;
         });
         created++;
       } catch (error) {
-        if (error instanceof AppError && error.code === 'already_exists') skipped++;
-        else if (error instanceof AppError) errors.push({ index, code: error.code });
-        else throw error;
+        if (error === rollback) created++;
+        else if (error instanceof AppError && error.code === 'already_exists') duplicates.push(index);
+        else if (error instanceof AppError) {
+          const fields = (error.details as { fields?: Record<string, string> } | undefined)?.fields;
+          const [field, message] = fields ? (Object.entries(fields)[0] ?? [null, null]) : [null, null];
+          errors.push({ index, code: error.code, field, message });
+        } else throw error;
       }
     }
-    await ctx.audit({ action: 'sales.lead.import', targetType: 'lead', metadata: { created, skipped, errors: errors.length } });
-    return { created, skipped, errors };
+    // Counts only: the rows hold personal data and live encrypted in the leads.
+    await ctx.audit({ action: 'sales.lead.import', targetType: 'lead', metadata: { dryRun: input.dryRun, rows: input.leads.length, created, skipped: duplicates.length, errors: errors.length } });
+    return { dryRun: input.dryRun, created, skipped: duplicates.length, duplicates, errors };
   },
 });
 
@@ -688,6 +702,8 @@ const zAgent = z.object({
   commissionMonths: z.number().int(),
   status: z.enum(['active', 'paused']),
   mfaEnabled: z.boolean(),
+  /** Where commissions are paid (details themselves are only in the payout-details actions). */
+  payoutMethod: z.enum(['pix', 'stripe', 'none']),
   demo: z.object({ organizationId: zId(), name: z.string(), active: z.boolean() }).nullable(),
   stats: z.object({
     openLeads: z.number().int(),
@@ -732,6 +748,7 @@ async function agentsOut(tx: Tx, where: ReturnType<typeof and>) {
       commissionMonths: a.commissionMonths,
       status: a.status,
       mfaEnabled: mfa !== null,
+      payoutMethod: agentPayoutMethod(a),
       demo: a.demoOrganizationId && demoName ? { organizationId: a.demoOrganizationId, name: demoName, active: demoStatus === 'active' } : null,
       stats: {
         openLeads: Number(ls?.open ?? 0),
@@ -1034,54 +1051,6 @@ export const performance = defineAction({
   },
 });
 
-/** Pays an agent's available commissions through the payments layer (approval follows). */
-export const createAgentPayout = defineAction({
-  ...platform,
-  id: 'sales.agent.payout_create',
-  method: 'POST',
-  path: '/founder/agents/{agentId}/payouts',
-  summary: S('Gerar o repasse das comissões disponíveis de um agente (para aprovação)', 'Create a payout of an agent’s available commissions (for approval)', 'Generar el pago de las comisiones disponibles de un agente (para aprobación)'),
-  permission: 'platform.agent.manage',
-  audit: 'mutation',
-  ai: 'propose',
-  input: z.object({ agentId: zId(), currency: z.string().length(3), reason: zReason() }),
-  output: z.object({ payoutId: zId(), amountCents: z.number().int(), currency: z.string(), commissions: z.number().int() }),
-  handler: async (ctx, input) => {
-    const currency = input.currency.toUpperCase();
-    const [a] = await ctx.tx.select().from(salesAgents).where(and(eq(salesAgents.id, input.agentId), isNull(salesAgents.deletedAt))).for('update');
-    if (!a) throw new AppError('not_found', { details: { resource: 'sales_agent' } });
-    const open = await ctx.tx.execute<{ id: string; amount_cents: number }>(sql`
-      select c.id, c.amount_cents from sales_commissions c
-      where c.agent_id = ${a.id} and c.currency = ${currency}
-        and not exists (select 1 from sales_payout_items i join payment_payouts p on p.id = i.payout_id
-                        where i.commission_id = c.id and p.status not in ('failed', 'canceled'))`);
-    const amount = open.rows.reduce((n, r) => n + Number(r.amount_cents), 0);
-    if (amount <= 0) throw new AppError('invalid_state', { details: { reason: 'nothing_available' } });
-    const country = a.countries[0] ?? 'BR';
-    const cs = await loadCountrySettings(ctx.tx, country);
-    const provider = cs.payoutProviders[0];
-    if (!provider) throw new AppError('provider_unavailable', { details: { country, purpose: 'payouts' } });
-    const payoutId = newId();
-    await ctx.tx.insert(paymentPayouts).values({
-      id: payoutId,
-      direction: 'outgoing',
-      beneficiaryType: 'partner',
-      beneficiaryUserId: a.userId,
-      provider,
-      amountCents: amount,
-      currency,
-      method: provider === 'stripe' ? 'connected_account' : 'pix',
-      status: 'pending_approval',
-      description: `Comissões de vendas · ${input.reason}`.slice(0, 300),
-      requestedBy: requireActor(ctx).userId,
-      idempotencyKey: `agent-payout:${payoutId}`,
-    });
-    for (const r of open.rows) await ctx.tx.insert(salesPayoutItems).values({ id: newId(), payoutId, commissionId: r.id });
-    await ctx.audit({ action: 'sales.agent.payout_create', targetType: 'payment_payout', targetId: payoutId, reason: input.reason, after: { agentId: a.id, amountCents: amount, currency, commissions: open.rows.length } });
-    return { payoutId, amountCents: amount, currency, commissions: open.rows.length };
-  },
-});
-
 export const adjustCommission = defineAction({
   ...platform,
   id: 'sales.commission.adjust',
@@ -1097,7 +1066,17 @@ export const adjustCommission = defineAction({
     const [a] = await ctx.tx.select({ id: salesAgents.id }).from(salesAgents).where(and(eq(salesAgents.id, input.agentId), isNull(salesAgents.deletedAt)));
     if (!a) throw new AppError('not_found', { details: { resource: 'sales_agent' } });
     const id = newId();
-    await ctx.tx.insert(salesCommissions).values({ id, agentId: a.id, kind: 'adjustment', baseCents: 0, amountCents: input.amountCents, currency: input.currency.toUpperCase(), reason: input.reason, idempotencyKey: `adjustment:${id}`, createdBy: requireActor(ctx).userId });
+    const currency = input.currency.toUpperCase();
+    const [before] = await commissionBalances(ctx.tx, [a.id]).then((b) => b.filter((x) => x.currency === currency));
+    await ctx.tx.insert(salesCommissions).values({ id, agentId: a.id, kind: 'adjustment', baseCents: 0, amountCents: input.amountCents, currency, reason: input.reason, idempotencyKey: `adjustment:${id}`, createdBy: requireActor(ctx).userId });
+    await ctx.audit({
+      action: 'sales.commission.adjust',
+      targetType: 'sales_agent',
+      targetId: a.id,
+      reason: input.reason,
+      before: { currency, accruedCents: before?.accrued ?? 0, availableCents: before?.available ?? 0 },
+      after: { currency, accruedCents: (before?.accrued ?? 0) + input.amountCents, availableCents: (before?.available ?? 0) + input.amountCents, adjustmentId: id, amountCents: input.amountCents },
+    });
     return OK;
   },
 });
@@ -1205,6 +1184,26 @@ export const createQueueItem = defineAction({
   },
 });
 
+/** Every queue's deadline, warning and escalation (the Founder's, else the built-in default). */
+async function queueSettingsOf(tx: Tx) {
+  const rows = await tx.select().from(workQueueSettings).where(isNull(workQueueSettings.deletedAt));
+  return QUEUES.map((q: WorkQueue) => ({ queue: q, ...(rows.find((r) => r.queue === q) ?? DEFAULT_SLA[q]) })).map((r) => ({ queue: r.queue, slaMinutes: r.slaMinutes, warnMinutes: r.warnMinutes, escalate: r.escalate }));
+}
+
+export const getQueueSettings = defineAction({
+  ...platform,
+  id: 'sales.queue.settings_get',
+  method: 'GET',
+  path: '/founder/queues/settings',
+  summary: S('Prazos (SLA) e escalonamento atuais das filas', 'Current queue deadlines (SLA) and escalation', 'Plazos (SLA) y escalamiento actuales de las colas'),
+  permission: 'platform.queue.read',
+  audit: 'none',
+  ai: 'read',
+  input: z.object({}),
+  output: z.object({ queues: z.array(z.object({ queue: z.string(), slaMinutes: z.number().int(), warnMinutes: z.number().int(), escalate: z.boolean() })) }),
+  handler: async (ctx) => ({ queues: await queueSettingsOf(ctx.tx) }),
+});
+
 export const queueSettingsAction = defineAction({
   ...platform,
   id: 'sales.queue.settings',
@@ -1218,13 +1217,15 @@ export const queueSettingsAction = defineAction({
   output: z.object({ queues: z.array(z.object({ queue: z.string(), slaMinutes: z.number().int(), warnMinutes: z.number().int(), escalate: z.boolean() })) }),
   handler: async (ctx, input) => {
     const now = ctx.services.now();
-    for (const q of input.queues) {
-      if (q.warnMinutes >= q.slaMinutes) throw new AppError('validation_failed', { details: { fields: { warnMinutes: 'validation.range' } } });
+    const before = await queueSettingsOf(ctx.tx);
+    for (const [i, q] of input.queues.entries()) {
+      if (q.warnMinutes >= q.slaMinutes) throw new AppError('validation_failed', { details: { fields: { [`queues.${i}.warnMinutes`]: 'validation.range' } } });
       await ctx.tx.update(workQueueSettings).set({ deletedAt: now, deletedBy: ctx.actor?.userId ?? null, deletionReason: 'replaced' }).where(and(eq(workQueueSettings.queue, q.queue), isNull(workQueueSettings.deletedAt)));
       await ctx.tx.insert(workQueueSettings).values({ id: newId(), ...q });
     }
-    const rows = await ctx.tx.select().from(workQueueSettings).where(isNull(workQueueSettings.deletedAt));
-    return { queues: QUEUES.map((q: WorkQueue) => ({ queue: q, ...(rows.find((r) => r.queue === q) ?? DEFAULT_SLA[q]) })).map((r) => ({ queue: r.queue, slaMinutes: r.slaMinutes, warnMinutes: r.warnMinutes, escalate: r.escalate })) };
+    const after = await queueSettingsOf(ctx.tx);
+    await ctx.audit({ action: 'sales.queue.settings', targetType: 'work_queue_settings', before: { queues: before }, after: { queues: after } });
+    return { queues: after };
   },
 });
 
@@ -1356,11 +1357,11 @@ export const growthSalesActions = [
   agentHierarchy,
   setTarget,
   performance,
-  createAgentPayout,
   adjustCommission,
   listQueue,
   completeQueueItem,
   createQueueItem,
+  getQueueSettings,
   queueSettingsAction,
   createTemporaryAccess,
   listTemporaryAccess,

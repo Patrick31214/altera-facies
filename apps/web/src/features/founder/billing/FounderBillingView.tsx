@@ -193,6 +193,9 @@ export function DunningOverlay({ mode, rule, isNew }: { mode: 'intercepted' | 'p
   const [error, setError] = useState<unknown>(null);
   const nums = (s: string) => s.split(/[,\s]+/).filter(Boolean).map(Number).filter((n) => Number.isInteger(n) && n >= 0);
   const isDefault = !isNew && rule.countryCode === null;
+  // A country's own rule can go back to the default (soft-deleted, with a reason).
+  const removable = !isNew && rule.countryCode !== null;
+  const [removing, setRemoving] = useState(false);
   const save = async (overlay: { closeAfterSave: () => void }) => {
     setBusy(true);
     setError(null);
@@ -221,9 +224,30 @@ export function DunningOverlay({ mode, rule, isNew }: { mode: 'intercepted' | 'p
         manage ? (
           <WithOverlay>
             {(overlay) => (
-              <Button loading={busy} onClick={() => void save(overlay)} disabled={!isDefault && !/^[A-Za-z]{2}$/.test(country.trim())}>
-                {t('common.save')}
-              </Button>
+              <>
+                {removable && (
+                  <>
+                    <Button variant="ghost" onClick={() => setRemoving(true)}>
+                      {t('fbilling.removeRule')}
+                    </Button>
+                    <ReasonModal
+                      open={removing}
+                      onOpenChange={setRemoving}
+                      danger
+                      title={t('fbilling.removeRuleTitle', { country: rule.countryCode ?? '' })}
+                      description={t('fbilling.removeRuleBody', { country: rule.countryCode ?? '' })}
+                      confirmLabel={t('fbilling.removeRule')}
+                      onConfirm={async (reason) => {
+                        await call((api) => api.POST('/founder/billing/dunning/{countryCode}/remove', { params: { path: { countryCode: rule.countryCode ?? '' } }, body: { reason } }));
+                        overlay.closeAfterSave();
+                      }}
+                    />
+                  </>
+                )}
+                <Button loading={busy} onClick={() => void save(overlay)} disabled={!isDefault && !/^[A-Za-z]{2}$/.test(country.trim())}>
+                  {t('common.save')}
+                </Button>
+              </>
             )}
           </WithOverlay>
         ) : undefined

@@ -1,6 +1,9 @@
 import { EmptyState, TopBar } from '@af/ui';
+import { notFound } from 'next/navigation';
 import { FounderTopActions } from '@/components/shell/FounderShell';
-import { load, serverApi } from '@/lib/api/server';
+import { load, requireSession, serverApi } from '@/lib/api/server';
+import { can } from '@/lib/permissions';
+import { NewQueueItemOverlay, QueueSettingsOverlay } from './QueueOverlays';
 import { getT } from '@/lib/locale';
 import { QueuesView, type QueueName, type QueuesParams } from './QueuesView';
 
@@ -52,4 +55,23 @@ export async function QueuesScreen({ params }: { params: QueuesParams }) {
     );
   }
   return <QueuesView first={data} params={params} />;
+}
+
+const P = { kind: 'platform' } as const;
+
+/** /founder/agentes/filas/novo — whoever manages queues assigns a work item to an active agent. */
+export async function NewQueueItemLoader({ mode }: { mode: 'intercepted' | 'page' }) {
+  const session = await requireSession();
+  if (!can(session, 'platform.queue.manage', P)) notFound();
+  const api = await serverApi();
+  const agents = can(session, 'platform.agent.read', P) ? await load(api.GET('/founder/agents')) : null;
+  return <NewQueueItemOverlay mode={mode} agents={agents?.items.filter((a) => a.status === 'active').map((a) => ({ userId: a.userId, name: a.name })) ?? []} />;
+}
+
+/** /founder/agentes/filas/prazos — the queues' deadlines and escalation. */
+export async function QueueSettingsLoader({ mode }: { mode: 'intercepted' | 'page' }) {
+  const api = await serverApi();
+  const settings = await load(api.GET('/founder/queues/settings'));
+  if (!settings) notFound();
+  return <QueueSettingsOverlay mode={mode} settings={settings} />;
 }

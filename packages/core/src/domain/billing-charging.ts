@@ -772,7 +772,7 @@ export const founderCancelForNonPayment = defineAction({
     const [s] = await ctx.tx.select().from(subscriptions).where(eq(subscriptions.id, input.subscriptionId)).for('update');
     if (!s || s.status === 'canceled') throw new AppError('invalid_state');
     await cancelSubscriptionNow(ctx.tx, ctx.services, s, input.reason, 'canceled');
-    await ctx.audit({ action: 'platform.subscription.end_now', organizationId: s.organizationId, targetType: 'subscription', targetId: s.id, reason: input.reason });
+    await ctx.audit({ action: 'platform.subscription.end_now', organizationId: s.organizationId, targetType: 'subscription', targetId: s.id, reason: input.reason, before: { status: s.status, endedAt: s.endedAt }, after: { status: 'canceled', endedAt: ctx.services.now() } });
     return OK;
   },
 });
@@ -871,15 +871,22 @@ export const founderRemoveDunning = defineAction({
   audit: 'mutation',
   ai: 'propose',
   successStatus: 200,
-  input: z.object({ countryCode: z.string().regex(/^[A-Z]{2}$/) }),
+  input: z.object({ countryCode: z.string().regex(/^[A-Z]{2}$/), reason: zReason() }),
   output: okOutput,
   handler: async (ctx, input) => {
-    const r = await ctx.tx
-      .update(dunningPolicies)
-      .set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: 'back to the default rules' })
+    // Soft-deleted with the Founder's reason; the country's clinics follow the default rules from now on.
+    const [existing] = await ctx.tx
+      .select()
+      .from(dunningPolicies)
       .where(and(eq(dunningPolicies.countryCode, input.countryCode), isNull(dunningPolicies.deletedAt)))
-      .returning({ id: dunningPolicies.id });
-    if (!r.length) throw new AppError('not_found');
+      .for('update');
+    if (!existing) throw new AppError('not_found');
+    await ctx.tx
+      .update(dunningPolicies)
+      .set({ deletedAt: ctx.services.now(), deletedBy: ctx.actor?.userId ?? null, deletionReason: input.reason })
+      .where(eq(dunningPolicies.id, existing.id));
+    const before = { retryDays: existing.retryDays, reminderDaysBefore: existing.reminderDaysBefore, graceDays: existing.graceDays, cancelAfterDays: existing.cancelAfterDays, reactivateOnPayment: existing.reactivateOnPayment, incompleteExpiryHours: existing.incompleteExpiryHours };
+    await ctx.audit({ action: 'platform.dunning.remove', targetType: 'dunning_policy', targetId: input.countryCode, before, after: null, reason: input.reason });
     return OK;
   },
 });

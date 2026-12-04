@@ -26,7 +26,8 @@ export function PayoutOverlay({ mode, data }: { mode: 'intercepted' | 'page'; da
       parentHref={`${KIND_PATH.affiliate}/repasses`}
       size="lg"
       eyebrow={t('partners.payouts.title')}
-      title={`${data.partnerName ?? '—'} · ${fmt.money(data.amountCents, data.currency)}`}
+      title={`${data.partnerName ?? data.agentName ?? '—'} · ${fmt.money(data.amountCents, data.currency)}`}
+      description={data.beneficiaryType === 'sales_agent' ? t('partners.payouts.salesAgent') : undefined}
       headerAside={<PayoutPill status={data.status} />}
       footer={
         <WithOverlay>

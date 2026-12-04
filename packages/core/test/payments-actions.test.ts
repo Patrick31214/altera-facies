@@ -247,6 +247,36 @@ describe('disputes and payouts', () => {
     expect(row).toMatchObject({ status: 'under_review', respondedBy: owner.userId });
   });
 
+  it('filters open disputes by the words true/false and reads one with its response', async () => {
+    const c = await insertCharge({ status: 'disputed', providerChargeRef: 'pay_dp2', paidAt: new Date() });
+    const won = newId();
+    const pending = newId();
+    await sys((tx) =>
+      tx.insert(paymentDisputes).values([
+        { id: won, organizationId: orgId, chargeId: c.id, provider: 'asaas', providerDisputeRef: 'dp_won', status: 'won', amountCents: 5_000, currency: 'BRL', reason: 'fraud' },
+        { id: pending, organizationId: orgId, chargeId: c.id, provider: 'asaas', providerDisputeRef: 'dp_pending', status: 'needs_response', amountCents: 5_000, currency: 'BRL', reason: 'fraud', evidenceDueBy: new Date(Date.now() + 5 * 86_400_000) },
+      ]),
+    );
+    const open = await call<{ items: { id: string; status: string }[] }>(h, 'payments.dispute.list', { open: 'true' }, tenant());
+    expect(open.items.map((d) => d.id)).toContain(pending);
+    expect(open.items.map((d) => d.id)).not.toContain(won);
+    expect(open.items.every((d) => ['needs_response', 'under_review'].includes(d.status))).toBe(true);
+    const all = await call<{ items: { id: string }[] }>(h, 'payments.dispute.list', { open: 'false' }, tenant());
+    expect(all.items.map((d) => d.id)).toEqual(expect.arrayContaining([won, pending]));
+    await expectCode(call(h, 'payments.dispute.list', { open: 'yes' }, tenant()), 'validation_failed');
+    expect((await call<{ items: { id: string }[] }>(h, 'payments.dispute.list', { open: false }, tenant())).items.map((d) => d.id)).toContain(won);
+
+    const before = await call<{ status: string; evidenceNote: string | null; chargeId: string; evidenceDueBy: string | null }>(h, 'payments.dispute.get', { disputeId: pending }, tenant());
+    expect(before).toMatchObject({ status: 'needs_response', evidenceNote: null, chargeId: c.id });
+    expect(before.evidenceDueBy).not.toBeNull();
+    await call(h, 'payments.dispute.respond', { disputeId: pending, evidence: 'Procedimento realizado, termo assinado e fotos do antes e depois.' }, tenant());
+    const after = await call<{ status: string; evidenceNote: string; respondedByName: string | null; respondedAt: string | null }>(h, 'payments.dispute.get', { disputeId: pending }, tenant());
+    expect(after).toMatchObject({ status: 'under_review', evidenceNote: 'Procedimento realizado, termo assinado e fotos do antes e depois.' });
+    expect(after.respondedByName).not.toBeNull();
+    expect(after.respondedAt).not.toBeNull();
+    await expectCode(call(h, 'payments.dispute.get', { disputeId: newId() }, tenant()), 'not_found');
+  });
+
   it('pages the clinic’s incoming payouts', async () => {
     for (const ref of ['po_p1', 'po_p2']) {
       const id = newId();
@@ -258,6 +288,9 @@ describe('disputes and payouts', () => {
     expect(second.items).toHaveLength(1);
     expect(second.items[0]!.id).not.toBe(first.items[0]!.id);
     expect(second.nextCursor).toBeNull();
+    const one = await call<{ id: string; status: string; description: string; failureReason: string | null }>(h, 'payments.payout.get', { payoutId: first.items[0]!.id }, tenant());
+    expect(one).toMatchObject({ id: first.items[0]!.id, status: 'paid', description: 'provider payout', failureReason: null });
+    await expectCode(call(h, 'payments.payout.get', { payoutId: newId() }, tenant()), 'not_found');
   });
 });
 

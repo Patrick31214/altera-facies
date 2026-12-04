@@ -14,7 +14,7 @@ export default async function FounderOverviewPage({ searchParams }: PageProps<'/
   const country = raw && /^[A-Za-z]{2}$/.test(raw) ? raw.toUpperCase() : undefined;
   const api = await serverApi();
   const [data, network] = await Promise.all([
-    load(api.GET('/founder/overview')),
+    load(api.GET('/founder/overview', { params: { query: country ? { country } : {} } })),
     load(api.GET('/founder/overview/network', { params: { query: country ? { country } : {} } })),
   ]);
   return <OverviewView data={data} network={network} />;

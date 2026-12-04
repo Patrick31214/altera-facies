@@ -8012,6 +8012,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/org/payments/disputes/{disputeId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Uma disputa da clínica, com a cobrança e a resposta enviada
+     * @description One of the clinic’s disputes, with its charge and the response sent
+     */
+    get: operations['paymentsDisputeGet'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/org/payments/disputes': {
     parameters: {
       query?: never;
@@ -8046,6 +8066,26 @@ export interface paths {
      * @description Respond to a dispute (evidence sent to the provider)
      */
     post: operations['paymentsDisputeRespond'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/org/payments/payouts/{payoutId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Um repasse recebido pela clínica
+     * @description One payout received by the clinic
+     */
+    get: operations['paymentsPayoutGet'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -9132,8 +9172,8 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * Visão geral da plataforma
-     * @description Platform overview
+     * Visão geral da plataforma (de todos os países ou de um país)
+     * @description Platform overview (every country or one country)
      */
     get: operations['platformOverviewGet'];
     put?: never;
@@ -9500,8 +9540,8 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * Um repasse a afiliado ou parceiro
-     * @description A payout to an affiliate or partner
+     * Um repasse a afiliado, parceiro ou agente
+     * @description A payout to an affiliate, partner or agent
      */
     get: operations['platformPayoutGet'];
     put?: never;
@@ -9520,8 +9560,8 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * Repasses a afiliados e parceiros
-     * @description Payouts to affiliates and partners
+     * Repasses a afiliados, parceiros e agentes
+     * @description Payouts to affiliates, partners and agents
      */
     get: operations['platformPayoutList'];
     put?: never;
@@ -12476,6 +12516,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/founder/agents/me/payout-account': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Conectar minha conta Stripe para receber repasses no exterior
+     * @description Connect my Stripe account to receive payouts abroad
+     */
+    post: operations['salesAgentPayoutAccountConnectOwn'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/founder/agents/{agentId}/payouts': {
     parameters: {
       query?: never;
@@ -12490,6 +12550,70 @@ export interface paths {
      * @description Create a payout of an agent’s available commissions (for approval)
      */
     post: operations['salesAgentPayoutCreate'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/agents/{agentId}/payout-details': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Dados de repasse, saldos e repasses de um agente
+     * @description An agent’s payout details, balances and payouts
+     */
+    get: operations['salesAgentPayoutDetailsGet'];
+    /**
+     * Cadastrar os dados fiscais e a chave Pix de um agente
+     * @description Register an agent’s tax data and Pix key
+     */
+    put: operations['salesAgentPayoutDetailsSet'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/agents/me/payouts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Meus ganhos, repasses e dados de repasse
+     * @description My earnings, payouts and payout details
+     */
+    get: operations['salesAgentPayoutDetailsMe'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/founder/agents/me/payout-details': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Cadastrar meus dados fiscais e minha chave Pix para repasses
+     * @description Register my tax data and Pix key for payouts
+     */
+    put: operations['salesAgentPayoutDetailsSetOwn'];
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -12795,7 +12919,11 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /**
+     * Prazos (SLA) e escalonamento atuais das filas
+     * @description Current queue deadlines (SLA) and escalation
+     */
+    get: operations['salesQueueSettingsGet'];
     /**
      * Prazos (SLA) e escalonamento das filas
      * @description Queue deadlines (SLA) and escalation
@@ -40541,8 +40669,13 @@ export interface operations {
             payouts: {
               /** Format: uuid */
               id: string;
+              /** @enum {string} */
+              beneficiaryType: 'partner' | 'sales_agent';
               partnerId: string | null;
               partnerName: string | null;
+              agentId: string | null;
+              agentUserId: string | null;
+              agentName: string | null;
               provider: string;
               method: string;
               amountCents: number;
@@ -40805,8 +40938,13 @@ export interface operations {
             payouts: {
               /** Format: uuid */
               id: string;
+              /** @enum {string} */
+              beneficiaryType: 'partner' | 'sales_agent';
               partnerId: string | null;
               partnerName: string | null;
+              agentId: string | null;
+              agentUserId: string | null;
+              agentName: string | null;
               provider: string;
               method: string;
               amountCents: number;
@@ -44501,10 +44639,55 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  paymentsDisputeGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        disputeId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            status: string;
+            amountCents: number | null;
+            reason: string | null;
+            evidenceDueBy: string | null;
+            respondedAt: string | null;
+            /** Format: date-time */
+            openedAt: string;
+            /** Format: uuid */
+            chargeId: string;
+            description: string;
+            currency: string | null;
+            provider: string;
+            chargeAmountCents: number;
+            chargeCurrency: string;
+            evidenceNote: string | null;
+            respondedByName: string | null;
+            closedAt: string | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   paymentsDisputeList: {
     parameters: {
       query?: {
-        open?: boolean;
+        open?: boolean | ('true' | 'false');
       };
       header?: {
         'X-Org-Id'?: components['parameters']['OrgId'];
@@ -44577,6 +44760,45 @@ export interface operations {
       default: components['responses']['Error'];
     };
   };
+  paymentsPayoutGet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'X-Org-Id'?: components['parameters']['OrgId'];
+      };
+      path: {
+        payoutId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            id: string;
+            provider: string;
+            amountCents: number;
+            currency: string;
+            status: string;
+            description: string;
+            failureReason: string | null;
+            paidAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
   paymentsPayoutList: {
     parameters: {
       query?: {
@@ -44605,9 +44827,13 @@ export interface operations {
               amountCents: number;
               currency: string;
               status: string;
+              description: string;
+              failureReason: string | null;
               paidAt: string | null;
               /** Format: date-time */
               createdAt: string;
+              /** Format: date-time */
+              updatedAt: string;
             }[];
             nextCursor: string | null;
           };
@@ -46044,7 +46270,9 @@ export interface operations {
     };
     requestBody: {
       content: {
-        'application/json': Record<string, never>;
+        'application/json': {
+          reason: string;
+        };
       };
     };
     responses: {
@@ -48193,7 +48421,9 @@ export interface operations {
   };
   platformOverviewGet: {
     parameters: {
-      query?: never;
+      query?: {
+        country?: string;
+      };
       header?: never;
       path?: never;
       cookie?: never;
@@ -48582,8 +48812,13 @@ export interface operations {
             payouts: {
               /** Format: uuid */
               id: string;
+              /** @enum {string} */
+              beneficiaryType: 'partner' | 'sales_agent';
               partnerId: string | null;
               partnerName: string | null;
+              agentId: string | null;
+              agentUserId: string | null;
+              agentName: string | null;
               provider: string;
               method: string;
               amountCents: number;
@@ -48764,8 +48999,13 @@ export interface operations {
             payouts: {
               /** Format: uuid */
               id: string;
+              /** @enum {string} */
+              beneficiaryType: 'partner' | 'sales_agent';
               partnerId: string | null;
               partnerName: string | null;
+              agentId: string | null;
+              agentUserId: string | null;
+              agentName: string | null;
               provider: string;
               method: string;
               amountCents: number;
@@ -48924,8 +49164,13 @@ export interface operations {
             payouts: {
               /** Format: uuid */
               id: string;
+              /** @enum {string} */
+              beneficiaryType: 'partner' | 'sales_agent';
               partnerId: string | null;
               partnerName: string | null;
+              agentId: string | null;
+              agentUserId: string | null;
+              agentName: string | null;
               provider: string;
               method: string;
               amountCents: number;
@@ -49279,8 +49524,13 @@ export interface operations {
             payouts: {
               /** Format: uuid */
               id: string;
+              /** @enum {string} */
+              beneficiaryType: 'partner' | 'sales_agent';
               partnerId: string | null;
               partnerName: string | null;
+              agentId: string | null;
+              agentUserId: string | null;
+              agentName: string | null;
               provider: string;
               method: string;
               amountCents: number;
@@ -49436,8 +49686,13 @@ export interface operations {
             payouts: {
               /** Format: uuid */
               id: string;
+              /** @enum {string} */
+              beneficiaryType: 'partner' | 'sales_agent';
               partnerId: string | null;
               partnerName: string | null;
+              agentId: string | null;
+              agentUserId: string | null;
+              agentName: string | null;
               provider: string;
               method: string;
               amountCents: number;
@@ -49748,8 +50003,13 @@ export interface operations {
           'application/json': {
             /** Format: uuid */
             id: string;
+            /** @enum {string} */
+            beneficiaryType: 'partner' | 'sales_agent';
             partnerId: string | null;
             partnerName: string | null;
+            agentId: string | null;
+            agentUserId: string | null;
+            agentName: string | null;
             provider: string;
             method: string;
             amountCents: number;
@@ -49823,8 +50083,13 @@ export interface operations {
           'application/json': {
             /** Format: uuid */
             id: string;
+            /** @enum {string} */
+            beneficiaryType: 'partner' | 'sales_agent';
             partnerId: string | null;
             partnerName: string | null;
+            agentId: string | null;
+            agentUserId: string | null;
+            agentName: string | null;
             provider: string;
             method: string;
             amountCents: number;
@@ -49891,8 +50156,13 @@ export interface operations {
             items: {
               /** Format: uuid */
               id: string;
+              /** @enum {string} */
+              beneficiaryType: 'partner' | 'sales_agent';
               partnerId: string | null;
               partnerName: string | null;
+              agentId: string | null;
+              agentUserId: string | null;
+              agentName: string | null;
               provider: string;
               method: string;
               amountCents: number;
@@ -49941,8 +50211,13 @@ export interface operations {
           'application/json': {
             /** Format: uuid */
             id: string;
+            /** @enum {string} */
+            beneficiaryType: 'partner' | 'sales_agent';
             partnerId: string | null;
             partnerName: string | null;
+            agentId: string | null;
+            agentUserId: string | null;
+            agentName: string | null;
             provider: string;
             method: string;
             amountCents: number;
@@ -60553,6 +60828,8 @@ export interface operations {
             /** @enum {string} */
             status: 'active' | 'paused';
             mfaEnabled: boolean;
+            /** @enum {string} */
+            payoutMethod: 'pix' | 'stripe' | 'none';
             demo: {
               /** Format: uuid */
               organizationId: string;
@@ -60649,6 +60926,8 @@ export interface operations {
               /** @enum {string} */
               status: 'active' | 'paused';
               mfaEnabled: boolean;
+              /** @enum {string} */
+              payoutMethod: 'pix' | 'stripe' | 'none';
               demo: {
                 /** Format: uuid */
                 organizationId: string;
@@ -60714,6 +60993,8 @@ export interface operations {
               /** @enum {string} */
               status: 'active' | 'paused';
               mfaEnabled: boolean;
+              /** @enum {string} */
+              payoutMethod: 'pix' | 'stripe' | 'none';
               demo: {
                 /** Format: uuid */
                 organizationId: string;
@@ -60734,6 +61015,35 @@ export interface operations {
                 }[];
               };
             } | null;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesAgentPayoutAccountConnectOwn: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': Record<string, never>;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            url: string;
           };
         };
       };
@@ -60772,6 +61082,291 @@ export interface operations {
             amountCents: number;
             currency: string;
             commissions: number;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesAgentPayoutDetailsGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        agentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            agentId: string;
+            /** Format: uuid */
+            userId: string;
+            name: string;
+            countryCode: string;
+            legalName: string | null;
+            taxIdType: string | null;
+            taxId: string | null;
+            pixKeyType: ('cpf' | 'cnpj' | 'email' | 'phone' | 'random') | null;
+            pixKeyHint: string | null;
+            /** @enum {string} */
+            method: 'pix' | 'stripe' | 'none';
+            payoutAccount: {
+              status: string;
+              payoutsEnabled: boolean;
+            } | null;
+            updatedAt: string | null;
+            balances: {
+              currency: string;
+              accruedCents: number;
+              availableCents: number;
+            }[];
+            payouts: {
+              /** Format: uuid */
+              id: string;
+              amountCents: number;
+              currency: string;
+              /** @enum {string} */
+              status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+              method: string;
+              destinationHint: string | null;
+              failureReason: string | null;
+              commissions: number;
+              /** Format: date-time */
+              requestedAt: string;
+              approvedAt: string | null;
+              paidAt: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesAgentPayoutDetailsSet: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        agentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          countryCode: string;
+          legalName: string;
+          taxId: {
+            type: string;
+            value: string;
+          };
+          pixKey?: {
+            /** @enum {string} */
+            type: 'cpf' | 'cnpj' | 'email' | 'phone' | 'random';
+            key: string;
+          } | null;
+          reason: string;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            agentId: string;
+            /** Format: uuid */
+            userId: string;
+            name: string;
+            countryCode: string;
+            legalName: string | null;
+            taxIdType: string | null;
+            taxId: string | null;
+            pixKeyType: ('cpf' | 'cnpj' | 'email' | 'phone' | 'random') | null;
+            pixKeyHint: string | null;
+            /** @enum {string} */
+            method: 'pix' | 'stripe' | 'none';
+            payoutAccount: {
+              status: string;
+              payoutsEnabled: boolean;
+            } | null;
+            updatedAt: string | null;
+            balances: {
+              currency: string;
+              accruedCents: number;
+              availableCents: number;
+            }[];
+            payouts: {
+              /** Format: uuid */
+              id: string;
+              amountCents: number;
+              currency: string;
+              /** @enum {string} */
+              status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+              method: string;
+              destinationHint: string | null;
+              failureReason: string | null;
+              commissions: number;
+              /** Format: date-time */
+              requestedAt: string;
+              approvedAt: string | null;
+              paidAt: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesAgentPayoutDetailsMe: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            agentId: string;
+            /** Format: uuid */
+            userId: string;
+            name: string;
+            countryCode: string;
+            legalName: string | null;
+            taxIdType: string | null;
+            taxId: string | null;
+            pixKeyType: ('cpf' | 'cnpj' | 'email' | 'phone' | 'random') | null;
+            pixKeyHint: string | null;
+            /** @enum {string} */
+            method: 'pix' | 'stripe' | 'none';
+            payoutAccount: {
+              status: string;
+              payoutsEnabled: boolean;
+            } | null;
+            updatedAt: string | null;
+            balances: {
+              currency: string;
+              accruedCents: number;
+              availableCents: number;
+            }[];
+            payouts: {
+              /** Format: uuid */
+              id: string;
+              amountCents: number;
+              currency: string;
+              /** @enum {string} */
+              status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+              method: string;
+              destinationHint: string | null;
+              failureReason: string | null;
+              commissions: number;
+              /** Format: date-time */
+              requestedAt: string;
+              approvedAt: string | null;
+              paidAt: string | null;
+            }[];
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesAgentPayoutDetailsSetOwn: {
+    parameters: {
+      query?: never;
+      header?: {
+        'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          countryCode: string;
+          legalName: string;
+          taxId: {
+            type: string;
+            value: string;
+          };
+          pixKey?: {
+            /** @enum {string} */
+            type: 'cpf' | 'cnpj' | 'email' | 'phone' | 'random';
+            key: string;
+          } | null;
+        };
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            /** Format: uuid */
+            agentId: string;
+            /** Format: uuid */
+            userId: string;
+            name: string;
+            countryCode: string;
+            legalName: string | null;
+            taxIdType: string | null;
+            taxId: string | null;
+            pixKeyType: ('cpf' | 'cnpj' | 'email' | 'phone' | 'random') | null;
+            pixKeyHint: string | null;
+            /** @enum {string} */
+            method: 'pix' | 'stripe' | 'none';
+            payoutAccount: {
+              status: string;
+              payoutsEnabled: boolean;
+            } | null;
+            updatedAt: string | null;
+            balances: {
+              currency: string;
+              accruedCents: number;
+              availableCents: number;
+            }[];
+            payouts: {
+              /** Format: uuid */
+              id: string;
+              amountCents: number;
+              currency: string;
+              /** @enum {string} */
+              status: 'pending_approval' | 'approved' | 'processing' | 'paid' | 'failed' | 'canceled';
+              method: string;
+              destinationHint: string | null;
+              failureReason: string | null;
+              commissions: number;
+              /** Format: date-time */
+              requestedAt: string;
+              approvedAt: string | null;
+              paidAt: string | null;
+            }[];
           };
         };
       };
@@ -60840,6 +61435,8 @@ export interface operations {
             /** @enum {string} */
             status: 'active' | 'paused';
             mfaEnabled: boolean;
+            /** @enum {string} */
+            payoutMethod: 'pix' | 'stripe' | 'none';
             demo: {
               /** Format: uuid */
               organizationId: string;
@@ -61331,6 +61928,8 @@ export interface operations {
             countryCode: string;
           }[];
           ownerUserId?: string | null;
+          /** @default false */
+          dryRun?: boolean;
         };
       };
     };
@@ -61342,11 +61941,15 @@ export interface operations {
         };
         content: {
           'application/json': {
+            dryRun: boolean;
             created: number;
             skipped: number;
+            duplicates: number[];
             errors: {
               index: number;
               code: string;
+              field: string | null;
+              message: string | null;
             }[];
           };
         };
@@ -61702,6 +62305,34 @@ export interface operations {
           'application/json': {
             /** Format: uuid */
             id: string;
+          };
+        };
+      };
+      default: components['responses']['Error'];
+    };
+  };
+  salesQueueSettingsGet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            queues: {
+              queue: string;
+              slaMinutes: number;
+              warnMinutes: number;
+              escalate: boolean;
+            }[];
           };
         };
       };

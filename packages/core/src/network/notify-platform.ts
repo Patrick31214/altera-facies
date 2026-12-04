@@ -1,6 +1,9 @@
+import { inArray } from 'drizzle-orm';
+import { notifications } from '@af/db';
 import { L } from '../i18n/index';
 import { defineNotificationCategory, notify } from '../platform/notifications';
 import { bindNetworkNotifier, type NetworkNotificationCategory } from './notify';
+import { enqueueOutbox } from './outbox';
 
 /**
  * Build 4 notifications delivered by the platform's notifications (Build 2's hand-off "platform"):
@@ -66,23 +69,24 @@ defineNotificationCategory({
 });
 
 bindNetworkNotifier(async (tx, services, n) => {
-  await notify(
-    {
-      tx,
-      services,
-      // Outside an action (jobs, provider notifications) the delivery is queued shortly after; the
-      // delivery job retries until the notification row is visible.
-      afterCommit: n.afterCommit ?? ((fn) => void setTimeout(() => void fn().catch(() => undefined), 1_500)),
-    },
-    {
-      userIds: n.userIds,
-      category: CATEGORY_KEYS[n.category],
-      orgId: n.organizationId ?? null,
-      title: n.title,
-      body: n.body,
-      link: n.link,
-      data: { kind: n.kind },
-      source: { type: `network.${n.kind}`, id: n.dedupeKey.slice(0, 200) },
-    },
-  );
+  const input = {
+    userIds: n.userIds,
+    category: CATEGORY_KEYS[n.category],
+    orgId: n.organizationId ?? null,
+    title: n.title,
+    body: n.body,
+    link: n.link,
+    data: { kind: n.kind },
+    source: { type: `network.${n.kind}`, id: n.dedupeKey.slice(0, 200) },
+  };
+  // Inside an action: realtime and delivery run after the action's transaction commits.
+  if (n.afterCommit) {
+    await notify({ tx, services, afterCommit: n.afterCommit }, input);
+    return;
+  }
+  // Outside an action (jobs, provider notifications): the outbox publishes them once committed.
+  const ids = await notify({ tx, services, afterCommit: () => undefined }, input);
+  if (!ids.length) return;
+  const rows = await tx.select({ id: notifications.id, userId: notifications.userId }).from(notifications).where(inArray(notifications.id, ids));
+  await enqueueOutbox(tx, services, rows);
 });

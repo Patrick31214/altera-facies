@@ -4,11 +4,17 @@ import { ClinicTopActions } from '@/components/shell/ClinicShell';
 import { load, serverApi } from '@/lib/api/server';
 import { getT } from '@/lib/locale';
 import { ChargeOverlay, NewChargeOverlay, PagarmeConnectOverlay, ReceivingView } from './ReceivingView';
+import { DisputeOverlay, OrgPayoutOverlay } from './DisputesPayouts';
 
 /** Loads /financeiro/recebimentos (receiving accounts and charges). */
 export async function ReceivingScreen() {
   const api = await serverApi();
-  const [accounts, charges] = await Promise.all([load(api.GET('/org/payments/accounts')), load(api.GET('/org/payments/charges', { params: { query: { limit: 25 } } }))]);
+  const [accounts, charges, disputes, payouts] = await Promise.all([
+    load(api.GET('/org/payments/accounts')),
+    load(api.GET('/org/payments/charges', { params: { query: { limit: 25 } } })),
+    load(api.GET('/org/payments/disputes')),
+    load(api.GET('/org/payments/payouts', { params: { query: { limit: 10 } } })),
+  ]);
   if (!accounts) {
     const t = await getT();
     return (
@@ -18,7 +24,7 @@ export async function ReceivingScreen() {
       </div>
     );
   }
-  return <ReceivingView accounts={accounts} charges={charges} />;
+  return <ReceivingView accounts={accounts} charges={charges} disputes={disputes} payouts={payouts} />;
 }
 
 export async function NewChargeLoader({ mode }: { mode: 'intercepted' | 'page' }) {
@@ -40,4 +46,22 @@ export async function ChargeLoader({ mode, chargeId }: { mode: 'intercepted' | '
 
 export function PagarmeLoader({ mode }: { mode: 'intercepted' | 'page' }) {
   return <PagarmeConnectOverlay mode={mode} />;
+}
+
+const UUID = /^[0-9a-f-]{36}$/i;
+
+export async function DisputeLoader({ mode, disputeId }: { mode: 'intercepted' | 'page'; disputeId: string }) {
+  if (!UUID.test(disputeId)) notFound();
+  const api = await serverApi();
+  const dispute = await load(api.GET('/org/payments/disputes/{disputeId}', { params: { path: { disputeId } } }));
+  if (!dispute) notFound();
+  return <DisputeOverlay mode={mode} dispute={dispute} />;
+}
+
+export async function OrgPayoutLoader({ mode, payoutId }: { mode: 'intercepted' | 'page'; payoutId: string }) {
+  if (!UUID.test(payoutId)) notFound();
+  const api = await serverApi();
+  const payout = await load(api.GET('/org/payments/payouts/{payoutId}', { params: { path: { payoutId } } }));
+  if (!payout) notFound();
+  return <OrgPayoutOverlay mode={mode} payout={payout} />;
 }

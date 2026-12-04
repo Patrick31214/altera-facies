@@ -214,8 +214,16 @@ describe('the Founder: invoices, dunning rules, abandoned checkouts', () => {
     const after = await call<{ default: { retryDays: number[]; reminderDaysBefore: number[] }; countries: { countryCode: string; graceDays: number }[] }>(h, 'platform.dunning.list', {}, { session: founder });
     expect(after.default).toMatchObject({ retryDays: [1, 2], reminderDaysBefore: [5, 0] });
     expect(after.countries).toEqual([expect.objectContaining({ countryCode: 'PT', graceDays: 3 })]);
-    await call(h, 'platform.dunning.remove', { countryCode: 'PT' }, { session: founder });
-    await expectCode(call(h, 'platform.dunning.remove', { countryCode: 'PT' }, { session: founder }), 'not_found');
+    await call(h, 'platform.dunning.remove', { countryCode: 'PT', reason: 'volta ao padrão' }, { session: founder });
+    // Soft-deleted with the reason, audited with the rules it had (laws 3 and 16); a reason is required.
+    const gone = await age(sql`select deleted_at, deletion_reason from dunning_policies where country_code = 'PT'`);
+    expect(gone.rows[0]).toMatchObject({ deletion_reason: 'volta ao padrão', deleted_at: expect.any(String) as string });
+    const audit = await age(sql`select before, after, reason from audit_events where action = 'platform.dunning.remove' order by occurred_at desc limit 1`);
+    expect(audit.rows[0]).toMatchObject({ before: expect.objectContaining({ graceDays: 3, reactivateOnPayment: false }) as unknown, after: null, reason: 'volta ao padrão' });
+    await call(h, 'platform.dunning.set', { countryCode: 'PT', retryDays: [1], reminderDaysBefore: [], graceDays: 3, cancelAfterDays: 20, reactivateOnPayment: false }, { session: founder });
+    await expectCode(call(h, 'platform.dunning.remove', { countryCode: 'PT' }, { session: founder }), 'validation_failed');
+    await call(h, 'platform.dunning.remove', { countryCode: 'PT', reason: 'volta ao padrão' }, { session: founder });
+    await expectCode(call(h, 'platform.dunning.remove', { countryCode: 'PT', reason: 'volta ao padrão' }, { session: founder }), 'not_found');
     const inv = await call<{ items: (Invoice & { organizationName: string; countryCode: string })[] }>(h, 'platform.invoice.list', { limit: 50 }, { session: founder });
     expect(inv.items.length).toBeGreaterThanOrEqual(4);
     expect(new Set(inv.items.map((i) => i.countryCode))).toEqual(new Set(['BR', 'PT']));

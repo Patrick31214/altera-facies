@@ -124,6 +124,8 @@ const DEFS: Def[] = [
   ['platform.lead.read', [P], L('Ver todos os leads e o funil', 'View every lead and the pipeline', 'Ver todos los leads y el embudo')],
   ['platform.lead.manage', [P], L('Atribuir, importar e editar qualquer lead', 'Assign, import and edit any lead', 'Asignar, importar y editar cualquier lead')],
   ['sales.lead.work', [P], L('Trabalhar os próprios leads (demos, testes, conversões)', 'Work one’s own leads (demos, trials, conversions)', 'Trabajar los propios leads (demos, pruebas, conversiones)')],
+  ['sales.payout.manage_own', [P], L('Cadastrar os próprios dados de repasse (dados fiscais, Pix, conta Stripe) e ver os próprios repasses', 'Register one’s own payout details (tax data, Pix, Stripe account) and view one’s own payouts', 'Registrar los propios datos de pago (datos fiscales, Pix, cuenta Stripe) y ver los propios pagos'), { sensitive: true }],
+  ['platform.agent_payout.manage', [P], L('Gerenciar os dados de repasse dos agentes (dados fiscais e chave Pix)', 'Manage agents’ payout details (tax data and Pix key)', 'Gestionar los datos de pago de los agentes (datos fiscales y clave Pix)'), { sensitive: true }],
   ['platform.queue.read', [P], L('Ver filas de trabalho e SLAs', 'View work queues and SLAs', 'Ver colas de trabajo y SLA')],
   ['platform.queue.manage', [P], L('Configurar filas de trabalho e SLAs', 'Configure work queues and SLAs', 'Configurar colas de trabajo y SLA')],
   // Support center and help
