@@ -19,7 +19,7 @@ export function vendorSourceCandidates(file: VendorFile): string[] {
         path.join(process.cwd(), 'node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.js'),
         path.join(
           process.cwd(),
-          '../../node_modules/.pnpm/@mediapipe+tasks-vision@1.2.3/node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.js',
+          '../../node_modules/.pnpm/@mediapipe+tasks-vision@1.3.0/node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.js',
         ),
       ];
     case 'vision_wasm_internal.wasm':
@@ -27,7 +27,7 @@ export function vendorSourceCandidates(file: VendorFile): string[] {
         path.join(process.cwd(), 'node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.wasm'),
         path.join(
           process.cwd(),
-          '../../node_modules/.pnpm/@mediapipe+tasks-vision@1.2.3/node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.wasm',
+          '../../node_modules/.pnpm/@mediapipe+tasks-vision@1.3.0/node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.wasm',
         ),
       ];
     case 'face_landmarker.task':
