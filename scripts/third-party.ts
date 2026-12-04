@@ -36,6 +36,12 @@ Assets and services that are not npm packages:
 | Valkey 8 | BSD-3-Clause | Queues, rate limits, WebAuthn challenges |
 | MinIO server (Chainguard image) | AGPL-3.0, unmodified, run as a separate service | S3-compatible object storage on the test server |
 | Caddy 2 | Apache-2.0 | Reverse proxy, automatic HTTPS |
+| Mailpit (axllent/mailpit image) | MIT | Build 6A · test servers only: the mailbox that catches every e-mail |
+| ClamAV (clamav/clamav image) | GPL-2.0, unmodified, run as a separate service | Malware scan of every upload |
+| MinIO client mc (Chainguard image) | AGPL-3.0, unmodified, run as a separate tool | Bucket setup, backup and restore of the object storage |
+| Docker Engine and Compose plugin (Docker's apt repository) | Apache-2.0 | Build 6A · installed on the server by infra/scripts/setup.sh |
+| fail2ban, ufw (Ubuntu packages) | GPL-2.0 / GPL-3.0, unmodified system tools | Build 6A · SSH protection and firewall set up by infra/scripts/setup.sh |
+| eSpeak NG (Ubuntu package) | GPL-3.0, CI only, never distributed | Build 6A · synthesises the short pt-BR phrase the CI stack job transcribes |
 
 No machine-learning models or datasets are used by this build.
 
