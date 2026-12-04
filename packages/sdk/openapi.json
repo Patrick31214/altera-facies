@@ -218800,6 +218800,7 @@
                   "invalid_state",
                   "face_engine_not_configured",
                   "face_engine_unavailable",
+                  "face_engine_model_missing",
                   "face_storage_unavailable",
                   "face_pack_invalid",
                   "face_pack_licence",
