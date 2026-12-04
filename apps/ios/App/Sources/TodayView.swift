@@ -11,10 +11,13 @@ struct TodayView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
-                if model.env.usesDemoAPI {
-                    Pill(L10n.tr("app.demo_environment"), kind: .warn, icon: .info)
+                #if DEBUG
+                if model.env.usesDevelopmentAPI {
+                    Pill(DevelopmentAPI.label, kind: .warn, icon: .info)
                         .accessibilityIdentifier("demo-badge")
                 }
+                #endif
+                if model.offersPush { pushOffer }
                 if let error = model.todayError {
                     ErrorNotice(error) { Task { await model.loadToday() } }
                 }
@@ -45,6 +48,10 @@ struct TodayView: View {
                     .foregroundStyle(Color(NacreTokens.AccessibleText.danger))
                     .accessibilityLabel(L10n.tr("emergency.title"))
                     .accessibilityIdentifier("open-emergency")
+                Button { model.open(.notifications) } label: { BellIcon(count: model.unreadNotifications) }
+                    .accessibilityLabel(L10n.tr("notifications.title"))
+                    .accessibilityValue(model.unreadNotifications > 0 ? L10n.plural("notifications.unread_count", count: model.unreadNotifications) : "")
+                    .accessibilityIdentifier("open-notifications")
                 Button { model.open(.uploads) } label: { IconView(.cloudUpload, size: 20) }
                     .accessibilityLabel(L10n.tr("uploads.title"))
                 Button { model.open(.settings) } label: { IconView(.gear, size: 20) }
@@ -52,6 +59,27 @@ struct TodayView: View {
                     .accessibilityIdentifier("open-settings")
             }
         }
+    }
+
+    /// Asked at the right moment: the server sends push and the person has not decided yet.
+    private var pushOffer: some View {
+        NacreCard {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 10) {
+                    IconView(.bell, size: 20)
+                    Text(L10n.tr("push.offer.title")).nacreFont(.bodyEmphasis)
+                }
+                Text(L10n.tr("push.offer.body")).nacreFont(.callout).foregroundStyle(Color(NacrePalette.clinic.textSecondary))
+                HStack {
+                    Button(L10n.tr("push.offer.enable")) { Task { await model.enablePush() } }
+                        .buttonStyle(.nacre(.primary, size: .small))
+                        .accessibilityIdentifier("push-enable")
+                    Button(L10n.tr("push.offer.later")) { model.dismissPushOffer() }
+                        .buttonStyle(.nacre(.ghost, size: .small))
+                }
+            }
+        }
+        .accessibilityIdentifier("push-offer")
     }
 
     private var header: some View {
@@ -154,7 +182,11 @@ struct SessionSheet: View {
             }
             .navigationTitle(L10n.tr("session.title"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L10n.tr("common.close")) { dismiss() } } }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(L10n.tr("common.close")) { dismiss() }.accessibilityIdentifier("session-close")
+                }
+            }
         }
         .nacreTheme(.clinic)
         .task {
@@ -199,5 +231,27 @@ struct SessionSheet: View {
                     .accessibilityIdentifier("action-emergency")
             }
         }
+    }
+}
+
+/// The bell with the unread count.
+struct BellIcon: View {
+    let count: Int
+
+    var body: some View {
+        IconView(.bell, size: 20)
+            .overlay(alignment: .topTrailing) {
+                if count > 0 {
+                    Text(count > 99 ? "99+" : String(count))
+                        .font(.system(size: 10, weight: .semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 4)
+                        .frame(minWidth: 16, minHeight: 16)
+                        .background(Capsule().fill(Color(NacreTokens.AccessibleText.danger)))
+                        .offset(x: 8, y: -6)
+                        .accessibilityHidden(true)
+                }
+            }
     }
 }

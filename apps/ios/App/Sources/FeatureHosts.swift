@@ -138,7 +138,8 @@ private struct ScanScreen: View {
                                   deviceModel: DeviceInfo.modelIdentifier, osVersion: UIDevice.current.systemVersion,
                                   workingDirectory: env.workingDirectory.appendingPathComponent("Scans", isDirectory: true))
         let scan = ScanSessionModel(context: context, api: env.api, uploads: env.uploads, clock: env.clock,
-                                    sourceFactory: { CaptureSourceFactory.make(mode: $0) })
+                                    sourceFactory: { Self.captureSource(mode: $0, env: env) },
+                                    reconstructionUpdates: { [weak model] in await model?.clinicUpdates(RealtimeChannel.Topic.face3d) })
         scan.mode = mode == .photos ? .photos : .truedepth
         _scan = State(initialValue: scan)
         self.appModel = model
@@ -147,7 +148,24 @@ private struct ScanScreen: View {
     private let appModel: AppModel
 
     var body: some View {
-        ScanView(model: scan) { appModel.fullScreen = nil }
+        ScanView(model: scan, openStudio: openStudio) { appModel.fullScreen = nil }
+    }
+
+    /// A finished reconstruction opens in the 3D Studio on the website.
+    private var openStudio: ((String) -> Void)? {
+        let env = appModel.env
+        guard env.associatedDomain != nil else { return nil }
+        return { id in
+            if let url = env.websiteURL(for: "/estudio-3d?reconstrucao=\(id)") { UIApplication.shared.open(url) }
+        }
+    }
+
+    @MainActor
+    private static func captureSource(mode: ScanMode, env: AppEnvironment) -> (any FaceCaptureSource)? {
+        #if DEBUG
+        if env.simulatesCamera { return SimulatedCaptureSource() }
+        #endif
+        return CaptureSourceFactory.make(mode: mode)
     }
 }
 
@@ -229,6 +247,10 @@ struct EmergencyHost: View {
 
 private struct EmergencyScreen: View {
     @State private var emergency: EmergencyModel?
+    /// Someone else's incident (opened from its push or link): the server's timeline, live.
+    @State private var remote: RemoteIncidentModel?
+    @State private var updates: AsyncStream<RealtimeMessage>?
+    @State private var resolvedUpdates = false
     private let appModel: AppModel
     private let incidentId: IncidentID?
 
@@ -236,6 +258,10 @@ private struct EmergencyScreen: View {
         let env = model.env
         appModel = model
         self.incidentId = incidentId
+        if let incidentId, !RemoteIncidentModel.isOnThisDevice(incidentId, store: env.clinicalStore) {
+            _remote = State(initialValue: RemoteIncidentModel(incidentId: incidentId, api: env.api, permissions: model.permissions, clock: env.clock))
+            return
+        }
         if let clinic = model.membership?.clinicId {
             _emergency = State(initialValue: EmergencyModel(
                 context: EmergencyContext(session: session, clinicId: clinic, userId: model.storedSession?.user.id,
@@ -245,7 +271,20 @@ private struct EmergencyScreen: View {
     }
 
     var body: some View {
-        if let emergency {
+        if let remote {
+            Group {
+                if resolvedUpdates {
+                    RemoteIncidentView(model: remote, updates: updates) { appModel.fullScreen = nil }
+                } else {
+                    Color(NacreTokens.Theatre.d0).ignoresSafeArea()
+                }
+            }
+            .task {
+                guard !resolvedUpdates else { return }
+                updates = await appModel.clinicUpdates(RealtimeChannel.Topic.emergency)
+                resolvedUpdates = true
+            }
+        } else if let emergency {
             EmergencyView(model: emergency, resume: incidentId) { appModel.fullScreen = nil }
         }
     }
@@ -268,7 +307,7 @@ struct CopilotHost: View {
         .task {
             if copilot == nil {
                 copilot = CopilotModel(api: model.env.api, recognizer: OnDeviceSpeechRecognizer(), permissions: model.permissions,
-                                       locale: model.env.locale, clock: model.env.clock)
+                                       locale: model.env.locale, clock: model.env.clock, streaming: model.copilotStreaming)
             }
         }
     }

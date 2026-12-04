@@ -30,6 +30,14 @@
 	<string>$(BRAND_NAME)</string>
 	<key>AFURLScheme</key>
 	<string>$(APP_URL_SCHEME)</string>
+	<key>AFAPIBaseURL</key>
+	<string>$(API_BASE_URL)</string>
+	<key>AFAllowsLoopbackHTTP</key>
+	<string>$(AF_ALLOWS_LOOPBACK_HTTP)</string>
+	<key>AFAssociatedDomain</key>
+	<string>$(ASSOCIATED_DOMAIN)</string>
+	<key>AFAPNsEnvironment</key>
+	<string>$(APS_ENVIRONMENT)</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

@@ -104,6 +104,9 @@ struct OverlayHost: View {
         case .mirror(let session, let layer): MirrorHost(model: model, sessionId: session, layer: layer)
         case .voice(let session): VoiceHost(model: model, sessionId: session)
         case .emergency(let session, let incident): EmergencyHost(model: model, sessionId: session, incidentId: incident)
+        case .notifications: NotificationsView(model: model)
+        case .notificationSettings: NotificationSettingsView(model: model)
+        case .reconstruction(let id): ReconstructionSheet(model: model, reconstructionId: id)
         case .tab, .copilot: EmptyView()
         }
     }

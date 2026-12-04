@@ -5,3 +5,8 @@ SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG
 ONLY_ACTIVE_ARCH = YES
 ENABLE_TESTABILITY = YES
 DEBUG_INFORMATION_FORMAT = dwarf
+
+// The local API (pnpm dev in apps/api) on the Simulator. A device on the same network can
+// point at the Mac instead: API_BASE_URL = https://<mac>.local:4000 with a trusted certificate.
+API_BASE_URL = http:/$()/localhost:4000
+AF_ALLOWS_LOOPBACK_HTTP = YES

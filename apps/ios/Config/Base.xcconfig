@@ -14,3 +14,18 @@ MARKETING_VERSION = 1.0.0
 CURRENT_PROJECT_VERSION = 1
 CLANG_ENABLE_MODULES = YES
 GCC_TREAT_WARNINGS_AS_ERRORS = NO
+
+// ── The API and the website (Build 5B) ──
+// API_BASE_URL is set per configuration (Debug, TestServer, Release); a build without it fails.
+API_BASE_URL =
+// Plain http is accepted only for a server on this machine, and only in Debug.
+AF_ALLOWS_LOOPBACK_HTTP = NO
+// The website's domain, without scheme (for example app.example.com): universal links
+// (applinks) and passkeys (webcredentials) both use it. One value for every configuration;
+// TestServer and Release fail to build while it is empty.
+ASSOCIATED_DOMAIN =
+// APNs environment of the push entitlement.
+APS_ENVIRONMENT = development
+// The development API (mock server, its seed and the "ambiente de demonstração" label):
+// these files are compiled into Debug builds only (see TestServer and Release).
+AF_DEVELOPMENT_SOURCES = MockAPIClient.swift DevelopmentSeed.swift DevelopmentAPI.swift SimulatedCaptureSource.swift DevelopmentMessages.json

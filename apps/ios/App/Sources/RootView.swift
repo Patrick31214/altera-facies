@@ -8,11 +8,12 @@ struct RootView: View {
     let env: AppEnvironment
     @State private var model: AppModel
     @SceneStorage("app.route") private var savedRoute: String?
-    @State private var pendingURL: URL?
 
     init(env: AppEnvironment) {
         self.env = env
-        _model = State(initialValue: AppModel(env: env))
+        let model = AppModel(env: env, push: AppServices.push)
+        AppServices.model = model
+        _model = State(initialValue: model)
     }
 
     var body: some View {
@@ -51,21 +52,25 @@ struct RootView: View {
             await model.bootstrap()
             restore()
         }
-        .onOpenURL { url in
-            if model.auth == .signedIn { model.open(url: url) } else { pendingURL = url }
-        }
-        .onChange(of: model.auth) { _, auth in
-            if auth == .signedIn, let url = pendingURL {
-                pendingURL = nil
-                model.open(url: url)
-            }
+        .onOpenURL { url in model.open(url: url) }
+        .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+            // Universal links (https://<associated domain>/…): the exact screen.
+            if let url = activity.webpageURL { model.open(url: url) }
         }
         .onChange(of: model.currentURL) { _, url in savedRoute = url.absoluteString }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+            Task {
+                await model.refreshUnread()
+                await model.refreshPush()
+            }
+        }
     }
 
     /// Reopens where the user was (scroll and filters live in each view's state).
     private func restore() {
-        guard model.auth == .signedIn, let saved = savedRoute, let url = URL(string: saved) else { return }
+        // A link or notification that opened the app wins over the last place.
+        guard model.auth == .signedIn, model.sheet == nil, model.fullScreen == nil,
+              let saved = savedRoute, let url = URL(string: saved) else { return }
         // Never resume a camera or emergency screen by itself after a relaunch.
         if let route = DeepLinkParser.parse(url, scheme: env.brand.urlScheme) {
             switch route {

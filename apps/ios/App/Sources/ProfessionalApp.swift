@@ -25,14 +25,36 @@ struct ProfessionalApp: App {
 }
 
 /// Background uploads: an expiring background task while the app leaves the
-/// foreground with uploads running, and a BGProcessingTask to resume them later
-/// (uploads continue part by part from the journal).
+/// foreground with uploads running, a BGProcessingTask to resume them later
+/// (uploads continue part by part from the journal) and the background URLSession
+/// that carries scan parts. Native push: the notification delegate is set before
+/// launch finishes (a tap that launched the app opens its screen), and the device
+/// token goes to the API.
 final class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         if case .success(let env) = AppEnvironment.shared {
             BackgroundUploads.register(identifier: env.uploadTaskIdentifier, uploads: env.uploads)
         }
+        _ = AppServices.push
         return true
+    }
+
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        Task { @MainActor in await AppServices.model?.didRegisterForPush(deviceToken: deviceToken) }
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: any Error) {
+        // No token (Simulator without push support, or no network): the bell still updates over realtime.
+    }
+
+    func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String,
+                     completionHandler: @escaping () -> Void) {
+        guard case .success(let env) = AppEnvironment.shared, let parts = env.backgroundParts else {
+            completionHandler()
+            return
+        }
+        nonisolated(unsafe) let done = completionHandler
+        parts.handleBackgroundEvents { DispatchQueue.main.async { done() } }
     }
 
     func applicationDidEnterBackground(_ application: UIApplication) {
@@ -49,6 +71,14 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             box.end(application)
         }
     }
+}
+
+/// Process-wide pieces the app delegate reaches: the push coordinator (created at launch) and
+/// the app model of the window (set when the root view appears).
+@MainActor
+enum AppServices {
+    static let push = PushCoordinator()
+    static weak var model: AppModel?
 }
 
 @MainActor

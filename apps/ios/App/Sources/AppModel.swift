@@ -1,9 +1,12 @@
 import Foundation
+import UIKit
+import UserNotifications
 import Observation
 import Core
 import Networking
 import Auth
 import DesignSystem
+import Copilot
 
 /// A route shown as an overlay. Its id is the route's URL (each overlay has
 /// its own URL; closing it returns to the page below, untouched).
@@ -17,7 +20,8 @@ struct PresentedRoute: Identifiable, Hashable {
     }
 }
 
-/// App-wide state: sign-in, navigation, today's agenda, connectivity.
+/// App-wide state: sign-in, navigation, today's agenda, connectivity, push, live updates and
+/// re-authentication before sensitive actions.
 @MainActor
 @Observable
 final class AppModel {
@@ -31,7 +35,7 @@ final class AppModel {
     private(set) var storedSession: StoredSession?
     var authFlow: AuthFlowModel?
     var selectedTab: AppRoute.Tab = .today
-    /// Sheets over the current tab (session, uploads, settings, privacy).
+    /// Sheets over the current tab (session, uploads, settings, privacy, notifications).
     var sheet: PresentedRoute?
     /// Full-screen experiences (scan, mirror, voice, emergency).
     var fullScreen: PresentedRoute?
@@ -40,13 +44,28 @@ final class AppModel {
     private(set) var isOnline = true
     private(set) var uploadJobs: [UploadJob] = []
     private(set) var pendingOutbox = 0
+    /// Unread notifications (the bell and the app icon badge), kept live over realtime.
+    private(set) var unreadNotifications = 0
+    private(set) var realtimeState: RealtimeConnectionState = .idle
+    /// Re-authentication asked by the server before a sensitive action.
+    var stepUp: StepUpModel?
+    /// Whether Today offers to turn on notifications (the right moment: see PushCoordinator).
+    private(set) var offersPush = false
 
     let env: AppEnvironment
     let toasts = ToastCenter()
+    let push: PushCoordinator
     private var started = false
+    /// Where the person was when their session ended; reopened after they sign in again.
+    private(set) var resumeURL: URL?
+    private var userChannelTask: Task<Void, Never>?
 
-    init(env: AppEnvironment) {
+    init(env: AppEnvironment, push: PushCoordinator? = nil) {
         self.env = env
+        self.push = push ?? AppServices.push
+        self.push.onOpenLink = { [weak self] link in self?.openNotificationLink(link) }
+        self.push.onForegroundNotification = { [weak self] in Task { await self?.refreshUnread() } }
+        env.stepUp.attach(StepUpBridge(model: self))
     }
 
     var membership: ClinicMembership? { storedSession?.selectedMembership }
@@ -59,24 +78,30 @@ final class AppModel {
         guard !started else { return }
         started = true
         await env.session.attach(api: env.api)
+        #if DEBUG
         if env.startsSignedIn {
-            await signInForUITests()
+            await DevelopmentAPI.signInForUITests(api: env.api, session: env.session, clock: env.clock)
         }
+        #endif
+        observeSessionEvents()
+        observeConnectivity()
+        observeUploads()
+        observeRealtimeState()
         if await env.session.isSignedIn {
             await didSignIn()
         } else {
             showSignIn()
         }
-        observeSessionEvents()
-        observeConnectivity()
-        observeUploads()
         try? await env.uploads.resumeAll()
+    }
+
+    private var passkeys: (any PasskeyAuthenticating)? {
+        env.isUITesting ? nil : PlatformPasskeyAuthenticator(associatedDomain: env.associatedDomain)
     }
 
     private func showSignIn() {
         storedSession = nil
-        authFlow = AuthFlowModel(api: env.api, session: env.session,
-                                 passkeys: env.isUITesting ? nil : PlatformPasskeyAuthenticator(), deviceName: env.deviceName)
+        authFlow = AuthFlowModel(api: env.api, session: env.session, passkeys: passkeys, deviceName: env.deviceName)
         auth = .signedOut
     }
 
@@ -98,7 +123,19 @@ final class AppModel {
         auth = .signedIn
         try? await env.session.reloadProfile()
         storedSession = await env.session.current
+        env.realtime?.restartDetached()
+        followUserChannel()
         await loadToday()
+        await refreshUnread()
+        await refreshPush()
+        // A session that ended returns to the same place; a tapped notification wins.
+        if let link = push.takePendingLink() {
+            resumeURL = nil
+            openNotificationLink(link)
+        } else if let url = resumeURL {
+            resumeURL = nil
+            open(url: url)
+        }
     }
 
     /// Called when the auth flow reaches `.done`.
@@ -106,12 +143,39 @@ final class AppModel {
         await didSignIn()
     }
 
-    func signOut() async {
+    /// Signs out on this device, or on every device (the server revokes the other sessions first).
+    func signOut(everywhere: Bool = false) async {
+        if everywhere {
+            do {
+                let result = try await env.api.send(API.Security.RevokeOtherSessions(), options: RequestOptions(idempotencyKey: UUID().uuidString.lowercased()))
+                toasts.show(L10n.plural("settings.sign_out_everywhere.done", count: result.revoked), kind: .info)
+            } catch let error as APIError {
+                // Nothing is half-done: this device stays signed in so the person can try again.
+                toasts.show(error.message, kind: .error)
+                return
+            } catch {
+                toasts.show(L10n.tr("error.generic"), kind: .error)
+                return
+            }
+        }
+        resumeURL = nil
         await env.session.signOut()
+        await endSignedInState()
+        showSignIn()
+    }
+
+    private func endSignedInState() async {
+        userChannelTask?.cancel()
+        userChannelTask = nil
+        await env.realtime?.stop()
+        push.reset()
         today = nil
         sheet = nil
         fullScreen = nil
-        showSignIn()
+        stepUp?.cancel()
+        stepUp = nil
+        unreadNotifications = 0
+        UNBadge.set(0)
     }
 
     private func observeSessionEvents() {
@@ -121,19 +185,27 @@ final class AppModel {
                 guard let self else { return }
                 switch event {
                 case .signedOut(let reason):
-                    if reason == .sessionExpired { self.toasts.show(L10n.tr("auth.error.session_expired"), kind: .info) }
-                    self.today = nil
-                    self.sheet = nil
-                    self.fullScreen = nil
-                    self.showSignIn()
+                    await self.sessionEnded(reason: reason)
                 case .clinicChanged:
                     self.storedSession = await self.env.session.current
+                    self.env.realtime?.restartDetached()
                     await self.loadToday()
                 case .signedIn:
                     break
                 }
             }
         }
+    }
+
+    /// The session ended. Expired or revoked elsewhere: sign in again and come back to the same place.
+    func sessionEnded(reason: SignOutReason) async {
+        guard auth != .signedOut || reason == .sessionExpired else { return }
+        if reason == .sessionExpired {
+            if auth == .signedIn { resumeURL = currentURL }
+            toasts.show(L10n.tr("auth.error.session_expired"), kind: .info)
+        }
+        await endSignedInState()
+        showSignIn()
     }
 
     private func observeConnectivity() {
@@ -143,6 +215,7 @@ final class AppModel {
                 guard let self else { return }
                 self.isOnline = online
                 await self.env.uploads.setNetworkAvailable(online)
+                await self.env.realtime?.setOnline(online)
                 if online {
                     _ = try? await self.env.outbox.flush()
                     if self.today == nil && self.auth == .signedIn { await self.loadToday() }
@@ -161,6 +234,99 @@ final class AppModel {
                 self.uploadJobs = (try? await self.env.uploads.allJobs()) ?? []
             }
         }
+    }
+
+    private func observeRealtimeState() {
+        guard let realtime = env.realtime else { return }
+        Task { [weak self] in
+            let states = await realtime.stateUpdates()
+            for await state in states {
+                self?.realtimeState = state
+            }
+        }
+    }
+
+    /// The person's own channel: new notifications update the bell and the badge at once.
+    private func followUserChannel() {
+        userChannelTask?.cancel()
+        guard let realtime = env.realtime, let user = storedSession?.user.id else { return }
+        userChannelTask = Task { [weak self] in
+            let messages = await realtime.subscribe(RealtimeChannel.user(user))
+            for await message in messages {
+                guard let self, !Task.isCancelled else { return }
+                switch message {
+                case .resync:
+                    await self.refreshUnread()
+                case .event(let type, _) where type == "notification.created" || type == "notification.read":
+                    await self.refreshUnread()
+                default:
+                    continue
+                }
+            }
+        }
+    }
+
+    // MARK: Notifications and push
+
+    func refreshUnread() async {
+        guard auth == .signedIn else { return }
+        guard let count = try? await env.api.send(API.Notifications.UnreadCount()) else { return }
+        unreadNotifications = count.unreadCount
+        UNBadge.set(count.unreadCount)
+    }
+
+    func refreshPush() async {
+        guard auth == .signedIn, !env.isUITesting || env.server != nil else { return }
+        await push.refresh(api: env.api)
+        await push.registerPending(api: env.api, sandbox: env.apnsSandbox, deviceName: env.deviceName)
+        offersPush = push.shouldOfferPermission
+    }
+
+    func enablePush() async {
+        _ = await push.requestPermission()
+        offersPush = false
+    }
+
+    func dismissPushOffer() {
+        push.dismissOffer()
+        offersPush = false
+    }
+
+    func didRegisterForPush(deviceToken: Data) async {
+        await push.didRegister(deviceToken: deviceToken, api: env.api, signedIn: auth == .signedIn,
+                               sandbox: env.apnsSandbox, deviceName: env.deviceName)
+    }
+
+    /// A notification's link (a website path): the exact screen when the app has it, the website otherwise.
+    func openNotificationLink(_ link: String) {
+        guard auth == .signedIn else {
+            // Opened after sign-in (cold start or expired session).
+            resumeURL = DeepLinkParser.parse(webLink: link).map { DeepLinkParser.url(for: $0, scheme: env.brand.urlScheme) } ?? resumeURL
+            if resumeURL == nil, let url = env.websiteURL(for: link) { UIApplication.shared.open(url) }
+            return
+        }
+        if let route = DeepLinkParser.parse(webLink: link) {
+            open(route)
+        } else if let url = env.websiteURL(for: link) {
+            UIApplication.shared.open(url)
+        }
+    }
+
+    // MARK: Step-up
+
+    /// Asks the person to confirm who they are; resolves when they confirm (true) or cancel (false).
+    func requestStepUp() async -> Bool {
+        guard auth == .signedIn else { return false }
+        // One prompt at a time: a second sensitive action waits for the same answer.
+        if let current = stepUp {
+            return await current.waitForAnswer()
+        }
+        let model = StepUpModel(api: env.api, passkeys: passkeys)
+        stepUp = model
+        StepUpPresentation.present(model)
+        let answer = await model.waitForAnswer()
+        if stepUp === model { stepUp = nil }
+        return answer
     }
 
     // MARK: Agenda
@@ -199,10 +365,31 @@ final class AppModel {
         return try? await env.api.send(API.Agenda.Session(id: id))
     }
 
+    // MARK: Live channels for screens
+
+    /// The clinic's channel of a topic (nil without realtime: screens read again instead).
+    func clinicUpdates(_ topic: String) async -> AsyncStream<RealtimeMessage>? {
+        guard let realtime = env.realtime, let m = membership else { return nil }
+        return await realtime.subscribe(RealtimeChannel.clinic(m.organizationId, m.clinicId, topic: topic))
+    }
+
+    var copilotStreaming: (any CopilotStreaming)? {
+        guard let realtime = env.realtime, let user = storedSession?.user.id else { return nil }
+        return RealtimeCopilotStreaming(userId: user, realtime: realtime)
+    }
+
     // MARK: Navigation
 
     func open(url: URL) {
-        guard let route = DeepLinkParser.parse(url, scheme: env.brand.urlScheme) else { return }
+        guard let route = DeepLinkParser.parse(url, scheme: env.brand.urlScheme, universalHost: env.associatedDomain) else {
+            // A link on our website the app has no screen for: the website opens it.
+            if url.scheme == "https", url.host == env.associatedDomain { UIApplication.shared.open(url) }
+            return
+        }
+        guard auth == .signedIn else {
+            resumeURL = DeepLinkParser.url(for: route, scheme: env.brand.urlScheme)
+            return
+        }
         open(route)
     }
 
@@ -218,7 +405,7 @@ final class AppModel {
             sheet = nil
             fullScreen = nil
             selectedTab = .copilot
-        case .session, .uploads, .settings, .privacy:
+        case .session, .uploads, .settings, .privacy, .notifications, .notificationSettings, .reconstruction:
             fullScreen = nil
             sheet = PresentedRoute(route)
         case .scan, .mirror, .voice, .emergency:
@@ -229,6 +416,10 @@ final class AppModel {
 
     /// Opens a link from a Copilot answer ("session/<id>").
     func openRelativeLink(_ link: String) {
+        if link.hasPrefix("/") {
+            openNotificationLink(link)
+            return
+        }
         guard let url = URL(string: "\(env.brand.urlScheme)://\(link)") else { return }
         open(url: url)
     }
@@ -238,19 +429,30 @@ final class AppModel {
         let route = fullScreen?.route ?? sheet?.route ?? .tab(selectedTab)
         return DeepLinkParser.url(for: route, scheme: env.brand.urlScheme)
     }
+}
 
-    // MARK: UI tests
+/// The app icon's badge (the unread notifications).
+enum UNBadge {
+    @MainActor static func set(_ count: Int) {
+        UNUserNotificationCenter.current().setBadgeCount(max(0, count)) { _ in }
+    }
+}
 
-    private func signInForUITests() async {
-        do {
-            let challenge = try await env.api.send(API.Auth.SignIn(email: "marina@aurora.dev", password: "Aurora#2026", deviceName: "UI tests"),
-                                                   options: RequestOptions(idempotencyKey: UUID().uuidString))
-            guard let code = TOTP.code(secretBase32: "JBSWY3DPEHPK3PXP", at: env.clock.now()) else { return }
-            let result = try await env.api.send(API.Auth.VerifyTOTP(challengeId: challenge.challengeId, code: code),
-                                                options: RequestOptions(idempotencyKey: UUID().uuidString))
-            try await env.session.establish(result)
-        } catch {
-            // Falls back to the sign-in screen.
-        }
+/// Sends the step-up question from the API client (any task) to the app model (main actor).
+private struct StepUpBridge: StepUpHandling {
+    weak var model: AppModel?
+
+    init(model: AppModel) { self.model = model }
+
+    func reauthenticate(reason: APIError) async -> Bool {
+        guard let model else { return false }
+        return await model.requestStepUp()
+    }
+}
+
+extension RealtimeClient {
+    /// Reconnects without waiting (from the main actor).
+    nonisolated func restartDetached() {
+        Task { await self.restart() }
     }
 }

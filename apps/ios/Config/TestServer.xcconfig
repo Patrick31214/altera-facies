@@ -1,0 +1,13 @@
+#include "Base.xcconfig"
+
+// The test server build (TestFlight for the team): optimised like Release, no development API.
+SWIFT_OPTIMIZATION_LEVEL = -O
+SWIFT_COMPILATION_MODE = wholemodule
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = TEST_SERVER
+DEBUG_INFORMATION_FORMAT = dwarf-with-dsym
+VALIDATE_PRODUCT = YES
+EXCLUDED_SOURCE_FILE_NAMES = $(AF_DEVELOPMENT_SOURCES)
+APS_ENVIRONMENT = production
+
+// The test server's API (https). Filled in by the review chat; the build fails while empty.
+API_BASE_URL =

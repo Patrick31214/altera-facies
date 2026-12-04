@@ -1,0 +1,14 @@
+{
+ "pt-BR": {
+  "label": "Ambiente de demonstração",
+  "detail": "Build de desenvolvimento: os dados vêm do servidor de demonstração dentro do aparelho, não do servidor da clínica."
+ },
+ "en": {
+  "label": "Demonstration environment",
+  "detail": "Development build: data comes from the demonstration server inside the device, not from the clinic's server."
+ },
+ "es": {
+  "label": "Entorno de demostración",
+  "detail": "Build de desarrollo: los datos vienen del servidor de demostración dentro del dispositivo, no del servidor de la clínica."
+ }
+}

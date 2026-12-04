@@ -8,6 +8,7 @@ struct SettingsView: View {
     let model: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var confirmSignOut = false
+    @State private var confirmSignOutEverywhere = false
     @AppStorage("developer.uvDiagnostics") private var uvDiagnostics = false
 
     var body: some View {
@@ -42,6 +43,8 @@ struct SettingsView: View {
                     }
                 }
                 Section {
+                    NavigationLink(L10n.tr("notifications.settings")) { NotificationSettingsView(model: model, standalone: false) }
+                        .accessibilityIdentifier("open-notification-settings")
                     NavigationLink(L10n.tr("uploads.title")) { UploadsList(model: model) }
                     NavigationLink(L10n.tr("privacy.title")) { PrivacyView() }
                     NavigationLink(L10n.tr("settings.licences")) { LicencesView() }
@@ -53,13 +56,22 @@ struct SettingsView: View {
                 #endif
                 Section {
                     LabeledContent(L10n.tr("settings.version"), value: model.env.appVersion)
-                    if model.env.usesDemoAPI {
-                        Text(L10n.tr("app.demo_environment.detail")).nacreFont(.caption)
+                    if let server = model.env.server {
+                        LabeledContent(L10n.tr("settings.server"), value: server.baseURL.host ?? server.baseURL.absoluteString)
                     }
+                    #if DEBUG
+                    if model.env.usesDevelopmentAPI {
+                        Text(DevelopmentAPI.detail).nacreFont(.caption)
+                    }
+                    #endif
                 }
                 Section {
                     Button(L10n.tr("settings.sign_out"), role: .destructive) { confirmSignOut = true }
                         .accessibilityIdentifier("sign-out")
+                    Button(L10n.tr("settings.sign_out_everywhere"), role: .destructive) { confirmSignOutEverywhere = true }
+                        .accessibilityIdentifier("sign-out-everywhere")
+                } footer: {
+                    Text(L10n.tr("settings.sign_out_everywhere.footer")).nacreFont(.caption)
                 }
             }
             .navigationTitle(L10n.tr("settings.title"))
@@ -67,6 +79,10 @@ struct SettingsView: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L10n.tr("common.close")) { dismiss() } } }
             .confirmationDialog(L10n.tr("settings.sign_out.confirm"), isPresented: $confirmSignOut, titleVisibility: .visible) {
                 Button(L10n.tr("settings.sign_out"), role: .destructive) { Task { await model.signOut() } }
+                Button(L10n.tr("common.cancel"), role: .cancel) {}
+            }
+            .confirmationDialog(L10n.tr("settings.sign_out_everywhere.confirm"), isPresented: $confirmSignOutEverywhere, titleVisibility: .visible) {
+                Button(L10n.tr("settings.sign_out_everywhere"), role: .destructive) { Task { await model.signOut(everywhere: true) } }
                 Button(L10n.tr("common.cancel"), role: .cancel) {}
             }
         }

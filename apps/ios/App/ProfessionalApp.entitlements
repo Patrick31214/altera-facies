@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Native push (APNs). development in Debug, production in TestServer and Release. -->
+	<key>aps-environment</key>
+	<string>$(APS_ENVIRONMENT)</string>
+	<!-- Universal links and passkeys: the website's domain (Config/Base.xcconfig ASSOCIATED_DOMAIN).
+	     The website serves /.well-known/apple-app-site-association for it (apps/web). -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:$(ASSOCIATED_DOMAIN)</string>
+		<string>webcredentials:$(ASSOCIATED_DOMAIN)</string>
+	</array>
+	<!-- Keychain items (tokens, keys) stay on this device and this app. -->
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	</array>
+</dict>
+</plist>
