@@ -157,7 +157,7 @@ test('Smart Pricing: the engine proposes, a person confirms a price with step-up
   expect(created.ok()).toBe(true);
 
   await page.goto('/financeiro/precos');
-  await expect(page.getByText(/A sugestão parte do custo real por sessão/)).toBeVisible();
+  await expect(page.getByText(/A sugestão parte do custo real por sessão/).filter({ visible: true })).toBeVisible();
   await page.getByRole('button', { name: 'Calcular sugestões' }).click();
   await expect(page.getByText(/sugestões calculadas/)).toBeVisible();
   const row = page.getByRole('row', { name: new RegExp(procedureName) });
