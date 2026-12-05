@@ -49,16 +49,34 @@ final class AppLiveUITests: XCTestCase {
     func signIn(_ app: XCUIApplication) {
         let email = app.textFields["auth-email"]
         XCTAssertTrue(email.waitForExistence(timeout: 20), "the sign-in screen did not open")
-        email.tap()
-        email.typeText(Self.email)
-        let password = app.secureTextFields["auth-password"]
-        password.tap()
-        password.typeText(Self.password)
+        enter(Self.email, into: email, app)
+        enter(Self.password, into: app.secureTextFields["auth-password"], app, secure: true)
         app.buttons["auth-submit"].tap()
         let otp = app.textFields["otp-field"]
-        XCTAssertTrue(otp.waitForExistence(timeout: 20), "2FA is mandatory on the real API")
+        XCTAssertTrue(otp.waitForExistence(timeout: 20), "2FA is mandatory on the real API. On screen: \(Self.screenText(app))")
         otp.typeText(TOTPCode.next(secretBase32: Self.totpSecret))
         finishSignIn(app)
+    }
+
+    /// Types into a field and checks what arrived: a fresh Simulator can drop the first keystrokes
+    /// while its keyboard comes up, which would send the server a different e-mail or password.
+    @MainActor
+    func enter(_ text: String, into field: XCUIElement, _ app: XCUIApplication, secure: Bool = false) {
+        func arrived() -> Bool {
+            let value = field.value as? String ?? ""
+            return secure ? value.count == text.count && value != field.placeholderValue : value == text
+        }
+        for _ in 0..<3 {
+            field.tap()
+            _ = app.keyboards.firstMatch.waitForExistence(timeout: 3)
+            let current = field.value as? String ?? ""
+            if !current.isEmpty, current != field.placeholderValue {
+                field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
+            }
+            field.typeText(text)
+            if arrived() { return }
+        }
+        XCTFail("the text did not reach \(field.identifier): \(secure ? "(hidden)" : field.value as? String ?? "")")
     }
 
     /// After the second factor: the seed's owner works at several clinics, so the app asks which one
@@ -112,14 +130,11 @@ final class AppLiveUITests: XCTestCase {
         let email = app.textFields["auth-email"]
         XCTAssertTrue(email.waitForExistence(timeout: 20))
         // A wrong code is refused by the server.
-        email.tap()
-        email.typeText(Self.email)
-        let password = app.secureTextFields["auth-password"]
-        password.tap()
-        password.typeText(Self.password)
+        enter(Self.email, into: email, app)
+        enter(Self.password, into: app.secureTextFields["auth-password"], app, secure: true)
         app.buttons["auth-submit"].tap()
         let otp = app.textFields["otp-field"]
-        XCTAssertTrue(otp.waitForExistence(timeout: 20))
+        XCTAssertTrue(otp.waitForExistence(timeout: 20), "On screen: \(Self.screenText(app))")
         screenshot(app, "live-01-two-factor")
         otp.typeText("000000")
         XCTAssertTrue(app.descendants(matching: .any)["auth-error"].waitForExistence(timeout: 20), "a wrong code must be refused")
@@ -168,9 +183,10 @@ final class AppLiveUITests: XCTestCase {
         let process = app.buttons["scan-process"]
         XCTAssertTrue(process.waitForExistence(timeout: 180), "the upload did not finish")
         process.tap()
-        let confirm = app.buttons["scan-process-confirm"]
-        XCTAssertTrue(confirm.waitForExistence(timeout: 10))
-        confirm.tap()
+        // The confirmation dialog's action can be in the tree twice (sheet and popover forms): tap the one on screen.
+        let confirms = app.buttons.matching(identifier: "scan-process-confirm")
+        XCTAssertTrue(confirms.firstMatch.waitForExistence(timeout: 10))
+        (confirms.allElementsBoundByIndex.first(where: { $0.isHittable }) ?? confirms.firstMatch).tap()
         let status = app.descendants(matching: .any)["reconstruction-status"]
         XCTAssertTrue(status.waitForExistence(timeout: 30), "no live 3D status")
         XCTAssertTrue(app.descendants(matching: .any)["reconstruction-live"].waitForExistence(timeout: 30), "the status is not followed live")
